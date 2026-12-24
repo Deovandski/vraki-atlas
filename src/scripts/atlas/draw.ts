@@ -32,6 +32,8 @@ function pin(key: Key, item: Item, p: Point, cls: string, name: string, look: Lo
   return `<g class="pin ${cls}${chosen(look, key)}" data-key="${esc(key)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/>${official}`
     + `<text x="9" y="4">${esc(name)}</text></g><title>${esc(name)}</title></g>`;
 }
+/** A named spot that is only there to read: it can't be picked or moved. */
+export const name = (p: Point, words: string): string => `<g class="pin pin--place pin--still" ${at(p)}><g class="fix"><circle r="5"/><text x="9" y="4">${esc(words)}</text></g></g>`;
 
 export function zones(atlas: Atlas, look: Look): string {
   const colours = ZONE_COLOURS[look.zoneBy] ?? ZONE_COLOURS.kind;

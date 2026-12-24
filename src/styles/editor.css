@@ -88,6 +88,7 @@
 .pin--landmark { fill: #ffa04d; }
 .pin--unnamed { fill: #cfd6d8; }
 .pin--exit { fill: #9dff8a; }
+.pin--still { pointer-events: none; }
 .pin--note { fill: #fff27a; }
 #map .pin--city text { font-size: 15px; }
 #map .pin--circle text { font-size: 11px; }

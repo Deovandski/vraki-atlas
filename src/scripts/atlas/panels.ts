@@ -35,6 +35,24 @@ function zoneNames(app: App): string {
   return `<section><h2>Zone names</h2><p class="quiet">Type over a name to change it.</p>${list(`Working names <span class="count">${split.length}</span>`, split)}${list('The other zones', rest)}</section>`;
 }
 
+/** The second views, in words: what one shows, and the button on the world map that opens it. */
+export const SIDE_WORDS = {
+  outside: { what: 'from outside', open: 'See it from outside' },
+  inside: { what: 'from inside', open: 'See the inside' },
+  lighthouse: { what: 'its lighthouse, up close', open: 'See its lighthouse up close' },
+} as const;
+const sidesOf = (app: App, view: string) => app.second.sides.filter((s) => s.of === view);
+/** The view a place opens with: from outside where it has one (Deovandski, 2026-12-24: "Initially, one from the outside in"), or its layout's. */
+export const firstSide = (app: App): string | null => sidesOf(app, app.view).find((s) => s.side === 'outside')?.id ?? null;
+/** The pixel pictures of the open place: its layout's own, and its second views. */
+function pictures(app: App): string {
+  const mine = sidesOf(app, app.view), other = mine.find((s) => s.side !== 'lighthouse')?.side, main = other === 'inside' ? ', from outside' : other === 'outside' ? ', from inside' : '';
+  const rows = [['pixel', `Pixel art${main}, as the games show it`], ...mine.map((s) => [`side:${s.id}`, s.side === 'lighthouse' ? 'Its lighthouse, up close' : `Pixel art, ${SIDE_WORDS[s.side].what}`])];
+  if (other === 'outside') rows.reverse();
+  const on = app.under !== 'pixel' ? '' : app.side ? `side:${app.side}` : 'pixel';
+  return rows.map(([id, title]) => `<label class="check"><input type="radio" name="under" value="${esc(id)}"${on === id ? ' checked' : ''}><span>${title}</span></label>`).join('');
+}
+
 export function layersPanel(app: App, el: HTMLElement): void {
   const world = app.view === 'world', head = world ? undefined : app.atlas.get(keyOf(`layout:${app.view}/head`, app.view));
   const onMap = world || app.atlas.frame(app.view)?.space === 'world';
@@ -44,17 +62,17 @@ export function layersPanel(app: App, el: HTMLElement): void {
       ${((head.notes as string[] | undefined) ?? []).map((n) => `<p class="quiet">${esc(n)}</p>`).join('')}
       <div class="field field--wide"><label for="f-year">Show it in the year (A.G.)</label><div class="row"><input id="f-year" name="year" inputmode="numeric" value="${app.year ?? ''}" placeholder="Every year"><button type="button" data-do="year" value="">Every year</button></div></div>
       <button type="button" data-do="world">Back to the world map</button></section>` : '')
-    + `<section><h2>Show</h2>${LAYERS.filter(([id, , view]) => (world || view === 'both') && (onMap || id !== 'roads')).map(([id, title]) => {
+    + (app.side ? '' : `<section><h2>Show</h2>${LAYERS.filter(([id, , view]) => (world || view === 'both') && (onMap || id !== 'roads')).map(([id, title]) => {
       const n = id === 'zones' ? app.atlas.all('zones').length : 0;
       return id === 'zones' && !n ? '' : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>`;
     }).join('')}
       ${world && !app.hidden.has('zones') ? field('Colour the zones by', `<select name="zoneBy" id="f-zoneBy">${option('kind', 'Kind of land or water', app.zoneBy)}${option('hash', 'Hash band', app.zoneBy)}${option('nature', 'Nature danger', app.zoneBy)}${option('bandits', 'Bandit danger', app.zoneBy)}</select>`, true)
-        : ''}</section>`
+        : ''}</section>`)
     + (world && !app.hidden.has('zones') ? zoneNames(app) : '')
-    + `<section><h2>Picture under it</h2>${world ? '' : `<label class="check"><input type="radio" name="under" value="pixel"${app.under === 'pixel' ? ' checked' : ''}><span>Pixel art, as the games show it</span></label>`}${onMap
+    + `<section><h2>Picture under it</h2>${world ? '' : pictures(app)}${onMap
       ? BACKGROUNDS.map(([id, title]) => `<label class="check"><input type="radio" name="background" value="${id}"${app.background === id && (world || app.under !== 'pixel') ? ' checked' : ''}><span>${title}</span></label>`).join('')
       : `<label class="check"><input type="radio" name="under" value="map"${app.under === 'pixel' ? '' : ' checked'}><span>${app.atlas.frame(app.view)?.space === 'picture' ? 'Your map' : 'A plain grid'}</span></label>`}
-      ${!world && app.under === 'pixel' ? '<p class="quiet">Drawn from the layout as it is now. Spots too close together are moved apart.</p>' : ''}</section>`
+      ${app.side ? '<p class="quiet">This view is only to look at. To move something, choose another picture.</p>' : !world && app.under === 'pixel' ? '<p class="quiet">Drawn from the layout as it is now. Spots too close together are moved apart.</p>' : ''}</section>`
     + `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}">HusbandOutWorld ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
 }
 
@@ -164,6 +182,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
   if (list === 'unnamed' || (list === 'places' && !['landmark', 'poi', 'water'].includes(String(it.kind)))) {
     const layout = list === 'places' ? act.layoutOf(atlas, id) : id;
     actions.push(atlas.frame(layout) ? `<button type="button" class="main" data-do="open" value="${esc(layout)}">Open its layout</button>` : `<button type="button" data-do="start" value="${esc(layout)}">Start a layout</button>`);
+    for (const s of sidesOf(app, layout)) actions.push(`<button type="button" data-do="side" value="${esc(s.id)}">${SIDE_WORDS[s.side].open}</button>`);
   }
   const why = act.keeps(atlas, key);
   if (app.corner) actions.push('<button type="button" data-do="corner">Remove this corner</button>');

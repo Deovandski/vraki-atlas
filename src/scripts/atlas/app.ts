@@ -1,6 +1,7 @@
 // What the parts of the editor share.
 import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
+import type { Side, SidePoint } from '../../atlas/pixel/sides.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 
@@ -27,6 +28,9 @@ export interface App {
   background: 'plain' | 'names' | 'sketch' | 'none';
   /** What is under a city's or village's layout: its pixel picture, or what was there before. */
   under: 'pixel' | 'map';
+  /** The second views (drafts/sides.json), and the one that is shown in place of the layout: only to look at, nothing in it moves. */
+  second: { sides: Side[]; points: SidePoint[] };
+  side: string | null;
   /** How towns look in their pixel pictures (drafts/pixel.json). */
   looks: Looks;
   zoneBy: string;
