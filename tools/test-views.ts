@@ -65,3 +65,11 @@ test('a picture is written with a palette', () => {
   assert.equal(file.subarray(1, 4).toString(), 'PNG');
   assert.equal(file[25], 3);
 });
+
+test("every spot is inside its layout's frame, so the editor shows it when the layout opens", () => {
+  for (const { id } of made) {
+    const l = layout(id), box = l.frame.bounds;
+    if (!box) continue;
+    for (const p of l.places as { id: string; at: Point }[]) assert.ok(p.at[0] >= box[0] && p.at[0] <= box[2] && p.at[1] >= box[1] && p.at[1] <= box[3], `${id}: ${p.id}`);
+  }
+});
