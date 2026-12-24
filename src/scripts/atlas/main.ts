@@ -2,6 +2,7 @@
 // panels and the buttons together. Loaded by src/pages/index.astro.
 import * as act from '../../atlas/actions.ts';
 import { Atlas, HISTORY, checkFile, keyOf, layoutList, splitKey, type Item, type Key, type Layout } from '../../atlas/model.ts';
+import { AUTHOR } from '../../atlas/credits.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { App, Official, World } from './app.ts';
@@ -79,7 +80,7 @@ async function start(): Promise<void> {
   try {
     const kept = localStorage.getItem(WORK);
     if (kept) { const file: unknown = JSON.parse(kept); checkFile(file); atlas.load(file); atlas.forgetSteps(); }
-  } catch (error) { trouble = `Your saved work could not be opened (${error instanceof Error ? error.message : 'damaged'}). It is still in this browser until you change something.`; }
+  } catch (error) { trouble = `The work saved in this browser could not be opened (${error instanceof Error ? error.message : 'damaged'}). It stays there until something is changed.`; }
 
   const map = new MapView(svg, app);
   const keepLook = (): void => {
@@ -91,7 +92,7 @@ async function start(): Promise<void> {
     try {
       const file = atlas.toFile();
       if (file.changes.length) localStorage.setItem(WORK, JSON.stringify(file)); else localStorage.removeItem(WORK);
-    } catch { app.say('This browser can’t keep your work. Save the JSON file before you close the page.'); }
+    } catch { app.say('This browser can’t keep the changes. Save the JSON file before closing the page.'); }
   };
   atlas.onchange = () => {
     // What was selected may be gone, or a layout may have been taken back.
@@ -292,7 +293,7 @@ async function start(): Promise<void> {
     link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    app.say(`Saved ${name}. Drop it in the project chat to make it official. Your changes stay here too.`);
+    app.say(`Saved ${name}. It becomes official once ${AUTHOR} hands it over and Claude has checked it. The changes stay here too.`);
   }
   $<HTMLInputElement>('#file').addEventListener('change', async (e) => {
     const input = e.target as HTMLInputElement, file = input.files?.[0];
@@ -303,12 +304,12 @@ async function start(): Promise<void> {
       checkFile(read);
       atlas.load(read, `Open ${file.name}`);
       openPanel('changes');
-      app.say(`Opened ${file.name}: ${read.changes.length} change${read.changes.length === 1 ? '' : 's'} on top of yours. Undo takes them off again.`);
+      app.say(`Opened ${file.name}: ${read.changes.length} change${read.changes.length === 1 ? '' : 's'} on top of what was here. Undo takes them off again.`);
     } catch (error) { app.say(error instanceof SyntaxError ? 'That is not a JSON file.' : (error as Error).message); }
   });
   $<HTMLDialogElement>('#clear').addEventListener('close', (e) => {
     const dialog = e.target as HTMLDialogElement;
-    if (dialog.returnValue === 'yes') { atlas.takeBack(atlas.changes().map((c) => c.key)); app.say('Back to the official map. Undo brings your changes back until you close the page.'); }
+    if (dialog.returnValue === 'yes') { atlas.takeBack(atlas.changes().map((c) => c.key)); app.say('Back to the official map. Undo brings the changes back until the page is closed.'); }
     dialog.returnValue = '';
   });
 
@@ -403,5 +404,5 @@ async function start(): Promise<void> {
   root.classList.add('is-ready');
   const asked = decodeURIComponent(location.hash.slice(1));
   if (asked && atlas.frame(asked)) app.open(asked); else draw();
-  app.say(trouble || (atlas.changes().length ? 'Your changes from last time are here.' : 'Press something to select it. Drag it to move it.'));
+  app.say(trouble || (atlas.changes().length ? 'The changes from last time are here.' : 'Press something to select it. Drag it to move it.'));
 }

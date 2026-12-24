@@ -194,6 +194,8 @@
 .atlas input[type="color"] { padding: 3px; height: 40px; }
 /* The pixel picture under a layout: the drawing over it turns into outlines, so both can be read. */
 .pixel-art { image-rendering: pixelated; }
+/* It stands alone: whatever was under the layout goes once the pixel picture is there (it would stick out around it). */
+.layer--art:has(> .pixel-art) > :not(.pixel-art) { display: none; }
 .on-pixel-art .layer--layout :is(path, polygon) { fill-opacity: .12; stroke-opacity: .55; }
 @media (max-width: 860px) {
   .timeline { margin: 0 8px 8px; flex-wrap: wrap; gap: 2px 8px; padding: 5px 8px; }

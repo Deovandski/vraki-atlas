@@ -5,6 +5,7 @@ import type { App } from './app.ts';
 import { esc } from './draw.ts';
 import type { MapView } from './map.ts';
 import { field, option, text } from './panels.ts';
+import { AUTHOR } from '../../atlas/credits.ts';
 
 const TAGS: Record<fac.Basis, string> = { written: 'In the lore', ruled: 'Approved', proposed: 'Proposed' };
 const tag = (basis: fac.Basis) => `<em class="tag tag--${basis}">${TAGS[basis]}</em>`;
@@ -30,7 +31,7 @@ export function historyPanel(app: App, el: HTMLElement): void {
       ${field('Faction', `<select name="faction" id="h-faction">${option('', 'All of them', h.faction)}${all.map((f) => option(f.id, f.name + (f.new ? ' (new)' : ''), h.faction)).join('')}</select>`)}
       ${field('Show', `<select name="show" id="h-show">${Object.entries(fac.SHOWS).map(([k, w]) => option(k, w, h.show)).join('')}</select>`)}
       ${field('Zone or city', `<select name="ground" id="h-ground">${option('', 'Press one on the map', h.ground)}${group('Zones', zones)}${group('Cities', cities)}</select>`, true)}</div>
-      <p class="quiet"><i class="line line--sure"></i>In the lore, or approved by you <i class="line"></i>Proposed</p></section>`
+      <p class="quiet"><i class="line line--sure"></i>In the lore, or approved by ${AUTHOR} <i class="line"></i>Proposed</p></section>`
     + (h.ground ? groundPart(app, book, all) : '')
     + (faction ? factionPart(app, book, faction) : yearPart(app, book, all));
 }
@@ -63,14 +64,14 @@ function steps(f: fac.Faction, hold: fac.Hold): string {
     ${tag(fac.basisAt(f, hold, y))}<button type="button" class="small" data-do="drop-step" value="${esc(`${y} ${key}`)}" aria-label="Take out ${y}">×</button></li>`).join('')}</ul>`;
 }
 
-/** One faction: what it is, your ruling, where it is, what happened to it and its bases. */
+/** One faction: what it is, Deovandski's ruling, where it is, what happened to it and its bases. */
 function factionPart(app: App, book: fac.Book, f: fac.Faction): string {
   const { atlas, history: h } = app, key = keyOf('factions', f.id), mine = !atlas.base.has(key), waiting = fac.stillProposed(atlas, f.id).length;
   const holds = book.holds.filter((x) => x.faction === f.id).map((x) => ({ x, name: fac.groundName(atlas, x.ground) })).sort(byName);
   const events = book.events.filter((e) => e.faction === f.id).sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)), bases = book.bases.filter((b) => b.faction === f.id);
   return `<section><p class="what">${f.new ? 'New faction' : 'Faction'}</p><h2>${swatch(f)}${esc(f.name)}</h2>${chart(app, book, f)}
       <div class="fields">${field('Name', text('f-name', f.name), true)}
-      ${field('Your ruling', `<select name="f-ruling" id="f-ruling">${Object.entries(fac.RULINGS).map(([k, w]) => option(k, w, f.ruling)).join('')}</select>`)}${field('Colour', `<input type="color" name="f-color" id="f-color" value="${esc(f.color)}">`)}
+      ${field(`${AUTHOR}’s ruling`, `<select name="f-ruling" id="f-ruling">${Object.entries(fac.RULINGS).map(([k, w]) => option(k, w, f.ruling)).join('')}</select>`)}${field('Colour', `<input type="color" name="f-color" id="f-color" value="${esc(f.color)}">`)}
       ${field('What they are', `<textarea name="f-about" id="f-about" rows="2">${esc(f.about)}</textarea>`, true)}
       ${f.why !== undefined || mine ? field('Why they exist', `<textarea name="f-why" id="f-why" rows="3">${esc(f.why)}</textarea>`, true) : ''}
       ${field('Note for Claude about this faction', `<textarea name="f-note" id="f-note" rows="2">${esc(atlas.noteOf(key))}</textarea>`, true)}</div>

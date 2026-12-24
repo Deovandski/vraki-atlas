@@ -41,6 +41,7 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
 - **The first press selects, and only a selected thing drags**, so moving around the map never shifts a place by accident. Keep it so.
 - **Neighbouring zones share corners.** `reshapeZones` moves them together, so no gap opens.
 - **Text is plain English in the scripts and pages.** There are no translations here.
+- **The site is public, so its words name people** (Deovandski, 2026-12-24: "It needs to actively say my name or the illustrator's name"): never "you", "your" or "the author" for Deovandski, and a picture says who drew it. "You" is only for whoever is reading (what to press, their own browser) and, in the backers' texts, for the player. The names are in `src/atlas/credits.ts`.
 - Every page is `noindex`.
 
 ## Rules

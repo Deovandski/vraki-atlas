@@ -1,6 +1,7 @@
 // The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts, Backers in backers.ts). Each is drawn from the items every time something
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
+import { AUTHOR, drawnBy, pictureWords, WORLD_MAP_BY } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { App } from './app.ts';
@@ -11,7 +12,7 @@ const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
   ['cities', 'Cities', 'world'], ['villages', 'Villages', 'world'], ['unnamed', 'Unnamed villages (?)', 'world'], ['pois', 'Points of interest', 'world'],
   ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['notes', 'Notes', 'both'],
 ];
-const BACKGROUNDS: [string, string][] = [['plain', 'The map, no names'], ['names', 'The map with banners'], ['sketch', 'Your tracking map'], ['none', 'No picture']];
+const BACKGROUNDS: [string, string][] = [['plain', `World map, by ${WORLD_MAP_BY}`], ['names', 'The same map, with its banners'], ['sketch', `${AUTHOR}’s tracking map`], ['none', 'No picture']];
 
 export const option = (value: string, words: string, chosen: unknown) => `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
 export const field = (words: string, input: string, wide = false) => `<label class="field${wide ? ' field--wide' : ''}"><span>${words}</span>${input}</label>`;
@@ -53,7 +54,7 @@ export function layersPanel(app: App, el: HTMLElement): void {
     + (world && !app.hidden.has('zones') ? zoneNames(app) : '')
     + `<section><h2>Picture under it</h2>${world ? '' : `<label class="check"><input type="radio" name="under" value="pixel"${app.under === 'pixel' ? ' checked' : ''}><span>Pixel art, as the games show it</span></label>`}${onMap
       ? BACKGROUNDS.map(([id, title]) => `<label class="check"><input type="radio" name="background" value="${id}"${app.background === id && (world || app.under !== 'pixel') ? ' checked' : ''}><span>${title}</span></label>`).join('')
-      : `<label class="check"><input type="radio" name="under" value="map"${app.under === 'pixel' ? '' : ' checked'}><span>${app.atlas.frame(app.view)?.space === 'picture' ? 'Your map' : 'A plain grid'}</span></label>`}
+      : `<label class="check"><input type="radio" name="under" value="map"${app.under === 'pixel' ? '' : ' checked'}><span>${app.atlas.frame(app.view)?.space === 'picture' ? esc(pictureWords(app.atlas.frame(app.view))) : 'A plain grid'}</span></label>`}
       ${!world && app.under === 'pixel' ? '<p class="quiet">Drawn from the layout as it is now. Spots too close together are moved apart.</p>' : ''}</section>`
     + `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}">HusbandOutWorld ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
 }
@@ -154,7 +155,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     what = `${act.PART_WORDS[l.part] ?? 'Layout'} in ${act.nameOfLayout(atlas, l.place)}`;
     const kinds = act.PART_KINDS[l.part] ?? [];
     fields.push(field('Name', text('name', linked ? linked.name : it.name), true), field('Kind', text('kind', it.kind, 'list="kinds"') + `<datalist id="kinds">${kinds.map((k) => `<option value="${k}">`).join('')}</datalist>`),
-      field('How sure', `<select name="basis" id="f-basis">${BASES.map((b) => option(b, { drawn: 'You drew it', stated: 'The lore says so', proposed: 'A proposal' }[b], it.basis)).join('')}</select>`),
+      field('How sure', `<select name="basis" id="f-basis">${BASES.map((b) => option(b, { drawn: `Drawn by ${drawnBy(atlas.frame(l.place))}`, stated: 'The lore says so', proposed: 'A proposal' }[b], it.basis)).join('')}</select>`),
       field('First year', number('from', it.from, 'placeholder="Unknown"')), field('Last year', number('to', it.to, 'placeholder="Still there"')),
       field('Source', text('source', it.source), true));
     if (linked) actions.push(`<button type="button" data-do="world-spot" value="${esc(keyOf('places', String(it.ref)))}">Show on the world map</button>`);
@@ -218,10 +219,10 @@ export function editField(app: App, map: MapView, name: string, input: HTMLInput
 
 export function changesPanel(app: App, el: HTMLElement): void {
   const rows = changeRows(app.atlas);
-  el.innerHTML = `<section><h2>Your changes <span class="count">${rows.length}</span></h2>
-    <p>${rows.length ? 'They are kept in this browser as you work. When you are ready, save the file and drop it in the project chat.' : 'Nothing has changed yet. The official map only changes when you save a file and hand it over.'}</p>
+  el.innerHTML = `<section><h2>Changes <span class="count">${rows.length}</span></h2>
+    <p>${rows.length ? `They are kept in this browser. They become official once ${AUTHOR} saves the file and Claude has checked it.` : `Nothing has changed yet. The official map only changes when ${AUTHOR} hands over a saved file.`}</p>
     <div class="actions"><button type="button" class="main" data-do="save"${rows.length ? '' : ' disabled'}>Save the JSON file</button><button type="button" data-do="copy"${rows.length ? '' : ' disabled'}>Copy it</button>
       <button type="button" data-do="load">Open a saved file</button><button type="button" class="danger" data-do="clear"${rows.length ? '' : ' disabled'}>Start over</button></div>
-    <ul class="list">${rows.map((r) => `<li><button type="button" data-do="go" value="${esc(r.key)}"><b>${esc(r.words)}</b>${r.note && !r.key.startsWith('notes/') ? `<span>Note: ${esc(r.note)}</span>` : ''}${r.clash.length ? `<span class="clash">The official map changed here too (${esc(r.clash.join(', '))}). Yours is kept.</span>` : ''}</button>
+    <ul class="list">${rows.map((r) => `<li><button type="button" data-do="go" value="${esc(r.key)}"><b>${esc(r.words)}</b>${r.note && !r.key.startsWith('notes/') ? `<span>Note: ${esc(r.note)}</span>` : ''}${r.clash.length ? `<span class="clash">The official map changed here too (${esc(r.clash.join(', '))}). The change made here is kept.</span>` : ''}</button>
       <button type="button" class="small" data-do="undo-one" value="${esc(r.keys.join(' '))}" aria-label="Take back: ${esc(r.words)}">Take back</button></li>`).join('')}</ul></section>`;
 }
