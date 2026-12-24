@@ -4,7 +4,7 @@
   "factions: new marks one that came with this history, and wasn't in the lore before. ruling is Deovandski's word on it: waiting, approved, change or rejected. A rejected faction stays in the list, so nobody proposes it again.",
   "holds: one faction on one ground. ground is a zone id, or place:<city id>. years are [year, strength] steps: 0 none, 1 present, 2 strong, 3 runs it. Between two steps the strength moves in a straight line; outside them the faction isn't there.",
   "holds, how sure: written are the [from, to] years the lore covers. ruled are the steps Deovandski set. Every other year is approved when its faction is, except the [from, to] years in proposed, which still wait for him.",
-  "events: basis is written (source says where), proposed, or ruled (Deovandski wrote or approved it). A year of null has no date in the lore.",
+  "events: basis is written (source says where), proposed, or ruled (Deovandski approved it, or wrote it here). In the lines approved on 2026-12-24 he approved the faction and its years; the small details of the sentences are Claude's, so don't quote them as his words. A year of null has no date in the lore.",
   "bases: a place of HusbandOutWorld's content/world-map.json, and the years it was the faction's. The name and the spot come from the map.",
   "world: what happened to the whole world. The editor shows these and doesn't change them.",
   "One item per line, so changes merge."
