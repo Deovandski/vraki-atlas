@@ -27,6 +27,16 @@
      is the accent: a darker teal on the light background, where --accent is too pale to read (1.7:1). */
   --share-accent: #0b6d73;
   --share-muted: var(--ink-soft);
+  /* And the welcome on a first visit (src/components/reusable/WelcomeDialog.astro). */
+  --welcome-bg: var(--paper);
+  --welcome-ink: var(--ink);
+  --welcome-muted: var(--ink-soft);
+  --welcome-line: var(--rule);
+  --welcome-hover: var(--paper-2);
+  --welcome-accent: var(--share-accent);
+  --welcome-on-accent: var(--paper);
+  --welcome-focus: var(--focus);
+  --welcome-scale: var(--scale);
 }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #0e1214; --paper-2: #161c1f; --rule: #2a3236; --ink: #e7eded; --ink-soft: #9fabb0; --share-accent: var(--accent); }

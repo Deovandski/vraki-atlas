@@ -1,0 +1,110 @@
+---
+/**
+ * WelcomeDialog: a short welcome that opens by itself on someone's first visit, and never again in that browser.
+ * Made here for Vraki Atlas (nothing like it in the other repos).
+ *
+ * Reusable on purpose: no imports, no site CSS needed. Put it once, near the end of <body>.
+ *
+ *   <WelcomeDialog title="Welcome" storageKey="my-site-welcome" button="Look around" after="[data-pixel-loader]"
+ *     links={[{ href: 'https://example.com/', label: 'My website', note: 'example.com' }]}>
+ *     <p>What this place is, in a line or two.</p>
+ *   </WelcomeDialog>
+ *
+ * Props:
+ *   title       the heading, and what screen readers call the dialog.
+ *   storageKey  the local storage key that remembers it was seen ("seen"). List it in the site's privacy policy.
+ *   button      the button that closes it. Default "Close".
+ *   links       [{ href, label, note? }], shown as big rows under the text. `note` is a small second line.
+ *   linksLabel  a small heading over the links. Left out when empty.
+ *   after       a selector of something that covers the page while it loads (PixelLoader): it waits until that is gone.
+ *   id          its id, when a page has more than one. Default "welcome".
+ *
+ * It counts as seen once it's closed (the button, the ×, Esc or a press outside) or a link in it is followed, so a
+ * reload before that shows it again. Where the browser refuses local storage, it shows on each visit. Without
+ * JavaScript it never shows. It sends nothing.
+ *
+ * Theming (CSS custom properties): --welcome-bg, --welcome-ink, --welcome-muted, --welcome-line, --welcome-hover,
+ * --welcome-accent (the button), --welcome-on-accent, --welcome-focus, --welcome-scale (text size, default 1).
+ *
+ * Accessible: a native modal <dialog>, so the page behind it is out of reach until it closes, and the focus starts on
+ * its title: a screen reader reads from the top, and one longer than the screen opens at the top. It fades in only without prefers-reduced-motion.
+ */
+interface Props {
+  title: string;
+  storageKey: string;
+  button?: string;
+  links?: { href: string; label: string; note?: string }[];
+  linksLabel?: string;
+  after?: string;
+  id?: string;
+}
+const { title, storageKey, button = 'Close', links = [], linksLabel, after, id = 'welcome' } = Astro.props;
+---
+<dialog class="welcome-dialog" id={id} aria-labelledby={`${id}-title`} data-welcome={storageKey} data-welcome-after={after}>
+  <form method="dialog">
+    <div class="welcome-dialog__head">
+      <h2 id={`${id}-title`} tabindex="-1" autofocus>{title}</h2>
+      <button class="welcome-dialog__x" value="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/></svg></button>
+    </div>
+    <div class="welcome-dialog__text"><slot /></div>
+    {links.length > 0 && <nav aria-label={linksLabel ?? title}>
+      {linksLabel && <p class="welcome-dialog__label" aria-hidden="true">{linksLabel}</p>}
+      <ul>{links.map((l) => <li><a href={l.href}><b>{l.label}</b>{l.note && <span>{l.note}</span>}</a></li>)}</ul>
+    </nav>}
+    <button class="welcome-dialog__go" value="close">{button}</button>
+  </form>
+</dialog>
+
+<script>
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-welcome]')) {
+    const key = dialog.dataset.welcome!, cover = dialog.dataset.welcomeAfter && document.querySelector(dialog.dataset.welcomeAfter);
+    let seen = false;
+    try { seen = localStorage.getItem(key) === 'seen'; } catch { /* storage refused: show it */ }
+    if (seen) continue;
+    const remember = (): void => { try { localStorage.setItem(key, 'seen'); } catch { /* it shows again next time */ } };
+    dialog.addEventListener('close', remember);
+    dialog.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) remember();
+      else if (e.target === dialog) dialog.close(); // the dialog itself has no padding, so this is the space around it
+    });
+    const open = (): void => { if (!dialog.open) dialog.showModal(); };
+    if (!cover) { open(); continue; }
+    const watch = new MutationObserver(() => { if (!cover.isConnected) { watch.disconnect(); open(); } });
+    watch.observe(cover.parentElement!, { childList: true });
+  }
+</script>
+
+<style>
+  .welcome-dialog {
+    --_scale: var(--welcome-scale, 1);
+    width: min(30rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 1px solid var(--welcome-line, #cdd5d6);
+    border-radius: 16px;
+    background: var(--welcome-bg, #fff);
+    color: var(--welcome-ink, #15191b);
+    font-size: calc(16px * var(--_scale));
+    line-height: 1.55;
+  }
+  .welcome-dialog::backdrop { background: rgba(5, 8, 9, 0.65); }
+  form { padding: 22px 24px 24px; }
+  .welcome-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+  h2:focus { outline: none; } /* not a control: only where reading starts */
+  h2 { margin: 0; font-size: calc(25px * var(--_scale)); line-height: 1.2; text-wrap: balance; }
+  .welcome-dialog__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-block: -8px; margin-inline-end: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+  .welcome-dialog__text :global(p) { margin: 0 0 12px; }
+  .welcome-dialog__label { margin: 18px 0 8px; font-size: calc(14px * var(--_scale)); font-weight: 650; color: var(--welcome-muted, #4f5a5e); }
+  ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  a { display: block; padding: 10px 14px; border: 1px solid var(--welcome-line, #cdd5d6); border-radius: 10px; color: inherit; text-decoration: none; }
+  a b, a span { display: block; overflow-wrap: anywhere; }
+  a b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a span { font-size: calc(14px * var(--_scale)); color: var(--welcome-muted, #4f5a5e); }
+  a:hover, .welcome-dialog__x:hover { background: var(--welcome-hover, #e6ebeb); }
+  .welcome-dialog__go { width: 100%; min-height: 46px; margin: 20px 0 0; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--welcome-accent, #0b6d73); color: var(--welcome-on-accent, #fff); font: inherit; font-weight: 700; cursor: pointer; }
+  :is(a, button):focus-visible { outline: 3px solid var(--welcome-focus, #2f7df6); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .welcome-dialog[open] { animation: welcome-in 0.2s ease-out; }
+  }
+  @keyframes welcome-in { from { opacity: 0; transform: translateY(8px); } }
+</style>

@@ -4,6 +4,7 @@
 import '../styles/site.css';
 import Gear from '../components/Gear.astro';
 import SettingsDialog from '../components/SettingsDialog.astro';
+import Welcome from '../components/Welcome.astro';
 import PhotoViewer from '../components/reusable/PhotoViewer.astro';
 import NavMenu from '../components/reusable/NavMenu.astro';
 import PixelLoader from '../components/reusable/PixelLoader.astro';
@@ -17,12 +18,14 @@ interface Props {
   section?: string;
   /** Keep this page out of search engines. Every page here does: the site is an internal tool. */
   noindex?: boolean;
+  /** Greet a first-time visitor here (Welcome.astro). Off on pages nobody starts from. */
+  welcome?: boolean;
   /** A class on <body>, for a page that looks different (the black /debug/ page uses "page-terminal"). */
   bodyClass?: string;
   /** The picture a shared link shows, 1200 x 630, from public/. The site's own (LINK_PREVIEW) by default. */
   image?: { src: string; alt: string };
 }
-const { title, description, section, noindex = false, bodyClass, image = LINK_PREVIEW } = Astro.props;
+const { title, description, section, noindex = false, welcome = true, bodyClass, image = LINK_PREVIEW } = Astro.props;
 const fullTitle = section ? `${title} · ${section}` : title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -119,6 +122,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   </div>
 
   <SettingsDialog />
+  <!-- Only on someone's first visit, on whichever page they land. -->
+  {welcome && <Welcome />}
   <!-- Every picture opens bigger here ("Pictures are clickable" in CLAUDE.md). -->
   <PhotoViewer />
   <script>
