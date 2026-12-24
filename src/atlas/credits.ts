@@ -5,12 +5,12 @@ import type { Frame } from './model.ts';
 
 export const AUTHOR = 'Deovandski';
 
-/** Volume 1 opens with the world map, and its credits say "Art by Mitsukiven" (HusbandOutWorld, Legacy). */
-export const WORLD_MAP_BY = 'Mitsukiven';
+/** Mitsukiven drew the world map and the Sanbi city map (Deovandski, 2026-12-24). */
+export const MAPS_BY = 'Mitsukiven';
 
 /** The city maps, by their file in HusbandOutWorld. */
 const CITY_MAPS: Record<string, { title: string; by: string }> = {
-  'Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png': { title: 'Sanbi city map', by: 'the series’ illustrators' },
+  'Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png': { title: 'Sanbi city map', by: MAPS_BY },
 };
 
 /** The picture a layout is drawn over, with its credit. */

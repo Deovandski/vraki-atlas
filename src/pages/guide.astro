@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { AUTHOR, WORLD_MAP_BY } from '../atlas/credits';
+import { AUTHOR, MAPS_BY } from '../atlas/credits';
 import { REPO_URL, SITE_NAME, url } from '../lib/site';
 ---
 <Base title={SITE_NAME} section="Guide" description="How to use Vraki Atlas: place names, move things, draw city layouts and hand the changes over." noindex>
@@ -37,7 +37,7 @@ import { REPO_URL, SITE_NAME, url } from '../lib/site';
     <p>All of this is game design, so it stays apart from the lore. The edits go into the same JSON file.</p>
 
     <h2>The pictures under the map</h2>
-    <p>The world map is by {WORLD_MAP_BY}, and <b>Picture under it</b> shows it with or without its banners. <b>{AUTHOR}’s tracking map</b> is the same map with Deovandski’s handwritten numbers and streets on it, which most of the city layouts were traced from.</p>
+    <p>The world map and the Sanbi city map are by {MAPS_BY}. <b>Picture under it</b> shows the world map with or without its banners. <b>{AUTHOR}’s tracking map</b> is the same map with Deovandski’s handwritten numbers and streets on it, which most of the city layouts were traced from.</p>
 
     <h2>Handing it over</h2>
     <p>The Changes panel lists every change, in words. <b>Save the JSON file</b> downloads it. The file holds only the changes, so it still works if the official map moved on in the meantime. To carry on in another browser, use <b>Open a saved file</b> there.</p>
