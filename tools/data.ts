@@ -8,11 +8,12 @@
 // The official map comes from the HusbandOutWorld repository, its one source of truth:
 //   index.json        the commit, and where each picture went
 //   world-map.json    content/world-map.json, unchanged
+//   zones.json        content/zones.json, unchanged
 //   pictures/         the map's pictures and the city maps as WebP (the originals in Legacy/ are only read)
 //   sketch/<x>-<y>.webp   the author's own tracking map (World Map Metadata.png, 8000 x 4000) cut into tiles, so a
 //                     phone only opens the ones on the screen
 // What isn't official yet comes from drafts/ in this repository:
-//   drafts.json       the zones (HusbandOutWorld's content/zones.json, or drafts/zones.json until it has one), every drafts/layouts/<id>.json, drafts/unplaced.json
+//   drafts.json       the official zones, every drafts/layouts/<id>.json, drafts/unplaced.json
 //                     drafts/factions.json and drafts/pixel.json (how the city views are drawn), in one file
 // The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
 //   backers.json      data/backers.json, unchanged (none until that repository has it)
@@ -62,11 +63,13 @@ const DRAFTS = path.join(ROOT, 'drafts');
 const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined);
 async function writeDrafts(): Promise<void> {
   const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
-  const zones = (json(path.join(OUT, 'zones.json')) ?? json(path.join(DRAFTS, 'zones.json'))) as { zones: unknown[] } | undefined;
-  const drafts = { zones: { zones: zones?.zones ?? [] }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')), pixel: json(path.join(DRAFTS, 'pixel.json')), backers: await backers() };
+  const { zones } = json(path.join(OUT, 'zones.json')) as { zones: { id: string }[] };
+  const drafts = { zones: { zones }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), backers: await backers() };
+  const ids = new Set(zones.map((z) => z.id)), lost = drafts.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
+  if (lost.length) console.warn(`::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`);
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
-  console.log(`public/data/drafts.json: ${drafts.zones.zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
+  console.log(`public/data/drafts.json: ${zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
 }
 
 // ---------------------------------------------------------------- the official map
@@ -75,8 +78,6 @@ const old: Index | null = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(
 
 let commit: string;
 let read: (file: string) => Promise<Buffer>;
-/** The file, or nothing when HusbandOutWorld doesn't have it (any other trouble still stops the build). */
-const maybe = (file: string) => read(file).catch((error: Error & { code?: string }) => { if (error.code === 'ENOENT' || /: 404 /.test(error.message)) return null; throw error; });
 if (lore) {
   commit = execFileSync('git', ['-C', lore, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   read = async (file) => fs.readFileSync(path.join(lore, file));
@@ -102,7 +103,7 @@ if (old?.commit === commit && !lore && !args.includes('--force')) {
 }
 
 const worldFile = await read('content/world-map.json');
-const zonesFile = await maybe('content/zones.json');
+const zonesFile = await read('content/zones.json');
 const world = JSON.parse(worldFile.toString('utf8')) as { pictures: Record<string, string>; city_maps: { picture: string }[] };
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -125,7 +126,7 @@ for (let y = 0; y < height; y += TILE) for (let x = 0; x < width; x += TILE) {
 }
 await Promise.all(tiles);
 fs.writeFileSync(path.join(OUT, 'world-map.json'), worldFile);
-if (zonesFile) fs.writeFileSync(path.join(OUT, 'zones.json'), zonesFile);
+fs.writeFileSync(path.join(OUT, 'zones.json'), zonesFile);
 fs.writeFileSync(indexFile, JSON.stringify(index, null, 1) + '\n'); // last, so a copy that stopped halfway is made again
 console.log(`public/data/: HusbandOutWorld ${commit.slice(0, 7)}, ${Object.keys(index.pictures).length} pictures and ${tiles.length} sketch tiles.`);
 await writeDrafts();

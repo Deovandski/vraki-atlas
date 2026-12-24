@@ -22,11 +22,12 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
-| Zones (approved 2026-12-24) | HusbandOutWorld, `content/zones.json`. Until that file exists, [drafts/zones.json](drafts/zones.json) is used. |
+| Zones (approved 2026-12-24) | HusbandOutWorld, `content/zones.json`. Copied at every build, never kept here. |
 
 ## Making a saved file official
 
 ```sh
+npm ci
 node tools/apply.ts vraki-atlas-2026-12-24.json --lore ../HusbandOutWorld          # says what would change
 node tools/apply.ts vraki-atlas-2026-12-24.json --lore ../HusbandOutWorld --write  # changes it
 ```
@@ -69,7 +70,7 @@ src/scripts/atlas/    the editor on the screen: drawing, pressing and dragging, 
 src/styles/editor.css the editor's styles
 src/components/       the header's gear, Settings, and the reusable components
 src/atlas/pixel/      draws a layout as a pixel city view
-drafts/               what isn't official yet: layouts, waiting names, factions, zones, and how the city views look
+drafts/               what isn't official yet: layouts, waiting names, factions, and how the city views look
 views/                the city views the games show (written by tools/views.ts)
 tools/data.ts         copies the official map and the drafts into public/data/ (not committed)
 tools/apply.ts        puts a saved file into the official map and the drafts

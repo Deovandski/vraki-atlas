@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as act from '../src/atlas/actions.ts';
-import { BACKERS, FACTIONS, UNPLACED, WORLD, ZONES, ZONES_DRAFT, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import { BACKERS, FACTIONS, UNPLACED, WORLD, ZONES, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
 import * as bk from '../src/atlas/backers.ts';
 import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
@@ -122,30 +122,33 @@ test('one line of a file changes at a time', () => {
 test('the drafts in this repository load, and applying a file changes only what was edited', () => {
   const dir = path.join(ROOT, 'drafts'), read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
   const layouts = fs.readdirSync(path.join(dir, 'layouts')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(read(`layouts/${f}`)) as Layout);
+  // Deovandski names the real markers and places the real waiting names, so the ones used here are made up.
+  const marker = 'unnamed-0', city = 'forway', waiting = { id: 'test-name', name: 'Test Name', in: city, kind: 'landmark', why: 'a test' };
+  const unplaced = setLine(read('unplaced.json'), null, waiting.id, waiting), source = read(`layouts/${layouts.find((l) => l.kind === 'village')!.id}.json`);
+  const markerText = source.replace(/^ "id": .*$/m, ` "id": "${marker}",`).replace(/^ "name": .*$/m, ' "name": null,').replace(/^ "kind": .*$/m, ' "kind": "unnamed",');
+  layouts.push(JSON.parse(markerText) as Layout);
   const world = { places: [...new Set(layouts.map((l) => l.id))].filter((id) => !id.startsWith('unnamed')).map((id) => ({ id, name: id, kind: 'city', x: 1, y: 1 })), unnamed: layouts.filter((l) => l.id.startsWith('unnamed')).map((l) => ({ id: l.id, x: 2, y: 2 })), circles: [] };
-  const atlas = new Atlas({ world, zones: JSON.parse(read('zones.json')), layouts, unplaced: JSON.parse(read('unplaced.json')) });
-  const disk = new Map<string, string>([[WORLD, `{\n "places": [\n${world.places.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n ],\n "unnamed": [\n${world.unnamed.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n ],\n "circles": []\n}\n`], [UNPLACED, read('unplaced.json')]]);
-  for (const l of layouts) disk.set(layoutFile(l.id), read(`layouts/${l.id}.json`));
-  const waiting = atlas.all('unplaced')[0];
-  assert.ok(waiting, 'some name still waits');
-  const named = act.nameMarker(atlas, 'unnamed/unnamed-16', 'Test Village');
+  const atlas = new Atlas({ world, layouts, unplaced: JSON.parse(unplaced) });
+  const disk = new Map<string, string>([[WORLD, `{\n "places": [\n${world.places.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n ],\n "unnamed": [\n${world.unnamed.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n ],\n "circles": []\n}\n`], [UNPLACED, unplaced]]);
+  for (const l of layouts) disk.set(layoutFile(l.id), l.id === marker ? markerText : read(`layouts/${l.id}.json`));
+  const named = act.nameMarker(atlas, `unnamed/${marker}`, 'Test Village');
   atlas.commit('Name', named.edits);
-  atlas.commit('Place', act.addPlace(atlas, 'world', { name: String(waiting[1].name), kind: 'landmark', in: String(waiting[1].in), from: waiting[0] }, [500, 500]).edits);
+  atlas.commit('Place', act.addPlace(atlas, 'world', { name: waiting.name, kind: 'landmark', in: city, from: `unplaced/${waiting.id}` }, [500, 500]).edits);
   const written = new Map<string, string | null>();
   const files: Files = { read: (f) => disk.get(f), write: (f, t) => written.set(f, t) };
   const result = applyFile(JSON.parse(JSON.stringify(atlas.toFile())), files);
-  assert.equal(written.get(layoutFile('unnamed-16')), null);
+  assert.equal(written.get(layoutFile(marker)), null);
   assert.equal(JSON.parse(written.get(layoutFile('test-village'))!).name, 'Test Village');
-  assert.equal(JSON.parse(written.get(UNPLACED)!).length, atlas.base.size && JSON.parse(read('unplaced.json')).length - 1);
+  assert.equal(JSON.parse(written.get(UNPLACED)!).length, JSON.parse(unplaced).length - 1);
   const places = JSON.parse(written.get(WORLD)!).places as Item[];
   assert.ok(places.every((p) => !('waiting' in p) && !('marker' in p)));
   assert.equal(result.asks.length, 0);
   // Only the lines that changed: every other line of the layout is the same text.
-  const city = String(waiting[1].in), old = new Set(disk.get(layoutFile(city))!.split('\n').map((l) => l.replace(/,$/, '')));
+  const old = new Set(disk.get(layoutFile(city))!.split('\n').map((l) => l.replace(/,$/, '')));
   assert.equal(written.get(layoutFile(city))!.split('\n').filter((l) => !old.has(l.replace(/,$/, ''))).length <= 2, true);
 });
 
-test('a renamed zone and a placed water: the official zones win over the draft, and a water waits for its area', () => {
+test('a renamed zone and a placed water: the name goes into the official zones, and a water waits for its area', () => {
   const zone = { id: 'west', name: 'West', label: [5, 5], shapes: [] }, deep = { id: 'the-deep', name: 'The Deep', in: null, kind: 'water' };
   const atlas = new Atlas({ world: { places: [], unnamed: [], circles: [] }, zones: { zones: [zone] }, layouts: [], unplaced: [deep] });
   atlas.commit('Name', { 'zones/west': { ...zone, name: 'Mossy Side' } });
@@ -155,8 +158,8 @@ test('a renamed zone and a placed water: the official zones win over the draft, 
     const written = new Map<string, string | null>();
     return { written, ...applyFile(JSON.parse(JSON.stringify(atlas.toFile())), { read: (f) => disk[f], write: (f, x) => written.set(f, x) }) };
   };
-  const rest = { [WORLD]: '{\n "places": []\n}\n', [UNPLACED]: `[\n ${JSON.stringify(deep)}\n]\n`, [ZONES_DRAFT]: zones };
-  assert.deepEqual([...run(rest).written.keys()], [ZONES_DRAFT]);
+  const rest = { [WORLD]: '{\n "places": []\n}\n', [UNPLACED]: `[\n ${JSON.stringify(deep)}\n]\n` };
+  assert.ok(run(rest).asks.some((a) => a.includes('there is no file')), 'a clone without the zones is said, not guessed');
   const official = run({ ...rest, [ZONES]: zones });
   assert.deepEqual([...official.written.keys()], [ZONES]);
   assert.equal(JSON.parse(official.written.get(ZONES)!).zones[0].name, 'Mossy Side');
@@ -249,11 +252,10 @@ test('faction edits go into drafts/factions.json, and a change to written lore k
 test('drafts/factions.json: every line belongs to something that exists', () => {
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/factions.json'), 'utf8')) as { factions: fac.Faction[]; holds: fac.Hold[]; events: fac.FactionEvent[]; bases: fac.Base[] };
   const factions = new Set(all.factions.map((f) => f.id)), layouts = new Set(fs.readdirSync(path.join(ROOT, 'drafts/layouts')).map((f) => f.replace('.json', '')));
-  const zones = fs.existsSync(path.join(ROOT, 'drafts/zones.json')) ? new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/zones.json'), 'utf8')) as { zones: Item[] }).zones.map((z) => z.id)) : null;
   for (const h of all.holds) {
     assert.equal(h.id, `${h.faction}@${h.ground}`);
     assert.ok(factions.has(h.faction), h.id);
-    assert.ok(h.ground.startsWith('place:') ? layouts.has(h.ground.slice(6)) : !zones || zones.has(h.ground), h.id);
+    assert.ok(h.ground.startsWith('place:') ? layouts.has(h.ground.slice(6)) : h.ground, h.id); // the zones are checked at each build (tools/data.ts)
     assert.ok(h.years.length, h.id);
     assert.ok(h.years.every(([y, l], i) => y >= fac.START && y <= fac.END && l >= 0 && l <= 3 && (!i || y > h.years[i - 1][0])), h.id);
   }
