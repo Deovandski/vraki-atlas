@@ -1,20 +1,21 @@
 {
-  "name": "deovandski-repo-template-site",
+  "name": "vraki-atlas",
   "private": true,
-  "description": "Astro website with pre-written translations (tools/i18n.ts).",
+  "description": "The internal map editor of #HusbandOutWorld.",
   "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
+    "data": "node tools/data.ts",
+    "dev": "node tools/data.ts && astro dev",
+    "test": "node --test tools/test-atlas.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
-    "build": "astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/llms.ts && node tools/stats.ts",
+    "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/stats.ts",
     "preview": "node tools/i18n.ts serve",
     "perf": "node tools/perf-budget.ts",
     "i18n": "node tools/i18n.ts",
-    "init": "node tools/init.ts",
     "photos:strip-gps": "node tools/strip-gps.ts"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@astrojs/ts-content-mapper": "^0.2.1",
     "@types/node": "^22.20.8",
     "linkedom": "^0.18.15",
+    "sharp": "^0.35.5",
     "typescript": "^7.1.2"
   },
   "overrides": {

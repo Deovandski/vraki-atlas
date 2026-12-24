@@ -1,5 +1,7 @@
 # Why Astro + TypeScript
 
+> From Deovandski-repo-template, kept as it was written. Vraki Atlas is an internal, English-only tool, so it has no translations and no files for AI readers (`tools/llms.ts`); what the text below says about them applies to the other repositories.
+
 Claude Code and Deo bashed heads on the technical architecture for the template. This page records how that went, the pros and cons we weighed, and why we landed on **Astro + TypeScript**. Read it before proposing a different stack, so the same argument doesn't have to happen twice.
 
 ## How we got here

@@ -1,0 +1,48 @@
+// Changes in plain words, for the Changes list and tools/apply.ts.
+import { PART_WORDS, nameOf, nameOfLayout, partners } from './actions.ts';
+import { layoutList, splitKey, type Atlas, type Item, type Key, type ListedChange } from './model.ts';
+
+const LIST_WORDS: Record<string, string> = { places: 'place', unnamed: 'unnamed village', circles: 'road circle', zones: 'zone', unplaced: 'waiting name', notes: 'note' };
+const SPOT = ['x', 'y', 'at', 'cx', 'cy'], SHAPE = ['points', 'shapes'];
+const FIELDS: Record<string, string> = { n: 'number', pop: 'population', in: 'city', from: 'first year', to: 'last year', look: 'road colour', closed: 'area or line' };
+
+export function fieldsChanged(was: Item | null, now: Item | null): string[] {
+  const all = new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})]);
+  return [...all].filter((k) => JSON.stringify(was?.[k]) !== JSON.stringify(now?.[k]));
+}
+export function describe(atlas: Atlas, c: ListedChange): string {
+  const { list } = splitKey(c.key), l = layoutList(list);
+  const what = l ? (PART_WORDS[l.part] ?? 'layout').toLowerCase() : LIST_WORDS[list] ?? list;
+  const name = nameOf(atlas, c.key, c.now ?? c.was), where = l && l.part !== 'head' ? ` in ${nameOfLayout(atlas, l.place)}` : '';
+  if (c.do === 'add') {
+    if (l?.part === 'head') return `Started the layout of ${nameOfLayout(atlas, l.place)}`;
+    if (list === 'places') return `Placed ${name}${c.now?.in ? ` in ${nameOf(atlas, `places/${c.now.in}`)}` : ''} (${c.now?.kind})`;
+    if (list === 'unplaced') return `Added ${name} to the names waiting for a spot`;
+    return list === 'notes' ? name : `Added ${what} ${name}${where}`;
+  }
+  if (c.do === 'remove') return list === 'unplaced' ? `Took ${name} off the names waiting for a spot` : `Removed ${what} ${name}${where}`;
+  const fields = fieldsChanged(c.was, c.now), did: string[] = [];
+  if (fields.includes('name') && c.was?.name) did.push(`renamed (was ${c.was.name})`);
+  else if (fields.includes('name')) did.push('named');
+  if (fields.some((f) => SPOT.includes(f))) did.push('moved');
+  if (fields.some((f) => SHAPE.includes(f))) did.push('reshaped');
+  for (const f of fields) if (f !== 'name' && !SPOT.includes(f) && !SHAPE.includes(f)) did.push(`${FIELDS[f] ?? f} ${short(c.was?.[f])} → ${short(c.now?.[f])}`);
+  return `${name}${where}: ${did.join(', ') || 'a note'}`;
+}
+const short = (v: unknown) => (v === undefined || v === null || v === '' ? 'none' : typeof v === 'object' ? 'a list' : String(v));
+
+export interface ChangeRow { key: Key; keys: Key[]; words: string; note: string; clash: string[] }
+/** The changes a person made, one row for each thing: its other views fold into it. */
+export function changeRows(atlas: Atlas): ChangeRow[] {
+  const changes = atlas.changes(), inside = new Set<Key>(), folded = new Map<Key, Key[]>(), have = new Map(changes.map((c) => [c.key, c]));
+  for (const c of changes) {
+    if (splitKey(c.key).list !== 'places') continue;
+    const mine = partners(atlas, c.key).filter((k) => have.has(k) && !have.get(k)!.note);
+    folded.set(c.key, mine);
+    for (const k of mine) inside.add(k);
+  }
+  return changes.filter((c) => !inside.has(c.key)).map((c) => {
+    const keys = [c.key, ...(folded.get(c.key) ?? [])];
+    return { key: c.key, keys, words: describe(atlas, c), note: c.note, clash: keys.flatMap((k) => have.get(k)!.clash) };
+  });
+}

@@ -1,0 +1,62 @@
+{
+ "format": 1,
+ "id": "freeish",
+ "name": "Freeish",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [1060, 1315, 1340, 1535], "metres_per_unit": 15.7, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
+ "ground": [
+  {"id": "water-1", "kind": "water", "name": null, "points": [[1246.5, 1531.5], [1240.5, 1531.5], [1233.0, 1523.8], [1225.0, 1531.7], [1151.0, 1531.7], [1148.3, 1530.5], [1141.4, 1518.5], [1141.3, 1510.0], [1149.0, 1501.3], [1150.3, 1502.5], [1149.0, 1508.7], [1152.0, 1510.9], [1154.7, 1508.5], [1165.7, 1485.0], [1162.5, 1481.0], [1158.5, 1480.8], [1155.0, 1482.9], [1152.3, 1480.0], [1153.5, 1473.9], [1157.4, 1467.5], [1155.3, 1450.5], [1158.0, 1438.4], [1160.7, 1439.0], [1163.8, 1446.0], [1172.0, 1455.2], [1188.5, 1462.9], [1197.5, 1470.0], [1204.5, 1470.7], [1217.0, 1465.2], [1224.5, 1457.1], [1229.5, 1448.3], [1243.8, 1436.0], [1251.5, 1435.8], [1253.7, 1437.5], [1260.6, 1446.5], [1264.2, 1459.5], [1261.8, 1472.5], [1262.4, 1479.5], [1258.8, 1484.0], [1262.0, 1490.5], [1259.3, 1497.5], [1261.4, 1504.0], [1258.6, 1508.0], [1260.4, 1513.0], [1252.0, 1526.6]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "read by colour off Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png, rough"}
+ ],
+ "ways": [
+  {"id": "street-1", "kind": "street", "name": null, "points": [[1069.8, 1459.8], [1095.0, 1460.0], [1116.0, 1455.0], [1130.0, 1450.8], [1151.0, 1441.0], [1167.8, 1434.0], [1179.0, 1426.4]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-2", "kind": "street", "name": null, "points": [[1132.8, 1451.4], [1139.8, 1464.8], [1158.0, 1464.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-3", "kind": "street", "name": null, "points": [[1141.2, 1465.4], [1146.2, 1478.8], [1148.8, 1497.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-4", "kind": "street", "name": null, "points": [[1179.0, 1426.4], [1194.4, 1412.4], [1202.8, 1400.4], [1204.8, 1388.4]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-5", "kind": "street", "name": null, "points": [[1184.6, 1385.8], [1204.8, 1388.4], [1221.0, 1390.0], [1233.6, 1398.4], [1242.0, 1399.6]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-6", "kind": "street", "name": null, "points": [[1242.0, 1399.6], [1254.6, 1407.4], [1266.4, 1413.0], [1289.6, 1408.8], [1309.2, 1399.6], [1331.0, 1396.5]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-7", "kind": "street", "name": null, "points": [[1242.0, 1399.6], [1236.4, 1411.6], [1228.6, 1419.2], [1223.2, 1429.8], [1218.2, 1435.4], [1208.4, 1443.8], [1201.4, 1453.6], [1198.6, 1460.6], [1198.6, 1468.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-8", "kind": "street", "name": null, "points": [[1179.0, 1430.4], [1191.6, 1439.6], [1208.4, 1443.8], [1222.4, 1451.4]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-9", "kind": "street", "name": null, "points": [[1219.0, 1430.4], [1233.6, 1429.8], [1244.8, 1424.2], [1254.6, 1423.6], [1263.0, 1432.6], [1265.8, 1449.4], [1275.6, 1464.0], [1284.0, 1464.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-10", "kind": "street", "name": null, "points": [[1254.6, 1423.6], [1257.4, 1410.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-11", "kind": "street", "name": null, "points": [[1244.8, 1424.2], [1236.4, 1436.0], [1222.4, 1451.4], [1216.8, 1463.4], [1207.0, 1468.2], [1198.6, 1468.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-12", "kind": "street", "name": null, "points": [[1198.6, 1458.4], [1188.2, 1459.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-13", "kind": "street", "name": null, "points": [[1289.6, 1408.8], [1295.2, 1422.8], [1303.6, 1435.4], [1303.6, 1440.2], [1291.0, 1452.2], [1285.4, 1462.0], [1282.6, 1470.4], [1277.8, 1480.2], [1276.2, 1487.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "freeish-two-hearts-guild", "ref": "freeish-two-hearts-guild", "kind": "landmark", "name": null, "at": [1150, 1438], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-greenbread-farming-guild", "ref": "freeish-greenbread-farming-guild", "kind": "landmark", "name": null, "at": [1246, 1415], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-carbeyland", "ref": "freeish-carbeyland", "kind": "landmark", "name": null, "at": [1141, 1464], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-farplace", "ref": "freeish-farplace", "kind": "landmark", "name": null, "at": [1094, 1458], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-treetop", "ref": "freeish-treetop", "kind": "landmark", "name": null, "at": [1130, 1446], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-the-mill", "ref": "freeish-the-mill", "kind": "landmark", "name": null, "at": [1178, 1427], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-big-gyut", "ref": "freeish-big-gyut", "kind": "landmark", "name": null, "at": [1183, 1386], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-sweet-siguash", "ref": "freeish-sweet-siguash", "kind": "landmark", "name": null, "at": [1241, 1396], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-peaceful-life", "ref": "freeish-peaceful-life", "kind": "landmark", "name": null, "at": [1219, 1425], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-endland", "ref": "freeish-endland", "kind": "landmark", "name": null, "at": [1200, 1454], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-crossroads", "ref": "freeish-crossroads", "kind": "landmark", "name": null, "at": [1291, 1404], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-carbeyland-2", "ref": "freeish-carbeyland-2", "kind": "landmark", "name": null, "at": [1301, 1428], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-lishies-eater", "ref": "freeish-lishies-eater", "kind": "landmark", "name": null, "at": [1286, 1460], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-gyut-farming-guild", "ref": "freeish-gyut-farming-guild", "kind": "landmark", "name": null, "at": [1198, 1392], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-freeish-embassy", "ref": "freeish-freeish-embassy", "kind": "landmark", "name": null, "at": [1161, 1450], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-governor-state", "ref": "freeish-governor-state", "kind": "landmark", "name": null, "at": [1167, 1460], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-wrong-feet-hostel", "ref": "freeish-wrong-feet-hostel", "kind": "landmark", "name": null, "at": [1226, 1396], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-foodshare-inn", "ref": "freeish-foodshare-inn", "kind": "landmark", "name": null, "at": [1214, 1424], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-green-circle-hotel", "ref": "freeish-green-circle-hotel", "kind": "landmark", "name": null, "at": [1176, 1428], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "freeish-half-face-hotel", "ref": "freeish-half-face-hotel", "kind": "landmark", "name": null, "at": [1182, 1452], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1162.9, 1315.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["midridge", "old-fuhrair"]},
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1060.0, 1458.2], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["blood"]},
+  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [1340.0, 1399.4], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["deltacross"]},
+  {"id": "road-4", "ref": null, "kind": "road", "name": null, "at": [1309.4, 1535.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["ganyrami"]},
+  {"id": "road-5", "ref": null, "kind": "road", "name": null, "at": [1203.1, 1535.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["cocona-island", "triangle", "whiteland"]}
+ ],
+ "people": [
+  {"year": 1039, "count": 70000, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "notes": []
+}

@@ -1,41 +1,55 @@
 ---
+// The editor: the whole page is the map, its bar and its panel. The working parts are in src/scripts/atlas/, and what a
+// change is and how it is saved in src/atlas/. How to use it is on the guide page.
 import Base from '../layouts/Base.astro';
-import { REPO_URL, SITE_DESCRIPTION, SITE_NAME, url } from '../lib/site';
+import '../styles/editor.css';
+import { SITE_DESCRIPTION, SITE_NAME, url } from '../lib/site';
+const tabs = [['layers', 'Layers', ''], ['add', 'Add', 'n-waiting'], ['selected', 'Selected', ''], ['changes', 'Changes', 'n-changes']];
 ---
-<Base title={SITE_NAME} description={SITE_DESCRIPTION}>
-  <div class="hero">
-    <span class="badge">A short label</span>
-    <h1><span translate="no">{SITE_NAME}</span>
-      <span class="sub">What it is, in one line</span>
-    </h1>
-    <p class="lead">A paragraph that tells a visitor what this is and why it exists.</p>
-    <div class="actions">
-      <a class="btn" href={REPO_URL}>Source on GitHub</a>
-      <a class="btn ghost" href={url('notes/')}>Read the notes</a>
+<Base title={SITE_NAME} description={SITE_DESCRIPTION} noindex bodyClass="page-editor">
+  <h1 class="visually-hidden">Vraki Atlas</h1>
+  <div class="atlas is-open" id="atlas">
+    <div class="atlas__bar">
+      <select id="view" aria-label="Which map"><option value="world">World map</option></select>
+      <div class="find">
+        <input type="search" id="find" placeholder="Find a place" aria-label="Find a place, a zone or a road circle" autocomplete="off">
+        <ul class="list" id="found" hidden></ul>
+      </div>
+      <button type="button" data-do="undo" disabled>Undo</button>
+      <button type="button" data-do="redo" disabled>Redo</button>
     </div>
+    <div class="atlas__map">
+      <svg id="map" tabindex="0" role="application" aria-label="Map. Press a place to select it, drag it or use the arrow keys to move it. Plus and minus zoom."></svg>
+      <div class="atlas__banner" id="banner" hidden>
+        <span id="banner-words" role="status"></span>
+        <button type="button" class="main" data-do="finish" hidden>Finish</button>
+        <button type="button" data-do="cancel">Cancel</button>
+      </div>
+      <div class="atlas__zoom">
+        <button type="button" data-do="in" aria-label="Zoom in">+</button>
+        <button type="button" data-do="out" aria-label="Zoom out">−</button>
+        <button type="button" data-do="fit" aria-label="Show everything" title="Show everything"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      </div>
+      <p class="atlas__line"><span id="said" role="status">Loading the map…</span><span id="where"></span></p>
+    </div>
+    <div class="atlas__side">
+      <div class="atlas__tabs" role="tablist" aria-label="Panels">
+        {tabs.map(([id, words, count]) => <button type="button" role="tab" id={`tab-${id}`} data-panel={id} aria-controls="panel" aria-selected={id === 'layers' ? 'true' : 'false'}>{words}{count && <span class="count" id={count}></span>}</button>)}
+      </div>
+      <div class="atlas__panel" id="panel" role="tabpanel" aria-labelledby="tab-layers"></div>
+    </div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <dialog class="atlas__ask" id="clear" aria-labelledby="clear-title">
+      <form method="dialog">
+        <h2 id="clear-title">Start over?</h2>
+        <p>Every change you made goes away and the map is the official one again. Save the JSON file first if you may want them back.</p>
+        <div class="actions"><button value="no">Keep my changes</button><button value="yes" class="danger">Start over</button></div>
+      </form>
+    </dialog>
+    <noscript><p>The editor needs JavaScript. <a href={url('guide/')}>What it does is in the guide.</a></p></noscript>
   </div>
-
-  <section id="about">
-    <h2>About</h2>
-    <p class="lede">Replace this with the project's own content. Every heading, paragraph, list item, button and alt text becomes a translation segment; mark anything that must stay as it is with <code>translate="no"</code>.</p>
-    <p><button class="btn small" id="demo" type="button">Press me</button> <span id="demo-out" aria-live="polite"></span></p>
-  </section>
-
-  <section id="privacy">
-    <h2>Privacy</h2>
-    <p class="lede">This website has no cookies, no analytics and no ads. It's hosted on GitHub Pages, so <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a> sees your IP address when it sends you the page. Questions go to <a href={`${REPO_URL}/issues`}>GitHub issues</a>.</p>
-    <p class="lede">Your Language and Text size choices are saved in this browser only, so the site remembers them next time. They never leave your device.</p>
-    <p class="lede">To open without a connection, the site saves copies of the pages you visit, with their styles and scripts, in your browser's storage. Images are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.</p>
-  </section>
-
-  <Fragment slot="ui-strings">
-    <span data-k="demo-done">Pressed. This sentence came from the page, so it is translated too.</span>
-  </Fragment>
 </Base>
 
 <script>
-  // Example of script text from #ui-strings. Delete it with the demo button.
-  import { t } from '../scripts/i18n.ts';
-  const out = document.querySelector('#demo-out');
-  document.querySelector('#demo')?.addEventListener('click', () => { if (out) out.textContent = t('demo-done'); });
+  import '../scripts/atlas/main.ts';
 </script>

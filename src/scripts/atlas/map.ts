@@ -1,0 +1,262 @@
+// The map on the page: draws the items, and turns presses and drags into edits.
+import { PanZoom, type Box, type Drag } from '../../components/reusable/pan-zoom.ts';
+import { moveBy, moveTo, nameOf, spotOf } from '../../atlas/actions.ts';
+import { layoutList, reshapeZones, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
+import type { App } from './app.ts';
+import * as draw from './draw.ts';
+
+const NEVER = 1e-9;
+
+export class MapView {
+  private app: App;
+  private svg: SVGSVGElement;
+  private stage: PanZoom;
+  private groups: Record<string, SVGGElement> = {};
+  private shown = '';
+  private tiles = new Set<string>();
+  /** Set by main.ts: told where the pointer is. */
+  onhover: (at: Point | null) => void = () => {};
+
+  constructor(svg: SVGSVGElement, app: App) {
+    this.svg = svg;
+    this.app = app;
+    svg.innerHTML = '<g></g>';
+    for (const id of ['art', 'zones', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'notes', 'handles', 'draft']) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', `layer layer--${id}`);
+      svg.firstElementChild!.append(g);
+      this.groups[id] = g;
+    }
+    this.stage = new PanZoom(svg, {
+      bounds: [0, 0, 4000, 2000], maxZoom: 120,
+      tap: (at, target) => this.tap(at, target),
+      grab: (at, target) => this.grab(at, target),
+      hover: (at) => this.onhover(at),
+      onview: () => this.zoomed(),
+    });
+  }
+
+  // ---- drawing
+  draw(): void {
+    const { app, groups } = this, look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy }, world = app.view === 'world';
+    const viewKey = `${app.view}|${app.background}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
+    if (viewKey !== this.shown) this.drawArt(viewKey);
+    const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
+    on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
+    on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, look) : ''));
+    const spots = world ? draw.places(app.atlas, look) : {};
+    for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
+    groups.layout.innerHTML = world ? '' : draw.layout(app.atlas, app.view, look);
+    on('notes', () => draw.notes(app.atlas, app.view, look));
+    this.svg.classList.toggle('in-layout', !world);
+    this.svg.classList.toggle('is-armed', !!app.armed);
+    // The chosen thing is drawn last, on top of its neighbours.
+    const chosen = this.svg.querySelector('.is-selected[data-key]');
+    chosen?.parentElement?.append(chosen);
+    this.drawHandles();
+    this.drawDraft();
+  }
+  /** Is this view measured on the world map? */
+  onWorldMap(): boolean { return this.app.view === 'world' || this.app.atlas.frame(this.app.view)?.space === 'world'; }
+
+  private drawArt(viewKey: string): void {
+    const { app } = this, sameView = this.shown.split('|')[0] === app.view, frame = app.view === 'world' ? undefined : app.atlas.frame(app.view);
+    const art = this.groups.art;
+    this.shown = viewKey;
+    this.tiles.clear();
+    art.innerHTML = '';
+    let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]], home: Box | undefined = frame?.bounds;
+    const image = (file: string, [w, h]: Point) => `<image href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+    if (this.onWorldMap()) {
+      const pick = app.background === 'names' ? app.world.pictures.names : app.world.pictures.plain;
+      if (app.background !== 'none') art.innerHTML = image(app.official.pictures[pick].file, app.world.size);
+    } else if (frame?.space === 'picture' && frame.picture) {
+      const pic = app.official.pictures[frame.picture.path];
+      const size = frame.picture.size ?? pic?.size ?? [2400, 1266];
+      bounds = [0, 0, size[0], size[1]];
+      if (pic && app.background !== 'none') art.innerHTML = image(pic.file, size);
+    } else if (frame) {
+      const [x0, y0, x1, y1] = frame.bounds ?? [-300, -300, 300, 300], pad = Math.max(x1 - x0, y1 - y0);
+      bounds = [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
+      home = [x0, y0, x1, y1];
+      art.innerHTML = `<rect class="blank" x="${bounds[0]}" y="${bounds[1]}" width="${bounds[2] - bounds[0]}" height="${bounds[3] - bounds[1]}"/><path class="grid" d="${grid(bounds)}"/>`;
+    }
+    this.stage.setBounds(bounds, home);
+    if (sameView) this.zoomed();
+    // The whole world is a thin strip on a phone held upright, so it starts closer, on Forway and Sanbi.
+    else if (app.view === 'world' && this.svg.clientHeight > this.svg.clientWidth) this.stage.show([1300, 500, 2700, 1500], 0);
+    else this.stage.fit();
+  }
+
+  private zoomed(): void {
+    const k = this.stage.view.k;
+    // How close we are, for the labels (editor.css): 0 the whole map … 4 one street.
+    const step = this.app.view !== 'world' ? 4 : k < 0.45 ? 0 : k < 0.9 ? 1 : k < 2 ? 2 : k < 4.5 ? 3 : 4;
+    this.svg.dataset.close = String(step);
+    if (this.app.background === 'sketch' && this.onWorldMap()) this.drawTiles();
+    this.drawHandles();
+  }
+  /** The author's tracking map comes in tiles; only the ones on the screen are opened. */
+  private drawTiles(): void {
+    const { sketch } = this.app.official, scale = this.app.world.size[0] / sketch.size[0], side = sketch.tile * scale;
+    const { width, height } = this.svg.getBoundingClientRect();
+    const [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
+    for (let y = 0; y * sketch.tile < sketch.size[1]; y++) for (let x = 0; x * sketch.tile < sketch.size[0]; x++) {
+      const id = `${x}-${y}`;
+      if (this.tiles.has(id) || x * side > x1 || (x + 1) * side < x0 || y * side > y1 || (y + 1) * side < y0) continue;
+      this.tiles.add(id);
+      this.groups.art.insertAdjacentHTML('beforeend', `<image href="${draw.esc(`${this.app.base}/data/sketch/${id}.webp`)}" x="${x * side}" y="${y * side}" width="${side}" height="${side}"/>`);
+    }
+  }
+  private drawHandles(): void {
+    const { app } = this;
+    this.groups.handles.innerHTML = app.selected && !app.armed && !(app.selected.startsWith('zones/') && app.hidden.has('zones'))
+      ? draw.handles(app.selected, app.atlas.get(app.selected), this.stage.view.k, app.corner) : '';
+  }
+  private drawDraft(): void {
+    const armed = this.app.armed;
+    this.groups.draft.innerHTML = armed?.kind === 'shape'
+      ? `<path class="draft" d="${draw.linePath(armed.points, armed.closed && armed.points.length > 2)}"/>` + armed.points.map((p) => `<g class="corner" transform="translate(${p[0]} ${p[1]})"><g class="fix"><circle r="5"/></g></g>`).join('')
+      : '';
+  }
+
+  // ---- moving around
+  fit(): void { this.stage.fit(); }
+  zoomBy(factor: number): void { this.stage.zoomBy(factor); }
+  /** Bring an item into view, close enough to see it. */
+  goTo(key: Key): void {
+    const { app } = this, item = app.atlas.get(key);
+    if (!item) return;
+    const shape = draw.ringsOf(key, item), points = shape ? shape.rings.flat() : [spotOf(item)].filter((p): p is Point => !!p);
+    if (!points.length) return;
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    let box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    if (box[2] - box[0] < NEVER) {
+      const home = app.view === 'world' ? null : app.atlas.frame(app.view)?.bounds;
+      const r = home ? (home[2] - home[0]) / 6 : item.kind === 'landmark' ? 45 : 160;
+      box = [box[0] - r, box[1] - r, box[2] + r, box[3] + r];
+    }
+    this.stage.show(box);
+  }
+  middle(): Point {
+    const { width, height } = this.svg.getBoundingClientRect();
+    return this.stage.toDrawing([width / 2, height / 2]);
+  }
+
+  // ---- presses and drags
+  /** What is under a spot, best first: pins crowd each other, so the nearest one counts, not the one drawn last. */
+  private under(at: Point): Key[] {
+    const box = this.svg.getBoundingClientRect(), { x, y, k } = this.stage.view;
+    const keys = document.elementsFromPoint(box.left + at[0] * k + x, box.top + at[1] * k + y).map((el) => el.closest<SVGGElement>('#map [data-key]')?.dataset.key).filter((key): key is Key => !!key);
+    const far = (key: Key): number => {
+      const spot = spotOf(this.app.atlas.get(key)!);
+      return spot && !key.startsWith('zones/') ? Math.hypot(spot[0] - at[0], spot[1] - at[1]) * k : 1000;
+    };
+    return [...new Set(keys)].sort((a, b) => far(a) - far(b));
+  }
+  private tap(at: Point, target: Element): void {
+    const { app } = this, armed = app.armed;
+    if (armed?.kind === 'spot') { armed.put(at); return; }
+    if (armed) { armed.points.push([Math.round(at[0] * 10) / 10, Math.round(at[1] * 10) / 10]); app.redraw(); return; }
+    const corner = target.closest<SVGGElement>('[data-corner]'), between = target.closest<SVGGElement>('[data-between]');
+    if (corner) { app.corner = corner.dataset.corner!; app.redraw(); return; }
+    if (between) { this.addCorner(between.dataset.between!, null); return; }
+    app.select(this.under(at)[0] ?? null);
+    this.svg.focus({ preventScroll: true });
+  }
+
+  private grab(from: Point, target: Element): Drag | null {
+    const { app } = this, key = app.selected;
+    if (!key || app.armed) return null;
+    const between = target.closest<SVGGElement>('[data-between]');
+    if (between) {
+      return { move: (to) => between.setAttribute('transform', `translate(${to[0]} ${to[1]})`), end: (to) => this.addCorner(between.dataset.between!, to), cancel: () => {} };
+    }
+    const corner = target.closest<SVGGElement>('[data-corner]');
+    if (corner) {
+      const id = corner.dataset.corner!;
+      return {
+        move: (to) => { corner.setAttribute('transform', `translate(${to[0]} ${to[1]})`); this.preview(this.withCorner(id, to) ?? {}); },
+        end: (to) => { app.corner = id; app.atlas.commit(`Reshape ${key}`, this.withCorner(id, to) ?? {}); },
+        cancel: () => app.redraw(),
+      };
+    }
+    if (key.startsWith('zones/') || !this.under(from).includes(key)) return null;
+    const by = (to: Point): Record<Key, Item | null> => moveBy(app.atlas, key, to[0] - from[0], to[1] - from[1]);
+    return {
+      move: (to) => this.preview(by(to)),
+      end: (to) => app.atlas.commit(`Move ${nameOf(app.atlas, key)}`, by(to)),
+      cancel: () => app.redraw(),
+    };
+  }
+  /** Show items where they would go, without changing them yet. */
+  private preview(items: Record<Key, Item | null>): void {
+    for (const [key, item] of Object.entries(items)) {
+      const el = item && this.svg.querySelector(`[data-key="${CSS.escape(key)}"]`);
+      if (!el || !item) continue;
+      const shape = draw.ringsOf(key, item), spot = spotOf(item);
+      if (shape) { const d = shape.closed ? draw.ringsPath(shape.rings) : draw.linePath(shape.rings[0], false); el.querySelectorAll('path').forEach((p) => p.setAttribute('d', d)); }
+      else if (spot) el.setAttribute('transform', `translate(${spot[0]} ${spot[1]})`);
+    }
+    this.groups.handles.querySelectorAll('.corner--new').forEach((el) => el.remove());
+  }
+
+  // ---- corners
+  private place(at: Point): Point {
+    const l = this.app.selected ? layoutList(splitKey(this.app.selected).list) : null;
+    const step = l && this.app.atlas.frame(l.place)?.space !== 'picture' ? 10 : 1;
+    return [Math.round(at[0] * step) / step, Math.round(at[1] * step) / step];
+  }
+  /** The items after one corner of the selected shape goes to `to` (or away, with null). */
+  private withCorner(id: string, to: Point | null): Record<Key, Item> | null {
+    const { atlas, selected } = this.app, item = selected ? atlas.get(selected) : undefined;
+    if (!selected || !item) return null;
+    const [r, i] = id.split(',').map(Number), shape = draw.ringsOf(selected, item)!, next = to && this.place(to);
+    if (selected.startsWith('zones/')) return reshapeZones(atlas.all('zones'), { point: shape.rings[r][i], to: next });
+    const points = shape.rings[0].slice();
+    if (next) points[i] = next; else points.splice(i, 1);
+    return points.length < (shape.closed ? 3 : 2) ? null : { [selected]: { ...item, points } };
+  }
+  private addCorner(id: string, to: Point | null): void {
+    const { app } = this, { atlas, selected } = app, item = selected ? atlas.get(selected) : undefined;
+    if (!selected || !item) return;
+    const [r, i] = id.split(',').map(Number), ring = draw.ringsOf(selected, item)!.rings[r], a = ring[i], b = ring[(i + 1) % ring.length];
+    const at = this.place(to ?? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+    app.corner = `${r},${i + 1}`;
+    if (selected.startsWith('zones/')) atlas.commit(`Reshape ${selected}`, reshapeZones(atlas.all('zones'), { edge: [a, b], to: at }) ?? {});
+    else atlas.commit(`Reshape ${selected}`, { [selected]: { ...item, points: [...ring.slice(0, i + 1), at, ...ring.slice(i + 1)] } });
+  }
+  /** Remove the chosen corner. False when there is none. */
+  removeCorner(): boolean {
+    const { app } = this;
+    if (!app.selected || !app.corner) return false;
+    const items = this.withCorner(app.corner, null);
+    app.corner = null;
+    if (items) app.atlas.commit(`Reshape ${app.selected}`, items);
+    else { app.say('That corner has to stay, or the shape would have no area.'); app.redraw(); }
+    return true;
+  }
+  /** Move the chosen corner or item by a step, with the arrow keys. */
+  nudge(dx: number, dy: number): boolean {
+    const { app } = this, key = app.selected, item = key ? app.atlas.get(key) : undefined;
+    if (!key || !item) return false;
+    if (app.corner) {
+      const [r, i] = app.corner.split(',').map(Number), p = draw.ringsOf(key, item)?.rings[r]?.[i];
+      if (p) app.atlas.commit(`Reshape ${key}`, this.withCorner(app.corner, [p[0] + dx, p[1] + dy]) ?? {});
+      return !!p;
+    }
+    if (key.startsWith('zones/')) return false;
+    app.atlas.commit(`Move ${nameOf(app.atlas, key)}`, moveBy(app.atlas, key, dx, dy));
+    return true;
+  }
+  moveTo(key: Key, to: Point): void { this.app.atlas.commit(`Move ${nameOf(this.app.atlas, key)}`, moveTo(this.app.atlas, key, to)); }
+
+}
+
+function grid([x0, y0, x1, y1]: Box): string {
+  const step = 10 ** Math.floor(Math.log10((x1 - x0) / 3)) / 2 || 50;
+  let d = '';
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) d += `M${x} ${y0}V${y1}`;
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) d += `M${x0} ${y}H${x1}`;
+  return d;
+}

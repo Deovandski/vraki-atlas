@@ -1,0 +1,54 @@
+{
+ "format": 1,
+ "id": "sundeath",
+ "name": "Sundeath",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [308, 960, 432, 1070], "metres_per_unit": 15.7, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
+ "ground": [],
+ "ways": [
+  {"id": "street-1", "kind": "street", "name": null, "points": [[363.8, 990.2], [367.8, 990.2], [374.2, 992.8], [382.8, 999.8], [382.2, 1003.8], [380.2, 1007.2], [379.8, 1010.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-2", "kind": "street", "name": null, "points": [[364.8, 1045.8], [365.8, 1039.2], [369.8, 1029.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-3", "kind": "street", "name": null, "points": [[420.2, 1018.8], [418.8, 1019.2], [414.2, 1018.2], [406.8, 1014.8], [399.8, 1013.2], [398.2, 1011.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-4", "kind": "street", "name": null, "points": [[392.8, 1036.2], [391.2, 1034.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-5", "kind": "street", "name": null, "points": [[392.8, 1036.2], [396.8, 1036.2], [404.8, 1038.2], [413.8, 1042.2], [415.8, 1041.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-6", "kind": "street", "name": null, "points": [[392.8, 1036.2], [391.2, 1047.2], [388.2, 1050.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-7", "kind": "street", "name": null, "points": [[429.2, 1001.2], [423.8, 1000.8], [420.8, 999.2], [409.2, 999.2], [405.8, 1001.2], [405.2, 1003.2], [398.8, 1010.2], [398.2, 1011.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-8", "kind": "street", "name": null, "points": [[371.2, 1029.8], [374.2, 1021.2], [374.2, 1018.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-9", "kind": "street", "name": null, "points": [[371.2, 1029.8], [369.8, 1029.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-10", "kind": "street", "name": null, "points": [[371.2, 1029.8], [372.2, 1030.8], [377.2, 1031.2], [385.8, 1034.8], [391.2, 1034.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-11", "kind": "street", "name": null, "points": [[369.8, 1029.8], [358.2, 1021.2], [350.2, 1016.8], [342.2, 1015.2], [336.8, 1015.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-12", "kind": "street", "name": null, "points": [[374.2, 1018.8], [352.2, 1010.2], [341.8, 1002.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-13", "kind": "street", "name": null, "points": [[374.2, 1018.8], [375.2, 1018.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-14", "kind": "street", "name": null, "points": [[350.2, 996.2], [357.8, 999.2], [369.2, 1008.2], [372.8, 1009.8], [376.2, 1009.8], [377.2, 1010.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-15", "kind": "street", "name": null, "points": [[392.8, 1021.8], [393.2, 1018.8], [396.2, 1012.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-16", "kind": "street", "name": null, "points": [[392.8, 1021.8], [391.2, 1023.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-17", "kind": "street", "name": null, "points": [[392.8, 1021.8], [408.8, 1027.2], [421.8, 1033.8], [425.8, 1033.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-18", "kind": "street", "name": null, "points": [[379.8, 1010.2], [377.2, 1010.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-19", "kind": "street", "name": null, "points": [[379.8, 1010.2], [383.2, 1011.2], [393.8, 1010.8], [396.2, 1012.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-20", "kind": "street", "name": null, "points": [[377.2, 1010.8], [375.2, 1018.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-21", "kind": "street", "name": null, "points": [[375.2, 1018.8], [391.2, 1023.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-22", "kind": "street", "name": null, "points": [[391.2, 1023.8], [391.2, 1034.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-23", "kind": "street", "name": null, "points": [[396.2, 1012.2], [398.2, 1011.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "sundeath-trial-center", "ref": "sundeath-trial-center", "kind": "landmark", "name": null, "at": [382, 1026], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-pharaohs", "ref": "sundeath-pharaohs", "kind": "landmark", "name": null, "at": [369, 998], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-sundeath-embassy", "ref": "sundeath-sundeath-embassy", "kind": "landmark", "name": null, "at": [380, 1038], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-pathway-hostel", "ref": "sundeath-pathway-hostel", "kind": "landmark", "name": null, "at": [356, 1050], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-fost-eye-inn", "ref": "sundeath-fost-eye-inn", "kind": "landmark", "name": null, "at": [398, 1040], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-drenched-in-perfume-hotel", "ref": "sundeath-drenched-in-perfume-hotel", "kind": "landmark", "name": null, "at": [362, 1034], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [413.1, 1070.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]},
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [363.9, 1070.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["blood", "gandew", "sweetlake"]},
+  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [379.8, 1070.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["midridge"]}
+ ],
+ "people": [
+  {"year": 1039, "count": 15000, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "notes": []
+}

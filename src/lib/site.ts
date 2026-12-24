@@ -4,36 +4,36 @@ import config from '../../site.config.json' with { type: 'json' };
 export const site = config;
 
 // One source for what the site says about itself. Pages, the layout and the app manifest read these; don't type them
-// again anywhere (see "One source" in CLAUDE.md). `npm run init -- <repo> --name "…"` fills in SITE_NAME.
+// again anywhere (see "One source" in CLAUDE.md).
 /** The site's name: header, home page, browser tab and installed app. */
-export const SITE_NAME = 'Project name';
+export const SITE_NAME = 'Vraki Atlas';
 /** One or two sentences: the home page's description for search engines and link previews, and the app's. */
-export const SITE_DESCRIPTION = 'One or two sentences about the project, for search engines and link previews.';
-/** What a shared link shows (LinkedIn, WhatsApp, Discord…): a 1200 × 630 picture in public/, made from
- *  tools/link-preview.html, and its description. The template's is a placeholder: replace both. */
+export const SITE_DESCRIPTION = 'Internal tool: place points, names and city layouts on the world map of #HusbandOutWorld, and save the changes as JSON.';
+/** What a shared link shows (LinkedIn, WhatsApp, Discord…): a 1200 × 630 picture in public/ (the
+ *  template's placeholder: this is an internal tool), and its description. */
 export const LINK_PREVIEW = { src: 'link-preview.jpg', alt: SITE_NAME };
 /** Browser bar and app colour: the icon's background. CSS can't import this, so --night in site.css repeats it. */
 export const THEME_COLOR = '#07090a';
 /** localStorage key for Settings. Base.astro puts it on <html data-store>, where its inline script and
  *  src/scripts/settings.ts both read it. */
-export const STORAGE_KEY = 'REPO-NAME-site';
+export const STORAGE_KEY = 'vraki-atlas-site';
 
-/** The base path without a trailing slash: "/REPO-NAME", or "" at a domain root. */
+/** The base path without a trailing slash: "/vraki-atlas", or "" at a domain root. */
 export const BASE = (config.base || '').replace(/\/$/, '');
 
-/** A link inside the site: url('notes/') -> "/REPO-NAME/notes/". tools/i18n.ts moves these into each language. */
+/** A link inside the site: url('notes/') -> "/vraki-atlas/notes/". tools/i18n.ts moves these into each language. */
 export function url(path = ''): string {
   return `${BASE}/${path.replace(/^\//, '')}`;
 }
 
 /** The repository on GitHub, for "source" and "issues" links. */
-export const REPO_URL = 'https://github.com/Deovandski/REPO-NAME';
+export const REPO_URL = 'https://github.com/Deovandski/vraki-atlas';
 
 /** The header menu (NavMenu in Base.astro): a row of links on wide screens, a drop-down on phones. Add a page by adding
  *  a file under src/pages/ and, if it belongs in the menu, a line here. An empty list shows no menu at all. */
 export const NAV: { href: string; label: string }[] = [
-  { href: url('notes/'), label: 'Notes' },
-  { href: url('#privacy'), label: 'Privacy' },
+  { href: url(), label: 'Map' },
+  { href: url('guide/'), label: 'Guide' },
   { href: REPO_URL, label: 'GitHub' },
 ];
 

@@ -1,0 +1,62 @@
+{
+ "format": 1,
+ "id": "sanbi",
+ "name": "Sanbi",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "picture", "view": "top", "bounds": [400, 330, 1900, 1080], "metres_per_unit": 2.6, "scale_basis": "proposed: 150 people a hectare over the streets drawn", "picture": {"path": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png", "size": [2400, 1266]}},
+ "ground": [
+  {"id": "water-1", "kind": "water", "name": null, "points": [[740, 424], [900, 388], [1050, 372], [1180, 368], [1320, 372], [1500, 390], [1670, 428], [1514, 518], [1340, 508], [1220, 472], [1120, 458], [1010, 486], [920, 500], [820, 474]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png, rough"}
+ ],
+ "ways": [
+  {"id": "main-street-1", "kind": "main-street", "name": null, "points": [[740, 426], [820, 474], [920, 500], [1010, 486], [1120, 458], [1220, 472], [1340, 508], [1470, 530], [1514, 518], [1670, 428]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "main-street-2", "kind": "main-street", "name": null, "points": [[824, 476], [880, 524], [914, 600], [910, 670], [870, 760], [800, 860], [710, 956], [580, 1010]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "main-street-3", "kind": "main-street", "name": null, "points": [[1504, 524], [1490, 620], [1440, 716], [1350, 804], [1230, 866], [1040, 904], [880, 924], [740, 950], [580, 1010]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "main-street-4", "kind": "main-street", "name": null, "points": [[640, 764], [750, 756], [830, 726], [914, 666], [980, 632], [1080, 612], [1200, 600], [1340, 592], [1430, 570], [1504, 524]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "main-street-5", "kind": "main-street", "name": null, "points": [[1110, 728], [1060, 780], [970, 830], [910, 896], [850, 926]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "main-street-6", "kind": "main-street", "name": null, "points": [[1194, 606], [1224, 656], [1310, 724], [1400, 766], [1500, 794], [1580, 808]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-1", "kind": "street", "name": null, "points": [[914, 666], [960, 720], [1030, 766], [1120, 782], [1220, 770], [1310, 730]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-2", "kind": "street", "name": null, "points": [[1220, 472], [1226, 530], [1194, 606]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-3", "kind": "street", "name": null, "points": [[1220, 692], [1280, 664], [1324, 606], [1376, 550]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-4", "kind": "street", "name": null, "points": [[860, 496], [920, 524], [980, 554], [1080, 556], [1200, 548], [1300, 554], [1380, 546], [1470, 530]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-5", "kind": "street", "name": null, "points": [[924, 524], [970, 568], [1030, 614], [1060, 660], [1082, 674]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-6", "kind": "street", "name": null, "points": [[1016, 486], [1050, 550], [1096, 644]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"},
+  {"id": "street-7", "kind": "street", "name": null, "points": [[1120, 460], [1146, 524], [1154, 624]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png"}
+ ],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "sanbi-sanbi-dockyard", "ref": "sanbi-sanbi-dockyard", "kind": "landmark", "name": null, "at": [1101, 510], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-sanbi-main-street-market", "ref": "sanbi-sanbi-main-street-market", "kind": "landmark", "name": null, "at": [1093, 595], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-sanbi-fish-drier-factory", "ref": "sanbi-sanbi-fish-drier-factory", "kind": "landmark", "name": null, "at": [905, 781], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-sanbi-fish-oil-extractor", "ref": "sanbi-sanbi-fish-oil-extractor", "kind": "landmark", "name": null, "at": [969, 582], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-the-dead-wozen", "ref": "sanbi-the-dead-wozen", "kind": "landmark", "name": null, "at": [1699, 489], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-miirins-cookery", "ref": "sanbi-miirins-cookery", "kind": "landmark", "name": null, "at": [1244, 660], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-broken-beak-hotel", "ref": "sanbi-broken-beak-hotel", "kind": "landmark", "name": null, "at": [1250, 547], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-old-wharf", "ref": "sanbi-old-wharf", "kind": "landmark", "name": null, "at": [1350, 490], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-ungandys-factory", "ref": "sanbi-ungandys-factory", "kind": "landmark", "name": null, "at": [1443, 519], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-sanbi-castle", "ref": "sanbi-sanbi-castle", "kind": "landmark", "name": null, "at": [1123, 702], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-sanbi-fountain", "ref": "sanbi-sanbi-fountain", "kind": "landmark", "name": null, "at": [1138, 681], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-sanbi-embassy", "ref": "sanbi-sanbi-embassy", "kind": "landmark", "name": null, "at": [1070, 750], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-half-cruros", "ref": "sanbi-half-cruros", "kind": "landmark", "name": null, "at": [1382, 652], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-shaved-bagarisa", "ref": "sanbi-shaved-bagarisa", "kind": "landmark", "name": null, "at": [1056, 649], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-fish-gut-triage", "ref": "sanbi-fish-gut-triage", "kind": "landmark", "name": null, "at": [1514, 524], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-fish-gut-hostel", "ref": "sanbi-fish-gut-hostel", "kind": "landmark", "name": null, "at": [1562, 566], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-lime-white-hotel", "ref": "sanbi-lime-white-hotel", "kind": "landmark", "name": null, "at": [955, 678], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sanbi-the-biggest-catch", "ref": "sanbi-the-biggest-catch", "kind": "landmark", "name": null, "at": [1170, 700], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": "Sanbi West", "at": [736, 424], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, city_maps", "leads": []},
+  {"id": "road-2", "ref": null, "kind": "road", "name": "Sanbi East", "at": [1686, 426], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, city_maps", "leads": ["sanbi-east"]},
+  {"id": "road-3", "ref": null, "kind": "road", "name": "Sanbi SouthWest", "at": [610, 766], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, city_maps", "leads": []},
+  {"id": "road-4", "ref": null, "kind": "road", "name": "Sanbi SouthEast", "at": [1600, 812], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, city_maps", "leads": []},
+  {"id": "road-5", "ref": null, "kind": "road", "name": "Forway", "at": [560, 1020], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, city_maps", "leads": ["forway"]}
+ ],
+ "people": [
+  {"year": 1039, "count": 45000, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "notes": [
+  "The castle's spot is a guess between his city map and his Kingdoms.md picture."
+ ]
+}

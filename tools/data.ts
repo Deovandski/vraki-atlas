@@ -1,0 +1,99 @@
+// Gathers what the editor opens into public/data/ (never committed). `npm run build` and `npm run dev` run it first.
+//
+//   node tools/data.ts                             the newest commit on HusbandOutWorld's main, from GitHub
+//   node tools/data.ts --lore ../husbandoutworld   a clone on this computer, as it is right now
+//   node tools/data.ts --force                     copy the official map again even if that commit was copied already
+//
+// The official map comes from the HusbandOutWorld repository, its one source of truth:
+//   index.json        the commit, and where each picture went
+//   world-map.json    content/world-map.json, unchanged
+//   pictures/         the map's pictures and the city maps as WebP (the originals in Legacy/ are only read)
+//   sketch/<x>-<y>.webp   the author's own tracking map (World Map Metadata.png, 8000 x 4000) cut into tiles, so a
+//                     phone only opens the ones on the screen
+// What isn't official yet comes from drafts/ in this repository:
+//   drafts.json       drafts/zones.json, every drafts/layouts/<id>.json and drafts/unplaced.json, in one file
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const OUT = path.join(ROOT, 'public', 'data');
+const REPO = 'Deovandski/HusbandOutWorld';
+const SKETCH = 'Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png';
+const TILE = 1000;
+
+const args = process.argv.slice(2);
+const loreAt = args.indexOf('--lore');
+const lore = loreAt >= 0 ? args[loreAt + 1] : process.env.LORE;
+
+interface Index { repo: string; commit: string; pictures: Record<string, { file: string; size: [number, number] }>; sketch: { size: [number, number]; tile: number } }
+// ---------------------------------------------------------------- drafts
+const DRAFTS = path.join(ROOT, 'drafts');
+const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined);
+function writeDrafts(): void {
+  const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
+  const zones = json(path.join(DRAFTS, 'zones.json')) as { zones: unknown[] } | undefined;
+  const drafts = { zones: { zones: zones?.zones ?? [] }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [] };
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
+  console.log(`public/data/drafts.json: ${drafts.zones.zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot.`);
+}
+
+// ---------------------------------------------------------------- the official map
+const indexFile = path.join(OUT, 'index.json');
+const old: Index | null = fs.existsSync(indexFile) ? JSON.parse(fs.readFileSync(indexFile, 'utf8')) : null;
+
+let commit: string;
+let read: (file: string) => Promise<Buffer>;
+if (lore) {
+  commit = execFileSync('git', ['-C', lore, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  read = async (file) => fs.readFileSync(path.join(lore, file));
+} else {
+  try {
+    commit = execFileSync('git', ['ls-remote', `https://github.com/${REPO}`, 'refs/heads/main'], { encoding: 'utf8' }).split(/\s/)[0];
+  } catch (error) {
+    if (!old) throw error;
+    console.warn(`::warning::GitHub can't be reached: keeping the copy of ${old.commit.slice(0, 7)}.`);
+    writeDrafts();
+    process.exit(0);
+  }
+  read = async (file) => {
+    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${commit}/${file.split('/').map(encodeURIComponent).join('/')}`);
+    if (!res.ok) throw new Error(`${file}: ${res.status} ${res.statusText}`);
+    return Buffer.from(await res.arrayBuffer());
+  };
+}
+if (old?.commit === commit && !lore && !args.includes('--force')) {
+  console.log(`public/data/ is HusbandOutWorld ${commit.slice(0, 7)} already.`);
+  writeDrafts();
+  process.exit(0);
+}
+
+const worldFile = await read('content/world-map.json');
+const world = JSON.parse(worldFile.toString('utf8')) as { pictures: Record<string, string>; city_maps: { picture: string }[] };
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT, 'pictures'), { recursive: true });
+fs.mkdirSync(path.join(OUT, 'sketch'));
+
+const index: Index = { repo: REPO, commit, pictures: {}, sketch: { size: [0, 0], tile: TILE } };
+for (const file of new Set([...Object.values(world.pictures), ...world.city_maps.map((c) => c.picture)])) {
+  const name = `${path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`;
+  const { width, height } = await sharp(await read(file)).webp({ quality: 82 }).toFile(path.join(OUT, 'pictures', name));
+  index.pictures[file] = { file: `pictures/${name}`, size: [width, height] };
+}
+const sketch = await read(SKETCH);
+const { width = 0, height = 0 } = await sharp(sketch).metadata();
+index.sketch.size = [width, height];
+const tiles: Promise<unknown>[] = [];
+for (let y = 0; y < height; y += TILE) for (let x = 0; x < width; x += TILE) {
+  const box = { left: x, top: y, width: Math.min(TILE, width - x), height: Math.min(TILE, height - y) };
+  tiles.push(sharp(sketch).extract(box).webp({ quality: 72 }).toFile(path.join(OUT, 'sketch', `${x / TILE}-${y / TILE}.webp`)));
+}
+await Promise.all(tiles);
+fs.writeFileSync(path.join(OUT, 'world-map.json'), worldFile);
+fs.writeFileSync(indexFile, JSON.stringify(index, null, 1) + '\n'); // last, so a copy that stopped halfway is made again
+console.log(`public/data/: HusbandOutWorld ${commit.slice(0, 7)}, ${Object.keys(index.pictures).length} pictures and ${tiles.length} sketch tiles.`);
+writeDrafts();

@@ -1,0 +1,63 @@
+{
+ "format": 1,
+ "id": "old-fuhrair",
+ "name": "Old Fuhrair",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [1277, 598, 1367, 682], "metres_per_unit": 17.5, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
+ "ground": [],
+ "ways": [
+  {"id": "street-1", "kind": "street", "name": null, "points": [[1335.8, 649.2], [1331.8, 652.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-2", "kind": "street", "name": null, "points": [[1324.2, 621.2], [1325.8, 617.8], [1326.8, 617.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-3", "kind": "street", "name": null, "points": [[1348.2, 607.2], [1346.2, 615.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-4", "kind": "street", "name": null, "points": [[1331.8, 652.2], [1330.2, 645.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-5", "kind": "street", "name": null, "points": [[1331.8, 652.2], [1331.8, 653.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-6", "kind": "street", "name": null, "points": [[1326.8, 617.2], [1327.8, 617.8], [1327.8, 629.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-7", "kind": "street", "name": null, "points": [[1314.2, 642.8], [1321.2, 636.8], [1323.2, 636.2], [1325.2, 634.2], [1327.8, 634.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-8", "kind": "street", "name": null, "points": [[1314.2, 642.8], [1313.8, 642.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-9", "kind": "street", "name": null, "points": [[1314.2, 642.8], [1314.2, 643.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-10", "kind": "street", "name": null, "points": [[1302.8, 676.2], [1303.8, 671.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-11", "kind": "street", "name": null, "points": [[1314.2, 632.8], [1313.8, 642.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-12", "kind": "street", "name": null, "points": [[1342.2, 635.8], [1343.2, 632.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-13", "kind": "street", "name": null, "points": [[1342.2, 635.8], [1340.8, 635.2], [1338.2, 631.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-14", "kind": "street", "name": null, "points": [[1342.2, 635.8], [1346.2, 638.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-15", "kind": "street", "name": null, "points": [[1347.2, 639.8], [1349.2, 643.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-16", "kind": "street", "name": null, "points": [[1309.8, 650.2], [1308.2, 651.2], [1304.2, 667.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-17", "kind": "street", "name": null, "points": [[1335.2, 625.2], [1334.2, 624.2], [1333.8, 620.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-18", "kind": "street", "name": null, "points": [[1335.2, 625.2], [1343.2, 618.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-19", "kind": "street", "name": null, "points": [[1335.2, 625.2], [1334.8, 628.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-20", "kind": "street", "name": null, "points": [[1331.8, 653.2], [1324.8, 657.8], [1323.2, 660.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-21", "kind": "street", "name": null, "points": [[1331.8, 653.2], [1332.8, 653.8], [1332.8, 656.8], [1330.8, 658.8], [1327.2, 665.2], [1322.2, 670.8], [1320.8, 671.2], [1315.2, 665.8], [1314.8, 663.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-22", "kind": "street", "name": null, "points": [[1313.8, 642.8], [1313.8, 643.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-23", "kind": "street", "name": null, "points": [[1329.8, 637.8], [1329.2, 635.2], [1327.8, 634.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-24", "kind": "street", "name": null, "points": [[1313.2, 645.2], [1313.8, 643.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-25", "kind": "street", "name": null, "points": [[1313.2, 645.2], [1313.2, 648.8], [1314.2, 649.8], [1313.8, 659.2], [1315.2, 661.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-26", "kind": "street", "name": null, "points": [[1327.8, 629.2], [1329.2, 629.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-27", "kind": "street", "name": null, "points": [[1327.8, 629.2], [1328.2, 631.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-28", "kind": "street", "name": null, "points": [[1315.2, 661.2], [1314.2, 661.8], [1314.8, 663.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-29", "kind": "street", "name": null, "points": [[1315.2, 661.2], [1317.8, 661.8], [1320.8, 660.2], [1323.2, 660.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-30", "kind": "street", "name": null, "points": [[1329.2, 629.2], [1329.8, 629.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-31", "kind": "street", "name": null, "points": [[1343.2, 632.2], [1345.2, 629.8], [1345.2, 622.2], [1346.8, 617.8], [1346.2, 615.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-32", "kind": "street", "name": null, "points": [[1314.2, 643.2], [1313.8, 643.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-33", "kind": "street", "name": null, "points": [[1327.8, 634.2], [1328.2, 631.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-34", "kind": "street", "name": null, "points": [[1329.8, 629.8], [1329.8, 630.8], [1328.2, 631.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "old-fuhrair-old-fuhrair-embassy", "ref": "old-fuhrair-old-fuhrair-embassy", "kind": "landmark", "name": null, "at": [1324, 662], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "old-fuhrair-big-rock", "ref": "old-fuhrair-big-rock", "kind": "landmark", "name": null, "at": [1338, 615], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "old-fuhrair-mining-entrypoints", "ref": "old-fuhrair-mining-entrypoints", "kind": "landmark", "name": null, "at": [1326, 641], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "old-fuhrair-falling-rock-tavern", "ref": "old-fuhrair-falling-rock-tavern", "kind": "landmark", "name": null, "at": [1312, 646], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "old-fuhrair-all-in-inn", "ref": "old-fuhrair-all-in-inn", "kind": "landmark", "name": null, "at": [1304, 634], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "old-fuhrair-spent-sapphire-hotel", "ref": "old-fuhrair-spent-sapphire-hotel", "kind": "landmark", "name": null, "at": [1330, 616], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1290.9, 682.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["freeish"]}
+ ],
+ "people": [
+  {"year": 1039, "count": 8200, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "notes": []
+}

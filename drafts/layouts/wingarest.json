@@ -1,0 +1,60 @@
+{
+ "format": 1,
+ "id": "wingarest",
+ "name": "Wingarest",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [2567, 222, 2677, 302], "metres_per_unit": 14.3, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
+ "ground": [
+  {"id": "water-1", "kind": "water", "name": null, "points": [[2671.5, 298.7], [2571.5, 298.5], [2569.8, 296.0], [2570.0, 264.0], [2573.0, 261.2], [2576.5, 263.6], [2582.0, 263.3], [2580.9, 267.5], [2585.5, 272.5], [2583.4, 282.0], [2593.5, 292.6], [2599.0, 290.4], [2627.5, 290.7], [2640.5, 289.2], [2660.5, 284.1], [2672.0, 278.7], [2673.7, 281.0], [2673.7, 295.5]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "read by colour off Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png, rough"}
+ ],
+ "ways": [
+  {"id": "street-1", "kind": "street", "name": null, "points": [[2605.2, 279.2], [2608.2, 278.2], [2608.2, 276.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-2", "kind": "street", "name": null, "points": [[2605.2, 279.2], [2605.2, 279.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-3", "kind": "street", "name": null, "points": [[2656.2, 272.2], [2650.8, 262.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-4", "kind": "street", "name": null, "points": [[2628.8, 261.2], [2626.8, 261.2], [2627.2, 268.2], [2628.8, 270.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-5", "kind": "street", "name": null, "points": [[2619.2, 270.2], [2619.2, 267.8], [2618.2, 266.2], [2619.2, 265.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-6", "kind": "street", "name": null, "points": [[2594.8, 281.2], [2594.8, 278.8], [2593.8, 277.8], [2589.2, 276.2], [2588.2, 278.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-7", "kind": "street", "name": null, "points": [[2594.8, 281.2], [2589.2, 281.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-8", "kind": "street", "name": null, "points": [[2594.8, 281.2], [2595.2, 281.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-9", "kind": "street", "name": null, "points": [[2588.2, 278.2], [2585.8, 279.2], [2585.8, 281.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-10", "kind": "street", "name": null, "points": [[2588.2, 278.2], [2589.2, 281.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-11", "kind": "street", "name": null, "points": [[2650.8, 261.8], [2649.2, 257.2], [2649.2, 255.2], [2650.2, 254.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-12", "kind": "street", "name": null, "points": [[2650.8, 261.8], [2658.2, 257.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-13", "kind": "street", "name": null, "points": [[2650.8, 261.8], [2650.8, 262.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-14", "kind": "street", "name": null, "points": [[2649.2, 279.2], [2646.2, 274.8], [2639.8, 269.8], [2639.2, 267.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-15", "kind": "street", "name": null, "points": [[2650.8, 262.8], [2648.8, 262.8], [2645.2, 264.8], [2639.2, 266.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-16", "kind": "street", "name": null, "points": [[2621.2, 274.2], [2628.8, 271.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-17", "kind": "street", "name": null, "points": [[2621.2, 274.2], [2620.2, 276.8], [2624.2, 281.8], [2629.2, 285.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-18", "kind": "street", "name": null, "points": [[2597.8, 287.8], [2595.2, 287.8], [2593.8, 286.8], [2595.2, 283.8], [2595.2, 281.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-19", "kind": "street", "name": null, "points": [[2589.2, 281.8], [2585.8, 281.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-20", "kind": "street", "name": null, "points": [[2598.2, 271.8], [2598.2, 275.8], [2600.2, 277.2], [2600.8, 278.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-21", "kind": "street", "name": null, "points": [[2628.8, 271.8], [2628.8, 270.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-22", "kind": "street", "name": null, "points": [[2628.8, 271.8], [2629.8, 274.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-23", "kind": "street", "name": null, "points": [[2600.8, 278.8], [2605.2, 279.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-24", "kind": "street", "name": null, "points": [[2600.8, 278.8], [2599.8, 280.2], [2595.2, 281.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-25", "kind": "street", "name": null, "points": [[2639.2, 266.2], [2639.2, 257.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-26", "kind": "street", "name": null, "points": [[2639.2, 266.2], [2639.2, 267.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-27", "kind": "street", "name": null, "points": [[2613.2, 287.2], [2608.2, 283.8], [2605.2, 279.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-28", "kind": "street", "name": null, "points": [[2639.2, 267.2], [2636.2, 267.2], [2628.8, 270.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-29", "kind": "street", "name": null, "points": [[2632.2, 276.8], [2636.2, 278.8], [2639.8, 282.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "wingarest-sleepy-jona", "ref": "wingarest-sleepy-jona", "kind": "landmark", "name": null, "at": [2631, 259], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "wingarest-old-berts-bar", "ref": "wingarest-old-berts-bar", "kind": "landmark", "name": null, "at": [2629, 278], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "wingarest-red-winga-statue", "ref": "wingarest-red-winga-statue", "kind": "landmark", "name": null, "at": [2610, 273], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "wingarest-red-winga-embassy", "ref": "wingarest-red-winga-embassy", "kind": "landmark", "name": null, "at": [2589, 278], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "wingarest-mud-hole-hostel", "ref": "wingarest-mud-hole-hostel", "kind": "landmark", "name": null, "at": [2644, 240], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "wingarest-lazy-morning-hotel", "ref": "wingarest-lazy-morning-hotel", "kind": "landmark", "name": null, "at": [2642, 268], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2567.0, 293.6], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tolerideme", "waterfall"]}
+ ],
+ "people": [
+  {"year": 1039, "count": 4400, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "notes": []
+}

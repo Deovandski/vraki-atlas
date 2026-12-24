@@ -1,0 +1,65 @@
+{
+ "format": 1,
+ "id": "fishing-tree",
+ "name": "Fishing Tree",
+ "kind": "village",
+ "status": "draft",
+ "frame": {"space": "local", "view": "top", "bounds": [-230, -230, 230, 230], "metres_per_unit": 1, "scale_basis": "proposed", "at": [2537, 960]},
+ "ground": [
+  {"id": "river-1", "kind": "river", "name": null, "points": [[230.0, 216.6], [215.2, 207.6], [165.0, 179.5], [113.8, 153.3], [61.7, 129.0], [8.7, 106.1], [-44.6, 83.9], [-97.9, 61.7], [-150.9, 38.8], [-203.0, 14.4], [-230.0, 0.6]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "the river is on the world map; its line here is laid out by Claude", "width": 26},
+  {"id": "green-1", "kind": "green", "name": null, "points": [[20.0, 0.0], [14.1, 14.1], [0.0, 20.0], [-14.1, 14.1], [-20.0, 0.0], [-14.1, -14.1], [-0.0, -20.0], [14.1, -14.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude"}
+ ],
+ "ways": [
+  {"id": "trail-1", "kind": "trail", "name": null, "points": [[0.0, 0.0], [-46.0, 29.5], [-92.5, 57.9], [-139.9, 84.7], [-188.3, 109.5], [-230.0, 129.1]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude, toward green-sea, the nearest place by land; no road is drawn here", "width": 4, "leads": ["green-sea"]},
+  {"id": "bridge-1", "kind": "bridge", "name": null, "points": [[-80.1, 50.9], [-117.1, 71.9]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 5},
+  {"id": "street-1", "kind": "street", "name": null, "points": [[0.0, 0.0], [20.8, -5.9], [40.9, -12.9], [60.1, -21.8], [78.1, -32.9], [95.0, -45.9], [111.4, -60.0]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 5},
+  {"id": "lane-1", "kind": "lane", "name": null, "points": [[-51.0, 27.5], [-58.4, 13.2], [-65.9, -1.1], [-73.5, -15.3], [-81.2, -29.4], [-89.0, -43.5], [-96.8, -57.6]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 4}
+ ],
+ "walls": [],
+ "districts": [
+  {"id": "field-1", "kind": "field", "name": null, "points": [[-124.2, -46.2], [-168.7, -14.7], [-193.0, -48.9], [-148.5, -80.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude"},
+  {"id": "field-2", "kind": "field", "name": null, "points": [[-57.0, -132.2], [-105.6, -107.3], [-124.8, -144.6], [-76.2, -169.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude"},
+  {"id": "field-3", "kind": "field", "name": null, "points": [[52.7, -155.8], [2.4, -134.5], [-14.0, -173.1], [36.2, -194.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude"},
+  {"id": "field-4", "kind": "field", "name": null, "points": [[154.8, -110.4], [108.7, -81.2], [86.2, -116.7], [132.4, -145.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude"}
+ ],
+ "buildings": [
+  {"id": "house-1", "kind": "house", "name": null, "points": [[-11.4, 27.4], [-20.4, 34.2], [-25.4, 27.6], [-16.4, 20.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-2", "kind": "house", "name": null, "points": [[15.9, -20.1], [27.8, -24.5], [30.3, -17.8], [18.4, -13.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-3", "kind": "house", "name": null, "points": [[25.8, 4.7], [34.6, 0.6], [38.2, 8.4], [29.3, 12.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-4", "kind": "house", "name": null, "points": [[-45.2, 20.1], [-51.0, 9.6], [-43.4, 5.3], [-37.6, 15.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-5", "kind": "house", "name": null, "points": [[34.6, -29.3], [42.4, -33.9], [46.4, -27.0], [38.6, -22.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-6", "kind": "house", "name": null, "points": [[67.0, -14.2], [75.3, -18.4], [79.1, -11.2], [70.7, -6.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-7", "kind": "house", "name": null, "points": [[45.6, -2.9], [56.1, -8.2], [59.4, -1.5], [49.0, 3.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-8", "kind": "house", "name": null, "points": [[-54.4, -1.0], [-59.1, -10.2], [-52.8, -13.4], [-48.1, -4.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-9", "kind": "house", "name": null, "points": [[-29.2, 41.7], [-40.2, 47.5], [-44.0, 40.4], [-32.9, 34.6]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-10", "kind": "house", "name": null, "points": [[-52.0, 54.5], [-59.9, 60.0], [-64.4, 53.4], [-56.6, 47.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-11", "kind": "house", "name": null, "points": [[-66.6, 29.9], [-76.9, 35.1], [-80.6, 27.9], [-70.2, 22.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-12", "kind": "house", "name": null, "points": [[52.0, -35.5], [61.9, -41.8], [66.6, -34.3], [56.8, -28.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-13", "kind": "house", "name": null, "points": [[-64.3, -21.7], [-70.7, -32.3], [-63.9, -36.4], [-57.5, -25.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-14", "kind": "house", "name": null, "points": [[-75.6, -40.8], [-81.5, -50.5], [-74.1, -54.9], [-68.3, -45.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-15", "kind": "house", "name": null, "points": [[65.7, -46.2], [74.1, -54.1], [80.1, -47.7], [71.7, -39.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-16", "kind": "house", "name": null, "points": [[-91.0, -8.3], [-95.5, -18.8], [-88.9, -21.7], [-84.4, -11.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-17", "kind": "house", "name": null, "points": [[80.2, -58.9], [88.5, -66.5], [94.3, -60.1], [86.0, -52.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-18", "kind": "house", "name": null, "points": [[100.1, -36.1], [108.7, -43.2], [114.0, -36.7], [105.4, -29.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-19", "kind": "house", "name": null, "points": [[83.3, -25.5], [92.2, -31.0], [97.0, -23.4], [88.0, -17.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-20", "kind": "house", "name": null, "points": [[-79.5, 12.1], [-83.6, 2.1], [-77.1, -0.6], [-72.9, 9.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-21", "kind": "house", "name": null, "points": [[-100.6, -27.4], [-105.7, -37.3], [-99.1, -40.7], [-94.0, -30.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-22", "kind": "house", "name": null, "points": [[-83.9, 39.6], [-92.8, 45.4], [-96.8, 39.3], [-87.9, 33.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-23", "kind": "house", "name": null, "points": [[-136.5, 74.0], [-147.1, 79.6], [-150.9, 72.4], [-140.3, 66.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-24", "kind": "house", "name": null, "points": [[-105.0, 84.2], [-116.4, 90.1], [-119.7, 83.9], [-108.3, 77.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-25", "kind": "house", "name": null, "points": [[-158.0, 84.1], [-168.1, 88.3], [-171.2, 81.0], [-161.1, 76.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-26", "kind": "house", "name": null, "points": [[-163.5, 114.4], [-173.8, 120.4], [-177.5, 114.1], [-167.2, 108.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-27", "kind": "house", "name": null, "points": [[-125.6, 96.6], [-133.9, 100.5], [-137.6, 92.7], [-129.3, 88.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-28", "kind": "house", "name": null, "points": [[-175.6, 92.3], [-185.2, 97.4], [-188.9, 90.5], [-179.2, 85.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-29", "kind": "house", "name": null, "points": [[-145.1, 107.6], [-155.8, 112.9], [-159.5, 105.5], [-148.7, 100.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-30", "kind": "house", "name": null, "points": [[-202.7, 137.7], [-213.4, 142.0], [-216.5, 134.3], [-205.8, 130.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-31", "kind": "house", "name": null, "points": [[-185.9, 124.8], [-197.1, 130.5], [-200.3, 124.2], [-189.1, 118.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
+  {"id": "house-32", "kind": "house", "name": null, "points": [[-196.8, 104.7], [-206.5, 108.7], [-209.7, 101.1], [-200.0, 97.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
+ ],
+ "places": [],
+ "exits": [
+  {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-230.0, 129.1], "from": null, "to": null, "basis": "proposed", "source": "to green-sea, the nearest place by land; no road is drawn here", "leads": ["green-sea"], "km": 44}
+ ],
+ "people": [],
+ "notes": []
+}

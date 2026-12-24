@@ -1,0 +1,137 @@
+/* The editor (src/pages/index.astro). The map fills the page; the panel sits beside it, or slides up on a phone. */
+.page-editor { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.page-editor .wrap { max-width: none; width: 100%; padding: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.page-editor .top { padding: 8px 14px; border-bottom: 1px solid var(--rule); }
+.page-editor main { flex: 1; min-height: 0; }
+.page-editor footer { display: none; } /* the guide page has it */
+
+.atlas { --side: 340px; --danger: #b3261e; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); font-size: calc(15px * var(--scale)); line-height: 1.45; }
+@media (prefers-color-scheme: dark) { .atlas { --danger: #ff8a80; } }
+.atlas__bar { grid-area: 1 / 1; display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.atlas__map { grid-area: 2 / 1; position: relative; min-width: 0; background: #20303a; }
+.atlas__side { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--rule); background: var(--paper); }
+
+/* ---------- Controls ---------- */
+.atlas button, .atlas select, .atlas input:not([type="checkbox"], [type="radio"]), .atlas textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 11px; min-height: 40px; }
+.atlas button { cursor: pointer; background: var(--paper-2); }
+.atlas button:hover:not(:disabled) { border-color: var(--ink-soft); }
+.atlas button:disabled { opacity: .45; cursor: default; }
+.atlas button.main { background: var(--share-accent); border-color: var(--share-accent); color: var(--paper); font-weight: 650; }
+.atlas button.danger { color: var(--danger); }
+.atlas button.small { padding: 4px 9px; min-height: 34px; font-size: .9em; flex: none; }
+.atlas input::placeholder { color: var(--ink-soft); }
+.atlas__bar select { max-width: 13em; min-width: 0; }
+.count:not(:empty) { display: inline-block; min-width: 1.6em; padding: 0 .4em; margin-inline-start: 5px; border-radius: 99px; background: var(--share-accent); color: var(--paper); font-size: .8em; font-weight: 650; text-align: center; }
+
+.find { position: relative; flex: 1; min-width: 0; }
+.find input { width: 100%; }
+.find .list { position: absolute; z-index: 5; inset: calc(100% + 4px) 0 auto; min-width: min(20rem, 80vw); max-height: 60vh; overflow: auto; margin: 0; padding: 6px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+
+/* ---------- The panel ---------- */
+.atlas__tabs { display: flex; border-bottom: 1px solid var(--rule); padding: 0 6px; }
+.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 6px; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
+.atlas__tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--share-accent); font-weight: 650; }
+.atlas__panel { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 24px; }
+.atlas__panel section { padding: 12px 0; }
+.atlas__panel section + section { border-top: 1px solid var(--rule); }
+.atlas__panel h2 { font-size: 1.15em; line-height: 1.25; margin: 0 0 8px; overflow-wrap: anywhere; }
+.atlas__panel p { margin: 0 0 10px; }
+.atlas .quiet, .atlas .what { color: var(--ink-soft); font-size: .92em; }
+.atlas .what { margin: 0; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.check input { width: 18px; height: 18px; flex: none; accent-color: var(--share-accent); }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.field { display: grid; gap: 3px; align-content: end; }
+.field > span, .field > label { font-size: .88em; color: var(--ink-soft); }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; }
+.field textarea { resize: vertical; }
+.field--wide, .fields > .check { grid-column: 1 / -1; }
+.atlas form .field { margin-bottom: 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row button { flex: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.actions p { flex-basis: 100%; }
+.atlas .list { list-style: none; margin: 10px 0 0; padding: 0; }
+.atlas .list li { display: flex; align-items: center; gap: 8px; }
+.atlas .list li.quiet { padding: 8px; }
+.atlas .list li > button:first-child { flex: 1; min-width: 0; display: grid; gap: 1px; text-align: start; border-color: transparent; background: none; padding: 7px 8px; }
+.atlas .list li > button:first-child:hover { background: var(--paper-2); }
+.atlas .list b { font-weight: 600; overflow-wrap: anywhere; }
+.atlas .list span { font-size: .88em; color: var(--ink-soft); }
+.atlas .list .clash { color: var(--danger); }
+.atlas__ask { border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); color: var(--ink); max-width: min(26rem, calc(100vw - 32px)); padding: 20px 22px; }
+.atlas__ask::backdrop { background: rgba(5, 8, 9, .6); }
+.atlas__ask h2 { margin: 0 0 8px; }
+
+/* ---------- Over the map ---------- */
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
+#map:active { cursor: grabbing; }
+#map.is-armed { cursor: crosshair; }
+#map:focus-visible { outline-offset: -3px; }
+.atlas__zoom { position: absolute; inset-inline-end: 12px; top: 12px; display: grid; gap: 6px; }
+.atlas__zoom button { width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; display: grid; place-items: center; background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.atlas__banner { position: absolute; z-index: 2; top: 12px; inset-inline: 12px 68px; margin-inline: auto; width: fit-content; max-width: calc(100% - 80px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--paper); box-shadow: 0 4px 18px rgba(0, 0, 0, .4); font-weight: 600; }
+.atlas__line { position: absolute; inset: auto 0 0; margin: 0; padding: 5px 12px; display: flex; justify-content: space-between; gap: 16px; background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: .9em; pointer-events: none; }
+#where { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+
+/* ---------- What is drawn ---------- */
+#map .fix { transform: scale(var(--inv)); }
+#map path, #map circle, #map rect { vector-effect: non-scaling-stroke; }
+#map .fix * { vector-effect: none; }
+#map .hit { fill: transparent; stroke: none; }
+#map text { font: 600 13px var(--sans); fill: #fff; stroke: #10181c; stroke-width: 3.5px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.pin { cursor: pointer; stroke: #10181c; stroke-width: 1.5; fill: #fff; }
+.pin--city { fill: #ff5ab3; }
+.pin--village, .pin--place { fill: #ffd84d; }
+.pin--poi { fill: #6fe3ff; }
+.pin--landmark { fill: #ffa04d; }
+.pin--unnamed { fill: #cfd6d8; }
+.pin--exit { fill: #9dff8a; }
+.pin--note { fill: #fff27a; }
+#map .pin--city text { font-size: 15px; }
+#map .pin--circle text { font-size: 11px; }
+/* Labels and small pins wait until the map is close enough (data-close, map.ts). */
+#map:is([data-close="0"], [data-close="1"]) :is(.pin--village, .pin--poi, .pin--unnamed, .pin--circle):not(.is-selected) text,
+#map[data-close="2"] :is(.pin--unnamed, .pin--circle, .pin--landmark):not(.is-selected) text,
+#map[data-close="3"] .pin--landmark:not(.is-selected) text,
+#map:is([data-close="0"], [data-close="1"]) .pin--landmark:not(.is-selected),
+#map[data-close="0"] .zone__name { display: none; }
+#map[data-close="0"] :is(.pin--village, .pin--poi, .pin--unnamed) .fix { transform: scale(calc(var(--inv) * .7)); }
+#map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
+.road { fill: none; stroke: rgba(16, 24, 28, .6); stroke-width: 2; pointer-events: none; }
+.zone path { fill-opacity: .38; stroke: #fff; stroke-width: 1.2; cursor: pointer; }
+.zone:hover path { fill-opacity: .5; }
+.zone.is-selected path { fill-opacity: .6; stroke: #ff2e88; stroke-width: 3; }
+.part { cursor: pointer; }
+#map .part .hit { stroke: transparent; stroke-width: 16; }
+#map .part:not(.is-area) path { fill: none; }
+.part__line { stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px #10181c); }
+.part.is-area .part__line { fill-opacity: .55; stroke-width: 1.5; }
+.part--buildings.is-area .part__line { fill-opacity: .9; }
+.part--walls .part__line { stroke-width: 6; }
+.part.is-proposed .part__line { stroke-dasharray: 7 5; }
+.part.is-proposed.is-area .part__line { stroke-dasharray: 3 3; }
+.part.is-selected .part__line { stroke: #ff2e88; stroke-width: 5; }
+.pin.is-selected { stroke: #ff2e88; stroke-width: 4; }
+#map .pin.is-selected text { fill: #ffd1e6; }
+.corner { fill: #fff; stroke: #ff2e88; stroke-width: 2.5; cursor: move; }
+.corner--new { fill: #ff2e88; stroke: #fff; stroke-width: 1.5; }
+.corner.is-selected { fill: #ff2e88; stroke: #fff; }
+.draft { fill: rgba(255, 46, 136, .2); stroke: #ff2e88; stroke-width: 3; }
+.blank { fill: #dfe5cf; }
+.grid { fill: none; stroke: rgba(0, 0, 0, .13); stroke-width: 1; }
+.has-failed .atlas__zoom, .has-failed .atlas__side { visibility: hidden; }
+
+/* ---------- Phones: the panel slides up from the bottom ---------- */
+@media (max-width: 860px) {
+  .atlas { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .atlas__side { grid-area: 3 / 1; border: 0; border-top: 1px solid var(--rule); }
+  .atlas__panel { flex: none; height: 0; padding-block: 0; visibility: hidden; }
+  .atlas.is-open .atlas__panel { height: 40dvh; padding-block: 4px 20px; visibility: visible; }
+  .atlas__bar { padding: 6px 8px; gap: 6px; }
+  .atlas__bar select { max-width: 8.5em; }
+  .atlas__bar button { padding-inline: 8px; }
+  .atlas input, .atlas select, .atlas textarea { font-size: 16px !important; } /* smaller makes an iPhone zoom in */
+  .atlas__banner { inset-inline: 8px 60px; max-width: none; }
+  #where { display: none; }
+}
