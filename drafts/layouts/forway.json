@@ -6,7 +6,7 @@
  "status": "draft",
  "frame": {"space": "world", "view": "top", "bounds": [1677, 778, 1855.8, 916.8], "metres_per_unit": 39.0, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
  "ground": [
-  {"id": "water-1", "kind": "water", "name": "End Lake", "points": [[1752.6, 903.0], [1772.0, 903.0], [1772.0, 914.2], [1752.6, 914.2]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png; a rough box, not its real shore"}
+  {"id": "water-1", "kind": "water", "name": "End Lake", "points": [[1773.0, 908.5], [1772.5, 911.0], [1769.4, 912.7], [1766.3, 913.6], [1762.0, 914.7], [1758.0, 914.4], [1753.9, 912.5], [1752.0, 910.7], [1751.2, 908.5], [1751.4, 906.1], [1754.5, 904.6], [1757.8, 903.0], [1762.0, 902.0], [1766.0, 903.0], [1770.0, 904.6], [1772.2, 906.1]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png; Deovandski, 2026-12-24: \"That's the end lake Which is basically a man-made lake that is just a sewage dump\""}
  ],
  "ways": [
   {"id": "ring-road-1", "kind": "ring-road", "name": "Inner ring", "points": [[1764.5, 840.1], [1771.4, 839.0], [1780.8, 840.5], [1788.9, 844.2], [1793.5, 849.2], [1793.9, 858.0], [1792.6, 864.2], [1789.5, 867.4], [1782.0, 870.5], [1774.5, 872.4], [1770.1, 872.6], [1763.2, 871.1], [1757.0, 866.1], [1753.5, 860.5], [1753.0, 855.5], [1753.9, 848.6], [1757.0, 843.0]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
@@ -74,11 +74,9 @@
   {"id": "forway-the-black-bathtub", "ref": "forway-the-black-bathtub", "kind": "landmark", "name": null, "at": [1766, 834], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1764.1, 875.9], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
   {"id": "embassy-1", "ref": null, "kind": "embassy", "name": null, "at": [1794.9, 869.8], "from": null, "to": null, "basis": "proposed", "source": "the Forway embassy, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [1761, 902], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1784.1, 855.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
   {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [1845.6, 797.5], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "scientist-1", "ref": null, "kind": "scientist", "name": null, "at": [1819.5, 886.7], "from": null, "to": null, "basis": "proposed", "source": "Forway's scientist, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "lighthouse-1", "ref": null, "kind": "lighthouse", "name": null, "at": [1745.6, 905.2], "from": null, "to": null, "basis": "proposed", "source": "the lighthouse, for the games' city view; where it stands is Claude's proposal"}
+  {"id": "scientist-1", "ref": null, "kind": "scientist", "name": null, "at": [1819.5, 886.7], "from": null, "to": null, "basis": "proposed", "source": "Forway's scientist, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1855.7, 904.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sanbi"]},

@@ -21,4 +21,6 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 | `lamps` | Where light comes from at night |
 | `walk` | What the ground is, for finding a way through the streets: 100 rows of 160 cells, 4 units each. `12s3f` is 12 cells of street and 3 of town ground. `s` street, `f` town ground, `o` open country, `p` pier or bridge, `w` water, `x` blocked |
 
-The pictures are seen from above at a slant, with fronts showing. They are not isometric. A game that draws its own towns uses the layouts instead.
+**What is around a town** comes from the world map: `drafts/scenery.json` says what the ground is on every 2 x 2 units of it (`node tools/scenery.ts` traces it again when the map's picture changes). The town keeps its scale; past its border the map draws together towards the picture's edge, so the coast or the mountains it lies by are in sight. A layout point past `frame`'s town can't be placed on the picture with `frame` alone, so use `points` and `exits`.
+
+The pictures are seen from above at a slant, with fronts showing. They are not isometric. Gandew is seen from the front, and Sundeath is cut open, because the town is inside its mountain. A game that draws its own towns uses the layouts instead.

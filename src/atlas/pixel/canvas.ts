@@ -23,21 +23,20 @@ export class Mask {
   constructor(w: number, h: number, on?: Uint8Array) { this.w = w; this.h = h; this.on = on ?? new Uint8Array(w * h); }
   at(x: number, y: number): boolean { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.on[(y | 0) * this.w + (x | 0)] === 1; }
   set(x: number, y: number): void { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.on[(y | 0) * this.w + (x | 0)] = 1; }
-  private with(f: (i: number) => boolean | number): Mask { const m = new Mask(this.w, this.h); for (let i = 0; i < m.on.length; i++) m.on[i] = f(i) ? 1 : 0; return m; }
-  or(o: Mask): Mask { return this.with((i) => this.on[i] | o.on[i]); }
-  and(o: Mask): Mask { return this.with((i) => this.on[i] & o.on[i]); }
-  not(o: Mask): Mask { return this.with((i) => this.on[i] && !o.on[i]); }
-  where(f: (x: number, y: number) => boolean): Mask { return this.with((i) => this.on[i] === 1 && f(i % this.w, (i / this.w) | 0)); }
+  // Plain loops: a view combines hundreds of these.
+  or(o: Mask): Mask { const m = new Mask(this.w, this.h), a = this.on, b = o.on, r = m.on; for (let i = 0; i < r.length; i++) r[i] = a[i] | b[i]; return m; }
+  and(o: Mask): Mask { const m = new Mask(this.w, this.h), a = this.on, b = o.on, r = m.on; for (let i = 0; i < r.length; i++) r[i] = a[i] & b[i]; return m; }
+  not(o: Mask): Mask { const m = new Mask(this.w, this.h), a = this.on, b = o.on, r = m.on; for (let i = 0; i < r.length; i++) r[i] = a[i] & (b[i] ^ 1); return m; }
+  where(f: (x: number, y: number) => boolean): Mask { const { w, h, on } = this, m = new Mask(w, h); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (on[i] === 1 && f(x, y)) m.on[i] = 1; return m; }
   /** Steps to the nearest pixel that is (or, with `inside`, isn't) in the mask. */
   far(inside = false): Uint16Array {
-    const { w, h } = this, d = new Uint16Array(w * h), want = inside ? 0 : 1;
-    for (let i = 0; i < d.length; i++) d[i] = this.on[i] === want ? 0 : 9999;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (x) d[i] = Math.min(d[i], d[i - 1] + 1); if (y) d[i] = Math.min(d[i], d[i - w] + 1); }
-    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (x < w - 1) d[i] = Math.min(d[i], d[i + 1] + 1); if (y < h - 1) d[i] = Math.min(d[i], d[i + w] + 1); }
+    const { w, h, on } = this, d = new Uint16Array(w * h), want = inside ? 0 : 1;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) { let v = on[i] === want ? 0 : 9999; if (x && d[i - 1] + 1 < v) v = d[i - 1] + 1; if (y && d[i - w] + 1 < v) v = d[i - w] + 1; d[i] = v; }
+    for (let y = h - 1, i = w * h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--, i--) { let v = d[i]; if (x < w - 1 && d[i + 1] + 1 < v) v = d[i + 1] + 1; if (y < h - 1 && d[i + w] + 1 < v) v = d[i + w] + 1; d[i] = v; }
     return d;
   }
-  grow(n: number): Mask { const d = this.far(); return this.with((i) => d[i] <= n); }
-  shrink(n: number): Mask { const d = this.far(true); return this.with((i) => d[i] > n); }
+  grow(n: number): Mask { const d = this.far(), m = new Mask(this.w, this.h); for (let i = 0; i < d.length; i++) if (d[i] <= n) m.on[i] = 1; return m; }
+  shrink(n: number): Mask { const d = this.far(true), m = new Mask(this.w, this.h); for (let i = 0; i < d.length; i++) if (d[i] > n) m.on[i] = 1; return m; }
   area(points: Point[]): this {
     const ys = points.map((p) => p[1]);
     for (let y = Math.max(0, Math.floor(Math.min(...ys))); y <= Math.min(this.h - 1, Math.ceil(Math.max(...ys))); y++) {

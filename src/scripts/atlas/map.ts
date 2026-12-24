@@ -74,8 +74,8 @@ export class MapView {
     if (id === 'world' || app.under !== 'pixel') { old?.remove(); return; }
     this.painting = window.setTimeout(async () => {
       const { showPixelArt } = await import('./pixel-art.ts');
-      showPixelArt(app, id, this.groups.art);
-    }, old ? 250 : 0);
+      await showPixelArt(app, id, this.groups.art);
+    }, old ? 600 : 0);
   }
   /** Is this view measured on the world map? */
   onWorldMap(): boolean { return this.app.view === 'world' || this.app.atlas.frame(this.app.view)?.space === 'world'; }

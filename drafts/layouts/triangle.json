@@ -73,12 +73,12 @@
   {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2357.3, 1773.7], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
-  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2286.9, 1674.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway"]},
-  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [2266.0, 1698.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["cliffbay", "deltacross"]},
-  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [2266.0, 1705.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["freeish", "ganyrami", "ganyrami-bay"]},
-  {"id": "road-4", "ref": null, "kind": "road", "name": null, "at": [2313.8, 1674.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["endlessfog", "saltwater", "sanbi"]},
-  {"id": "road-5", "ref": null, "kind": "road", "name": null, "at": [2320.0, 1784.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["endlessfog", "whiteland"]},
-  {"id": "road-6", "ref": null, "kind": "road", "name": null, "at": [2370.0, 1780.2], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sandwich"]}
+  {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [2286.9, 1674.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["forway"]},
+  {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [2266.0, 1698.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["cliffbay", "deltacross"]},
+  {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [2266.0, 1705.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["freeish", "ganyrami", "ganyrami-bay"]},
+  {"id": "road-4", "ref": null, "kind": "boat", "name": null, "at": [2313.8, 1674.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["endlessfog", "saltwater", "sanbi"]},
+  {"id": "road-5", "ref": null, "kind": "boat", "name": null, "at": [2320.0, 1784.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["endlessfog", "whiteland"]},
+  {"id": "road-6", "ref": null, "kind": "boat", "name": null, "at": [2370.0, 1780.2], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["sandwich"]}
  ],
  "people": [
   {"year": 1039, "count": 36000, "basis": "stated", "source": "content/world-map.json"}

@@ -107,8 +107,8 @@
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1560.0, 1196.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway"]},
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1430.3, 1285.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["freeish"]},
-  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [1560.0, 1267.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["cliffbay", "triangle", "winga-beak"]},
-  {"id": "road-4", "ref": null, "kind": "road", "name": null, "at": [1458.2, 1133.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["minala"]}
+  {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [1560.0, 1267.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["cliffbay", "triangle", "winga-beak"]},
+  {"id": "road-4", "ref": null, "kind": "boat", "name": null, "at": [1458.2, 1133.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["minala"]}
  ],
  "people": [
   {"year": 1039, "count": 25000, "basis": "stated", "source": "content/world-map.json"}

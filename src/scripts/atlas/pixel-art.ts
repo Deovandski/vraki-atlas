@@ -1,5 +1,6 @@
 // A layout as the games show it, for the map: loaded when it's first turned on, since the drawing is its own piece of code.
 import { PARTS, keyOf, type Atlas, type Layout } from '../../atlas/model.ts';
+import { Scenery } from '../../atlas/pixel/scenery.ts';
 import { pixelView } from '../../atlas/pixel/view.ts';
 import type { App } from './app.ts';
 
@@ -10,9 +11,16 @@ function layoutNow(atlas: Atlas, id: string): Layout {
   return out;
 }
 
-export function showPixelArt(app: App, id: string, art: Element): void {
+/** What the ground is around every town (drafts/scenery.json), opened once. Without it a town still gets drawn, on plain ground. */
+let country: Promise<Scenery | undefined> | undefined;
+const scenery = (app: App) => (country ??= fetch(`${app.base}/data/scenery.json`, { cache: 'no-cache' })
+  .then(async (res) => (res.ok ? new Scenery(await res.json() as { rows: string[] }) : Promise.reject(new Error(String(res.status)))))
+  .catch((error: unknown) => { console.error(error); country = undefined; return undefined; }));
+
+export async function showPixelArt(app: App, id: string, art: Element): Promise<void> {
+  const around = await scenery(app);
   if (app.view !== id || app.under !== 'pixel') return; // another town was opened while this was loading
-  const { picture: { w, h, px }, data: { frame } } = pixelView(layoutNow(app.atlas, id), app.looks), canvas = document.createElement('canvas');
+  const { picture: { w, h, px }, data: { frame } } = pixelView(layoutNow(app.atlas, id), app.looks, around), canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const pen = canvas.getContext('2d')!, image = pen.createImageData(w, h);
   px.forEach((c, i) => { image.data.set([c >> 16, (c >> 8) & 255, c & 255, 255], i * 4); });

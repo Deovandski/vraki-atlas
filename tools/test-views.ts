@@ -5,26 +5,28 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Layout, Point } from '../src/atlas/model.ts';
+import { Scenery } from '../src/atlas/pixel/scenery.ts';
 import { CELL, GROUND, SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const looks = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/pixel.json'), 'utf8')) as Looks;
+const scenery = new Scenery(JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/scenery.json'), 'utf8')) as { rows: string[] });
 const layout = (id: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/layouts', `${id}.json`), 'utf8')) as Layout;
 const made = fs.readdirSync(path.join(ROOT, 'views')).filter((f) => f.endsWith('.json') && f !== 'types.json').map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'views', f), 'utf8')) as ViewData & { pictures: Record<string, { file: string }> });
 const open = (rows: string[]) => rows.map((r) => r.replace(/(\d+)(\w)/g, (_, n: string, l: string) => l.repeat(Number(n))));
 
 test('the same layout always gives the same picture and data', () => {
-  const a = pixelView(layout('sandwich'), looks), b = pixelView(layout('sandwich'), looks);
+  const a = pixelView(layout('sandwich'), looks, scenery), b = pixelView(layout('sandwich'), looks, scenery);
   assert.deepEqual(a.data, b.data);
   assert.deepEqual(a.picture.px, b.picture.px);
 });
 
 test('a moved spot moves in the view, and stays the same spot', () => {
-  const l = layout('sandwich'), before = pixelView(l, looks).data;
+  const l = layout('sandwich'), before = pixelView(l, looks, scenery).data;
   const spot = (l.places as { id: string; kind: string; at: Point }[]).find((p) => p.kind === 'camp')!;
   spot.at = [spot.at[0] + 40, spot.at[1]];
-  const after = pixelView(l, looks).data, at = (v: ViewData) => v.points.find((p) => p.id === spot.id)!.at;
+  const after = pixelView(l, looks, scenery).data, at = (v: ViewData) => v.points.find((p) => p.id === spot.id)!.at;
   assert.ok(at(after)[0] - at(before)[0] > 20, 'it went to the right');
 });
 
@@ -43,6 +45,20 @@ test('every spot is on the picture and can be pressed by itself', () => {
   for (const v of made) for (const [i, p] of v.points.entries()) {
     assert.ok(p.at[0] >= 20 && p.at[0] <= SIZE[0] - 20 && p.at[1] >= 40 && p.at[1] <= SIZE[1] - 10, `${v.id} ${p.id} is at ${p.at}`);
     for (const q of v.points.slice(0, i)) assert.ok(Math.abs(p.at[0] - q.at[0]) >= 22 || Math.abs(p.at[1] - q.at[1]) >= 20, `${v.id}: ${p.id} is on ${q.id}`);
+  }
+});
+
+test('nothing stands in the water', () => {
+  for (const v of made) {
+    const rows = open(v.walk);
+    for (const p of v.points) assert.notEqual(rows[Math.floor((p.at[1] - 1) / CELL)][Math.floor(p.at[0] / CELL)], 'w', `${v.id}: ${p.id} is in the water at ${p.at}`);
+  }
+});
+
+test('a boat leaves over water, and nobody walks into the sea', () => {
+  for (const v of made) for (const e of v.exits) {
+    const rows = open(v.walk), cells = [0, 1, 2, 3, 4].flatMap((n) => [-n, n]).map((n) => rows[Math.min(99, Math.max(0, Math.floor(e.at[1] / CELL) + n))]).join('');
+    if (e.kind === 'boat') assert.ok(cells.includes('w'), `${v.id}: ${e.id}`);
   }
 });
 

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import type { Layout } from '../src/atlas/model.ts';
 import { oneLine } from '../src/atlas/apply.ts';
+import { Scenery } from '../src/atlas/pixel/scenery.ts';
 import { SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
 
@@ -32,7 +33,7 @@ const pixels = async (file: string) => sharp(file).removeAlpha().raw().toBuffer(
 
 /** Draws the views. Returns what is out of date (check) or was written. */
 export async function views({ check = false, only = [] as string[] } = {}): Promise<string[]> {
-  const { types } = read<{ types: Type[] }>(DRAFTS, 'pictures', 'types.json'), looks = read<Looks>(DRAFTS, 'pixel.json');
+  const { types } = read<{ types: Type[] }>(DRAFTS, 'pictures', 'types.json'), looks = read<Looks>(DRAFTS, 'pixel.json'), scenery = new Scenery(read(DRAFTS, 'scenery.json'));
   const ids = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).filter((id) => !id.startsWith('unnamed-')).sort();
   const changed: string[] = [], kept = new Set(['README.md', 'types.json']);
   const put = (file: string, now: Buffer | string, same: boolean) => {
@@ -46,7 +47,7 @@ export async function views({ check = false, only = [] as string[] } = {}): Prom
   text('types.json', fs.readFileSync(path.join(DRAFTS, 'pictures', 'types.json'), 'utf8'));
   for (const id of ids) {
     if (only.length && !only.includes(id)) continue;
-    const { picture, data } = pixelView(read<Layout>(DRAFTS, 'layouts', `${id}.json`), looks), pictures: Record<string, Picture> = {};
+    const { picture, data } = pixelView(read<Layout>(DRAFTS, 'layouts', `${id}.json`), looks, scenery), pictures: Record<string, Picture> = {};
     for (const type of types) {
       const hand = ['.png', '.webp'].map((e) => path.join(DRAFTS, 'pictures', type.id, id + e)).find((f) => fs.existsSync(f));
       if (hand) {

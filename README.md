@@ -55,6 +55,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views several 
 | `npm run data` | Copies the official map from GitHub and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
 | `npm run check` | Type check |
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
+| `node tools/scenery.ts --lore <HusbandOutWorld clone>` | Traces the world map's coasts, rivers, forests and mountains again, for the country around each city view. Only after the map's picture changes; then `npm run views` |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run build` | The site into `_site/` |
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |

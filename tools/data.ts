@@ -15,6 +15,7 @@
 // What isn't official yet comes from drafts/ in this repository:
 //   drafts.json       the official zones, every drafts/layouts/<id>.json, drafts/unplaced.json
 //                     drafts/factions.json and drafts/pixel.json (how the city views are drawn), in one file
+//   scenery.json      drafts/scenery.json, unchanged (the country around every city view)
 // The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
 //   backers.json      data/backers.json, unchanged (none until that repository has it)
 import { execFileSync } from 'node:child_process';
@@ -68,6 +69,7 @@ async function writeDrafts(): Promise<void> {
   const ids = new Set(zones.map((z) => z.id)), lost = drafts.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
   if (lost.length) console.warn(`::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`);
   fs.mkdirSync(OUT, { recursive: true });
+  fs.copyFileSync(path.join(DRAFTS, 'scenery.json'), path.join(OUT, 'scenery.json'));
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
   console.log(`public/data/drafts.json: ${zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
 }

@@ -10,12 +10,16 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 
 **frame**: what the coordinates are.
 - `space`: `world` (pixels of the 4000 x 2000 world map), `picture` (pixels of `frame.picture.path`; only Sanbi) or `local` (metres from the centre, x east and y south; `frame.at` is the centre on the world map; every village).
+- `on_map` (Sanbi): `[a, b, c, d, e, f]`, from the picture to the world map: `x = a·x + b·y + c`, `y = d·x + e·y + f`. The city view needs it to know what lies around the town.
 - `view`: `top`, or `front` for Gandew, drawn as a mountainside.
 - `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` is a proposal (`scale_basis`), null when there is nothing to work it out from.
 
 **ground, ways, walls, districts, buildings**: `id`, `kind`, `name`, `points` `[[x, y], …]`, `closed` (true for an area), `from`, `to`, `basis`, `source`, and sometimes `width` (metres, villages only), `leads` (ids of the places a road goes to) or `direction`.
 
-**places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `content/world-map.json`, where its name stays. An exit has `leads`, and `km` when the road is some way off.
+- **The roads are the major roads** (Deovandski, 2026-12-24: "all of them are the major roads. so it's actually much bigger city"). The small streets and houses between them are drawn by the city view, never written here.
+- Kinds with a drawing of their own: `level` (a district cut into a mountain like a step, Gandew), `palisade`, `barricade` and `barrier` (walls), and `castle`, `gateway`, `watchtower`, `ruin` (buildings).
+
+**places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `content/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
 
 **places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
 
