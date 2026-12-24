@@ -7,7 +7,7 @@ import { HISTORY, PARTS, layoutList, mergeChange, type Change, type ChangeFile, 
 export interface Files { read(file: string): string | undefined; write(file: string, text: string | null): void }
 export interface Applied { done: string[]; asks: string[]; notes: string[] }
 
-export const WORLD = 'lore:content/world-map.json', ZONES = 'lore:content/zones.json', ZONES_DRAFT = 'atlas:drafts/zones.json', UNPLACED = 'atlas:drafts/unplaced.json', FACTIONS = 'atlas:drafts/factions.json', BACKERS = 'game:data/backers.json';
+export const WORLD = 'lore:content/world-map.json', ZONES = 'lore:content/zones.json', UNPLACED = 'atlas:drafts/unplaced.json', FACTIONS = 'atlas:drafts/factions.json', BACKERS = 'game:data/backers.json';
 export const layoutFile = (id: string) => `atlas:drafts/layouts/${id}.json`;
 
 /** JSON the way these files write it: a space after each comma and colon, and everything on one line. */
@@ -55,7 +55,6 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
   const text = new Map<string, string | null>();
   const read = (f: string) => (text.has(f) ? text.get(f) ?? undefined : files.read(f));
   const heads = file.changes.filter((c) => layoutList(c.in)?.part === 'head');
-  const zones = read(ZONES) === undefined ? ZONES_DRAFT : ZONES; // the official zones, once HusbandOutWorld has them
   const waters = new Set<string>(); // waiting names put on the map as a water, which stay on the list until it has its area
   for (const c of file.changes) if (c.in === 'places' && c.now?.kind === 'water') waters.add(String(c.now.waiting ?? ''));
   const markers = new Map<string, string>(); // "unnamed-16" -> the village it became
@@ -71,7 +70,7 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     if (c.note) out.notes.push(`${what}: ${c.note}`);
     if (c.in === 'notes') { out.notes.push(`Note at ${oneLine(c.now?.at)} on ${c.now?.view}: ${c.now?.text}`); continue; }
     if (l?.part === 'head') { if (c.do === 'add') out.done.push(`add ${what}`); continue; }
-    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [zones, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : (HISTORY as readonly string[]).includes(c.in) ? [FACTIONS, c.in] : c.in === 'backers' ? [BACKERS, c.in] : [WORLD, c.in];
+    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [ZONES, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : (HISTORY as readonly string[]).includes(c.in) ? [FACTIONS, c.in] : c.in === 'backers' ? [BACKERS, c.in] : [WORLD, c.in];
     if (c.in === 'places' && c.now?.kind === 'water') { out.asks.push(`${c.now.name ?? c.id} is a water, put at x ${c.now.x ?? '?'}, y ${c.now.y ?? '?'}. A water is an area, not a place: give it its zone, then take it off drafts/unplaced.json.`); continue; }
     if (c.in === 'unplaced' && c.do === 'remove' && waters.has(String(c.id))) continue;
     const before = read(f);

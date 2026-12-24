@@ -5,7 +5,7 @@
 //   … --game ../The-Lenders-of-Vraki                                                       also needed when a backer changed
 //
 // Places, unnamed villages and road circles go into HusbandOutWorld's content/world-map.json. Zones go into its
-// content/zones.json once it has one. Layouts, factions and the names waiting for a spot are still drafts, so they go into
+// content/zones.json. Layouts, factions and the names waiting for a spot are still drafts, so they go into
 // drafts/ here. The backers go into data/backers.json of The-Lenders-of-Vraki. It changes files only: look at both diffs,
 // (changed layouts have their pictures in views/ drawn again too), follow what it asks for, and open a pull request in each repository. The reading and writing is src/atlas/apply.ts.
 import fs from 'node:fs';

@@ -5,7 +5,7 @@
 //   places/forway             a place of content/world-map.json (city, village, poi or landmark)
 //   unnamed/unnamed-16        a village marker with no name yet
 //   circles/112               a road circle
-//   zones/lukewarm-lake       a zone (public/drafts/zones.json)
+//   zones/lukewarm-lake       a zone of content/zones.json
 //   unplaced/<id>             a name nobody has given a spot yet
 //   notes/<id>                a note pinned to the map, for Claude to read; never goes into the lore
 //   layout:sanbi/ways/<id>    a part of a city's or village's layout (PARTS below)
