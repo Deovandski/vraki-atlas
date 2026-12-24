@@ -28,6 +28,8 @@ export interface App {
   year: number | null;
   /** The factions: the slider's year, what is shown, and which faction, ground and event are open. */
   history: { year: number; show: Show; faction: string | null; ground: string | null; event: string | null; world: WorldEvent[] };
+  /** The Backers panel: the one that is open, and the lane that is shown. */
+  game: { backer: string | null; lane: string };
   /** The Factions panel is open, so a press on the map picks a zone or a city for it. */
   readonly picking: boolean;
   pick(ground: string | null): void;

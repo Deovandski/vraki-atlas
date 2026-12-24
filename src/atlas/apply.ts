@@ -7,7 +7,7 @@ import { HISTORY, PARTS, layoutList, mergeChange, type Change, type ChangeFile, 
 export interface Files { read(file: string): string | undefined; write(file: string, text: string | null): void }
 export interface Applied { done: string[]; asks: string[]; notes: string[] }
 
-export const WORLD = 'lore:content/world-map.json', ZONES = 'lore:content/zones.json', ZONES_DRAFT = 'atlas:drafts/zones.json', UNPLACED = 'atlas:drafts/unplaced.json', FACTIONS = 'atlas:drafts/factions.json';
+export const WORLD = 'lore:content/world-map.json', ZONES = 'lore:content/zones.json', ZONES_DRAFT = 'atlas:drafts/zones.json', UNPLACED = 'atlas:drafts/unplaced.json', FACTIONS = 'atlas:drafts/factions.json', BACKERS = 'game:data/backers.json';
 export const layoutFile = (id: string) => `atlas:drafts/layouts/${id}.json`;
 
 /** JSON the way these files write it: a space after each comma and colon, and everything on one line. */
@@ -71,11 +71,11 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     if (c.note) out.notes.push(`${what}: ${c.note}`);
     if (c.in === 'notes') { out.notes.push(`Note at ${oneLine(c.now?.at)} on ${c.now?.view}: ${c.now?.text}`); continue; }
     if (l?.part === 'head') { if (c.do === 'add') out.done.push(`add ${what}`); continue; }
-    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [zones, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : (HISTORY as readonly string[]).includes(c.in) ? [FACTIONS, c.in] : [WORLD, c.in];
+    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [zones, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : (HISTORY as readonly string[]).includes(c.in) ? [FACTIONS, c.in] : c.in === 'backers' ? [BACKERS, c.in] : [WORLD, c.in];
     if (c.in === 'places' && c.now?.kind === 'water') { out.asks.push(`${c.now.name ?? c.id} is a water, put at x ${c.now.x ?? '?'}, y ${c.now.y ?? '?'}. A water is an area, not a place: give it its zone, then take it off drafts/unplaced.json.`); continue; }
     if (c.in === 'unplaced' && c.do === 'remove' && waters.has(String(c.id))) continue;
     const before = read(f);
-    if (before === undefined) { out.asks.push(`${what}: there is no file ${f}.`); continue; }
+    if (before === undefined) { out.asks.push(`${what}: there is no file ${f}.${f === BACKERS ? ' Give the clone of The-Lenders-of-Vraki with --game.' : ''}`); continue; }
     const official = listOf(before, list).find((i) => i.id === c.id) ?? null;
     if (c.do === 'change' && !Object.keys(c.now ?? {}).length && !c.drop?.length) continue; // only a note
     const { now, clash } = mergeChange(official, c);
@@ -91,7 +91,9 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     out.done.push(`${c.do} ${what}`);
     ask(c, out);
     askHistory(c, official, now, out);
+    askBacker(c, official, now, out);
   }
+  if (text.has(BACKERS)) out.asks.push('The backers changed: run `node tools/backers.ts` in The-Lenders-of-Vraki, which writes its chapter 04 again, and open a pull request there.');
   // A marker that got its name takes its layout along.
   for (const [marker, id] of markers) {
     const f = layoutFile(marker), now = read(f);
@@ -135,4 +137,12 @@ function askHistory(c: Change, was: Item | null, now: Item | null, out: Applied)
   }
   if (c.in === 'factions' && !was && now) out.asks.push(`${now.name} is a new faction: ask Deovandski whether it goes into the lore, unless a note says so.`);
   if (c.in === 'events' && was?.basis === 'written') out.asks.push(`This was written lore, ${c.id}: "${was.text}" (${was.year ?? 'no date'}, ${was.source ?? 'no source'}). ${now ? `It now says "${now.text}" (${now.year ?? 'no date'}).` : 'It was removed.'} Change the lore it came from too.`);
+}
+
+/** The backers are game design: say when a change reaches further than the game. */
+function askBacker(c: Change, was: Item | null, now: Item | null, out: Applied): void {
+  if (c.in !== 'backers' || !now) return;
+  if (was && 'years' in (c.now ?? {})) out.asks.push(`The backer ${now.name} now has the years "${now.years}" (was "${was.years ?? ''}"). The faction history decides them: ask Deovandski whether drafts/factions.json changes too.`);
+  if (was && 'lore' in (c.now ?? {})) out.asks.push(`The backer ${now.name} has a new reminder of the lore. It changes no lore: when it says something the World Lore doesn't, ask Deovandski.`);
+  if (now.ruling === 'change' && was?.ruling !== 'change') out.asks.push(`The backer ${now.name} needs changes: see the notes, and ask Deovandski when they don't say which.`);
 }

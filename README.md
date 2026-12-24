@@ -19,6 +19,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
+| The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
 | Zones (approved 2026-12-24) | HusbandOutWorld, `content/zones.json`. Until that file exists, [drafts/zones.json](drafts/zones.json) is used. |
 
 ## Making a saved file official
@@ -28,14 +29,16 @@ node tools/apply.ts vraki-atlas-2026-12-24.json --lore ../HusbandOutWorld       
 node tools/apply.ts vraki-atlas-2026-12-24.json --lore ../HusbandOutWorld --write  # changes it
 ```
 
-It changes only the lines it has to: places, circles and zones in the HusbandOutWorld clone, and layouts, waiting names and factions in `drafts/`. If the official map changed since the file was saved, it lists what clashes. Review both changes and open a pull request for each.
+When a backer changed, add `--game ../The-Lenders-of-Vraki`.
+
+It changes only the lines it has to: places, circles and zones in the HusbandOutWorld clone, and layouts, waiting names and factions in `drafts/`, and backers in the game's clone. If the official map changed since the file was saved, it lists what clashes. Review both changes and open a pull request for each.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | The site, live, while editing |
-| `npm run data` | Copies the official map from GitHub (`-- --lore <folder>` for a clone on this computer) |
+| `npm run data` | Copies the official map from GitHub and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
 | `npm run check` | Type check |
 | `npm test` | Tests of the editor's model and of `tools/apply.ts` |
 | `npm run build` | The site into `_site/` |
