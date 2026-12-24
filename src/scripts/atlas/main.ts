@@ -27,19 +27,20 @@ async function start(): Promise<void> {
     return res.json() as Promise<T>;
   };
   const [official, world, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'),
-    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
-  const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions }, official.commit);
+    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
+  const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
 
   let panel = 'layers';
   // Redrawing the panel replaces its fields and buttons, so it waits until the key or the press that changed something
   // is over: Tab has moved to the next field, and a button pressed right after typing still gets its press.
   let due = false, pressing = false;
   const flush = (): void => { if (due && !pressing) { due = false; draw(); } };
-  let ages: typeof import('./history.ts') | undefined;
+  let ages: typeof import('./history.ts') | undefined, game: typeof import('./backers.ts') | undefined;
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
     hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
+    game: { backer: null, lane: '' },
     get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
     pick(ground) { ages?.pickGround(app, ground); if (ground && !narrow()) root.classList.add('is-open'); },
     select(key, how = {}) {
@@ -113,10 +114,15 @@ async function start(): Promise<void> {
 
   // ---- panels
   const narrow = (): boolean => matchMedia('(max-width: 860px)').matches;
-  const views: Record<string, (app: App, el: HTMLElement) => void> = { layers: panels.layersPanel, add: panels.addPanel, selected: panels.selectedPanel, factions: (_, el) => { if (ages) ages.historyPanel(app, el); else el.innerHTML = '<section><p>Loading the factions…</p></section>'; }, changes: panels.changesPanel };
+  const views: Record<string, (app: App, el: HTMLElement) => void> = { layers: panels.layersPanel, add: panels.addPanel, selected: panels.selectedPanel, factions: (_, el) => { if (ages) ages.historyPanel(app, el); else el.innerHTML = '<section><p>Loading the factions…</p></section>'; }, backers: (_, el) => { if (game) game.backersPanel(app, el); else el.innerHTML = '<section><p>Loading the backers…</p></section>'; }, changes: panels.changesPanel };
   function openPanel(id: string, open = true): void {
     // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
     if (id === 'factions') withAges(() => {});
+    if (id === 'backers' && !game) import('./backers.ts').then((loaded) => {
+      if (!game) Object.assign(actions, loaded.backerActions(app, go));
+      game = loaded;
+      app.redraw();
+    }, () => app.say('The backers could not be loaded. Check your connection and open them again.'));
     if (id === 'factions' && panel !== id) { app.selected = null; app.corner = null; app.hidden.delete('factions'); keepLook(); if (app.view === 'world') app.say('Press a zone or a city to see who is there.'); }
     panel = id;
     if (open) root.classList.add('is-open');
@@ -261,6 +267,7 @@ async function start(): Promise<void> {
   /** Go to where a change was made. */
   function go(key: Key): void {
     const { list } = splitKey(key), l = layoutList(list), item = atlas.get(key) ?? atlas.base.get(key);
+    if (list === 'backers') { app.game.backer = splitKey(key).id; openPanel('backers'); return; }
     if ((HISTORY as readonly string[]).includes(list)) {
       if (app.view !== 'world') app.open('world');
       openPanel('factions');
@@ -308,7 +315,7 @@ async function start(): Promise<void> {
   el.addEventListener('pointerdown', () => { pressing = true; });
   for (const over of ['pointerup', 'pointercancel']) addEventListener(over, () => setTimeout(() => { pressing = false; flush(); }), { capture: true });
   el.addEventListener('focusin', (e) => { if ((e.target as Element).matches('input, textarea, select')) stop(); }); // playing would redraw what is being typed
-  el.addEventListener('submit', (e) => { e.preventDefault(); if (panel === 'factions') ages?.startFaction(app, $<HTMLInputElement>('#new-faction')); else panels.startAdding(app); });
+  el.addEventListener('submit', (e) => { e.preventDefault(); if (panel === 'factions') ages?.startFaction(app, $<HTMLInputElement>('#new-faction')); else if (panel === 'backers') game?.startBacker(app, $<HTMLInputElement>('#new-backer')); else panels.startAdding(app); });
   el.addEventListener('input', (e) => {
     const input = e.target as HTMLInputElement;
     if (panel === 'add' && input.name in panels.add && input.tagName === 'INPUT') {
@@ -324,6 +331,7 @@ async function start(): Promise<void> {
       return;
     }
     if (panel === 'factions') return ages?.editHistory(app, input);
+    if (panel === 'backers') return game?.editBacker(app, input);
     if (panel === 'selected') return panels.editField(app, map, name, input);
     if (name === 'zone-name') return panels.renameZone(app, input);
     if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); if (value === 'factions') withAges(() => {}); }
@@ -340,10 +348,10 @@ async function start(): Promise<void> {
   const find = $<HTMLInputElement>('#find'), found = $('#found');
   const search = (): void => {
     const q = find.value.trim().toLowerCase();
-    const hits = !q ? [] : [...atlas.all('places'), ...atlas.all('zones'), ...atlas.all('factions'), ...atlas.all('unplaced')].map(([key, it]) => ({ key, name: String(it.name), it, at: String(it.name).toLowerCase().indexOf(q) }))
+    const hits = !q ? [] : [...atlas.all('places'), ...atlas.all('zones'), ...atlas.all('factions'), ...atlas.all('backers'), ...atlas.all('unplaced')].map(([key, it]) => ({ key, name: String(it.name), it, at: String(it.name).toLowerCase().indexOf(q) }))
       .filter((h) => h.at >= 0).sort((a, b) => a.at - b.at || a.name.localeCompare(b.name)).slice(0, 12);
     const circle = /^\d+$/.test(q) && atlas.has(`circles/${q}`) ? [{ key: `circles/${q}`, name: `Road circle ${q}`, it: atlas.get(`circles/${q}`)! }] : [];
-    const kind = (h: { key: Key; it: Item }) => (h.key.startsWith('zones/') ? 'Zone' : h.key.startsWith('factions/') ? 'Faction' : h.key.startsWith('unplaced/') ? 'Waiting for a spot' : h.key.startsWith('circles/') ? 'Road circle' : `${act.PLACE_KINDS[h.it.kind as 'city'] ?? 'Place'}${h.it.in ? ` in ${act.nameOf(atlas, `places/${h.it.in}`)}` : ''}`);
+    const kind = (h: { key: Key; it: Item }) => (h.key.startsWith('zones/') ? 'Zone' : h.key.startsWith('factions/') ? 'Faction' : h.key.startsWith('backers/') ? 'Backer in the game' : h.key.startsWith('unplaced/') ? 'Waiting for a spot' : h.key.startsWith('circles/') ? 'Road circle' : `${act.PLACE_KINDS[h.it.kind as 'city'] ?? 'Place'}${h.it.in ? ` in ${act.nameOf(atlas, `places/${h.it.in}`)}` : ''}`);
     found.innerHTML = [...circle, ...hits].map((h) => `<li><button type="button" value="${esc(h.key)}"><b>${esc(h.name)}</b><span>${esc(kind(h))}</span></button></li>`).join('') || (q ? '<li class="quiet">Nothing by that name.</li>' : '');
     found.hidden = !q;
   };

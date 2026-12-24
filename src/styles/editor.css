@@ -5,7 +5,7 @@
 .page-editor main { flex: 1; min-height: 0; }
 .page-editor footer { display: none; } /* the guide page has it */
 
-.atlas { --side: 384px; --danger: #b3261e; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); font-size: calc(15px * var(--scale)); line-height: 1.45; }
+.atlas { --side: 400px; --danger: #b3261e; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); font-size: calc(15px * var(--scale)); line-height: 1.45; }
 @media (prefers-color-scheme: dark) { .atlas { --danger: #ff8a80; } }
 .atlas__bar { grid-area: 1 / 1; display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--paper); }
 .atlas__map { grid-area: 2 / 1; position: relative; min-width: 0; background: #20303a; }
@@ -29,7 +29,7 @@
 
 /* ---------- The panel ---------- */
 .atlas__tabs { display: flex; overflow-x: auto; flex: none; border-bottom: 1px solid var(--rule); padding: 0 6px; }
-.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 4px; font-size: .95em; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
+.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 3px; font-size: .92em; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
 .atlas__tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--share-accent); font-weight: 650; }
 .atlas__panel { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 24px; }
 .atlas__panel section { padding: 12px 0; }
@@ -141,6 +141,12 @@
 .atlas__panel h3 { font-size: 1em; margin: 14px 0 0; }
 .atlas .list li > input { flex: 1; min-width: 0; margin: 3px 0; }
 
+/* ---------- Backers: the game's design ---------- */
+.atlas .backers .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.backers .tag { margin: 0; }
+.atlas .list .perk { color: var(--ink); font-size: .95em; margin-top: 4px; padding-inline-start: 10px; border-inline-start: 3px solid var(--share-accent); }
+.atlas .list .perk--catch { border-color: var(--danger); }
+
 /* ---------- Factions: the year slider, the panel and the map ---------- */
 .timeline { pointer-events: auto; margin: 0 12px 12px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: var(--paper); box-shadow: 0 4px 18px rgba(0, 0, 0, .4); }
 .timeline[hidden] { display: none; }
@@ -194,4 +200,5 @@
   .atlas.is-open #said { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* the panel says it in full */
   .atlas__tabs button { padding-inline: 2px; font-size: .9em; }
   .atlas__tabs .count { margin-inline-start: 2px; }
+  .atlas__tabs #n-waiting { display: none; } /* six tabs fit a phone without it */
 }

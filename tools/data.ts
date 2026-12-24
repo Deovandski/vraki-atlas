@@ -2,6 +2,7 @@
 //
 //   node tools/data.ts                             the newest commit on HusbandOutWorld's main, from GitHub
 //   node tools/data.ts --lore ../husbandoutworld   a clone on this computer, as it is right now
+//   node tools/data.ts --game ../The-Lenders-of-Vraki   the same for the game's backers
 //   node tools/data.ts --force                     copy the official map again even if that commit was copied already
 //
 // The official map comes from the HusbandOutWorld repository, its one source of truth:
@@ -13,6 +14,8 @@
 // What isn't official yet comes from drafts/ in this repository:
 //   drafts.json       the zones (HusbandOutWorld's content/zones.json, or drafts/zones.json until it has one), every drafts/layouts/<id>.json, drafts/unplaced.json
 //                     and drafts/factions.json, in one file
+// The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
+//   backers.json      data/backers.json, unchanged (none until that repository has it)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,25 +24,49 @@ import sharp from 'sharp';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, 'public', 'data');
-const REPO = 'Deovandski/HusbandOutWorld';
+const REPO = 'Deovandski/HusbandOutWorld', GAME_REPO = 'Deovandski/The-Lenders-of-Vraki';
 const SKETCH = 'Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png';
 const TILE = 1000;
 
 const args = process.argv.slice(2);
 const loreAt = args.indexOf('--lore');
 const lore = loreAt >= 0 ? args[loreAt + 1] : process.env.LORE;
+const gameAt = args.indexOf('--game');
+const game = gameAt >= 0 ? args[gameAt + 1] : process.env.GAME;
 
 interface Index { repo: string; commit: string; pictures: Record<string, { file: string; size: [number, number] }>; sketch: { size: [number, number]; tile: number } }
+// ---------------------------------------------------------------- the game
+/** The backers, read again at every build. When GitHub can't be reached, the last copy stays. */
+async function backers(): Promise<unknown[]> {
+  const kept = path.join(OUT, 'backers.json'), file = 'data/backers.json';
+  let text: string | null = null;
+  if (game) text = fs.existsSync(path.join(game, file)) ? fs.readFileSync(path.join(game, file), 'utf8') : null;
+  else try {
+    const commit = execFileSync('git', ['ls-remote', `https://github.com/${GAME_REPO}`, 'refs/heads/main'], { encoding: 'utf8' }).split(/\s/)[0];
+    const res = await fetch(`https://raw.githubusercontent.com/${GAME_REPO}/${commit}/${file}`);
+    if (res.ok) text = await res.text();
+    else if (res.status !== 404) throw new Error(`${file}: ${res.status} ${res.statusText}`);
+  } catch (error) {
+    if (!fs.existsSync(kept)) throw error;
+    console.warn('::warning::The game\'s repository can\'t be reached: keeping the last copy of its backers.');
+    text = fs.readFileSync(kept, 'utf8');
+  }
+  fs.mkdirSync(OUT, { recursive: true });
+  if (text === null) { fs.rmSync(kept, { force: true }); console.warn(`::warning::${GAME_REPO} has no ${file} yet, so the Backers panel is empty.`); return []; }
+  fs.writeFileSync(kept, text);
+  return (JSON.parse(text) as { backers: unknown[] }).backers;
+}
+
 // ---------------------------------------------------------------- drafts
 const DRAFTS = path.join(ROOT, 'drafts');
 const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined);
-function writeDrafts(): void {
+async function writeDrafts(): Promise<void> {
   const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
   const zones = (json(path.join(OUT, 'zones.json')) ?? json(path.join(DRAFTS, 'zones.json'))) as { zones: unknown[] } | undefined;
-  const drafts = { zones: { zones: zones?.zones ?? [] }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) };
+  const drafts = { zones: { zones: zones?.zones ?? [] }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')), backers: await backers() };
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
-  console.log(`public/data/drafts.json: ${drafts.zones.zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot.`);
+  console.log(`public/data/drafts.json: ${drafts.zones.zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
 }
 
 // ---------------------------------------------------------------- the official map
@@ -59,7 +86,7 @@ if (lore) {
   } catch (error) {
     if (!old) throw error;
     console.warn(`::warning::GitHub can't be reached: keeping the copy of ${old.commit.slice(0, 7)}.`);
-    writeDrafts();
+    await writeDrafts();
     process.exit(0);
   }
   read = async (file) => {
@@ -70,7 +97,7 @@ if (lore) {
 }
 if (old?.commit === commit && !lore && !args.includes('--force')) {
   console.log(`public/data/ is HusbandOutWorld ${commit.slice(0, 7)} already.`);
-  writeDrafts();
+  await writeDrafts();
   process.exit(0);
 }
 
@@ -101,4 +128,4 @@ fs.writeFileSync(path.join(OUT, 'world-map.json'), worldFile);
 if (zonesFile) fs.writeFileSync(path.join(OUT, 'zones.json'), zonesFile);
 fs.writeFileSync(indexFile, JSON.stringify(index, null, 1) + '\n'); // last, so a copy that stopped halfway is made again
 console.log(`public/data/: HusbandOutWorld ${commit.slice(0, 7)}, ${Object.keys(index.pictures).length} pictures and ${tiles.length} sketch tiles.`);
-writeDrafts();
+await writeDrafts();
