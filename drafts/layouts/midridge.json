@@ -12,7 +12,8 @@
   {"id": "main-road-1", "kind": "main-road", "name": null, "points": [[0.0, 0.0], [45.8, -30.1], [90.5, -61.4], [133.5, -94.8], [174.5, -130.6], [213.7, -168.6], [230.0, -185.3]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "its direction follows the numbered road circles in content/world-map.json; the bend is laid out by Claude", "width": 7, "leads": ["freeish"]},
   {"id": "main-road-2", "kind": "main-road", "name": null, "points": [[0.0, 0.0], [-51.7, 17.1], [-103.4, 34.0], [-155.2, 50.7], [-207.1, 67.2], [-230.0, 74.3]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "its direction follows the numbered road circles in content/world-map.json; the bend is laid out by Claude", "width": 7, "leads": ["sundeath"]},
   {"id": "lane-1", "kind": "lane", "name": null, "points": [[44.7, -36.9], [53.0, -22.8], [61.8, -9.2], [71.5, 3.6], [82.3, 15.6], [94.0, 26.8], [106.2, 37.6]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 4},
-  {"id": "lane-2", "kind": "lane", "name": null, "points": [[-37.3, 30.7], [-49.3, 19.8], [-60.8, 8.5], [-71.6, -3.6], [-81.3, -16.4], [-90.3, -29.9], [-98.7, -43.8]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 4}
+  {"id": "lane-2", "kind": "lane", "name": null, "points": [[-37.3, 30.7], [-49.3, 19.8], [-60.8, 8.5], [-71.6, -3.6], [-81.3, -16.4], [-90.3, -29.9], [-98.7, -43.8]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 4},
+  {"id": "trail-1", "kind": "trail", "name": null, "points": [[-98.7, -43.8], [-142.0, -49.5], [-186.0, -47.0], [-230.0, -49.0]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude, to the Midridge Ponds, the lakes west of the village where they fish: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33)", "width": 4}
  ],
  "walls": [],
  "districts": [
@@ -72,10 +73,11 @@
  "places": [],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [230.0, -185.3], "from": null, "to": null, "basis": "drawn", "source": "the midridge to freeish road", "leads": ["freeish"]},
-  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [-230.0, 74.3], "from": null, "to": null, "basis": "drawn", "source": "the sundeath to midridge road", "leads": ["sundeath"]}
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [-230.0, 74.3], "from": null, "to": null, "basis": "drawn", "source": "the sundeath to midridge road", "leads": ["sundeath"]},
+  {"id": "trail-2", "ref": null, "kind": "trail", "name": "Midridge Ponds", "at": [-230.0, -49.0], "from": null, "to": null, "basis": "stated", "source": "to the Midridge Ponds, the lakes west of the village where they fish: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); the direction and distance are the map's", "leads": [], "km": 72}
  ],
  "people": [],
  "notes": [
-  "The lore calls it a good fishing place, but the world map shows no water beside it. Is there a lake or a river?"
+  "They fish on the lakes in the transition area, the Midridge Ponds, mostly to the west (Deovandski, 2026-12-24, M33). The lakes are past the edge of this drawing."
  ]
 }

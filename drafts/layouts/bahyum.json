@@ -6,9 +6,14 @@
  "status": "draft",
  "frame": {"space": "world", "view": "top", "bounds": [1850, 310, 1950, 410], "metres_per_unit": null, "scale_basis": null},
  "ground": [],
- "ways": [],
+ "ways": [
+  {"id": "ring-road-1", "kind": "ring-road", "name": null, "points": [[1872, 359], [1884, 354], [1892, 352], [1900, 354], [1907, 360], [1912, 367], [1905, 375], [1897, 381], [1888, 382.5], [1880, 380.5], [1874, 375], [1870, 367]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png: the black ring, which is a road: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33)"}
+ ],
  "walls": [
-  {"id": "ring-1", "kind": "ring", "name": null, "points": [[1872, 359], [1884, 354], [1892, 352], [1900, 354], [1907, 360], [1912, 367], [1905, 375], [1897, 381], [1888, 382.5], [1880, 380.5], [1874, 375], [1870, 367]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png: the black ring. A wall or a road, not said"}
+  {"id": "barrier-1", "kind": "barrier", "name": null, "points": [[1869.5, 357.9], [1883.2, 352.2]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "barriers stand by the road as warzone protection: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); this spot is Claude's"},
+  {"id": "barrier-2", "kind": "barrier", "name": null, "points": [[1901.5, 352.2], [1909.5, 359.0]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "barriers stand by the road as warzone protection: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); this spot is Claude's"},
+  {"id": "barrier-3", "kind": "barrier", "name": null, "points": [[1907.2, 376.1], [1898.0, 383.0], [1887.8, 384.7]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "barriers stand by the road as warzone protection: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); this spot is Claude's"},
+  {"id": "barrier-4", "kind": "barrier", "name": null, "points": [[1878.7, 382.4], [1871.8, 376.1], [1867.3, 367.0]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "barriers stand by the road as warzone protection: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); this spot is Claude's"}
  ],
  "districts": [],
  "buildings": [
@@ -20,7 +25,8 @@
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1950.0, 362.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway", "waterfall"]},
-  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1950.0, 332.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tolerideme"]}
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1950.0, 332.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tolerideme"]},
+  {"id": "village-1", "ref": null, "kind": "village", "name": null, "at": [1917, 362], "from": null, "to": null, "basis": "stated", "source": "the nearby village is to the east of the castle: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); its own draft is bahyum-village.json", "leads": ["bahyum-village"]}
  ],
  "people": [],
  "notes": []
