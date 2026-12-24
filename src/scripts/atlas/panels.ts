@@ -1,4 +1,4 @@
-// The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts). Each is drawn from the items every time something
+// The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts, Backers in backers.ts). Each is drawn from the items every time something
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';

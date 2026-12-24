@@ -5,7 +5,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as act from '../src/atlas/actions.ts';
-import { FACTIONS, UNPLACED, WORLD, ZONES, ZONES_DRAFT, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import { BACKERS, FACTIONS, UNPLACED, WORLD, ZONES, ZONES_DRAFT, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import * as bk from '../src/atlas/backers.ts';
 import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
 import { changeRows } from '../src/atlas/words.ts';
@@ -258,4 +259,31 @@ test('drafts/factions.json: every line belongs to something that exists', () => 
   }
   for (const it of [...all.events, ...all.bases]) { assert.ok(factions.has(it.faction), it.id); assert.ok(['written', 'ruled', 'proposed'].includes(it.basis), it.id); }
   for (const f of all.factions) assert.ok(f.ruling in fac.RULINGS && /^#[0-9a-f]{6}$/.test(f.color), f.id);
+});
+
+test('a backer is edited in the game\'s own file, and apart from its faction', () => {
+  const src = sources(), line = { id: 'red-winga', name: 'Red Winga', group: 'today', lane: 'shark', faction: 'red-winga', years: '900 to 1045', lore: 'L', bonus_name: 'We know things', bonus: 'B', later_from: 950, later_bonus: 'Second', catch: 'C', ruling: 'approved' };
+  src.factions = { factions: [{ id: 'red-winga', name: 'Red Winga', ruling: 'approved' }], holds: [], events: [], bases: [] };
+  src.backers = [line];
+  const atlas = new Atlas(src);
+  atlas.commit('Edit', bk.edit(atlas, 'red-winga', { bonus: 'Better', years: '900 to 1100', later_from: '', later_bonus: '' }));
+  atlas.note('backers/red-winga', 'Too strong?');
+  const made = bk.add(atlas, 'Red Winga');
+  atlas.commit('Add', made.edits);
+  assert.equal(made.id, 'red-winga-2');
+  assert.deepEqual(changeRows(atlas).map((r) => r.words), ['Red Winga: changed years, bonus, second bonus', 'Added the backer Red Winga']);
+  const files = new Map([[BACKERS, `{\n "backers": [\n  ${JSON.stringify(line)}\n ]\n}\n`]]);
+  const out = applyFile(JSON.parse(JSON.stringify(atlas.toFile())), { read: (f) => files.get(f), write: (f, t) => { files.set(f, t!); } });
+  assert.deepEqual([...files.keys()], [BACKERS]);
+  const now = JSON.parse(files.get(BACKERS)!).backers;
+  assert.deepEqual([now.length, now[0].bonus, 'later_from' in now[0], now[1].ruling], [2, 'Better', false, 'waiting']);
+  assert.ok(out.asks.some((a) => a.includes('faction history decides')) && out.asks.some((a) => a.includes('tools/backers.ts')));
+  const without = applyFile(atlas.toFile(), { read: () => undefined, write: () => assert.fail('nothing to write') });
+  assert.ok(without.asks.every((a) => a.includes('--game')));
+});
+
+test('the years a faction is on the map are said in the slider\'s steps', () => {
+  const src = sources();
+  src.factions = { factions: [{ id: 'a', name: 'A' }], holds: [{ id: 'a@west', faction: 'a', ground: 'west', years: [[700, 0], [705, 1], [780, 0], [1200, 0], [1205, 1], [1390, 1]], written: [], ruled: [] }], events: [], bases: [] };
+  assert.equal(bk.yearsOnMap(fac.bookOf(new Atlas(src)), 'a'), '705 to 780, 1205 to the end');
 });

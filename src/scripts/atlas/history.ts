@@ -79,8 +79,13 @@ function factionPart(app: App, book: fac.Book, f: fac.Faction): string {
     <section><h2>Where <span class="count">${holds.length}</span></h2><p class="quiet">Press a zone or a city on the map to set how strong they are there in ${h.year}.</p>
       <ul class="list">${holds.map(({ x, name }) => `<li><button type="button" data-do="ground" value="${esc(x.ground)}"><b>${esc(name)}</b><span>${span(x)}, at most ${fac.LEVELS[fac.levelNumber(Math.max(...x.years.map(([, l]) => l)))].toLowerCase()}</span></button></li>`).join('')}</ul></section>
     <section><h2>What happened</h2><ul class="list events">${events.map((e) => eventRow(app, e)).join('')}</ul><button type="button" data-do="add-event" value="">Add something in ${h.year}</button></section>
-    <section><h2>Bases</h2>${bases.map((b) => `<div class="base"><b>${esc(atlas.get(keyOf('places', b.place))?.name ?? b.place)}</b>${tag(b.basis)}<div class="row">${field('First year', baseYear(b, 'from'))}${field('Last year', baseYear(b, 'to'))}<button type="button" class="small" data-do="drop-base" value="${esc(b.id)}" aria-label="Remove this base">×</button></div></div>`).join('')}
+    ${backing(app, f)}<section><h2>Bases</h2>${bases.map((b) => `<div class="base"><b>${esc(atlas.get(keyOf('places', b.place))?.name ?? b.place)}</b>${tag(b.basis)}<div class="row">${field('First year', baseYear(b, 'from'))}${field('Last year', baseYear(b, 'to'))}<button type="button" class="small" data-do="drop-base" value="${esc(b.id)}" aria-label="Remove this base">×</button></div></div>`).join('')}
       <button type="button" data-do="add-base" value="">Add a base</button></section>`;
+}
+/** What the faction does in the game, when it backs the player there. */
+function backing(app: App, f: fac.Faction): string {
+  const mine = app.atlas.all('backers').filter(([, b]) => b.faction === f.id);
+  return mine.length ? `<section><h2>In the game</h2><ul class="list">${mine.map(([key, b]) => `<li><button type="button" data-do="go" value="${esc(key)}"><b>${esc(b.name)}</b><span>${esc(b.bonus_name || b.bonus || 'Its bonus and its catch')}</span></button></li>`).join('')}</ul></section>` : '';
 }
 const baseYear = (b: fac.Base, end: 'from' | 'to') => `<input name="base-${end}" id="${end}-${esc(b.id)}" data-base="${esc(b.id)}" value="${b[end] ?? ''}" inputmode="numeric" autocomplete="off">`;
 function eventRow(app: App, e: fac.FactionEvent): string {
@@ -217,7 +222,7 @@ export function showHistory(app: App, key: Key, setYear: (y: number) => void): v
   h.faction = list === 'factions' ? id : it ? String(it.faction) : null;
   h.event = list === 'events' && now ? id : null;
   h.ground = list === 'holds' && it ? String(it.ground) : null;
-  const steps = (o: Item | undefined) => (o as fac.Hold | undefined)?.years.map((s) => s.join()) ?? [], old = steps(was);
+  const steps = (o: Item | undefined) => (o as fac.Hold | undefined)?.years?.map((s) => s.join()) ?? [], old = steps(was);
   const year = list === 'holds' ? Number((steps(now).find((s) => !old.includes(s)) ?? old.find((s) => !steps(now).includes(s)))?.split(',')[0]) : Number(it?.year ?? it?.from);
   if (year >= fac.START && year <= fac.END) setYear(year); else app.redraw();
 }
