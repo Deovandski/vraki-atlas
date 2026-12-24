@@ -7,7 +7,7 @@
 // Places, unnamed villages and road circles go into HusbandOutWorld's content/world-map.json. Zones go into its
 // content/zones.json once it has one. Layouts, factions and the names waiting for a spot are still drafts, so they go into
 // drafts/ here. The backers go into data/backers.json of The-Lenders-of-Vraki. It changes files only: look at both diffs,
-// follow what it asks for, and open a pull request in each repository. The reading and writing is src/atlas/apply.ts.
+// (changed layouts have their pictures in views/ drawn again too), follow what it asks for, and open a pull request in each repository. The reading and writing is src/atlas/apply.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,3 +45,7 @@ const list = (title: string, rows: string[]) => { if (rows.length) console.log(`
 list(`${done.length} changes, made on HusbandOutWorld ${saved.base.slice(0, 7)}:`, done);
 list('Still to do by hand:', asks);
 list('Notes from Deovandski:', notes);
+if (write && done.some((d) => d.includes('layout'))) {
+  const { views } = await import('./views.ts');
+  console.log(`\nviews/: ${(await views()).length} files drawn again. Look at the pictures in the diff.`);
+}

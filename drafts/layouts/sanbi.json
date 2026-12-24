@@ -44,7 +44,12 @@
   {"id": "sanbi-fish-gut-triage", "ref": "sanbi-fish-gut-triage", "kind": "landmark", "name": null, "at": [1514, 524], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sanbi-fish-gut-hostel", "ref": "sanbi-fish-gut-hostel", "kind": "landmark", "name": null, "at": [1562, 566], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sanbi-lime-white-hotel", "ref": "sanbi-lime-white-hotel", "kind": "landmark", "name": null, "at": [955, 678], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "sanbi-the-biggest-catch", "ref": "sanbi-the-biggest-catch", "kind": "landmark", "name": null, "at": [1170, 700], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "sanbi-the-biggest-catch", "ref": "sanbi-the-biggest-catch", "kind": "landmark", "name": null, "at": [1170, 700], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "home-1", "ref": null, "kind": "home", "name": null, "at": [1195.6, 851.8], "from": null, "to": null, "basis": "proposed", "source": "the fisherman's home, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1327.2, 770.8], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [638.6, 740.4], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "food-stall-1", "ref": null, "kind": "food-stall", "name": null, "at": [1003.2, 882.2], "from": null, "to": null, "basis": "proposed", "source": "a fish ball stall, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "pier-1", "ref": null, "kind": "pier", "name": null, "at": [780.4, 446.8], "from": null, "to": null, "basis": "proposed", "source": "a pier apart from the docks, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": "Sanbi West", "at": [736, 424], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, city_maps", "leads": []},

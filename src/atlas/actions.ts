@@ -11,7 +11,7 @@ export const PART_WORDS: Record<string, string> = { ground: 'Ground', districts:
 export const PART_KINDS: Record<string, string[]> = {
   ground: ['water', 'river', 'island', 'green', 'courtyard', 'hill'], districts: ['district', 'field', 'village', 'bandit-camp'], walls: ['wall', 'ring'],
   ways: ['street', 'main-street', 'main-road', 'lane', 'trail', 'canal', 'stairs', 'elevator', 'bridge', 'tunnel', 'quay'],
-  buildings: ['house', 'shop', 'inn', 'castle', 'embassy', 'factory', 'lighthouse'], places: ['landmark', 'inn', 'gate'], exits: ['road', 'lane', 'trail', 'boat'],
+  buildings: ['house', 'shop', 'inn', 'castle', 'embassy', 'factory', 'lighthouse'], places: ['landmark', 'inn', 'gate', 'market', 'restaurant', 'workshop', 'dock', 'pier', 'camp', 'home', 'lender', 'embassy', 'tailor', 'scientist', 'trader', 'food-stall', 'lighthouse'], exits: ['road', 'lane', 'trail', 'boat'],
 };
 export const CLOSED: readonly string[] = ['ground', 'districts', 'buildings'];
 const SOURCE = 'Placed by Deovandski in Vraki Atlas';

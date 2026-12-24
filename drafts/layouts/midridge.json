@@ -70,7 +70,11 @@
   {"id": "house-45", "kind": "house", "name": null, "points": [[138.6, -125.9], [148.3, -132.8], [152.9, -126.4], [143.3, -119.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-46", "kind": "house", "name": null, "points": [[177.4, -115.8], [186.2, -124.7], [191.7, -119.3], [182.9, -110.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [-1.6, -11.8], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [-40.1, 5.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "at": [179.2, -148.1], "from": null, "to": null, "basis": "proposed", "source": "a spot to pitch a tent, for the games' city view; where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [230.0, -185.3], "from": null, "to": null, "basis": "drawn", "source": "the midridge to freeish road", "leads": ["freeish"]},
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [-230.0, 74.3], "from": null, "to": null, "basis": "drawn", "source": "the sundeath to midridge road", "leads": ["sundeath"]},

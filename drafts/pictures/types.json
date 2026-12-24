@@ -1,0 +1,14 @@
+{
+ "_about": [
+  "The types of background a city view can have. A place's data (views/<id>.json) is the same for all of them: its spots are in the view's own units, 640 x 400, whatever the picture's size.",
+  "made: code (npm run views draws it from the layout) or hand (only the pictures in drafts/pictures/<id of the type>/).",
+  "A picture in drafts/pictures/<type>/<place's id>.png or .webp always comes before the drawn one, and has the same framing: 640 x 400, or a larger picture of the same shape for a type that isn't pixel art.",
+  "filter: how a game scales it, nearest for pixel art and linear for the rest. windows: the one colour every window has in the drawn pictures, so a game can light them at night.",
+  "A place without a picture of a type is shown in the default type."
+ ],
+ "default": "pixel",
+ "types": [
+  {"id": "pixel", "name": "Pixel art", "made": "code", "filter": "nearest", "windows": "#41587a"},
+  {"id": "oil-painting", "name": "Oil painting", "made": "hand", "filter": "linear", "windows": null}
+ ]
+}

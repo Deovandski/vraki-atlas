@@ -71,7 +71,12 @@
   {"id": "house-43", "kind": "house", "name": null, "points": [[201.5, 93.4], [212.3, 95.7], [210.8, 102.9], [200.0, 100.6]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-44", "kind": "house", "name": null, "points": [[211.2, 66.1], [220.4, 69.1], [217.8, 77.1], [208.5, 74.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [45.6, 28.5], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-2", "ref": null, "kind": "dock", "name": null, "at": [-4.7, -75.2], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [19, 1.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "at": [-126.2, -48.5], "from": null, "to": null, "basis": "proposed", "source": "a spot to pitch a tent, for the games' city view; where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [0.0, -88.0], "from": null, "to": null, "basis": "drawn", "source": "the minala to fork-point road, by boat here", "leads": ["minala"]},
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [230.0, 92.0], "from": null, "to": null, "basis": "drawn", "source": "the fork-point to forway road", "leads": ["forway"]}

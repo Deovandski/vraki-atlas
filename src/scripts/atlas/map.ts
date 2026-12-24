@@ -16,6 +16,7 @@ export class MapView {
   private tiles = new Set<string>();
   /** Draws the factions, once main.ts has loaded that part. */
   ages: Pick<typeof import('./draw-factions.ts'), 'factions' | 'flags'> | null = null;
+  private painting = 0;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -43,6 +44,7 @@ export class MapView {
     const { app, groups } = this, look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy }, world = app.view === 'world';
     const viewKey = `${app.view}|${app.background}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
     if (viewKey !== this.shown) this.drawArt(viewKey);
+    this.paint();
     const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
     on('factions', () => (world ? this.ages?.factions(app) ?? '' : ''));
@@ -63,6 +65,17 @@ export class MapView {
     chosen?.parentElement?.append(chosen);
     this.drawHandles();
     this.drawDraft();
+  }
+  /** The pixel picture under a layout, drawn again a moment after the layout changes. */
+  private paint(): void {
+    const { app } = this, id = app.view, old = this.groups.art.querySelector('.pixel-art');
+    clearTimeout(this.painting);
+    this.svg.classList.toggle('on-pixel-art', id !== 'world' && app.under === 'pixel');
+    if (id === 'world' || app.under !== 'pixel') { old?.remove(); return; }
+    this.painting = window.setTimeout(async () => {
+      const { showPixelArt } = await import('./pixel-art.ts');
+      showPixelArt(app, id, this.groups.art);
+    }, old ? 250 : 0);
   }
   /** Is this view measured on the world map? */
   onWorldMap(): boolean { return this.app.view === 'world' || this.app.atlas.frame(this.app.view)?.space === 'world'; }

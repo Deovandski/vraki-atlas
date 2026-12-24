@@ -91,7 +91,10 @@
   {"id": "blood-sweetlake-blood-tribe", "ref": "blood-sweetlake-blood-tribe", "kind": "landmark", "name": null, "at": [726, 1616], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "blood-warm-ash-hostel", "ref": "blood-warm-ash-hostel", "kind": "landmark", "name": null, "at": [716, 1602], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "blood-bone-meal-inn", "ref": "blood-bone-meal-inn", "kind": "landmark", "name": null, "at": [760, 1612], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "blood-great-hunter-hotel", "ref": "blood-great-hunter-hotel", "kind": "landmark", "name": null, "at": [736, 1578], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "blood-great-hunter-hotel", "ref": "blood-great-hunter-hotel", "kind": "landmark", "name": null, "at": [736, 1578], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [715.7, 1588.2], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [717.2, 1571.7], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [736.8, 1651.4], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [655.0, 1563.5], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sundeath", "sweetlake"]},

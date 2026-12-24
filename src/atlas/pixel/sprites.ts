@@ -1,0 +1,132 @@
+// What stands in a pixel city view. Every drawing is given the middle of its foot, and says how tall it is.
+import type { Canvas } from './canvas.ts';
+
+/** The one colour every window has, and nothing else: whoever shows the picture lights them at night by it. */
+export const WINDOW = '41587a';
+export type Roof = [roof: string, shade: string, light: string];
+export const ROOFS: Record<string, Roof> = {
+  blue: ['0099db', '124e89', '4fc1ee'], navy: ['3a77b8', '124e89', '5b9bd8'], deep: ['1b6fa8', '0d3a66', '2ba6e0'], teal: ['2f9c95', '1d5c63', '6fd0c0'],
+  red: ['be4a2f', '733e39', 'f77622'], brick: ['a33c26', '5a2a22', 'd9573c'], brown: ['b86f50', '733e39', 'e4a672'], bark: ['733e39', '3f2832', 'b86f50'],
+  green: ['3e8948', '265c42', '63c74d'], moss: ['2f7a45', '193c3e', '63c74d'], lime: ['63c74d', '3e8948', 'a8e06a'],
+  straw: ['e8b84a', 'a5714c', 'fee08a'], hay: ['d99f3e', '8f5f45', 'f6d070'], clay: ['d2925f', '8f5f45', 'ead4aa'], sand: ['ead4aa', 'b8956a', 'fff6dc'],
+  slate: ['5a6988', '3a4466', '8b9bb4'], ice: ['c0cbdc', '8b9bb4', 'ffffff'], white: ['ffffff', '8b9bb4', 'ffffff'], pink: ['f6757a', 'b55088', 'ffb6b9'], violet: ['8d5fc4', '4d2f7a', 'c49bf0'],
+};
+const DARK = '3f2832', WOOD = 'b86f50', PLANK = '733e39';
+type Draw = (c: Canvas, x: number, y: number, o: Dress) => void;
+export interface Dress { roof: Roof; wall: string; w: number; floors: number; sign?: string; flag?: string; chimney?: boolean; lamps: [number, number][] }
+
+function shadow(c: Canvas, x: number, y: number, w: number): void { for (let i = -(w >> 1); i < (w >> 1) + 3; i++) for (const j of [0, 1]) c.shade(x + i + 1, y + j + 1); }
+const side = (wall: string) => (wall === 'ffffff' || wall === 'c0cbdc' ? '9fadc2' : 'b8956a');
+
+export const house: Draw = (c, x, y, { roof, wall, w, chimney }) => {
+  const l = x - (w >> 1), r = l + w - 1, t = y - 5; shadow(c, x, y, w);
+  c.box(l, y - 4, r, y, wall); c.col(r, y - 4, y, side(wall));
+  for (let j = 0; j < 5; j++) c.row(l - 1 + (j === 4 ? 1 : 0), r + 1 - (j === 4 ? 1 : 0), t - j, roof[j < 1 ? 1 : 0]);
+  c.row(l, r, t - 4, roof[2]); for (let i = l + 1; i < r; i += 3) c.dot(i, t - 2, roof[1]);
+  c.row(l - 2, r + 2, t + 1, DARK); if (chimney) c.box(r - 2, t - 7, r - 1, t - 4, PLANK);
+  c.box(x - 1, y - 2, x, y, DARK); for (let i = l + 2; i < r - 1; i += 4) if (Math.abs(i - x + 1) > 2) c.box(i, y - 3, i + 1, y - 2, WINDOW);
+};
+export const hall: Draw = (c, x, y, { roof, wall, w, floors, flag, sign, lamps }) => {
+  const l = x - (w >> 1), r = l + w - 1, h = 5 * floors + 1, t = y - h; shadow(c, x, y, w);
+  c.box(l, t + 1, r, y, wall); c.box(r - 1, t + 1, r, y, side(wall));
+  for (let j = 0; j < 6; j++) c.row(l - 2 + (j >> 1), r + 2 - (j >> 1), t - j, roof[j === 0 ? 1 : 0]);
+  c.row(l + 1, r - 1, t - 6, roof[2]); for (let i = l; i < r; i += 3) c.dot(i, t - 3, roof[1]);
+  c.row(l - 2, r + 2, t + 1, DARK);
+  for (let f = 0; f < floors; f++) for (let i = l + 2; i < r - 2; i += 4) if (f > 0 || Math.abs(i + 0.5 - x) > 2) c.box(i, y - 3 - 5 * f, i + 1, y - 2 - 5 * f, WINDOW);
+  c.box(x - 1, y - 3, x + 1, y, DARK);
+  if (flag) { c.col(x, t - 14, t - 7, '5a6988'); c.box(x + 1, t - 14, x + 5, t - 11, flag); }
+  if (sign) { c.box(r + 1, y - 8, r + 4, y - 5, sign); c.dot(r + 1, y - 9, DARK); }
+  lamps.push([x, y - 2]);
+};
+const stilt: Draw = (c, x, y, o) => { for (const i of [-4, 0, 3]) c.col(x + i, y - 3, y + 1, DARK); c.row(x - 5, x + 4, y - 3, PLANK); house(c, x, y - 4, { ...o, w: Math.min(o.w, 9), chimney: false }); };
+const hut: Draw = (c, x, y, { roof, lamps }) => {
+  shadow(c, x, y, 12); c.box(x - 5, y - 4, x + 5, y, 'b8956a'); for (let i = -5; i <= 5; i += 2) c.col(x + i, y - 4, y, 'a5714c');
+  for (let j = 0; j < 8; j++) c.row(x - 8 + j, x + 8 - j, y - 5 - j, roof[j % 3 === 0 ? 1 : 0]);
+  c.box(x - 1, y - 3, x + 1, y, DARK); c.box(x + 3, y - 3, x + 4, y - 2, WINDOW); lamps.push([x, y - 2]);
+};
+const castle: Draw = (c, x, y, { roof, wall, lamps }) => {
+  const s = side(wall), g = roof[0] === 'ffffff' ? ROOFS.slate : roof; shadow(c, x, y, 34); c.box(x - 16, y - 9, x + 16, y, wall);
+  for (let i = x - 16; i < x + 16; i += 3) c.box(i, y - 11, i + 1, y - 10, wall);
+  for (const [tx, th, tw] of [[x - 14, 20, 7], [x + 14, 20, 7], [x, 28, 9]]) {
+    const l = tx - (tw >> 1), foot = tx === x ? 6 : 0, n = tw > 7 ? 8 : 6;
+    c.box(l, y - th, l + tw - 1, y - foot, wall); c.box(l + tw - 2, y - th, l + tw - 1, y - foot, s);
+    for (let j = 0; j < n; j++) { const q = Math.max(0, (tw >> 1) + 1 - Math.floor((j * ((tw >> 1) + 1)) / n)); c.row(tx - q, tx + q, y - th - j, g[j === 0 ? 1 : 0]); }
+    c.col(tx, y - th - 11, y - th - 8, '5a6988'); c.box(tx + 1, y - th - 11, tx + 3, y - th - 10, 'fee761');
+    c.box(tx, y - th + 4, tx + 1, y - th + 6, WINDOW); if (tx !== x) c.box(tx, y - 9, tx + 1, y - 7, WINDOW);
+  }
+  c.round(x, y - 4, 4, 5, DARK, true); c.box(x - 4, y - 4, x + 4, y, DARK); c.box(x - 1, y - 6, x, y, PLANK); lamps.push([x - 7, y], [x + 7, y]);
+};
+/** Forway's black tower, the four colours of its quarters at its foot. */
+const palace: Draw = (c, x, y, { lamps }) => {
+  shadow(c, x, y, 40); c.box(x - 19, y - 12, x + 19, y, '3a4466');
+  for (const [i, k] of [[-19, 'b86f50'], [-13, '63c74d'], [10, '0099db'], [16, 'e43b44']] as [number, string][]) { c.box(x + i, y - 22, x + i + 3, y - 6, '262b44'); c.box(x + i, y - 26, x + i + 3, y - 22, k); c.box(x + i + 1, y - 28, x + i + 2, y - 26, k); }
+  for (const [w, a, b] of [[11, 38, 0], [8, 54, 38], [5, 70, 54], [3, 80, 70]]) {
+    c.box(x - w, y - a, x + w, y - b, '262b44'); c.box(x - w, y - a, x - w + 1, y - b, '5a6988'); c.box(x + w - 2, y - a, x + w, y - b, '181425'); c.box(x - w - 1, y - a, x + w + 1, y - a + 1, '3a4466');
+    for (let q = y - a + 5; q < y - b - 2; q += 7) { c.box(x - 1, q, x, q + 2, WINDOW); if (w > 6) { c.box(x - w + 4, q, x - w + 4, q + 2, WINDOW); c.box(x + w - 5, q, x + w - 5, q + 2, WINDOW); } }
+  }
+  c.round(x, y - 4, 5, 6, '181425', true); c.box(x - 5, y - 4, x + 5, y, '181425'); lamps.push([x - 8, y], [x + 8, y], [x, y - 40]);
+};
+const fountain: Draw = (c, x, y) => { c.round(x, y, 7, 3, '8b9bb4'); c.round(x, y - 1, 5, 2, '2ce8f5'); c.box(x - 1, y - 8, x + 1, y - 2, 'c0cbdc'); c.box(x - 2, y - 9, x + 2, y - 8, '0099db'); c.dots([[x - 3, y - 5], [x + 3, y - 5], [x - 2, y - 6], [x + 2, y - 6]], 'ffffff'); };
+const awning = (c: Canvas, x0: number, x1: number, y: number, k: string) => { for (let q = x0; q <= x1; q++) c.col(q, y, y + 2 + ((q - x0) % 2), ((q - x0) >> 1) % 2 === 0 ? k : 'ffffff'); };
+const market: Draw = (c, x, y, { roof, lamps }) => {
+  [[-13, -6], [0, -8], [13, -6], [-7, 3], [7, 3]].forEach(([dx, dy], i) => {
+    const X = x + dx, Y = y + dy; shadow(c, X, Y, 10); c.box(X - 5, Y - 3, X + 4, Y, WOOD); c.row(X - 4, X + 3, Y - 4, ['63c74d', 'f77622', '2ce8f5', 'e43b44', 'fee761'][i]); c.dots([[X - 3, Y - 4], [X + 1, Y - 4]], 'ffffff');
+    awning(c, X - 5, X + 4, Y - 9, roof[0] === 'ffffff' ? '0099db' : roof[0]); c.dots([[X - 5, Y - 5], [X + 4, Y - 5]], DARK);
+  });
+  lamps.push([x, y - 6], [x - 8, y + 1], [x + 8, y + 1]);
+};
+const stall: Draw = (c, x, y, { lamps }) => { shadow(c, x, y, 12); c.box(x - 6, y - 4, x + 5, y, WOOD); c.row(x - 5, x + 4, y - 5, 'fee761'); awning(c, x - 7, x + 6, y - 11, 'f77622'); c.col(x - 6, y - 7, y, DARK); c.col(x + 5, y - 7, y, DARK); lamps.push([x, y - 3]); };
+const factory: Draw = (c, x, y, o) => { hall(c, x, y, { ...o, w: 18, roof: ROOFS.slate, wall: 'c0cbdc', floors: 1 }); for (const q of [-6, -1]) { c.box(x + q, y - 18, x + q + 2, y - 10, PLANK); c.row(x + q, x + q + 2, y - 18, DARK); } };
+const lighthouse: Draw = (c, x, y, { lamps }) => {
+  shadow(c, x, y, 9); for (let j = 0; j < 24; j++) { const w = 4 - Math.floor(j / 9); c.row(x - w, x + w, y - j, Math.floor(j / 5) % 2 ? 'ffffff' : 'e43b44'); }
+  c.box(x - 3, y - 29, x + 3, y - 24, 'fee761'); c.row(x - 4, x + 4, y - 24, DARK); c.box(x - 3, y - 31, x + 3, y - 30, '3a4466'); c.box(x - 1, y - 33, x + 1, y - 32, '3a4466'); lamps.push([x, y - 27], [x, y - 26]);
+};
+const stadium: Draw = (c, x, y) => { c.round(x, y - 6, 14, 8, '8b9bb4'); c.round(x, y - 8, 14, 8, 'ead4aa'); c.round(x, y - 8, 9, 4, WOOD); c.round(x, y - 8, 8, 3, 'e4a672'); };
+const bell: Draw = (c, x, y, o) => { hall(c, x, y, { ...o, w: 8, roof: ROOFS.white, wall: 'c0cbdc', floors: 2 }); c.box(x - 1, y - 20, x + 1, y - 17, 'fee761'); };
+const ruin: Draw = (c, x, y) => { c.box(x - 4, y - 5, x - 2, y, '8b9bb4'); c.box(x + 2, y - 3, x + 4, y, '8b9bb4'); c.box(x - 1, y - 1, x + 1, y, '5a6988'); c.dot(x - 4, y - 6, 'c0cbdc'); };
+const tent: Draw = (c, x, y, { sign, lamps }) => { for (let j = 0; j < 7; j++) c.row(x - 7 + j, x + 7 - j, y - j, j % 2 ? sign ?? 'be4a2f' : PLANK); c.box(x - 1, y - 3, x + 1, y, DARK); lamps.push([x, y - 1]); };
+const mill: Draw = (c, x, y, o) => { house(c, x, y, { ...o, w: 9, roof: ROOFS.brown }); for (const r of [4, 5]) c.ring(x - 8, y - 4, r, PLANK); c.row(x - 12, x - 4, y - 4, WOOD); c.col(x - 8, y - 8, y, WOOD); };
+const lift: Draw = (c, x, y, { lamps }) => { shadow(c, x, y, 14); c.box(x - 7, y - 9, x + 6, y, WOOD); c.box(x - 7, y - 10, x + 6, y - 9, PLANK); c.box(x - 4, y - 7, x + 3, y, DARK); c.box(x - 3, y - 6, x + 2, y - 1, 'fee761'); c.col(x - 1, y - 6, y - 1, WOOD); c.ring(x, y - 13, 4, 'c0cbdc'); lamps.push([x, y - 3]); };
+const geyser: Draw = (c, x, y) => { c.round(x, y, 7, 3, 'c79a6b'); c.round(x, y, 5, 2, '4fc1ee'); for (let j = 2; j < 13; j++) c.row(x - 1 - (j >> 2), x + 1 + (j >> 2), y - j, j % 3 ? 'c0e8ff' : 'ffffff'); };
+const bigTree: Draw = (c, x, y) => { c.box(x - 4, y - 16, x + 4, y, PLANK); c.box(x - 4, y - 16, x - 2, y, WOOD); for (const [dx, dy, r, k] of [[0, -26, 16, '265c42'], [-11, -22, 10, '265c42'], [11, -22, 10, '265c42'], [-2, -30, 13, '3e8948'], [-9, -26, 7, '3e8948'], [-4, -34, 7, '63c74d']] as [number, number, number, string][]) c.round(x + dx, y + dy, r, Math.round(r * 0.75), k); };
+const statue: Draw = (c, x, y) => { c.box(x - 4, y - 3, x + 4, y, '8b9bb4'); c.box(x - 1, y - 9, x + 1, y - 4, 'be4a2f'); for (let j = 0; j < 5; j++) { c.row(x - 7 + j, x - 2, y - 8 - j, 'be4a2f'); c.row(x + 2, x + 7 - j, y - 8 - j, 'be4a2f'); } c.box(x, y - 12, x + 2, y - 10, 'f77622'); };
+const pit: Draw = (c, x, y) => { c.round(x, y - 3, 12, 6, '7d5a3e'); c.round(x, y - 2, 10, 4, '5e4130'); c.round(x, y - 1, 7, 2, DARK); c.col(x + 9, y - 14, y - 4, PLANK); c.row(x + 1, x + 9, y - 14, PLANK); c.col(x + 1, y - 13, y - 5, 'c0cbdc'); };
+const mine: Draw = (c, x, y, { lamps }) => { c.round(x, y, 9, 9, '8b9bb4', true); c.round(x, y, 5, 6, DARK, true); c.col(x - 5, y - 6, y, WOOD); c.col(x + 5, y - 6, y, WOOD); c.row(x - 5, x + 5, y - 7, WOOD); lamps.push([x, y - 2]); };
+const arch: Draw = (c, x, y) => { for (const i of [-7, 5]) c.box(x + i, y - 9, x + i + 2, y, '8b9bb4'); c.box(x - 8, y - 12, x + 8, y - 10, 'c0cbdc'); };
+const farm: Draw = (c, x, y, o) => { for (let j = 0; j < 6; j++) c.row(x + 3, x + 20, y - 1 - j * 2, ['63c74d', 'fee761', '3e8948'][j % 3]); hall(c, x - 5, y, { ...o, w: 12, floors: 1, roof: ROOFS.red }); };
+const pyramid: Draw = (c, x, y) => { shadow(c, x, y, 34); for (let j = 0; j < 20; j++) { c.row(x - 20 + j, x, y - j, j % 4 ? 'f6d79a' : 'd9b070'); c.row(x, x + 20 - j, y - j, j % 4 ? 'c79a6b' : 'a5714c'); } c.box(x - 2, y - 4, x + 1, y, DARK); };
+const hive: Draw = (c, x, y) => { for (const [dx, s] of [[-9, 0], [0, 4], [9, 0]]) { for (let j = 0; j < 9 + s; j++) { const w = j < 6 + s ? 4 : 4 - (j - 5 - s); c.row(x + dx - w, x + dx + w, y - j, j % 3 ? 'e8b84a' : 'a5714c'); } c.box(x + dx - 1, y - 2, x + dx, y - 1, DARK); } };
+
+export const SPRITES: Record<string, { draw: Draw; tall: number; wide: number }> = {
+  house: { draw: house, tall: 12, wide: 12 }, hall: { draw: hall, tall: 18, wide: 16 }, embassy: { draw: hall, tall: 25, wide: 16 }, inn: { draw: hall, tall: 18, wide: 16 }, stilt: { draw: stilt, tall: 14, wide: 11 }, hut: { draw: hut, tall: 13, wide: 16 },
+  castle: { draw: castle, tall: 40, wide: 38 }, palace: { draw: palace, tall: 80, wide: 42 }, fountain: { draw: fountain, tall: 10, wide: 15 }, market: { draw: market, tall: 18, wide: 38 }, stall: { draw: stall, tall: 12, wide: 14 },
+  factory: { draw: factory, tall: 18, wide: 22 }, lighthouse: { draw: lighthouse, tall: 33, wide: 10 }, stadium: { draw: stadium, tall: 16, wide: 30 }, bell: { draw: bell, tall: 20, wide: 10 }, ruin: { draw: ruin, tall: 7, wide: 10 },
+  tent: { draw: tent, tall: 8, wide: 15 }, mill: { draw: mill, tall: 12, wide: 20 }, lift: { draw: lift, tall: 18, wide: 16 }, geyser: { draw: geyser, tall: 13, wide: 14 }, tree: { draw: bigTree, tall: 42, wide: 42 }, statue: { draw: statue, tall: 13, wide: 14 },
+  pit: { draw: pit, tall: 15, wide: 24 }, mine: { draw: mine, tall: 10, wide: 18 }, arch: { draw: arch, tall: 13, wide: 18 }, farm: { draw: farm, tall: 14, wide: 34 }, pyramid: { draw: pyramid, tall: 20, wide: 40 }, hive: { draw: hive, tall: 14, wide: 28 },
+  none: { draw: () => {}, tall: 4, wide: 10 },
+};
+
+export type Tree = [dark: string, mid: string, light: string, shape: 'pine' | 'round' | 'palm' | 'cactus' | 'bare'];
+export const TREES: Record<string, Tree[]> = {
+  forest: [['265c42', '2f7a45', '63c74d', 'pine'], ['265c42', '2f7a45', '63c74d', 'pine'], ['3e8948', '4c9a45', 'a8e06a', 'round']],
+  swamp: [['193c3e', '265c42', '3e8948', 'round'], ['265c42', '2f6a4a', '6fa04a', 'pine'], ['2b4a33', '4b6b2c', '8fae45', 'round']],
+  snow: [['3f6b7d', '6f9fb5', 'ffffff', 'pine'], ['3f6b7d', '86b4c6', 'ffffff', 'pine']],
+  desert: [['2f7a45', '3e8948', '63c74d', 'cactus'], ['265c42', '3e8948', '8fbf5a', 'palm'], ['2f7a45', '3e8948', '63c74d', 'cactus']],
+  plains: [['3e8948', '4c9a45', 'a8e06a', 'round'], ['265c42', '2f7a45', '63c74d', 'pine']],
+  redtree: [['7a1f3d', 'a33c56', 'e43b84', 'round'], ['b0288a', 'd94fc0', 'ff8fe0', 'round'], ['265c42', '2f7a45', '63c74d', 'pine']],
+  rock: [['5e4130', '7d5a3e', 'b8956a', 'bare'], ['265c42', '2f7a45', '63c74d', 'pine']],
+  ash: [['3f2832', '5a4a55', '8b7a80', 'bare'], ['3f2832', '5a4a55', '8b7a80', 'bare']],
+};
+export function tree(c: Canvas, x: number, y: number, [dark, mid, light, shape]: Tree): void {
+  if (shape === 'cactus') { c.box(x - 1, y - 8, x, y, mid); c.col(x, y - 8, y, dark); c.box(x - 4, y - 6, x - 4, y - 4, mid); c.row(x - 4, x - 1, y - 4, mid); c.box(x + 3, y - 7, x + 3, y - 5, mid); c.row(x, x + 3, y - 4, dark); c.dot(x - 1, y - 8, light); return; }
+  if (shape === 'palm') { c.box(x, y - 9, x, y, WOOD); c.box(x - 1, y - 5, x - 1, y - 2, PLANK); c.row(x - 5, x + 5, y - 10, mid); c.row(x - 3, x + 3, y - 11, light); c.dots([[x - 6, y - 9], [x - 6, y - 8], [x + 6, y - 9], [x + 6, y - 8], [x - 2, y - 9], [x + 2, y - 9]], dark); return; }
+  if (shape === 'bare') { c.col(x, y - 8, y, dark); c.dots([[x - 1, y - 6], [x - 2, y - 7], [x - 3, y - 8], [x + 1, y - 5], [x + 2, y - 6], [x + 3, y - 7], [x + 3, y - 8]], mid); c.dot(x, y - 9, light); return; }
+  c.box(x - 1, y - 1, x, y, DARK);
+  if (shape === 'pine') { [3, 3, 2, 3, 2, 2, 1, 1, 0].forEach((w, j) => { c.row(x - w, x + w, y - 2 - j, j % 3 === 0 ? dark : mid); c.dot(x - w, y - 2 - j, light); }); return; }
+  c.round(x, y - 5, 4, 4, dark); c.round(x - 1, y - 7, 3, 2, mid); c.dots([[x - 2, y - 8], [x - 1, y - 9], [x + 1, y - 6]], light);
+}
+
+export function boat(c: Canvas, x: number, y: number, sail?: string): void {
+  c.row(x - 7, x + 7, y - 1, WOOD); c.row(x - 6, x + 6, y, PLANK); c.row(x - 5, x + 5, y + 1, DARK); c.row(x - 7, x + 4, y + 3, 'c0e8ff');
+  if (sail) { c.col(x, y - 12, y - 2, DARK); for (let j = 0; j < 9; j++) c.row(x + 1, x + 1 + Math.floor((j * 2) / 3), y - 11 + j, sail); }
+}

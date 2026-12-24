@@ -17,6 +17,8 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 
 **places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `content/world-map.json`, where its name stays. An exit has `leads`, and `km` when the road is some way off.
 
+**places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
+
 **people**: `{year, count, basis, source}`.
 
 - `from`, `to`: years A.G. null means unknown, or still standing.

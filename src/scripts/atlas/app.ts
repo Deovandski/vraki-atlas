@@ -1,6 +1,7 @@
 // What the parts of the editor share.
 import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
+import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 
 export interface Route { from: string; to: string; ids: number[]; circles: number }
@@ -24,6 +25,10 @@ export interface App {
   /** Layers that are off. */
   hidden: Set<string>;
   background: 'plain' | 'names' | 'sketch' | 'none';
+  /** What is under a city's or village's layout: its pixel picture, or what was there before. */
+  under: 'pixel' | 'map';
+  /** How towns look in their pixel pictures (drafts/pixel.json). */
+  looks: Looks;
   zoneBy: string;
   year: number | null;
   /** The factions: the slider's year, what is shown, and which faction, ground and event are open. */

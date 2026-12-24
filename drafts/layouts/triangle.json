@@ -66,7 +66,11 @@
   {"id": "triangle-third-corner-hostel", "ref": "triangle-third-corner-hostel", "kind": "landmark", "name": null, "at": [2324, 1694], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "triangle-same-hour-inn", "ref": "triangle-same-hour-inn", "kind": "landmark", "name": null, "at": [2322, 1732], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "triangle-storm-proof-hotel", "ref": "triangle-storm-proof-hotel", "kind": "landmark", "name": null, "at": [2292, 1732], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "landmark-1", "ref": null, "kind": "landmark", "name": "Triangle Central", "at": [2316.3, 1740.9], "from": null, "to": null, "basis": "drawn", "source": "the triangle on Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png; Triangle Central and the Triangle Hall are one building (World Lore Q&A › World Map, M32)"}
+  {"id": "landmark-1", "ref": null, "kind": "landmark", "name": "Triangle Central", "at": [2316.3, 1740.9], "from": null, "to": null, "basis": "drawn", "source": "the triangle on Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png; Triangle Central and the Triangle Hall are one building (World Lore Q&A › World Map, M32)"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [2317.3, 1761.7], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [2272, 1728.3], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [2308, 1732.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2357.3, 1773.7], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2286.9, 1674.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway"]},

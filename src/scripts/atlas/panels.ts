@@ -51,7 +51,10 @@ export function layersPanel(app: App, el: HTMLElement): void {
       ${world && !app.hidden.has('zones') ? field('Colour the zones by', `<select name="zoneBy" id="f-zoneBy">${option('kind', 'Kind of land or water', app.zoneBy)}${option('hash', 'Hash band', app.zoneBy)}${option('nature', 'Nature danger', app.zoneBy)}${option('bandits', 'Bandit danger', app.zoneBy)}</select>`, true)
         : ''}</section>`
     + (world && !app.hidden.has('zones') ? zoneNames(app) : '')
-    + (onMap ? `<section><h2>Picture under it</h2>${BACKGROUNDS.map(([id, title]) => `<label class="check"><input type="radio" name="background" value="${id}"${app.background === id ? ' checked' : ''}><span>${title}</span></label>`).join('')}</section>` : '')
+    + `<section><h2>Picture under it</h2>${world ? '' : `<label class="check"><input type="radio" name="under" value="pixel"${app.under === 'pixel' ? ' checked' : ''}><span>Pixel art, as the games show it</span></label>`}${onMap
+      ? BACKGROUNDS.map(([id, title]) => `<label class="check"><input type="radio" name="background" value="${id}"${app.background === id && (world || app.under !== 'pixel') ? ' checked' : ''}><span>${title}</span></label>`).join('')
+      : `<label class="check"><input type="radio" name="under" value="map"${app.under === 'pixel' ? '' : ' checked'}><span>${app.atlas.frame(app.view)?.space === 'picture' ? 'Your map' : 'A plain grid'}</span></label>`}
+      ${!world && app.under === 'pixel' ? '<p class="quiet">Drawn from the layout as it is now. Spots too close together are moved apart.</p>' : ''}</section>`
     + `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}">HusbandOutWorld ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
 }
 

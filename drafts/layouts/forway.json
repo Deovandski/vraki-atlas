@@ -71,7 +71,14 @@
   {"id": "forway-broken-knuckle", "ref": "forway-broken-knuckle", "kind": "landmark", "name": null, "at": [1726, 884], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "forway-the-stamped-form-inn", "ref": "forway-the-stamped-form-inn", "kind": "landmark", "name": null, "at": [1778, 866], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "forway-red-corner-hotel", "ref": "forway-red-corner-hotel", "kind": "landmark", "name": null, "at": [1806, 830], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "forway-the-black-bathtub", "ref": "forway-the-black-bathtub", "kind": "landmark", "name": null, "at": [1766, 834], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "forway-the-black-bathtub", "ref": "forway-the-black-bathtub", "kind": "landmark", "name": null, "at": [1766, 834], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1764.1, 875.9], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "embassy-1", "ref": null, "kind": "embassy", "name": null, "at": [1794.9, 869.8], "from": null, "to": null, "basis": "proposed", "source": "the Forway embassy, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [1761, 902], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1784.1, 855.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [1845.6, 797.5], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "scientist-1", "ref": null, "kind": "scientist", "name": null, "at": [1819.5, 886.7], "from": null, "to": null, "basis": "proposed", "source": "Forway's scientist, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lighthouse-1", "ref": null, "kind": "lighthouse", "name": null, "at": [1745.6, 905.2], "from": null, "to": null, "basis": "proposed", "source": "the lighthouse, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1855.7, 904.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sanbi"]},

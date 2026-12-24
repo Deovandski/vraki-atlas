@@ -48,7 +48,11 @@
   {"id": "wingarest-red-winga-statue", "ref": "wingarest-red-winga-statue", "kind": "landmark", "name": null, "at": [2610, 273], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "wingarest-red-winga-embassy", "ref": "wingarest-red-winga-embassy", "kind": "landmark", "name": null, "at": [2589, 278], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "wingarest-mud-hole-hostel", "ref": "wingarest-mud-hole-hostel", "kind": "landmark", "name": null, "at": [2644, 240], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "wingarest-lazy-morning-hotel", "ref": "wingarest-lazy-morning-hotel", "kind": "landmark", "name": null, "at": [2642, 268], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "wingarest-lazy-morning-hotel", "ref": "wingarest-lazy-morning-hotel", "kind": "landmark", "name": null, "at": [2642, 268], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [2622.5, 268.3], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [2613.8, 288.7], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [2618.6, 278], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2658.4, 255.7], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2567.0, 293.6], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tolerideme", "waterfall"]}

@@ -38,7 +38,11 @@
   {"id": "ganyrami-no-badge-hostel", "ref": "ganyrami-no-badge-hostel", "kind": "landmark", "name": null, "at": [1446, 1612], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "ganyrami-new-name-inn", "ref": "ganyrami-new-name-inn", "kind": "landmark", "name": null, "at": [1452, 1584], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "ganyrami-never-robbed-hotel", "ref": "ganyrami-never-robbed-hotel", "kind": "landmark", "name": null, "at": [1414, 1570], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "landmark-1", "ref": null, "kind": "landmark", "name": "Central Hut", "at": [1421.7, 1613.9], "from": null, "to": null, "basis": "drawn", "source": "the big hut on Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+  {"id": "landmark-1", "ref": null, "kind": "landmark", "name": "Central Hut", "at": [1421.7, 1613.9], "from": null, "to": null, "basis": "drawn", "source": "the big hut on Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1419.5, 1587.8], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [1431.7, 1565.9], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1436.5, 1593.8], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [1469.2, 1549], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1370.0, 1597.6], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["freeish", "triangle"]},

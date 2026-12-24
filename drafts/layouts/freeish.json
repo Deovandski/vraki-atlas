@@ -46,7 +46,11 @@
   {"id": "freeish-wrong-feet-hostel", "ref": "freeish-wrong-feet-hostel", "kind": "landmark", "name": null, "at": [1226, 1396], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "freeish-foodshare-inn", "ref": "freeish-foodshare-inn", "kind": "landmark", "name": null, "at": [1214, 1424], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "freeish-green-circle-hotel", "ref": "freeish-green-circle-hotel", "kind": "landmark", "name": null, "at": [1176, 1428], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "freeish-half-face-hotel", "ref": "freeish-half-face-hotel", "kind": "landmark", "name": null, "at": [1182, 1452], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "freeish-half-face-hotel", "ref": "freeish-half-face-hotel", "kind": "landmark", "name": null, "at": [1182, 1452], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1286.7, 1493], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [1262.7, 1442.3], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1182.7, 1354.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [1329.3, 1391.7], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1162.9, 1315.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["midridge", "old-fuhrair"]},
