@@ -1,7 +1,7 @@
 // The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts, Backers in backers.ts). Each is drawn from the items every time something
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
-import { AUTHOR, drawnBy, pictureWords, MAPS_BY } from '../../atlas/credits.ts';
+import { AUTHOR, drawnBy, pictureWords, ILLUSTRATORS } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { App } from './app.ts';
@@ -12,7 +12,7 @@ const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
   ['cities', 'Cities', 'world'], ['villages', 'Villages', 'world'], ['unnamed', 'Unnamed villages (?)', 'world'], ['pois', 'Points of interest', 'world'],
   ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['notes', 'Notes', 'both'],
 ];
-const BACKGROUNDS: [string, string][] = [['plain', `World map, by ${MAPS_BY}`], ['names', 'The same map, with its banners'], ['sketch', `${AUTHOR}’s tracking map`], ['none', 'No picture']];
+const BACKGROUNDS: [string, string][] = [['plain', `World map, by ${ILLUSTRATORS}`], ['names', 'The same map, with its banners'], ['sketch', `${AUTHOR}’s tracking map`], ['none', 'No picture']];
 
 export const option = (value: string, words: string, chosen: unknown) => `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
 export const field = (words: string, input: string, wide = false) => `<label class="field${wide ? ' field--wide' : ''}"><span>${words}</span>${input}</label>`;

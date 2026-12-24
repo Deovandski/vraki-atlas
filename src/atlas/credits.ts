@@ -5,21 +5,20 @@ import type { Frame } from './model.ts';
 
 export const AUTHOR = 'Deovandski';
 
-/** Mitsukiven drew the world map and the Sanbi city map (Deovandski, 2026-12-24). */
-export const MAPS_BY = 'Mitsukiven';
+/** The series' illustrators, always credited together (Deovandski, 2026-12-24: "We do not need to go down to exactly who did what"). */
+export const ILLUSTRATORS = 'Mitsukiven and Feiourm';
 
 /** The city maps, by their file in HusbandOutWorld. */
-const CITY_MAPS: Record<string, { title: string; by: string }> = {
-  'Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png': { title: 'Sanbi city map', by: MAPS_BY },
+const CITY_MAPS: Record<string, string> = {
+  'Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png': 'Sanbi city map',
 };
 
 /** The picture a layout is drawn over, with its credit. */
 export function pictureWords(frame: Frame | undefined): string {
-  const map = CITY_MAPS[frame?.picture?.path ?? ''];
-  return map ? `${map.title}, by ${map.by}` : 'City map';
+  return `${CITY_MAPS[frame?.picture?.path ?? ''] ?? 'City map'}, by ${ILLUSTRATORS}`;
 }
 
-/** Who drew what a layout was traced from: its city map's illustrator, or Deovandski's tracking map. */
+/** Who drew what a layout was traced from: the illustrators for a city map, or Deovandski's tracking map. */
 export function drawnBy(frame: Frame | undefined): string {
-  return frame?.space === 'picture' ? CITY_MAPS[frame.picture?.path ?? '']?.by ?? 'an illustrator' : AUTHOR;
+  return frame?.space === 'picture' ? ILLUSTRATORS : AUTHOR;
 }
