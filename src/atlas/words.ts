@@ -1,10 +1,11 @@
 // Changes in plain words, for the Changes list and tools/apply.ts.
 import { PART_WORDS, nameOf, nameOfLayout, partners } from './actions.ts';
+import { RULINGS, stepsChanged } from './factions.ts';
 import { layoutList, splitKey, type Atlas, type Item, type Key, type ListedChange } from './model.ts';
 
-const LIST_WORDS: Record<string, string> = { places: 'place', unnamed: 'unnamed village', circles: 'road circle', zones: 'zone', unplaced: 'waiting name', notes: 'note' };
+const LIST_WORDS: Record<string, string> = { places: 'place', unnamed: 'unnamed village', circles: 'road circle', zones: 'zone', unplaced: 'waiting name', notes: 'note', factions: 'the faction', events: 'what happened to', bases: 'a base of' };
 const SPOT = ['x', 'y', 'at', 'cx', 'cy'], SHAPE = ['points', 'shapes'];
-const FIELDS: Record<string, string> = { n: 'number', pop: 'population', in: 'city', from: 'first year', to: 'last year', look: 'road colour', closed: 'area or line' };
+const FIELDS: Record<string, string> = { n: 'number', pop: 'population', in: 'city', from: 'first year', to: 'last year', look: 'road colour', closed: 'area or line', color: 'colour', about: 'what they are', why: 'why they exist' };
 
 export function fieldsChanged(was: Item | null, now: Item | null): string[] {
   const all = new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})]);
@@ -14,6 +15,7 @@ export function describe(atlas: Atlas, c: ListedChange): string {
   const { list } = splitKey(c.key), l = layoutList(list);
   const what = l ? (PART_WORDS[l.part] ?? 'layout').toLowerCase() : LIST_WORDS[list] ?? list;
   const name = nameOf(atlas, c.key, c.now ?? c.was), where = l && l.part !== 'head' ? ` in ${nameOfLayout(atlas, l.place)}` : '';
+  if (list === 'holds') return `${name}: ${stepsChanged(c.was, c.now) || (c.was?.proposed && !c.now?.proposed ? 'approved' : 'a note')}`;
   if (c.do === 'add') {
     if (l?.part === 'head') return `Started the layout of ${nameOfLayout(atlas, l.place)}`;
     if (list === 'places') return `Placed ${name}${c.now?.in ? ` in ${nameOf(atlas, `places/${c.now.in}`)}` : ''} (${c.now?.kind})`;
@@ -21,7 +23,12 @@ export function describe(atlas: Atlas, c: ListedChange): string {
     return list === 'notes' ? name : `Added ${what} ${name}${where}`;
   }
   if (c.do === 'remove') return list === 'unplaced' ? `Took ${name} off the names waiting for a spot` : `Removed ${what} ${name}${where}`;
-  const fields = fieldsChanged(c.was, c.now), did: string[] = [];
+  let fields = fieldsChanged(c.was, c.now);
+  const did: string[] = [];
+  if (list === 'factions' && fields.includes('ruling')) did.push((RULINGS[String(c.now?.ruling)] ?? '').toLowerCase());
+  if (list === 'events' && fields.length) did.push(fields.some((f) => f !== 'basis') ? 'changed' : 'approved');
+  if (list === 'bases' && c.now?.basis === 'ruled' && fields.length === 1 && fields[0] === 'basis') did.push('approved');
+  fields = fields.filter((f) => f !== 'ruling' && !(list === 'events' || (list === 'bases' && f === 'basis')));
   if (fields.includes('name') && c.was?.name) did.push(`renamed (was ${c.was.name})`);
   else if (fields.includes('name')) did.push('named');
   if (fields.some((f) => SPOT.includes(f))) did.push('moved');

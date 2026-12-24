@@ -4,7 +4,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/editor.css';
 import { SITE_DESCRIPTION, SITE_NAME, url } from '../lib/site';
-const tabs = [['layers', 'Layers', ''], ['add', 'Add', 'n-waiting'], ['selected', 'Selected', ''], ['changes', 'Changes', 'n-changes']];
+const tabs = [['layers', 'Layers', ''], ['factions', 'Factions', ''], ['add', 'Add', 'n-waiting'], ['selected', 'Selected', ''], ['changes', 'Changes', 'n-changes']];
 ---
 <Base title={SITE_NAME} description={SITE_DESCRIPTION} noindex bodyClass="page-editor">
   <h1 class="visually-hidden">Vraki Atlas</h1>
@@ -12,7 +12,7 @@ const tabs = [['layers', 'Layers', ''], ['add', 'Add', 'n-waiting'], ['selected'
     <div class="atlas__bar">
       <select id="view" aria-label="Which map"><option value="world">World map</option></select>
       <div class="find">
-        <input type="search" id="find" placeholder="Find a place" aria-label="Find a place, a zone or a road circle" autocomplete="off">
+        <input type="search" id="find" placeholder="Find a place" aria-label="Find a place, a zone, a faction or a road circle" autocomplete="off">
         <ul class="list" id="found" hidden></ul>
       </div>
       <button type="button" data-do="undo" disabled>Undo</button>
@@ -30,7 +30,15 @@ const tabs = [['layers', 'Layers', ''], ['add', 'Add', 'n-waiting'], ['selected'
         <button type="button" data-do="out" aria-label="Zoom out">−</button>
         <button type="button" data-do="fit" aria-label="Show everything" title="Show everything"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
       </div>
+      <div class="atlas__foot">
+      <div class="timeline" id="timeline" role="group" aria-label="The year of the factions" hidden>
+        <button type="button" class="main" id="play" data-do="play">Play</button>
+        <label class="timeline__year"><input id="year" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year, A.G."><span>A.G.</span></label>
+        <input type="range" id="slider" min="0" max="1" step="1" aria-label="Year">
+        <div class="timeline__steps"><button type="button" data-do="earlier" aria-label="Five years earlier">−5</button><button type="button" data-do="later" aria-label="Five years later">+5</button><button type="button" data-do="novels" title="1039 A.G., the year of the novels">Novels</button></div>
+      </div>
       <p class="atlas__line"><span id="said" role="status">Loading the map…</span><span id="where"></span></p>
+      </div>
     </div>
     <div class="atlas__side">
       <div class="atlas__tabs" role="tablist" aria-label="Panels">

@@ -1,4 +1,4 @@
-// The four panels beside the map: Layers, Add, Selected and Changes. Each is drawn from the items every time something
+// The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts). Each is drawn from the items every time something
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
@@ -9,14 +9,14 @@ import type { MapView } from './map.ts';
 
 const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
   ['cities', 'Cities', 'world'], ['villages', 'Villages', 'world'], ['unnamed', 'Unnamed villages (?)', 'world'], ['pois', 'Points of interest', 'world'],
-  ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['notes', 'Notes', 'both'],
+  ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['notes', 'Notes', 'both'],
 ];
 const BACKGROUNDS: [string, string][] = [['plain', 'The map, no names'], ['names', 'The map with banners'], ['sketch', 'Your tracking map'], ['none', 'No picture']];
 
-const option = (value: string, words: string, chosen: unknown) => `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
-const field = (words: string, input: string, wide = false) => `<label class="field${wide ? ' field--wide' : ''}"><span>${words}</span>${input}</label>`;
-const text = (name: string, value: unknown, more = '') => `<input name="${name}" id="f-${name}" value="${esc(value)}" autocomplete="off" ${more}>`;
-const number = (name: string, value: unknown, more = '') => text(name, value, `inputmode="decimal" ${more}`);
+export const option = (value: string, words: string, chosen: unknown) => `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
+export const field = (words: string, input: string, wide = false) => `<label class="field${wide ? ' field--wide' : ''}"><span>${words}</span>${input}</label>`;
+export const text = (name: string, value: unknown, more = '') => `<input name="${name}" id="f-${name}" value="${esc(value)}" autocomplete="off" ${more}>`;
+export const number = (name: string, value: unknown, more = '') => text(name, value, `inputmode="decimal" ${more}`);
 
 export function cities(app: App): [string, string][] {
   return app.atlas.all('places').filter(([, p]) => p.kind === 'city').map(([, p]): [string, string] => [String(p.id), String(p.name)]).sort((a, b) => a[1].localeCompare(b[1]));

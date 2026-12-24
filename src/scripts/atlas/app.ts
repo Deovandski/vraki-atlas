@@ -1,9 +1,10 @@
 // What the parts of the editor share.
 import type { View } from '../../atlas/actions.ts';
+import type { Show, WorldEvent } from '../../atlas/factions.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 
 export interface Route { from: string; to: string; ids: number[]; circles: number }
-export interface World { places: Item[]; unnamed: Item[]; circles: Item[]; routes: Route[]; lanes: Route[]; looks: Record<string, string>; scale: { km_per_px: number }; pictures: { plain: string; names: string }; size: Point }
+export interface World { places: Item[]; unnamed: Item[]; circles: Item[]; routes: Route[]; lanes: Route[]; looks: Record<string, string>; danger?: { places?: Record<string, { r: number }> }; scale: { km_per_px: number }; pictures: { plain: string; names: string }; size: Point }
 export interface Official { repo: string; commit: string; pictures: Record<string, { file: string; size: Point }>; sketch: { size: Point; tile: number } }
 
 /** What the next press on the map does. A spot is done at once; a shape takes a corner per press until it's finished. */
@@ -25,6 +26,11 @@ export interface App {
   background: 'plain' | 'names' | 'sketch' | 'none';
   zoneBy: string;
   year: number | null;
+  /** The factions: the slider's year, what is shown, and which faction, ground and event are open. */
+  history: { year: number; show: Show; faction: string | null; ground: string | null; event: string | null; world: WorldEvent[] };
+  /** The Factions panel is open, so a press on the map picks a zone or a city for it. */
+  readonly picking: boolean;
+  pick(ground: string | null): void;
   select(key: Key | null, how?: { go?: boolean; panel?: boolean }): void;
   open(view: View): void;
   arm(armed: Armed | null): void;

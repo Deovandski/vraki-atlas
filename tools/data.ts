@@ -11,7 +11,8 @@
 //   sketch/<x>-<y>.webp   the author's own tracking map (World Map Metadata.png, 8000 x 4000) cut into tiles, so a
 //                     phone only opens the ones on the screen
 // What isn't official yet comes from drafts/ in this repository:
-//   drafts.json       the zones (HusbandOutWorld's content/zones.json, or drafts/zones.json until it has one), every drafts/layouts/<id>.json and drafts/unplaced.json, in one file
+//   drafts.json       the zones (HusbandOutWorld's content/zones.json, or drafts/zones.json until it has one), every drafts/layouts/<id>.json, drafts/unplaced.json
+//                     and drafts/factions.json, in one file
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +36,7 @@ const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.rea
 function writeDrafts(): void {
   const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
   const zones = (json(path.join(OUT, 'zones.json')) ?? json(path.join(DRAFTS, 'zones.json'))) as { zones: unknown[] } | undefined;
-  const drafts = { zones: { zones: zones?.zones ?? [] }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [] };
+  const drafts = { zones: { zones: zones?.zones ?? [] }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) };
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
   console.log(`public/data/drafts.json: ${drafts.zones.zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot.`);

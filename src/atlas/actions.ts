@@ -1,4 +1,5 @@
 // What a person can do to the map, as sets of items for Atlas.commit(). No page in here, so it can be tested.
+import { groundName } from './factions.ts';
 import { Atlas, keyOf, layoutList, moveSpot, pictureToWorld, slug, splitKey, type Frame, type Item, type Key, type Layout, type Point } from './model.ts';
 
 export type Edits = Record<Key, Item | null>;
@@ -34,6 +35,12 @@ export function nameOf(atlas: Atlas, key: Key, item?: Item | null): string {
   if (list === 'circles') return `Road circle ${id}`;
   if (list === 'unnamed') return `Unnamed village ${id.replace('unnamed-', '')}`;
   if (list === 'notes') return `Note: ${String(it.text || 'empty').slice(0, 40)}`;
+  if (list === 'factions') return String(it.name);
+  if (list === 'holds' || list === 'bases' || list === 'events') {
+    const faction = nameOf(atlas, keyOf('factions', String(it.faction)));
+    if (list === 'events') return `${faction}, ${it.year ?? 'no date'}`;
+    return `${faction} in ${list === 'holds' ? groundName(atlas, String(it.ground)) : nameOf(atlas, keyOf('places', String(it.place)))}`;
+  }
   if (l?.part === 'head') return `Layout of ${nameOfLayout(atlas, l.place)}`;
   if (typeof it.ref === 'string') { const place = atlas.get(keyOf('places', it.ref)); if (place) return String(place.name); }
   if (l?.part === 'exits' && !it.name && Array.isArray(it.leads) && it.leads.length) return `To ${it.leads.map((p) => nameOf(atlas, keyOf('places', String(p)))).join(' and ')}`;
