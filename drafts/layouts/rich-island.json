@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "id": "rich-island",
+ "name": "Rich Island",
+ "kind": "village",
+ "status": "draft",
+ "frame": {"space": "local", "view": "top", "bounds": [-230, -230, 230, 230], "metres_per_unit": 1, "scale_basis": "proposed", "at": [3097, 1220]},
+ "ground": [
+  {"id": "water-1", "kind": "water", "name": null, "points": [[230.0, 230.0], [230.0, -161.8], [220.5, -151.1], [192.0, -117.6], [166.0, -83.5], [137.2, -49.1], [110.7, -14.6], [83.2, 19.7], [60.2, 53.6], [34.1, 86.9], [4.4, 119.5], [-22.5, 151.3], [-52.6, 182.5], [-81.1, 213.3], [-98.2, 230.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "which side the water is on is read off the world map; the shoreline is laid out by Claude"},
+  {"id": "green-1", "kind": "green", "name": null, "points": [[20.0, 0.0], [14.1, 14.1], [0.0, 20.0], [-14.1, 14.1], [-20.0, 0.0], [-14.1, -14.1], [-0.0, -20.0], [14.1, -14.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude"}
+ ],
+ "ways": [
+  {"id": "street-1", "kind": "street", "name": null, "points": [[0.0, 0.0], [-18.9, -10.4], [-37.0, -21.7], [-53.7, -34.6], [-68.8, -49.4], [-82.5, -65.7], [-95.5, -83.0]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 6},
+  {"id": "quay-1", "kind": "quay", "name": null, "points": [[145.6, -92.8], [95.1, -27.1], [40.8, 35.4], [-13.6, 97.9], [-71.7, 157.1]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 5},
+  {"id": "dock-1", "kind": "dock", "name": null, "points": [[21.8, 58.7], [67.1, 98.1]], "closed": false, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude", "width": 5}
+ ],
+ "walls": [],
+ "districts": [],
+ "buildings": [
+  {"id": "lighthouse-1", "kind": "lighthouse", "name": "Rich Island's lighthouse", "points": [[-32.5, 152.9], [-35.1, 159.3], [-41.5, 161.9], [-47.8, 159.3], [-50.5, 152.9], [-47.8, 146.5], [-41.5, 143.9], [-35.1, 146.5]], "closed": true, "from": null, "to": null, "basis": "stated", "source": "World Lore › Villages › Rich Island: hosts a lighthouse. Its spot is proposed"},
+  {"id": "house-1", "kind": "house", "name": null, "points": [[-19.4, -20.7], [-27.6, -24.7], [-23.9, -32.3], [-15.7, -28.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
+ ],
+ "places": [],
+ "exits": [],
+ "people": [],
+ "notes": []
+}

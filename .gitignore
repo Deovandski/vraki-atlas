@@ -21,3 +21,6 @@ Desktop.ini
 *.cer
 *.pem
 *.key
+
+# Written by tools/data.ts on every build: the official map from HusbandOutWorld, and drafts/
+public/data/

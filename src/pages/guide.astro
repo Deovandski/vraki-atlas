@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { REPO_URL, SITE_NAME, url } from '../lib/site';
+---
+<Base title={SITE_NAME} section="Guide" description="How to use Vraki Atlas: place names, move things, draw city layouts and hand the changes over." noindex>
+  <article class="page prose">
+    <h1>Guide</h1>
+    <p>Vraki Atlas is where the world map of #HusbandOutWorld gets edited. You change the map here, save a JSON file, and drop it in the project chat. Claude checks it and makes it official.</p>
+
+    <h2>Moving things</h2>
+    <p>Press a place to select it, then drag it. The first press only selects, so moving around the map never shifts a place by accident. The arrow keys move the selected thing by one, and by ten with Shift. You can also type its X and Y.</p>
+
+    <h2>Names waiting for a spot</h2>
+    <p>The Add panel lists every name nobody could place. Press one, then press the map where it goes. A landmark goes into its city, and into the city’s layout as well.</p>
+    <p>Everything new starts in the same panel: villages, cities, landmarks, road circles, and notes for Claude pinned to a spot.</p>
+
+    <h2>City and village layouts</h2>
+    <p>Pick a place from the list at the top left, or select it on the map and press <b>Open its layout</b>. In a layout you can add streets, canals, walls, districts, buildings and places. Press the map at each corner, then press Finish.</p>
+    <p>Select a street or an area to get its corners. Drag a corner to move it, drag the small dot between two corners to add one, and press Delete to remove the chosen one.</p>
+    <p>First year and last year say when something stood. The year box in the Layers panel shows the layout as it was in that year.</p>
+
+    <h2>Zones</h2>
+    <p>Turn on Zones in the Layers panel to see the 53 proposed zones. Neighbours share their border, so moving a corner moves it for both, and no gap opens between them.</p>
+
+    <h2>Your own tracking map</h2>
+    <p>Under <b>Picture under it</b>, choose <b>Your tracking map</b> to see your handwritten numbers and streets while you place things.</p>
+
+    <h2>Handing it over</h2>
+    <p>The Changes panel lists what you did, in words. <b>Save the JSON file</b> downloads it. The file holds only your changes, so it still works if the official map moved on in the meantime. To carry on in another browser, use <b>Open a saved file</b> there.</p>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>This website has no cookies, no analytics and no ads. Your changes stay in this browser until you save the file or start over. Nothing is sent anywhere. It also remembers which layers are on, and your text size.</p>
+    <p>To open without a connection, the site saves copies of its pages, styles and scripts in your browser’s storage. The map itself is never saved that way, so editing needs a connection to start. The whole policy is in <a href={`${REPO_URL}/blob/main/PRIVACY.md`}>PRIVACY.md</a>.</p>
+    <p><a class="btn" href={url()}>Open the map</a></p>
+  </article>
+</Base>

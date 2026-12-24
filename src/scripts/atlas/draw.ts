@@ -1,0 +1,130 @@
+// Turns the items into SVG. Everything here is a string of markup; map.ts puts it on the page and listens to it.
+import { CLOSED, nameOf, spotOf, type View } from '../../atlas/actions.ts';
+import { PARTS, SPOTS, keyOf, layoutList, splitKey, type Atlas, type Item, type Key, type Point } from '../../atlas/model.ts';
+import type { World } from './app.ts';
+
+export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const ZONE_COLOURS: Record<string, Record<string, string>> = {
+  kind: { fresh: '#38b6d8', salt: '#2456b8', highland: '#a08a78', swamp: '#4b6b2c', open: '#e0b83e', forest: '#2f8f46' },
+  hash: { 1: '#b5121b', 2: '#e2571c', 3: '#f0a13a', 4: '#f3d58a', 5: '#f7f0d8' },
+  nature: { 1: '#f2d15c', 2: '#ef8a2b', 3: '#c22a1f' },
+  bandits: { 1: '#f2d15c', 2: '#ef8a2b', 3: '#c22a1f' },
+};
+const PART_COLOURS: Record<string, string> = {
+  ground: '#cdbf9d', districts: '#8f6ad8', ways: '#fff3cf', walls: '#3a3230', buildings: '#c65b3c',
+  water: '#4aa8dc', river: '#4aa8dc', canal: '#4aa8dc', dock: '#c9a26b', quay: '#c9a26b', boardwalk: '#c9a26b', bridge: '#c9a26b',
+  island: '#9fb86a', green: '#8fbf5a', field: '#b8b04a', stairs: '#e8a35a', trail: '#d9c08a', 'main-street': '#ffd34d', 'main-road': '#ffd34d', 'ring-road': '#ffd34d',
+  ruin: '#8d867c', 'ruined-house': '#8d867c', 'bandit-camp': '#b5342a', lighthouse: '#f2f2f2',
+};
+const colourOf = (part: string, kind: unknown) => PART_COLOURS[String(kind)] ?? PART_COLOURS[part] ?? '#999';
+
+export const linePath = (points: Point[], closed: boolean): string => (points.length ? `M${points.map((p) => p.join(' ')).join('L')}${closed ? 'Z' : ''}` : '');
+export const ringsPath = (rings: Point[][]): string => rings.map((r) => linePath(r, true)).join('');
+
+export interface Look { selected: Key | null; year: number | null; zoneBy: string }
+
+const at = ([x, y]: Point) => `transform="translate(${x} ${y})"`;
+const chosen = (look: Look, key: Key) => (look.selected === key ? ' is-selected' : '');
+
+function pin(key: Key, item: Item, p: Point, cls: string, name: string, look: Look, inside = ''): string {
+  const official = inside || '<circle r="5"/>';
+  return `<g class="pin ${cls}${chosen(look, key)}" data-key="${esc(key)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/>${official}`
+    + `<text x="9" y="4">${esc(name)}</text></g><title>${esc(name)}</title></g>`;
+}
+
+export function zones(atlas: Atlas, look: Look): string {
+  const colours = ZONE_COLOURS[look.zoneBy] ?? ZONE_COLOURS.kind;
+  return atlas.all('zones').map(([key, z]) => {
+    const label = z.label as Point;
+    return `<g class="zone${chosen(look, key)}" data-key="${esc(key)}"><path d="${ringsPath(z.shapes as Point[][])}" fill="${colours[String(z[look.zoneBy])] ?? '#999'}"/>`
+      + `<g ${at(label)}><g class="fix"><text class="zone__name" text-anchor="middle">${esc(z.name)}</text></g></g></g>`;
+  }).join('');
+}
+
+export function roads(atlas: Atlas, world: World, look: Look): string {
+  const spot = (key: Key) => { const it = atlas.get(key); return it ? spotOf(it) : null; };
+  const lines = [...world.routes, ...world.lanes].map((r) => {
+    const points = [spot(keyOf('places', r.from)), ...r.ids.map((id) => spot(keyOf('circles', id))), spot(keyOf('places', r.to))].filter((p): p is Point => !!p);
+    return `<path class="road" d="${linePath(points, false)}"/>`;
+  });
+  const dots = atlas.all('circles').map(([key, c]) => pin(key, c, spotOf(c)!, 'pin--circle', String(c.id), look, `<circle r="4.5" fill="${world.looks[String(c.look)] ?? '#fff'}"/>`));
+  return lines.join('') + dots.join('');
+}
+
+export function places(atlas: Atlas, look: Look): Record<string, string> {
+  const out: Record<string, string> = { cities: '', villages: '', pois: '', landmarks: '', unnamed: '' };
+  const group: Record<string, string> = { city: 'cities', village: 'villages', poi: 'pois', landmark: 'landmarks' };
+  const shape: Record<string, string> = { city: '<rect x="-6" y="-6" width="12" height="12" rx="2"/>', poi: '<path d="M0-7 7 0 0 7-7 0Z"/>', landmark: '<circle r="4"/>', village: '<circle r="5"/>' };
+  for (const [key, p] of atlas.all('places')) {
+    const kind = String(p.kind);
+    out[group[kind] ?? 'pois'] += pin(key, p, spotOf(p)!, `pin--${kind}`, String(p.name), look, shape[kind]);
+  }
+  for (const [key, p] of atlas.all('unnamed')) out.unnamed += pin(key, p, spotOf(p)!, 'pin--unnamed', '?', look, '<circle r="5"/>');
+  return out;
+}
+
+export function notes(atlas: Atlas, view: View, look: Look): string {
+  return atlas.all('notes').filter(([, n]) => n.view === view).map(([key, n]) => pin(key, n, n.at as Point, 'pin--note', String(n.text || 'Note').slice(0, 40), look, '<path d="M-7-7H7V7H0L-7 7Z"/>')).join('');
+}
+
+const stands = (item: Item, year: number | null) => year === null || ((typeof item.from !== 'number' || item.from <= year) && (typeof item.to !== 'number' || item.to >= year));
+
+export function layout(atlas: Atlas, id: string, look: Look): string {
+  const out: string[] = [], seen = new Set<unknown>();
+  for (const part of PARTS) {
+    for (const [key, it] of atlas.all(`layout:${id}/${part}`)) {
+      if (it.ref) seen.add(it.ref);
+      if (!stands(it, look.year)) continue;
+      if (SPOTS.includes(part)) {
+        if (!Array.isArray(it.at)) continue;
+        const place = typeof it.ref === 'string' ? atlas.get(keyOf('places', it.ref)) : undefined;
+        const n = place?.n ? `${String(place.n)}. ` : '';
+        out.push(pin(key, it, it.at as Point, part === 'exits' ? 'pin--exit' : 'pin--place', n + nameOf(atlas, key, it), look, part === 'exits' ? '<path d="M-6 6 0-7 6 6Z"/>' : undefined));
+        continue;
+      }
+      const points = it.points as Point[], closed = typeof it.closed === 'boolean' ? it.closed : CLOSED.includes(part);
+      const d = linePath(points, closed), colour = colourOf(part, it.kind);
+      const guess = it.basis === 'proposed' ? ' is-proposed' : '';
+      out.push(`<g class="part part--${part}${closed ? ' is-area' : ''}${guess}${chosen(look, key)}" data-key="${esc(key)}"><path class="hit" d="${d}"/>`
+        + `<path class="part__line" d="${d}" ${closed ? `fill="${colour}" stroke="${colour}"` : `stroke="${colour}"`}/><title>${esc(nameOf(atlas, key, it))}</title>`
+        + (part === 'districts' && it.name ? `<g ${at(middle(points))}><g class="fix"><text class="zone__name" text-anchor="middle">${esc(it.name)}</text></g></g>` : '') + '</g>');
+    }
+  }
+  // Landmarks of this place that its layout doesn't have yet, where the layout is measured on the world map.
+  const space = atlas.frame(id)?.space;
+  if (space === 'world') for (const [key, p] of atlas.all('places')) if (p.in === id && !seen.has(p.id)) out.push(pin(key, p, spotOf(p)!, 'pin--landmark', String(p.name), look));
+  return out.join('');
+}
+export function middle(points: Point[]): Point {
+  const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+}
+
+/** The rings of a shape a person can reshape: a zone's borders, or one line or area of a layout. */
+export function ringsOf(key: Key, item: Item | undefined): { rings: Point[][]; closed: boolean } | null {
+  if (!item) return null;
+  if (Array.isArray(item.shapes)) return { rings: item.shapes as Point[][], closed: true };
+  const part = layoutList(splitKey(key).list)?.part ?? '';
+  return Array.isArray(item.points) ? { rings: [item.points as Point[]], closed: typeof item.closed === 'boolean' ? item.closed : CLOSED.includes(part) } : null;
+}
+/** Handles on a selected shape: a round one on each corner, a small one between two corners that adds a corner.
+ *  Corners closer than a finger on the screen wait until the map is zoomed in. */
+export function handles(key: Key, item: Item | undefined, k: number, corner: string | null): string {
+  const shape = ringsOf(key, item);
+  if (!shape) return '';
+  let out = '';
+  shape.rings.forEach((ring, r) => {
+    let last: Point | null = null;
+    ring.forEach((p, i) => {
+      const id = `${r},${i}`, next = ring[i + 1] ?? (shape.closed ? ring[0] : null);
+      const gap = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]) * k;
+      if (!last || gap(last, p) > 11 || id === corner) {
+        last = p;
+        out += `<g class="corner${id === corner ? ' is-selected' : ''}" data-corner="${id}" ${at(p)}><g class="fix"><circle class="hit" r="13"/><circle r="5.5"/></g></g>`;
+      }
+      if (next && gap(p, next) > 40) out += `<g class="corner corner--new" data-between="${id}" ${at([(p[0] + next[0]) / 2, (p[1] + next[1]) / 2])}><g class="fix"><circle class="hit" r="11"/><circle r="3.5"/></g></g>`;
+    });
+  });
+  return out;
+}

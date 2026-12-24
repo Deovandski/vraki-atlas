@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "id": "bahyum",
+ "name": "Bahyum",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [1850, 310, 1950, 410], "metres_per_unit": null, "scale_basis": null},
+ "ground": [],
+ "ways": [],
+ "walls": [
+  {"id": "ring-1", "kind": "ring", "name": null, "points": [[1872, 359], [1884, 354], [1892, 352], [1900, 354], [1907, 360], [1912, 367], [1905, 375], [1897, 381], [1888, 382.5], [1880, 380.5], [1874, 375], [1870, 367]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png: the black ring. A wall or a road, not said"}
+ ],
+ "districts": [],
+ "buildings": [
+  {"id": "castle-1", "kind": "castle", "name": "Moody Castle", "points": [[1887, 346], [1891, 346], [1897, 360], [1899, 373], [1893, 376], [1882, 375], [1881, 364]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
+ "places": [
+  {"id": "bahyum-castle-mood-hostel", "ref": "bahyum-castle-mood-hostel", "kind": "landmark", "name": null, "at": [1906, 352], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "bahyum-good-mood-inn", "ref": "bahyum-good-mood-inn", "kind": "landmark", "name": null, "at": [1908, 374], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1950.0, 362.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway", "waterfall"]},
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1950.0, 332.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tolerideme"]}
+ ],
+ "people": [],
+ "notes": []
+}

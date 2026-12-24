@@ -2,7 +2,7 @@
 
 ## Checked
 - [ ] `npm run check` and `npm run build` pass, and the pages look right in `npm run preview` (desktop and phone width)
-- [ ] English changed? Translations can follow in a later batch (CI reports the gap); see "Translations" in CLAUDE.md
+- [ ] `npm test` passes, and what changed in the editor was used, not only looked at (press, drag, undo, save, open the file again)
 
 ## AI assistance
 - [ ] No AI was used

@@ -1,6 +1,6 @@
 # Reusable components
 
-Components here follow "Build reusable components" in CLAUDE.md: one `.astro` file each, no imports from the
+Components here follow "Build reusable components" in CLAUDE.md: one `.astro` file each (or one `.ts` file when it's only a script), no imports from the
 site, everything in through props or data attributes, scoped styles themed with CSS custom properties.
 Copy one into another repo as is.
 
@@ -13,6 +13,7 @@ Copy one into another repo as is.
 | [PixelLoader.astro](PixelLoader.astro) | A full-screen "one moment" cover while a page loads: a pixel-art sprite (drawn from shapes on a 32 × 32 grid at build time, no image file) under a speech bubble. Lifts once the page's scripts and fonts are ready. From Deovandski/Deovandski (Deovandski#337), unchanged. | Every page (first in `Base.astro`): Peeta, "Please wait a sec" (#21) |
 | [ShrugDeo.astro](ShrugDeo.astro) | Pixel Deo in his yellow robes, shrugging: shoulders and open palms up, brows raised. Drawn at build time into one inline SVG from his sprite (`pixel-deo/`), with no image file and no script. Shrugs again every few seconds; holds still with reduced motion. From Deovandski/Deovandski (Deovandski#618). | 404 page (#42) |
 | [TerminalScreen.astro](TerminalScreen.astro) | An old-school computer terminal (green on black, amber headings, scan lines, blinking cursor) that types its text out one character at a time, fast. Click or any key shows it all; reduced motion shows it all at once. New here (nothing like it in the other repos). | Stats for nerds (`/debug/`, #19) |
+| [pan-zoom.ts](pan-zoom.ts) | Moves and zooms a big SVG drawing: drag, wheel, pinch, buttons and keys, with a hook so the page can take a press for itself (to drag a pin). Made here for the map editor. Usage and options are at its top. | The editor |
 
 ## NavMenu
 

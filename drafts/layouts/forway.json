@@ -1,0 +1,69 @@
+{
+ "format": 1,
+ "id": "forway",
+ "name": "Forway",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [1677, 778, 1855.8, 916.8], "metres_per_unit": 39.0, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
+ "ground": [
+  {"id": "water-1", "kind": "water", "name": "End Lake", "points": [[1752.6, 903.0], [1772.0, 903.0], [1772.0, 914.2], [1752.6, 914.2]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png; a rough box, not its real shore"}
+ ],
+ "ways": [
+  {"id": "ring-road-1", "kind": "ring-road", "name": "Inner ring", "points": [[1764.5, 840.1], [1771.4, 839.0], [1780.8, 840.5], [1788.9, 844.2], [1793.5, 849.2], [1793.9, 858.0], [1792.6, 864.2], [1789.5, 867.4], [1782.0, 870.5], [1774.5, 872.4], [1770.1, 872.6], [1763.2, 871.1], [1757.0, 866.1], [1753.5, 860.5], [1753.0, 855.5], [1753.9, 848.6], [1757.0, 843.0]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "ring-road-2", "kind": "ring-road", "name": "Middle ring", "points": [[1770.1, 832.6], [1779.5, 833.9], [1788.2, 836.1], [1797.0, 839.9], [1802.6, 846.1], [1805.4, 853.6], [1804.5, 861.8], [1800.1, 868.6], [1793.2, 874.5], [1785.8, 878.4], [1777.0, 880.2], [1769.5, 880.9], [1758.2, 878.2], [1749.5, 874.2], [1743.9, 868.0], [1741.1, 860.5], [1740.8, 853.0], [1743.2, 845.5], [1748.2, 839.2], [1757.0, 833.9]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "ring-road-3", "kind": "ring-road", "name": "Outer ring", "points": [[1769.5, 823.2], [1783.2, 824.2], [1788.9, 825.5], [1797.0, 829.9], [1809.5, 835.5], [1814.5, 842.4], [1814.5, 853.0], [1812.6, 863.0], [1807.0, 874.2], [1797.6, 880.2], [1785.8, 884.6], [1777.0, 887.8], [1769.5, 889.0], [1754.5, 889.0], [1747.0, 885.5], [1739.5, 878.0], [1733.2, 868.6], [1730.4, 859.2], [1731.4, 850.5], [1735.8, 839.2], [1743.2, 830.5], [1753.2, 825.5], [1763.2, 822.8]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "street-1", "kind": "street", "name": null, "points": [[1770.1, 803.0], [1769.2, 819.2], [1769.8, 831.8], [1771.0, 838.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "north"},
+  {"id": "street-2", "kind": "street", "name": null, "points": [[1797.6, 804.2], [1791.4, 821.1], [1785.1, 834.2], [1777.0, 846.5]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "north-north-east"},
+  {"id": "street-3", "kind": "street", "name": null, "points": [[1844.5, 793.6], [1832.0, 806.8], [1824.5, 817.4], [1814.5, 823.0], [1804.5, 833.0], [1797.6, 839.9], [1780.8, 848.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "north-east"},
+  {"id": "street-4", "kind": "street", "name": null, "points": [[1824.5, 840.1], [1814.5, 843.0], [1799.5, 848.0], [1785.1, 853.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "east-north-east"},
+  {"id": "street-5", "kind": "street", "name": null, "points": [[1828.9, 858.0], [1814.5, 857.4], [1785.8, 857.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "east"},
+  {"id": "street-6", "kind": "street", "name": null, "points": [[1818.9, 883.0], [1805.8, 874.2], [1792.6, 864.2], [1785.1, 860.9]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "east-south-east"},
+  {"id": "street-7", "kind": "street", "name": null, "points": [[1837.0, 902.4], [1818.2, 897.4], [1804.5, 891.8], [1798.9, 881.1], [1793.2, 874.9], [1780.8, 864.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "south-east"},
+  {"id": "street-8", "kind": "street", "name": null, "points": [[1791.8, 899.2], [1788.2, 893.0], [1785.8, 884.2], [1780.8, 875.5], [1775.8, 866.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "south-south-east"},
+  {"id": "street-9", "kind": "street", "name": null, "points": [[1771.6, 900.5], [1769.5, 893.0], [1769.8, 880.5], [1770.8, 866.1]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "south"},
+  {"id": "street-10", "kind": "street", "name": null, "points": [[1746.8, 902.0], [1750.1, 896.8], [1753.5, 888.0], [1758.9, 876.8], [1764.5, 865.5]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "south-south-west"},
+  {"id": "street-11", "kind": "street", "name": null, "points": [[1690.1, 911.8], [1708.2, 898.0], [1725.8, 888.6], [1740.1, 883.6], [1748.2, 874.2], [1757.0, 865.5]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "south-west"},
+  {"id": "street-12", "kind": "street", "name": null, "points": [[1722.0, 877.4], [1730.8, 870.5], [1742.0, 864.2], [1757.6, 859.2]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "west-south-west"},
+  {"id": "street-13", "kind": "street", "name": null, "points": [[1713.6, 849.2], [1732.0, 850.5], [1735.8, 852.6], [1752.0, 853.0], [1758.2, 856.1]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "west"},
+  {"id": "street-14", "kind": "street", "name": null, "points": [[1723.2, 829.5], [1737.0, 838.0], [1747.0, 844.2], [1758.9, 853.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "west-north-west"},
+  {"id": "street-15", "kind": "street", "name": null, "points": [[1727.0, 804.2], [1742.0, 819.2], [1750.8, 830.5], [1754.5, 838.0], [1764.5, 848.0]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "north-west"},
+  {"id": "street-16", "kind": "street", "name": null, "points": [[1748.2, 806.8], [1750.5, 821.1], [1759.5, 833.0], [1767.0, 846.8]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "direction": "north-north-west"}
+ ],
+ "walls": [],
+ "districts": [
+  {"id": "badge-line-1", "kind": "badge-line", "name": "Inside the badge line", "points": [[1770.1, 832.6], [1779.5, 833.9], [1788.2, 836.1], [1797.0, 839.9], [1802.6, 846.1], [1805.4, 853.6], [1804.5, 861.8], [1800.1, 868.6], [1793.2, 874.5], [1785.8, 878.4], [1777.0, 880.2], [1769.5, 880.9], [1758.2, 878.2], [1749.5, 874.2], [1743.9, 868.0], [1741.1, 860.5], [1740.8, 853.0], [1743.2, 845.5], [1748.2, 839.2], [1757.0, 833.9]], "closed": true, "from": null, "to": null, "basis": "stated", "source": "World Lore Q&A › World Map, M32: the middle ring. Inside it a badge is required"}
+ ],
+ "buildings": [],
+ "places": [
+  {"id": "forway-cooking-school", "ref": "forway-cooking-school", "kind": "landmark", "name": null, "at": [1746, 849], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-tailoring-school", "ref": "forway-tailoring-school", "kind": "landmark", "name": null, "at": [1740, 842], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-construction-school", "ref": "forway-construction-school", "kind": "landmark", "name": null, "at": [1751, 864], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-accounting-school", "ref": "forway-accounting-school", "kind": "landmark", "name": null, "at": [1742, 827], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-historian-teaching-school", "ref": "forway-historian-teaching-school", "kind": "landmark", "name": null, "at": [1721, 826], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-blacksmithign-school", "ref": "forway-blacksmithign-school", "kind": "landmark", "name": null, "at": [1753, 841], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-combat-school", "ref": "forway-combat-school", "kind": "landmark", "name": null, "at": [1720, 845], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-adventurer-school", "ref": "forway-adventurer-school", "kind": "landmark", "name": null, "at": [1728, 846], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-soul-energy-school", "ref": "forway-soul-energy-school", "kind": "landmark", "name": null, "at": [1732, 840], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-the-wood-people-picker", "ref": "forway-the-wood-people-picker", "kind": "landmark", "name": null, "at": [1744, 887], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-white-bell-homestead", "ref": "forway-white-bell-homestead", "kind": "landmark", "name": null, "at": [1790, 833], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-lonida-stadium", "ref": "forway-lonida-stadium", "kind": "landmark", "name": null, "at": [1798, 852], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-lishin-ruins", "ref": "forway-lishin-ruins", "kind": "landmark", "name": null, "at": [1750, 839], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-forway-castle", "ref": "forway-forway-castle", "kind": "landmark", "name": null, "at": [1770, 852], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-broken-knuckle", "ref": "forway-broken-knuckle", "kind": "landmark", "name": null, "at": [1726, 884], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-the-stamped-form-inn", "ref": "forway-the-stamped-form-inn", "kind": "landmark", "name": null, "at": [1778, 866], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-red-corner-hotel", "ref": "forway-red-corner-hotel", "kind": "landmark", "name": null, "at": [1806, 830], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "forway-the-black-bathtub", "ref": "forway-the-black-bathtub", "kind": "landmark", "name": null, "at": [1766, 834], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1855.7, 904.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sanbi"]},
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1720.4, 778.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]},
+  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [1691.0, 916.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["deltacross"]},
+  {"id": "road-4", "ref": null, "kind": "road", "name": null, "at": [1855.8, 788.6], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["bahyum"]},
+  {"id": "road-5", "ref": null, "kind": "road", "name": null, "at": [1819.7, 916.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["triangle"]},
+  {"id": "road-6", "ref": null, "kind": "road", "name": null, "at": [1677.0, 896.6], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["fork-point"]}
+ ],
+ "people": [
+  {"year": 1039, "count": 100000, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "notes": []
+}

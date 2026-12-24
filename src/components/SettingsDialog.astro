@@ -19,6 +19,8 @@ const languages = site.languages.filter((c) => byCode.has(c)).map((code) => ({ c
       <h2 id="site-settings-title">Settings</h2>
       <button class="settings-close" value="close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/></svg></button>
     </div>
+    {/* An English-only site has no language to pick (site.config.json › languages is empty). */}
+    {languages.length > 0 && <Fragment>
     <label class="setting"><span>Language</span>
       <select data-setting="lang" translate="no">
         <option value="en" lang="en">English</option>
@@ -26,6 +28,7 @@ const languages = site.languages.filter((c) => byCode.has(c)).map((code) => ({ c
       </select>
     </label>
     <p class="setting-link"><a href={`${REPO_URL}/issues/new?template=language-request.yml`} rel="noopener">Want a language added?</a></p>
+    </Fragment>}
     <label class="setting"><span>Text size</span><input data-setting="size" type="range" min="13" max="26" step="1" value="17"></label>
     <div class="setting setting-app"><span>App</span><div class="settings-app"><InstallApp /><SharePage when="installed" /></div></div>
     <div class="setting setting-debug"><span>Stats for nerds</span><a class="debug-btn" href={url('debug/')} translate="no">DEBUG</a></div>

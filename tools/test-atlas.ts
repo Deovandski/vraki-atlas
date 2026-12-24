@@ -1,0 +1,144 @@
+// Tests of the editor's data code (npm test): changes, undo, the saved file, and writing it into the real files.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import * as act from '../src/atlas/actions.ts';
+import { UNPLACED, WORLD, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
+import { changeRows } from '../src/atlas/words.ts';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const layout = (id: string, frame: Layout['frame'], more = {}): Layout => ({ format: 1, id, name: null, kind: 'city', status: 'draft', frame, ground: [], ways: [], walls: [], districts: [], buildings: [], places: [], exits: [], people: [], notes: [], ...more });
+const sources = (): Sources => ({
+  world: {
+    places: [{ id: 'sanbi', name: 'Sanbi', kind: 'city', x: 100, y: 100 }, { id: 'forway', name: 'Forway', kind: 'city', x: 300, y: 100, pop: 100000 },
+      { id: 'forway-inn', name: 'Inn', kind: 'landmark', x: 310, y: 105, in: 'forway' },
+      { id: 'sanbi-a', name: 'A', kind: 'landmark', x: 90, y: 90, in: 'sanbi', cx: 0, cy: 0 }, { id: 'sanbi-b', name: 'B', kind: 'landmark', x: 110, y: 90, in: 'sanbi', cx: 200, cy: 0 },
+      { id: 'sanbi-c', name: 'C', kind: 'landmark', x: 90, y: 110, in: 'sanbi', cx: 0, cy: 200 }],
+    unnamed: [{ id: 'unnamed-3', x: 50, y: 60 }],
+    circles: [{ id: 1, x: 200, y: 100, look: 'cyan' }],
+  },
+  zones: { zones: [{ id: 'west', name: 'West', label: [5, 5], shapes: [[[0, 0], [10, 0], [10, 10], [0, 10]]] }, { id: 'east', name: 'East', label: [15, 5], shapes: [[[10, 0], [20, 0], [20, 10], [10, 10]]] }] },
+  layouts: [layout('forway', { space: 'world', bounds: [280, 80, 320, 120] }, { places: [{ id: 'forway-inn', ref: 'forway-inn', kind: 'landmark', name: null, at: [310, 105] }] }),
+    layout('sanbi', { space: 'picture', picture: { path: 'x.png' } }), layout('unnamed-3', { space: 'local', at: [50, 60] }, { kind: 'unnamed' })],
+  unplaced: [{ id: 'sanbi-well', name: 'Old Well', in: 'sanbi', kind: 'landmark', why: 'no point on the map' }],
+});
+const atlasOf = () => new Atlas(sources(), 'abc');
+
+test('an edit sits on top, undo and redo walk it, and an edit back to the same is no change', () => {
+  const atlas = atlasOf();
+  atlas.commit('Move Forway', act.moveTo(atlas, 'places/forway', [301.4, 99]));
+  assert.deepEqual(act.spotOf(atlas.get('places/forway')!), [301, 99]);
+  assert.equal(atlas.base.get('places/forway')!.x, 300);
+  atlas.undo();
+  assert.equal(atlas.changes().length, 0);
+  atlas.redo();
+  assert.equal(atlas.changes().length, 1);
+  atlas.commit('Put it back', act.moveTo(atlas, 'places/forway', [300, 100]));
+  assert.equal(atlas.changes().length, 0);
+});
+
+test('the saved file holds only the fields that differ, and opens again the same', () => {
+  const atlas = atlasOf();
+  const { pop: _pop, ...ruins } = atlas.get('places/forway')!;
+  atlas.commit('Edit', { 'places/forway': { ...ruins, ruins: true } as Item, 'places/sanbi-a': null });
+  atlas.note('circles/1', 'On the Sanbi road');
+  const file = JSON.parse(JSON.stringify(atlas.toFile()));
+  checkFile(file);
+  assert.deepEqual(file.changes[0], { in: 'places', id: 'forway', do: 'change', was: { pop: 100000 }, now: { ruins: true }, drop: ['pop'] });
+  const again = atlasOf();
+  again.load(file);
+  assert.deepEqual(again.toFile().changes, file.changes);
+  assert.equal(again.noteOf('circles/1'), 'On the Sanbi road');
+});
+
+test('a file made on an older map keeps newer official fields, drops what became official, and lists a clash', () => {
+  const atlas = atlasOf();
+  atlas.commit('Move', { ...act.moveTo(atlas, 'places/forway', [350, 100]), ...act.moveTo(atlas, 'places/sanbi', [101, 100]) });
+  const file = atlas.toFile(), newer = sources();
+  newer.world.places[0].x = 101;                       // Sanbi's move became official
+  Object.assign(newer.world.places[1], { pop: 1, x: 340 }); // Forway got new people, and moved elsewhere
+  const later = new Atlas(newer);
+  later.load(file);
+  const changes = later.changes();
+  assert.equal(changes.length, 1);
+  assert.deepEqual([changes[0].now!.x, changes[0].now!.pop, changes[0].clash], [350, 1, ['x']]);
+});
+
+test('a waiting name goes into its city and its layout as one place, and taking it back restores the list', () => {
+  const atlas = atlasOf();
+  const made = act.addPlace(atlas, 'sanbi', { name: 'Old Well', kind: 'landmark', from: 'unplaced/sanbi-well' }, [100, 100]);
+  atlas.commit('Place Old Well', made.edits);
+  const place = atlas.get('places/sanbi-old-well')!;
+  assert.deepEqual([place.in, place.x, place.y, place.cx, place.cy], ['sanbi', 100, 100, 100, 100]);
+  assert.equal(atlas.has('unplaced/sanbi-well'), false);
+  const rows = changeRows(atlas);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].words, 'Placed Old Well in Sanbi (landmark)');
+  atlas.takeBack(rows[0].keys);
+  assert.equal(atlas.changes().length, 0);
+  atlas.undo();
+  atlas.commit('Remove', act.remove(atlas, made.key));
+  assert.equal(atlas.changes().length, 0, 'removing it gives the name back to the list');
+});
+
+test('a landmark on the world map and in its layout stay one place', () => {
+  const atlas = atlasOf();
+  atlas.commit('Move', act.moveTo(atlas, 'places/forway-inn', [312, 101]));
+  assert.deepEqual(atlas.get('layout:forway/places/forway-inn')!.at, [312, 101]);
+  atlas.commit('Move', act.moveTo(atlas, 'layout:forway/places/forway-inn', [305.52, 99.96]));
+  assert.deepEqual(act.spotOf(atlas.get('places/forway-inn')!), [306, 100]);
+});
+
+test('zones share their borders: moving, adding and removing a corner does it on both sides', () => {
+  const zones = atlasOf().all('zones');
+  const has = (items: Record<string, Item> | null, p: Point) => Object.values(items!).filter((z) => (z.shapes as Point[][])[0].some((q) => q[0] === p[0] && q[1] === p[1])).length;
+  assert.equal(has(reshapeZones(zones, { point: [10, 0], to: [12, 0] }), [12, 0]), 2);
+  assert.equal(has(reshapeZones(zones, { edge: [[10, 0], [10, 10]], to: [9, 5] }), [9, 5]), 2);
+  const once = reshapeZones(zones, { point: [10, 0], to: null })!;
+  assert.equal((once['zones/west'].shapes as Point[][])[0].length, 3);
+  assert.equal(reshapeZones(Object.entries(once), { point: [10, 10], to: null }), null);
+});
+
+test('the fit from a city picture to the world map', () => {
+  const fit = pictureToWorld([{ from: [0, 0], to: [90, 90] }, { from: [200, 0], to: [110, 90] }, { from: [0, 200], to: [90, 110] }])!;
+  assert.deepEqual(fit([100, 100]), [100, 100]);
+  assert.equal(pictureToWorld([]), null);
+});
+
+test('one line of a file changes at a time', () => {
+  const text = '{\n "a": [\n  {"id": "x", "n": 1},\n  {"id": "y", "n": 2}\n ],\n "b": [],\n "c": 1\n}\n';
+  assert.equal(setLine(text, 'a', 'y', null), '{\n "a": [\n  {"id": "x", "n": 1}\n ],\n "b": [],\n "c": 1\n}\n');
+  assert.equal(setLine(text, 'b', 'z', { id: 'z' }), '{\n "a": [\n  {"id": "x", "n": 1},\n  {"id": "y", "n": 2}\n ],\n "b": [\n  {"id": "z"}\n ],\n "c": 1\n}\n');
+  const one = setLine(text, 'a', 'x', null);
+  assert.equal(setLine(one, 'a', 'y', null), '{\n "a": [],\n "b": [],\n "c": 1\n}\n');
+  assert.equal(setLine('[\n {"id": "q"}\n]\n', null, 'r', { id: 'r' }), '[\n {"id": "q"},\n {"id": "r"}\n]\n');
+});
+
+test('the drafts in this repository load, and applying a file changes only what was edited', () => {
+  const dir = path.join(ROOT, 'drafts'), read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
+  const layouts = fs.readdirSync(path.join(dir, 'layouts')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(read(`layouts/${f}`)) as Layout);
+  const world = { places: [...new Set(layouts.map((l) => l.id))].filter((id) => !id.startsWith('unnamed')).map((id) => ({ id, name: id, kind: 'city', x: 1, y: 1 })), unnamed: layouts.filter((l) => l.id.startsWith('unnamed')).map((l) => ({ id: l.id, x: 2, y: 2 })), circles: [] };
+  const atlas = new Atlas({ world, zones: JSON.parse(read('zones.json')), layouts, unplaced: JSON.parse(read('unplaced.json')) });
+  const disk = new Map<string, string>([[WORLD, `{\n "places": [\n${world.places.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n ],\n "unnamed": [\n${world.unnamed.map((p) => `  ${JSON.stringify(p)}`).join(',\n')}\n ],\n "circles": []\n}\n`], [UNPLACED, read('unplaced.json')]]);
+  for (const l of layouts) disk.set(layoutFile(l.id), read(`layouts/${l.id}.json`));
+  const waiting = atlas.all('unplaced')[0];
+  assert.ok(waiting, 'some name still waits');
+  const named = act.nameMarker(atlas, 'unnamed/unnamed-16', 'Test Village');
+  atlas.commit('Name', named.edits);
+  atlas.commit('Place', act.addPlace(atlas, 'world', { name: String(waiting[1].name), kind: 'landmark', in: String(waiting[1].in), from: waiting[0] }, [500, 500]).edits);
+  const written = new Map<string, string | null>();
+  const files: Files = { read: (f) => disk.get(f), write: (f, t) => written.set(f, t) };
+  const result = applyFile(JSON.parse(JSON.stringify(atlas.toFile())), files);
+  assert.equal(written.get(layoutFile('unnamed-16')), null);
+  assert.equal(JSON.parse(written.get(layoutFile('test-village'))!).name, 'Test Village');
+  assert.equal(JSON.parse(written.get(UNPLACED)!).length, atlas.base.size && JSON.parse(read('unplaced.json')).length - 1);
+  const places = JSON.parse(written.get(WORLD)!).places as Item[];
+  assert.ok(places.every((p) => !('waiting' in p) && !('marker' in p)));
+  assert.equal(result.asks.length, 0);
+  // Only the lines that changed: every other line of the layout is the same text.
+  const city = String(waiting[1].in), old = new Set(disk.get(layoutFile(city))!.split('\n').map((l) => l.replace(/,$/, '')));
+  assert.equal(written.get(layoutFile(city))!.split('\n').filter((l) => !old.has(l.replace(/,$/, ''))).length <= 2, true);
+});

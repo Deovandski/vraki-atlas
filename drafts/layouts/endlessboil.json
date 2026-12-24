@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "endlessboil",
+ "name": "Endlessboil",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [3240, 1470, 3410, 1660], "metres_per_unit": null, "scale_basis": null},
+ "ground": [],
+ "ways": [],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "endlessboil-cloud-maker-camp", "ref": "endlessboil-cloud-maker-camp", "kind": "landmark", "name": null, "at": [3255, 1645], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [3246.0, 1470.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["endlessfog"]}
+ ],
+ "people": [],
+ "notes": [
+  "Nothing drawn yet but its camp."
+ ]
+}

@@ -1,0 +1,113 @@
+// Writes a saved file's changes into the JSON files they belong to, touching only the lines that change. Every list in
+// those files has one item per line, which keeps a pull request readable. No disk in here: files come in and go out as text.
+import { PARTS, layoutList, mergeChange, type Change, type ChangeFile, type Item } from './model.ts';
+
+/** Reads a file as text (undefined when there is none) and takes what it should say now (null deletes it). */
+export interface Files { read(file: string): string | undefined; write(file: string, text: string | null): void }
+export interface Applied { done: string[]; asks: string[]; notes: string[] }
+
+export const WORLD = 'lore:content/world-map.json', ZONES = 'atlas:drafts/zones.json', UNPLACED = 'atlas:drafts/unplaced.json';
+export const layoutFile = (id: string) => `atlas:drafts/layouts/${id}.json`;
+
+/** JSON the way these files write it: a space after each comma and colon, and everything on one line. */
+export function oneLine(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(oneLine).join(', ')}]`;
+  if (v && typeof v === 'object') return `{${Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => `${JSON.stringify(k)}: ${oneLine(x)}`).join(', ')}}`;
+  return JSON.stringify(v);
+}
+
+/** Put `next` (or nothing, for null) where item `id` is in a list, or at the list's end. `list` null is a file that is
+ *  only a list. Throws when the file isn't laid out one item per line, instead of rewriting it. */
+export function setLine(text: string, list: string | null, id: string | number, next: Item | null): string {
+  const lines = text.split('\n');
+  const open = list === null ? 0 : lines.findIndex((l) => new RegExp(`^ *"${list}": \\[`).test(l));
+  if (open < 0) throw new Error(`There is no list called ${list}.`);
+  const pad = list === null ? '' : /^ */.exec(lines[open])![0], tail = /\[\](,?)$/.exec(lines[open]);
+  if (tail) { // an empty list, written [] on one line
+    if (!next) return text;
+    lines.splice(open, 1, lines[open].replace(/\[\],?$/, '['), `${pad} ${oneLine(next)}`, `${pad}]${tail[1]}`);
+    return lines.join('\n');
+  }
+  let close = open + 1;
+  while (close < lines.length && !new RegExp(`^${pad}\\],?$`).test(lines[close])) close++;
+  if (close === lines.length) throw new Error(`The list ${list ?? ''} has no end.`);
+  const items = lines.slice(open + 1, close).map((l) => l.replace(/,\s*$/, ''));
+  const at = items.findIndex((l) => (JSON.parse(l) as Item).id === id), indent = /^\s*/.exec(items[0] ?? `${pad} `)![0];
+  if (at >= 0) { if (next) items[at] = indent + oneLine(next); else items.splice(at, 1); }
+  else if (next) items.push(indent + oneLine(next));
+  if (!items.length) lines.splice(open, close - open + 1, `${lines[open].replace(/\[$/, '[]')}${lines[close].trim().slice(1)}`);
+  else lines.splice(open + 1, close - open - 1, ...items.map((l, i) => l + (i < items.length - 1 ? ',' : '')));
+  return lines.join('\n');
+}
+
+function newLayout(head: Item): string {
+  const { people, notes, ...first } = head;
+  const lines = Object.entries(first).map(([k, v]) => ` ${JSON.stringify(k)}: ${oneLine(v)}`);
+  for (const part of PARTS) lines.push(` ${JSON.stringify(part)}: []`);
+  lines.push(` "people": ${oneLine(people ?? [])}`, ` "notes": ${oneLine(notes ?? [])}`);
+  return `{\n${lines.join(',\n')}\n}\n`;
+}
+const listOf = (text: string, list: string | null): Item[] => { const all: unknown = JSON.parse(text); return (list === null ? all : (all as Record<string, unknown>)[list]) as Item[]; };
+
+export function applyFile(file: ChangeFile, files: Files): Applied {
+  const out: Applied = { done: [], asks: [], notes: [] };
+  const text = new Map<string, string | null>();
+  const read = (f: string) => (text.has(f) ? text.get(f) ?? undefined : files.read(f));
+  const heads = file.changes.filter((c) => layoutList(c.in)?.part === 'head');
+  const markers = new Map<string, string>(); // "unnamed-16" -> the village it became
+
+  for (const c of heads) {
+    const f = layoutFile(String(c.id)), now = read(f);
+    if (c.do === 'add') { if (now) out.asks.push(`${c.id} has a layout already; its new parts go into that one.`); else text.set(f, newLayout(c.now as Item)); }
+    else if (c.do === 'remove') out.asks.push(`The layout of ${c.id} was removed. Delete ${f} by hand if that is right.`);
+    else out.asks.push(`The layout of ${c.id}: change ${Object.keys(c.now ?? {}).join(', ')} by hand.`);
+  }
+  for (const c of file.changes) {
+    const l = layoutList(c.in), what = `${c.in}/${c.id}`;
+    if (c.note) out.notes.push(`${what}: ${c.note}`);
+    if (c.in === 'notes') { out.notes.push(`Note at ${oneLine(c.now?.at)} on ${c.now?.view}: ${c.now?.text}`); continue; }
+    if (l?.part === 'head') { if (c.do === 'add') out.done.push(`add ${what}`); continue; }
+    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [ZONES, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : [WORLD, c.in];
+    const before = read(f);
+    if (before === undefined) { out.asks.push(`${what}: there is no file ${f}.`); continue; }
+    const official = listOf(before, list).find((i) => i.id === c.id) ?? null;
+    if (c.do === 'change' && !Object.keys(c.now ?? {}).length && !c.drop?.length) continue; // only a note
+    const { now, clash } = mergeChange(official, c);
+    if (clash.length) out.asks.push(`${what}: ${clash.join(', ')} changed in the file since. The edited value was written; check it with Deovandski.`);
+    let next = now;
+    if (next && c.in === 'places') {
+      const { waiting: _waiting, marker, ...kept } = next;
+      if (typeof marker === 'string') markers.set(marker, String(next.id));
+      next = kept as Item;
+    }
+    if (c.do === 'remove' && !official) continue;
+    text.set(f, setLine(before, list, c.id, next));
+    out.done.push(`${c.do} ${what}`);
+    ask(c, out);
+  }
+  // A marker that got its name takes its layout along.
+  for (const [marker, id] of markers) {
+    const f = layoutFile(marker), now = read(f);
+    if (!now) continue;
+    const name = file.changes.find((c) => c.in === 'places' && c.id === id)?.now?.name;
+    text.set(f, null);
+    text.set(layoutFile(id), now.replace(/^ "id": .*$/m, ` "id": ${JSON.stringify(id)},`).replace(/^ "name": .*$/m, ` "name": ${JSON.stringify(name)},`).replace(/^ "kind": .*$/m, ' "kind": "village",'));
+    out.done.push(`rename the layout ${marker} to ${id}`);
+  }
+  for (const [f, t] of text) {
+    if (t !== null) JSON.parse(t); // never write a broken file
+    if (t !== files.read(f)) files.write(f, t);
+  }
+  return out;
+}
+
+/** What the rest of the map file needs after a change that one line can't hold. */
+function ask(c: Change, out: Applied): void {
+  const now = c.now ?? {};
+  if (c.in === 'circles' && c.do === 'add') out.asks.push(`Road circle ${c.id} is new: it needs its road ("routes"), its levels in "danger" › "circles", and maybe a zone.`);
+  if (c.in === 'circles' && c.do === 'remove') out.asks.push(`Road circle ${c.id} is gone: take it out of "routes", "lanes", "zones" and "danger", and the road counts are Deovandski's to confirm.`);
+  if (c.in === 'places' && c.do === 'add' && now.kind === 'city') out.asks.push(`${now.name} is a new city: it needs its area and levels in "danger" › "places".`);
+  if (c.in === 'places' && c.do === 'remove') out.asks.push(`${c.id} is gone: look for it in "routes", "lanes", "danger" and the World Lore.`);
+  if (c.in === 'places' && c.do === 'change' && 'name' in now) out.asks.push(`${c.id} is now called ${now.name}: change it in the World Lore too.`);
+  if (c.in === 'zones') out.asks.push(`Zone ${c.id}: work out its circles, towns, neighbours and shares again.`);
+}

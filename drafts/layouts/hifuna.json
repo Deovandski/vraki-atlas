@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "hifuna",
+ "name": "Hifuna",
+ "kind": "city",
+ "status": "draft",
+ "frame": {"space": "world", "view": "top", "bounds": [2310, 0, 2410, 100], "metres_per_unit": null, "scale_basis": null},
+ "ground": [],
+ "ways": [],
+ "walls": [],
+ "districts": [],
+ "buildings": [],
+ "places": [
+  {"id": "hifuna-one-way-camp", "ref": "hifuna-one-way-camp", "kind": "landmark", "name": null, "at": [2352, 62], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+ ],
+ "exits": [
+  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2410.0, 39.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tastyleaf"]},
+  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [2310.0, 32.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]}
+ ],
+ "people": [],
+ "notes": [
+  "Nothing drawn yet but its camp."
+ ]
+}

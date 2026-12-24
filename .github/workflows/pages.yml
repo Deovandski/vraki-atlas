@@ -1,10 +1,13 @@
 name: Website
 
-# Builds the site (Astro, then a translated copy per language from content/i18n/) and deploys it to GitHub Pages.
-# One-time setup: repo Settings > Pages > Build and deployment > Source = "GitHub Actions".
+# Builds the site and deploys it to GitHub Pages: after every merge, and once a day so it follows the official map in
+# HusbandOutWorld (tools/data.ts copies it at build time).
+# One-time setup: repo Settings > Pages > Build and deployment > Source = "GitHub Actions". Until then it only builds.
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +25,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
     steps:
+      # Pages off is a choice, not a failure: build, say so, and skip the deploy. Any other answer stops the run.
+      - name: Is GitHub Pages on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if out=$(gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1); then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          elif grep -q 'HTTP 404' <<< "$out"; then
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is off, so nothing is deployed. Turn it on under Settings > Pages > Source = GitHub Actions."
+          else
+            echo "$out"; exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
@@ -46,18 +66,8 @@ jobs:
           key: astro-${{ runner.os }}-${{ github.sha }}
           restore-keys: astro-${{ runner.os }}-
 
-      - name: Build the site in every language
-        env:
-          REPO_NAME: ${{ github.event.repository.name }}
-        run: |
-          # The template repo itself (or a new repo that hasn't run `npm run init` yet) still says REPO-NAME, so its
-          # CSS, links and GitHub links would point at /REPO-NAME/ and the live site would load unstyled. Fill in the
-          # real name here, in the build copy only; nothing is committed. init also re-keys the translations.
-          if grep -q '"/REPO-NAME"' site.config.json; then
-            echo "::notice::site.config.json still has the REPO-NAME placeholder; building as $REPO_NAME."
-            npm run init -- "$REPO_NAME"
-          fi
-          npm run build
+      - name: Copy the official map and build the site
+        run: npm run build
 
       # What each page costs a visitor (perf-budget.json; CLAUDE.md › Performance). It only reports: over budget warns.
       - name: Performance budget
@@ -72,13 +82,16 @@ jobs:
           if [ "$mb" -gt 800 ]; then echo "::warning::The site is ${mb} MB, close to GitHub Pages' 1 GB limit. See 'Building and deploying' in CLAUDE.md."; fi
 
       - uses: actions/configure-pages@v6
+        if: steps.pages.outputs.on == 'true'
 
       - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.on == 'true'
         with:
           path: _site
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

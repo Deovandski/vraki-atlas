@@ -1,20 +1,20 @@
 # AI Disclosure
 
-This repository was built with an AI assistant, **Claude** (by Anthropic), working from Deovandski's originals and direction. This page says plainly which parts are human work, which parts the AI wrote, and how the two fit together. Keep it up to date as the project grows.
+This repository was built with an AI assistant, **Claude** (by Anthropic), working from Deovandski's map and direction. This page says plainly which parts are human work, which parts the AI wrote, and how the two fit together.
 
 ## The short version
-- **The ideas and the originals are human-made.** _(Say what they are: the story, the art, the 2017 code, the design files…)_ They are Deovandski Skibinski Junior's _(and name any artists)_.
-- **No AI-generated images.** _(Keep this line only if it stays true.)_
-- **Some things are AI-written, and they're labeled.** The website's code and its own text (menus, buttons, help), the build and translation tools, and the docs. _(List anything else.)_
-- **The translations are AI-written, and every translated page says so.** The website is offered in Chinese, Japanese, Portuguese, Spanish, Arabic, Korean, Malay, Thai, German, Vietnamese, Italian, French, Hindi and Indonesian. Claude translated the English ahead of time (not machine translation on the fly), following the author's rules: names are written by sound, never translated. Each translated page carries a banner saying it was AI-translated from the original, with a link to the English. English is the source; if a translation and the English disagree, the English wins.
-- **A human decides.** Deovandski directs the work, sets the rules and chooses what gets committed.
+- **The world, its map and its names are human-made.** They are Deovandski Skibinski Junior's, with artwork by Mitsukiven and Feiourm. This repository keeps no copy of the map or its pictures: they come from [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) when the site is built.
+- **No AI-generated images.**
+- **The editor is AI-written:** the website's code and its own text, the tools and the docs.
+- **The drafts are AI-made proposals.** Claude traced the city layouts from Deovandski's sketches, proposed the village layouts along the map's roads, and proposed the zones. Every item in a layout says whether it was drawn or stated by the author, or proposed by Claude. None of it is official until Deovandski approves it.
+- **A human decides.** Deovandski directs the work, edits the map, sets the rules and chooses what becomes official.
 
 ## Attribution statement
-Modeled on the questions in IBM's [AI Attribution Toolkit](https://www.research.ibm.com/blog/AI-attribution-toolkit) (what AI was used, what it contributed, how much humans shaped it, and who is accountable):
+Modeled on the questions in IBM's [AI Attribution Toolkit](https://www.research.ibm.com/blog/AI-attribution-toolkit):
 
-> **AI system:** Claude, a large language model by Anthropic, used as an assistant with access to the repository files (_month year_).
-> **Human contribution:** _(the originals, the concept, the rules, review and approval of every commit)_.
-> **AI contribution:** _(e.g. designing and coding the website and its tools; translating the website; writing the docs)_.
+> **AI system:** Claude, a large language model by Anthropic, used as an assistant with access to the repository files (December 2026).
+> **Human contribution:** the world, its map and names, the idea of this editor, the rules, and the review and approval of changes.
+> **AI contribution:** designing and coding the editor and its tools; drafting the layouts and the zones; writing the docs.
 > **Human modification:** Deovandski reviews and requests changes.
 > **Accountability:** Deovandski Skibinski Junior.
 
@@ -22,17 +22,16 @@ Modeled on the questions in IBM's [AI Attribution Toolkit](https://www.research.
 
 | Path | Where it comes from | What the AI did |
 |---|---|---|
-| [src/](src) | _(the author's content and design choices)_ | Designed and coded the layout, components, pages, the Settings menu (Language, Text size) and the styles. The site's own interface text is AI-written. |
-| [tools/](tools) | `i18n.ts` is a TypeScript port of [HusbandOutWorld's](https://github.com/Deovandski/HusbandOutWorld) `tools/i18n.py`. | Written by the AI. |
-| [assets/](assets) | The README banner, supplied by Deovandski. | Converted from PNG to JPEG by the AI (same size, metadata removed); the picture is unchanged. |
-| [public/icons/](public/icons) | Placeholders rendered from `public/icon.svg`. | Converted to app icons by the AI. Replace them with the project's own. |
-| [public/link-preview.jpg](public/link-preview.jpg) | A placeholder made from `public/icon.svg` with `tools/link-preview.html`. | Laid out by the AI in HTML and CSS. Replace it with the project's own. |
-| [content/i18n](content/i18n) | The website's English. | **Translated by the AI**, segment by segment. Name spellings in each `glossary.json` follow the author's rule (by sound, never translated) and match HusbandOutWorld's. |
-| [.github/](.github) | The workflows of Deovandski's other repositories. | Written by the AI. |
-| [README.md](README.md), [CLAUDE.md](CLAUDE.md), [docs/](docs), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), this page | Patterns from Deovandski's other repositories. | Written by the AI, from [Deovandski-repo-template](https://github.com/Deovandski/Deovandski-repo-template). |
+| [src/](src) | Deovandski's idea; the layout, Settings and shared components of [Deovandski-repo-template](https://github.com/Deovandski/Deovandski-repo-template). | Designed and coded the editor and its text. |
+| [drafts/layouts/](drafts/layouts) | Deovandski's sketches, map and World Lore. | Traced the cities; proposed the villages. Each item's `basis` says which. |
+| [drafts/zones.json](drafts/zones.json) | The regions already on Deovandski's map. | Proposed the 53 zones. |
+| [drafts/unplaced.json](drafts/unplaced.json) | Names in the World Lore. | Listed the ones no map shows. |
+| [tools/](tools) | The template, plus `data.ts` and `apply.ts`, made for this editor. | Written by the AI. |
+| [public/icons/](public/icons), [public/link-preview.jpg](public/link-preview.jpg) | The template's placeholders. | Laid out by the AI. |
+| [.github/](.github), the docs and this page | The template. | Written by the AI. |
 
 ## Contributing
-PRs are welcome, with or without AI help. If you used AI for a contribution, say so in the PR description and add a line to the table above.
+If you used AI for a contribution, say so in the PR description and add a line to the table above.
 
 Every issue, pull request or suggested code from anyone other than Deovandski is flagged (the `needs-deo-interview` label) for him to talk with you first. Nobody, human or agent, runs its code until he has reviewed and approved it.
 
