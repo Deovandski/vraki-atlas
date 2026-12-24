@@ -35,10 +35,10 @@
   {"id": "tribe-hut-9", "ref": null, "kind": "tribe-hut", "name": "Tribe #8", "at": [2928.5, 676], "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
   {"id": "tribe-hut-10", "ref": null, "kind": "tribe-hut", "name": "Tribe #9", "at": [2815.5, 576], "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
   {"id": "tribe-hut-11", "ref": null, "kind": "tribe-hut", "name": null, "at": [3110, 653], "from": null, "to": null, "basis": "drawn", "source": "traced from the author's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png: a hut with no number"},
-  {"id": "trader-1", "ref": null, "kind": "trader", "name": null, "at": [2752.7, 615.6], "from": null, "to": null, "basis": "proposed", "source": "a Cruro who barters, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "restaurant-1", "ref": null, "kind": "restaurant", "name": null, "at": [2716.2, 672.9], "from": null, "to": null, "basis": "proposed", "source": "a place to eat, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "trader-1", "ref": null, "kind": "trader", "name": null, "at": [3083.9, 601.2], "from": null, "to": null, "basis": "proposed", "source": "a Cruro who barters, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "restaurant-1", "ref": null, "kind": "restaurant", "name": null, "at": [3136, 597.3], "from": null, "to": null, "basis": "proposed", "source": "a place to eat, for the games' city view; where it stands is Claude's proposal"},
   {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [3164.7, 422.6], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [2679.7, 730.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"}
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [3171.2, 633.8], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2790.0, 659.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sanbi", "waterfall"]},

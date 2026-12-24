@@ -180,8 +180,8 @@ export function pixelView(layout: Layout, looks: Looks): { picture: Canvas; data
 
   // Districts that are drawn as what's in them.
   for (const s of kinds('districts', 'village', 'bandit-camp', 'cruro-camp', 'tribe-land')) {
-    const m = blank().area(all(s.points)), [cx, cy] = middle(all(s.points)), n = s.kind === 'tribe-land' ? 14 : 5;
-    for (let i = 0; i < n * 6 && i < 60; i++) { const x = Math.round(cx + (roll() - 0.5) * (s.kind === 'tribe-land' ? 110 : 44)), y = Math.round(cy + (roll() - 0.5) * (s.kind === 'tribe-land' ? 110 : 34)); if ((s.kind === 'tribe-land' && !m.shrink(4).at(x, y)) || !free(x, y, 11) || street.at(x, y) || water.at(x, y)) continue; const k = s.kind === 'village' ? 'house' : s.kind === 'bandit-camp' ? 'tent' : 'hut', r = roofAt(x, y); put(x, y, 14, () => SPRITES[k].draw(c, x, y, { roof: r, wall: 'b8956a', w: 9, floors: 1, lamps })); }
+    const m = blank().area(all(s.points)), deep = m.shrink(4), [cx, cy] = middle(all(s.points)), n = s.kind === 'tribe-land' ? 14 : 5;
+    for (let i = 0; i < n * 6 && i < 60; i++) { const x = Math.round(cx + (roll() - 0.5) * (s.kind === 'tribe-land' ? 110 : 44)), y = Math.round(cy + (roll() - 0.5) * (s.kind === 'tribe-land' ? 110 : 34)); if ((s.kind === 'tribe-land' && !deep.at(x, y)) || !free(x, y, 11) || street.at(x, y) || water.at(x, y)) continue; const k = s.kind === 'village' ? 'house' : s.kind === 'bandit-camp' ? 'tent' : 'hut', r = roofAt(x, y); put(x, y, 14, () => SPRITES[k].draw(c, x, y, { roof: r, wall: 'b8956a', w: 9, floors: 1, lamps })); }
   }
   // Houses: where the layout draws them, else along the streets.
   function free(x: number, y: number, wide: number): boolean { return x > 9 && x < W - 9 && y > 14 && y < H - 4 && !taken.some(([u, v, w]) => Math.abs(x - u) < (w + wide) / 2 && Math.abs(y - v) < (w > 13 ? w * 0.62 : 9)); }
