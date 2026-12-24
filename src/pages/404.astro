@@ -1,0 +1,40 @@
+---
+// The page for an address that doesn't exist: pixel Deo shrugging, and the way home. From Deovandski/Deovandski
+// (src/pages/404.astro, Deovandski#618). GitHub Pages answers every missing address with /404.html, this page, however
+// deep the address, so its links start at the site's root (url()). It isn't indexed.
+// Languages: tools/i18n.ts also writes /<lang>/404.html, but GitHub only ever serves this one, so for an address inside
+// a language (/ja/nope/) the script below fetches that language's copy and puts its words in place.
+import Base from '../layouts/Base.astro';
+import ShrugDeo from '../components/reusable/ShrugDeo.astro';
+import { SITE_NAME, url } from '../lib/site';
+---
+<Base noindex title="Page not found" section={SITE_NAME} description="There's no page at this address.">
+  <section class="page lost" data-lost>
+    <ShrugDeo label="Pixel Deo in his yellow robes and crown hat, shrugging" />
+    <div>
+      <p class="lost-code" aria-hidden="true">404</p>
+      <h1>Page not found</h1>
+      <p class="lede">Even Deo doesn't know where this page went. It moved, or it never existed.</p>
+      <p><a class="btn small" href={url()}>Take me home</a></p>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  (function () {
+    var d = document.documentElement.dataset, base = d.base || "";
+    var lang = location.pathname.slice(base.length).split("/")[1];
+    if (d.lang || !lang || (d.langs || "").split(" ").indexOf(lang) < 0) return;
+    fetch(base + "/" + lang + "/404.html")
+      .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+      .then(function (html) {
+        var page = new DOMParser().parseFromString(html, "text/html"), words = page.querySelector("[data-lost]");
+        if (!words) return;
+        document.title = page.title;
+        words.lang = page.documentElement.lang;
+        words.dir = page.documentElement.dir;
+        document.querySelector("[data-lost]").replaceWith(document.importNode(words, true));
+      })
+      .catch(function () { /* no copy in that language: the English words stay */ });
+  })();
+</script>

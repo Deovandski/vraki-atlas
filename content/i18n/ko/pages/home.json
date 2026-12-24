@@ -1,0 +1,50 @@
+{
+ "0863e6ba89f1": {
+  "en": "Read the notes",
+  "t": "노트 읽기"
+ },
+ "0a4470d64e9d": {
+  "en": "Skip to content",
+  "t": "본문으로 건너뛰기"
+ },
+ "0c8df973e24e": {
+  "en": "Your Language and Text size choices are saved in this browser only, so the site remembers them next time. They never leave your device.",
+  "t": "언어와 글자 크기 선택은 다음에도 기억할 수 있도록 이 브라우저에만 저장됩니다. 여러분의 기기 밖으로 나가지 않습니다."
+ },
+ "4d03360029d3": {
+  "en": "What it is, in one line",
+  "t": "무엇인지 한 줄로"
+ },
+ "4df02cc740c3": {
+  "en": "To open without a connection, the site saves copies of the pages you visit, with their styles and scripts, in your browser's storage. Images are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.",
+  "t": "인터넷 연결 없이도 열 수 있도록, 이 사이트는 방문한 페이지의 사본을 스타일, 스크립트와 함께 브라우저 저장소에 보관합니다. 이미지는 절대 저장하지 않습니다. 사본은 여러분의 기기에 남고 어디에도 전송되지 않으며, 사이트 데이터를 지우면 삭제됩니다."
+ },
+ "58b243733010": {
+  "en": "Press me",
+  "t": "눌러 보세요"
+ },
+ "5dca5fe0e6cc": {
+  "en": "This website has no cookies, no analytics and no ads. It's hosted on GitHub Pages, so <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> sees your IP address when it sends you the page. Questions go to <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub issues</a>.",
+  "t": "이 웹사이트에는 쿠키도, 분석도, 광고도 없습니다. GitHub Pages에서 호스팅하므로 페이지를 보낼 때 <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a>가 여러분의 IP 주소를 보게 됩니다. 질문은 <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub 이슈</a>로 남겨 주세요."
+ },
+ "68b07e6ec186": {
+  "en": "A short label",
+  "t": "짧은 라벨"
+ },
+ "74e4031ec03f": {
+  "en": "Replace this with the project's own content. Every heading, paragraph, list item, button and alt text becomes a translation segment; mark anything that must stay as it is with <code>translate=\"no\"</code>.",
+  "t": "이 부분을 프로젝트 자체의 내용으로 바꾸세요. 모든 제목, 문단, 목록 항목, 버튼, 대체 텍스트가 번역 단위가 됩니다. 그대로 두어야 하는 것에는 <code>translate=\"no\"</code> 표시를 하세요."
+ },
+ "8cd94e77d17f": {
+  "en": "A paragraph that tells a visitor what this is and why it exists.",
+  "t": "이것이 무엇이고 왜 있는지 방문자에게 알려 주는 문단."
+ },
+ "c60f2f817f12": {
+  "en": "Source on GitHub",
+  "t": "GitHub 소스"
+ },
+ "d06c88b3ac0c": {
+  "en": "One or two sentences about the project, for search engines and link previews.",
+  "t": "검색 엔진과 링크 미리보기를 위한, 프로젝트를 소개하는 한두 문장."
+ }
+}

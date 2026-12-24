@@ -1,0 +1,50 @@
+{
+ "0863e6ba89f1": {
+  "en": "Read the notes",
+  "t": "नोट्स पढ़ें"
+ },
+ "0a4470d64e9d": {
+  "en": "Skip to content",
+  "t": "सामग्री पर जाएँ"
+ },
+ "0c8df973e24e": {
+  "en": "Your Language and Text size choices are saved in this browser only, so the site remembers them next time. They never leave your device.",
+  "t": "आपकी भाषा और टेक्स्ट के आकार की पसंद सिर्फ़ इसी ब्राउज़र में सेव होती है, ताकि साइट अगली बार उसे याद रखे। यह कभी आपके डिवाइस से बाहर नहीं जाती।"
+ },
+ "4d03360029d3": {
+  "en": "What it is, in one line",
+  "t": "यह क्या है, एक पंक्ति में"
+ },
+ "4df02cc740c3": {
+  "en": "To open without a connection, the site saves copies of the pages you visit, with their styles and scripts, in your browser's storage. Images are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.",
+  "t": "बिना इंटरनेट के खुलने के लिए, साइट आपके देखे गए पेजों की कॉपी, उनकी स्टाइल और स्क्रिप्ट के साथ, आपके ब्राउज़र के स्टोरेज में रखती है। तस्वीरें कभी नहीं सहेजी जातीं। कॉपी आपके डिवाइस पर रहती हैं और कहीं नहीं भेजी जातीं; साइट का डेटा मिटाने से वे हट जाती हैं।"
+ },
+ "58b243733010": {
+  "en": "Press me",
+  "t": "मुझे दबाएँ"
+ },
+ "5dca5fe0e6cc": {
+  "en": "This website has no cookies, no analytics and no ads. It's hosted on GitHub Pages, so <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> sees your IP address when it sends you the page. Questions go to <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub issues</a>.",
+  "t": "इस वेबसाइट पर न कुकीज़ हैं, न एनालिटिक्स, न विज्ञापन। यह GitHub Pages पर होस्ट है, इसलिए पेज भेजते समय <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> आपका IP पता देखता है। सवाल <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub इश्यू</a> में पूछें।"
+ },
+ "68b07e6ec186": {
+  "en": "A short label",
+  "t": "एक छोटा लेबल"
+ },
+ "74e4031ec03f": {
+  "en": "Replace this with the project's own content. Every heading, paragraph, list item, button and alt text becomes a translation segment; mark anything that must stay as it is with <code>translate=\"no\"</code>.",
+  "t": "इसकी जगह प्रोजेक्ट की अपनी सामग्री रखें। हर शीर्षक, पैराग्राफ़, सूची की मद, बटन और वैकल्पिक टेक्स्ट अनुवाद का एक खंड बन जाता है; जिसे जैसा का तैसा रहना है उस पर <code>translate=\"no\"</code> लगाएँ।"
+ },
+ "8cd94e77d17f": {
+  "en": "A paragraph that tells a visitor what this is and why it exists.",
+  "t": "एक पैराग्राफ़ जो आने वाले को बताए कि यह क्या है और क्यों है।"
+ },
+ "c60f2f817f12": {
+  "en": "Source on GitHub",
+  "t": "GitHub पर सोर्स"
+ },
+ "d06c88b3ac0c": {
+  "en": "One or two sentences about the project, for search engines and link previews.",
+  "t": "प्रोजेक्ट के बारे में एक-दो वाक्य, खोज इंजनों और लिंक की झलक के लिए।"
+ }
+}

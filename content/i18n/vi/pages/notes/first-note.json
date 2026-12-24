@@ -1,0 +1,22 @@
+{
+ "2e353756442f": {
+  "en": "Delete the notes collection if the repository doesn’t need one.",
+  "t": "Hãy xóa bộ sưu tập ghi chú nếu repository không cần đến."
+ },
+ "643d3f930b24": {
+  "en": "An example entry in the notes collection.",
+  "t": "Một mục ví dụ trong bộ sưu tập ghi chú."
+ },
+ "85d6297748b2": {
+  "en": "A first note · Notes",
+  "t": "Ghi chú đầu tiên · Ghi chú"
+ },
+ "9b06be18dde6": {
+  "en": "A first note",
+  "t": "Ghi chú đầu tiên"
+ },
+ "a8299e000906": {
+  "en": "This page comes from <code>src/content/notes/first-note.md</code>. Add a file next to it and it gets its own page, a line in the list, and a translated copy in every language once its text is translated.",
+  "t": "Trang này lấy từ <code>src/content/notes/first-note.md</code>. Thêm một tệp bên cạnh nó, và tệp đó sẽ có trang riêng, một dòng trong danh sách, cùng một bản dịch ở mọi ngôn ngữ khi văn bản của nó đã được dịch."
+ }
+}

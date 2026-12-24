@@ -1,0 +1,36 @@
+{
+  "name": "deovandski-repo-template-site",
+  "private": true,
+  "description": "Astro website with pre-written translations (tools/i18n.ts).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
+    "build": "astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/llms.ts && node tools/stats.ts",
+    "preview": "node tools/i18n.ts serve",
+    "perf": "node tools/perf-budget.ts",
+    "i18n": "node tools/i18n.ts",
+    "init": "node tools/init.ts",
+    "photos:strip-gps": "node tools/strip-gps.ts"
+  },
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@types/node": "^22.20.8",
+    "linkedom": "^0.18.15",
+    "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    },
+    "css-what": "^8.1.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+ "2e353756442f": {
+  "en": "Delete the notes collection if the repository doesn’t need one.",
+  "t": "저장소에 필요 없다면 노트 컬렉션을 지우세요."
+ },
+ "643d3f930b24": {
+  "en": "An example entry in the notes collection.",
+  "t": "노트 컬렉션의 예시 항목."
+ },
+ "85d6297748b2": {
+  "en": "A first note · Notes",
+  "t": "첫 번째 노트 · 노트"
+ },
+ "9b06be18dde6": {
+  "en": "A first note",
+  "t": "첫 번째 노트"
+ },
+ "a8299e000906": {
+  "en": "This page comes from <code>src/content/notes/first-note.md</code>. Add a file next to it and it gets its own page, a line in the list, and a translated copy in every language once its text is translated.",
+  "t": "이 페이지는 <code>src/content/notes/first-note.md</code>에서 만들어집니다. 그 옆에 파일을 추가하면 자기 페이지와 목록의 한 줄이 생기고, 글이 번역되면 모든 언어로 번역본이 생깁니다."
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "0863e6ba89f1": {
+  "en": "Read the notes",
+  "t": "阅读笔记"
+ },
+ "0a4470d64e9d": {
+  "en": "Skip to content",
+  "t": "跳到正文"
+ },
+ "0c8df973e24e": {
+  "en": "Your Language and Text size choices are saved in this browser only, so the site remembers them next time. They never leave your device.",
+  "t": "你在“语言”和“文字大小”中的选择只保存在这个浏览器里，方便网站下次记住。它们不会离开你的设备。"
+ },
+ "4d03360029d3": {
+  "en": "What it is, in one line",
+  "t": "用一行话说明它是什么"
+ },
+ "4df02cc740c3": {
+  "en": "To open without a connection, the site saves copies of the pages you visit, with their styles and scripts, in your browser's storage. Images are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.",
+  "t": "为了在没有网络时也能打开，本网站会把你访问过的页面连同样式和脚本保存在浏览器的存储空间里。图片从不保存。这些副本留在你的设备上，不会发送到任何地方；清除网站数据就会删除它们。"
+ },
+ "58b243733010": {
+  "en": "Press me",
+  "t": "按我"
+ },
+ "5dca5fe0e6cc": {
+  "en": "This website has no cookies, no analytics and no ads. It's hosted on GitHub Pages, so <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> sees your IP address when it sends you the page. Questions go to <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub issues</a>.",
+  "t": "本网站没有 Cookie、没有统计分析，也没有广告。网站托管在 GitHub Pages 上，因此 <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> 在向你发送页面时会看到你的 IP 地址。有问题请到 <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub issues</a>。"
+ },
+ "68b07e6ec186": {
+  "en": "A short label",
+  "t": "一个简短的标签"
+ },
+ "74e4031ec03f": {
+  "en": "Replace this with the project's own content. Every heading, paragraph, list item, button and alt text becomes a translation segment; mark anything that must stay as it is with <code>translate=\"no\"</code>.",
+  "t": "请把这里换成项目自己的内容。每个标题、段落、列表项、按钮和替代文字都会成为一个翻译片段；必须保持原样的内容，请用 <code>translate=\"no\"</code> 标记。"
+ },
+ "8cd94e77d17f": {
+  "en": "A paragraph that tells a visitor what this is and why it exists.",
+  "t": "一段文字，告诉访客这是什么、为什么会有它。"
+ },
+ "c60f2f817f12": {
+  "en": "Source on GitHub",
+  "t": "GitHub 上的源代码"
+ },
+ "d06c88b3ac0c": {
+  "en": "One or two sentences about the project, for search engines and link previews.",
+  "t": "用一两句话介绍这个项目，供搜索引擎和链接预览使用。"
+ }
+}

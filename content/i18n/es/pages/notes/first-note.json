@@ -1,0 +1,22 @@
+{
+ "2e353756442f": {
+  "en": "Delete the notes collection if the repository doesn’t need one.",
+  "t": "Borra la colección de notas si el repositorio no la necesita."
+ },
+ "643d3f930b24": {
+  "en": "An example entry in the notes collection.",
+  "t": "Una entrada de ejemplo en la colección de notas."
+ },
+ "85d6297748b2": {
+  "en": "A first note · Notes",
+  "t": "Una primera nota · Notas"
+ },
+ "9b06be18dde6": {
+  "en": "A first note",
+  "t": "Una primera nota"
+ },
+ "a8299e000906": {
+  "en": "This page comes from <code>src/content/notes/first-note.md</code>. Add a file next to it and it gets its own page, a line in the list, and a translated copy in every language once its text is translated.",
+  "t": "Esta página sale de <code>src/content/notes/first-note.md</code>. Añade un archivo a su lado y tendrá su propia página, una línea en la lista y una copia traducida en cada idioma en cuanto se traduzca su texto."
+ }
+}

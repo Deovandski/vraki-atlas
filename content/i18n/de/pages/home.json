@@ -1,0 +1,50 @@
+{
+ "0863e6ba89f1": {
+  "en": "Read the notes",
+  "t": "Notizen lesen"
+ },
+ "0a4470d64e9d": {
+  "en": "Skip to content",
+  "t": "Zum Inhalt springen"
+ },
+ "0c8df973e24e": {
+  "en": "Your Language and Text size choices are saved in this browser only, so the site remembers them next time. They never leave your device.",
+  "t": "Deine Auswahl für Sprache und Textgröße wird nur in diesem Browser gespeichert, damit die Seite sie beim nächsten Mal noch weiß. Sie verlässt dein Gerät nie."
+ },
+ "4d03360029d3": {
+  "en": "What it is, in one line",
+  "t": "Was es ist, in einer Zeile"
+ },
+ "4df02cc740c3": {
+  "en": "To open without a connection, the site saves copies of the pages you visit, with their styles and scripts, in your browser's storage. Images are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.",
+  "t": "Damit die Seite auch ohne Verbindung aufgeht, speichert sie Kopien der Seiten, die du besuchst, samt Styles und Skripten im Speicher deines Browsers. Bilder werden nie gespeichert. Die Kopien bleiben auf deinem Gerät und werden nie verschickt; wenn du die Daten der Seite löschst, sind sie weg."
+ },
+ "58b243733010": {
+  "en": "Press me",
+  "t": "Drück mich"
+ },
+ "5dca5fe0e6cc": {
+  "en": "This website has no cookies, no analytics and no ads. It's hosted on GitHub Pages, so <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> sees your IP address when it sends you the page. Questions go to <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub issues</a>.",
+  "t": "Diese Website hat keine Cookies, keine Analyse und keine Werbung. Sie wird auf GitHub Pages gehostet, deshalb sieht <a href=\"https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement\">GitHub</a> deine IP-Adresse, wenn es dir die Seite schickt. Fragen gerne in den <a href=\"https://github.com/Deovandski/REPO-NAME/issues\">GitHub-Issues</a>."
+ },
+ "68b07e6ec186": {
+  "en": "A short label",
+  "t": "Ein kurzes Label"
+ },
+ "74e4031ec03f": {
+  "en": "Replace this with the project's own content. Every heading, paragraph, list item, button and alt text becomes a translation segment; mark anything that must stay as it is with <code>translate=\"no\"</code>.",
+  "t": "Ersetze das hier durch den eigenen Inhalt des Projekts. Jede Überschrift, jeder Absatz, Listenpunkt, Button und Alternativtext wird zu einem Übersetzungssegment; markiere alles, was so bleiben muss, wie es ist, mit <code>translate=\"no\"</code>."
+ },
+ "8cd94e77d17f": {
+  "en": "A paragraph that tells a visitor what this is and why it exists.",
+  "t": "Ein Absatz, der Besuchern sagt, was das hier ist und warum es existiert."
+ },
+ "c60f2f817f12": {
+  "en": "Source on GitHub",
+  "t": "Quellcode auf GitHub"
+ },
+ "d06c88b3ac0c": {
+  "en": "One or two sentences about the project, for search engines and link previews.",
+  "t": "Ein oder zwei Sätze über das Projekt, für Suchmaschinen und Linkvorschauen."
+ }
+}

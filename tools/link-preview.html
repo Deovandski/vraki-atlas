@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- The picture shown when a link to the site is shared: public/link-preview.jpg, 1200 x 630 (LINK_PREVIEW in src/lib/site.ts).
+     This one is a placeholder: every new repo replaces it. Edit this page (a picture from the project, its name in big
+     letters), then save it as a picture with Chrome, from the repo folder after npm ci:
+       chrome --headless --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 --screenshot=link-preview.png tools/link-preview.html
+       node -e "import('sharp').then(s=>s.default('link-preview.png').resize(1200,630).jpeg({quality:84,mozjpeg:true}).toFile('public/link-preview.jpg'))"
+     then delete link-preview.png. Keep it under 300 KB (WhatsApp skips bigger ones). Shared links keep the old picture for
+     a while: LinkedIn's Post Inspector (linkedin.com/post-inspector) fetches the new one. -->
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Link preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 1200px; height: 630px; overflow: hidden; display: grid; place-items: center;
+      background: radial-gradient(520px 380px at center, rgba(63, 208, 216, .22), transparent 75%),
+        radial-gradient(circle at center, rgba(160, 230, 232, .3) 1.3px, transparent 1.6px) 0 0 / 26px 26px, #07090a;
+    }
+    img { width: 300px; border-radius: 66px; box-shadow: 0 0 0 2px rgba(63, 208, 216, .45), 0 0 90px rgba(63, 208, 216, .35); }
+  </style>
+  <body><img src="../public/icon.svg" alt=""></body>
+</html>

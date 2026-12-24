@@ -1,0 +1,22 @@
+{
+ "2e353756442f": {
+  "en": "Delete the notes collection if the repository doesn’t need one.",
+  "t": "リポジトリに不要なら、ノートのコレクションは削除してください。"
+ },
+ "643d3f930b24": {
+  "en": "An example entry in the notes collection.",
+  "t": "ノートのコレクションにあるサンプルの項目。"
+ },
+ "85d6297748b2": {
+  "en": "A first note · Notes",
+  "t": "最初のノート · ノート"
+ },
+ "9b06be18dde6": {
+  "en": "A first note",
+  "t": "最初のノート"
+ },
+ "a8299e000906": {
+  "en": "This page comes from <code>src/content/notes/first-note.md</code>. Add a file next to it and it gets its own page, a line in the list, and a translated copy in every language once its text is translated.",
+  "t": "このページは <code>src/content/notes/first-note.md</code> から作られています。隣にファイルを追加すると、専用のページと一覧の1行ができ、文章が翻訳されればすべての言語に翻訳版ができます。"
+ }
+}

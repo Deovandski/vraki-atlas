@@ -1,0 +1,39 @@
+# Dependabot (Deovandski, 2026-12-18; npm since 2026-12-21, #49): once a week, one pull request that moves the GitHub
+# Actions in .github/workflows/ to their newer releases, and one that does the same for the npm packages in package.json.
+# Its pull requests come from dependabot[bot] and aren't outside contributions (CLAUDE.md, "Outside contributions");
+# Deovandski reviews and merges them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "Actions"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # A release waits a week before it's offered, so a bad or hijacked one has time to be noticed and pulled.
+    # Security fixes don't wait.
+    cooldown:
+      default-days: 7
+    # Small updates come together. A new major version (Astro 8, say) gets a pull request of its own.
+    groups:
+      packages:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Its major version is the Node version it describes, so it moves only when "engines" and the workflows do.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Packages"

@@ -1,0 +1,88 @@
+---
+/**
+ * ShrugDeo: pixel Deo, shrugging, for the 404 page. From Deovandski/Deovandski (src/components/reusable/,
+ * Deovandski#618), unchanged apart from these comments. The same sprite as every other pixel Deo
+ * (pixel-deo/sprite.ts, poses in pixel-deo/shrug.ts), drawn at build time into one crisp inline SVG: no image file, no
+ * script. He drops his arms and shrugs again every few seconds; with prefers-reduced-motion he just holds the shrug.
+ *
+ *   <ShrugDeo label="Pixel Deo in his yellow robes and crown hat, shrugging" />
+ *
+ * Props:
+ *   label    what it shows, for screen readers (role="img"). Without one it's decorative and hidden from them.
+ *   colors   his outfit, any of sprite.ts's Colors (hat, hatTrim, skin, beard, robe, pattern, hem, boots).
+ *   class    extra class.
+ *
+ * Theming: --shrug-width (default 15rem). Height follows, and the pixels stay square at any size.
+ */
+import { render, DEFAULT_COLORS, GW, GH, type Colors } from './pixel-deo/sprite';
+import { SHRUG } from './pixel-deo/shrug';
+
+interface Props {
+  label?: string;
+  colors?: Partial<Colors>;
+  class?: string;
+}
+const { label, colors = {}, class: className } = Astro.props;
+
+// One <path> per colour, a 1-pixel-high strip per run of the same colour: a few KB, and it scales without blurring.
+const layers = SHRUG.map((pose) => {
+  const paths = new Map<string, string>();
+  render(pose, { ...DEFAULT_COLORS, ...colors }).forEach((row, y) => {
+    for (let x = 0; x < row.length; ) {
+      const c = row[x];
+      let end = x + 1;
+      while (end < row.length && row[end] === c) end++;
+      if (c) paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${end - x}v1h${x - end}z`);
+      x = end;
+    }
+  });
+  return [...paths];
+});
+---
+
+<svg
+  class:list={['shrug-deo', className]}
+  viewBox={`0 0 ${GW} ${GH}`}
+  shape-rendering="crispEdges"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  data-llms-skip
+>
+  {layers.map((paths, i) => <g class={i ? 'shrug-deo__up' : 'shrug-deo__down'}>{paths.map(([fill, d]) => <path fill={fill} d={d} />)}</g>)}
+</svg>
+
+<style>
+  .shrug-deo {
+    display: block;
+    width: var(--shrug-width, 15rem);
+    max-width: 100%;
+    height: auto;
+  }
+  .shrug-deo__down {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shrug-deo__down {
+      animation: shrug-deo-down 4.5s step-end infinite;
+    }
+    .shrug-deo__up {
+      animation: shrug-deo-up 4.5s step-end infinite;
+    }
+  }
+  /* Up most of the time; arms down for a moment, one quick shrug, down, and up again. */
+  @keyframes shrug-deo-up {
+    0% { visibility: visible; }
+    76% { visibility: hidden; }
+    86% { visibility: visible; }
+    92% { visibility: hidden; }
+    97% { visibility: visible; }
+  }
+  @keyframes shrug-deo-down {
+    0% { visibility: hidden; }
+    76% { visibility: visible; }
+    86% { visibility: hidden; }
+    92% { visibility: visible; }
+    97% { visibility: hidden; }
+  }
+</style>
