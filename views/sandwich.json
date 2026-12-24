@@ -5,7 +5,7 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-247.632, -129.609], "scale": 1.282},
  "pictures": {"pixel": {"file": "pixel/sandwich.png", "size": [640, 400], "made": "code"}},
- "lamps": [[391, 227], [212, 47], [202, 57], [183, 62], [220, 64], [193, 72], [294, 124], [310, 164], [302, 171], [318, 171]],
+ "lamps": [[391, 227], [212, 47], [202, 57], [183, 62], [220, 64], [193, 72], [294, 124], [310, 164], [302, 171], [318, 171], [327, 247], [333, 247], [330, 241]],
  "points": [
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [310, 170], "tall": 18},
   {"id": "dock-3", "ref": null, "kind": "dock", "name": null, "basis": "proposed", "at": [391, 231], "tall": 6},

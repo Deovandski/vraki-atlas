@@ -14,6 +14,7 @@ import sharp from 'sharp';
 import type { Layout } from '../src/atlas/model.ts';
 import { oneLine } from '../src/atlas/apply.ts';
 import { Scenery } from '../src/atlas/pixel/scenery.ts';
+import { sideView, type Side, type SidePoint } from '../src/atlas/pixel/sides.ts';
 import { SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
 
@@ -24,7 +25,7 @@ export interface Picture { file: string; size: [number, number]; made: 'code' | 
 const read = <T>(...file: string[]): T => JSON.parse(fs.readFileSync(path.join(...file), 'utf8')) as T;
 
 /** One item a line, so a moved spot is one changed line. */
-function print(data: ViewData & { pictures: Record<string, Picture> }): string {
+function print(data: ViewData & { of?: string; side?: string } & { pictures: Record<string, Picture> }): string {
   const rows = (list: unknown[]) => (list.length ? `[\n${list.map((v) => `  ${oneLine(v)}`).join(',\n')}\n ]` : '[]');
   const { points, exits, walk, ...rest } = data;
   return `{\n${[...Object.entries(rest).map(([k, v]) => ` "${k}": ${oneLine(v)}`), ` "points": ${rows(points)}`, ` "exits": ${rows(exits)}`, ` "walk": ${rows(walk)}`].join(',\n')}\n}\n`;
@@ -65,6 +66,19 @@ export async function views({ check = false, only = [] as string[] } = {}): Prom
     }
     const { format, status, size, frame, id: _id, ...rest } = data;
     text(`${id}.json`, print({ format, id, status, size, frame, pictures, ...rest }));
+  }
+  // The second views: a town from outside its mountain, or the inside of it, and every lighthouse from close by. In a folder of their own, so whoever reads only
+  // the places' own files doesn't meet them.
+  const second = read<{ sides: Side[]; points: SidePoint[] }>(DRAFTS, 'sides.json');
+  for (const s of second.sides) {
+    if (only.length && !only.includes(s.id) && !only.includes(s.of)) continue;
+    if (!fs.existsSync(path.join(DRAFTS, 'layouts', `${s.of}.json`))) throw new Error(`drafts/sides.json: ${s.id} is a view of ${s.of}, and there is no place with that id.`);
+    const { picture, data } = sideView(s, second.points, read<Layout>(DRAFTS, 'layouts', `${s.of}.json`), looks, scenery), file = `sides/pixel/${s.id}.png`, old = path.join(OUT, file);
+    let same = false;
+    if (fs.existsSync(old)) { const { data: was, info } = await pixels(old); same = info.width === picture.w && info.height === picture.h && picture.px.every((c, i) => c === was.readUIntBE(i * 3, 3)); }
+    put(file, png(picture.px, picture.w, picture.h), same);
+    const { format, status, size, frame, id, of, side, ...rest } = data;
+    text(`sides/${s.id}.json`, print({ format, id, of, side, status, size, frame, pictures: { pixel: { file, size: [picture.w, picture.h], made: 'code' } }, ...rest }));
   }
   if (!only.length && fs.existsSync(OUT)) for (const f of fs.readdirSync(OUT, { recursive: true, withFileTypes: true })) {
     const file = path.relative(OUT, path.join(f.parentPath, f.name)).replaceAll('\\', '/');

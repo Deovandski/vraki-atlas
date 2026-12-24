@@ -1,0 +1,44 @@
+{
+ "_about": [
+  "Second views of a place, beside its main one in views/: the town from outside its mountain, or the inside of it.",
+  "Deovandski, 2026-12-24: \"I think we need to actually propose two views.. Initially, one from the outside in, and then another from the inside.\"",
+  "`of` is the place, `side` says what is shown, and a point's `at` is in the picture's own pixels (640 x 400), because a mountain's front and its inside aren't on the map.",
+  "Gandew's main view is its outside, and Sundeath's is its inside, because that is where their named places are.",
+  "Deovandski, 2026-12-24: \"every single lighthouse on the map, we need to draw a mini map for it as well\". A lighthouse's `at` is its foot, in the units of the world map, and `of` is the place it stands by. `coast` is the shore it is joined to, where that isn't the nearest one.",
+  "How each one is drawn is in src/atlas/pixel/sides.ts and lighthouses.ts. `npm run views` writes them to views/sides/."
+ ],
+ "sides": [
+  {"id": "gandew-inside", "of": "gandew", "side": "inside", "basis": "proposed", "source": "Deovandski, 2026-12-24: the roads are inside the mountain, and a stair or an elevator joins the levels. The stair is a guess"},
+  {"id": "sundeath-outside", "of": "sundeath", "side": "outside", "basis": "proposed", "source": "Deovandski, 2026-12-24: a main door on the front of the mountain; HusbandOutWorld, World Map (No Names).png: two holes behind a wall with one door"},
+  {"id": "cliffbay-lighthouse", "of": "cliffbay", "side": "lighthouse", "at": [1516, 1516], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "cocona-island-lighthouse", "of": "cocona-island", "side": "lighthouse", "at": [1242, 1934], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "fastwater-lighthouse", "of": "fastwater", "side": "lighthouse", "at": [2660, 1100], "coast": [2632, 1066], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "foggy-point-lighthouse", "of": "foggy-point", "side": "lighthouse", "at": [2886, 1286], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "fostwater-lighthouse", "of": "fostwater", "side": "lighthouse", "at": [2528, 864], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "ganyrami-bay-lighthouse", "of": "ganyrami-bay", "side": "lighthouse", "at": [1486, 1744], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "likenia-lighthouse", "of": "likenia", "side": "lighthouse", "at": [1906, 1090], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "northpoint-lighthouse", "of": "northpoint", "side": "lighthouse", "at": [2220, 1026], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "rich-island-lighthouse", "of": "rich-island", "side": "lighthouse", "at": [3090, 1220], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "saltwater-lighthouse", "of": "saltwater", "side": "lighthouse", "at": [2420, 1116], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "sandwich-lighthouse", "of": "sandwich", "side": "lighthouse", "at": [2570, 1468], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "triangle-lighthouse", "of": "triangle", "side": "lighthouse", "at": [2278, 1800], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
+  {"id": "unnamed-22-lighthouse", "of": "unnamed-22", "side": "lighthouse", "at": [3304, 764], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: the lighthouse of a village without a name, at the foot of the tower"},
+  {"id": "unnamed-28-lighthouse", "of": "unnamed-28", "side": "lighthouse", "at": [3054, 914], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: the lighthouse of a village without a name, at the foot of the tower"},
+  {"id": "unnamed-39-lighthouse", "of": "unnamed-39", "side": "lighthouse", "at": [3482, 1286], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: the lighthouse of a village without a name, at the foot of the tower"},
+  {"id": "unnamed-46-lighthouse", "of": "unnamed-46", "side": "lighthouse", "at": [2374, 1556], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: the lighthouse of a village without a name, at the foot of the tower"},
+  {"id": "unnamed-50-lighthouse", "of": "unnamed-50", "side": "lighthouse", "at": [1220, 1666], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: the lighthouse of a village without a name, at the foot of the tower"},
+  {"id": "unnamed-8-lighthouse", "of": "unnamed-8", "side": "lighthouse", "at": [3406, 376], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: the lighthouse of a village without a name, at the foot of the tower"},
+  {"id": "winga-beak-lighthouse", "of": "winga-beak", "side": "lighthouse", "at": [1704, 1244], "coast": [1696, 1212], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"}
+ ],
+ "points": [
+  {"side": "gandew-inside", "id": "high-gandew", "kind": "gate", "name": "High-Gandew", "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence", "at": [266, 160]},
+  {"side": "gandew-inside", "id": "medium-gandew", "kind": "gate", "name": "Medium-Gandew", "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence", "at": [420, 228]},
+  {"side": "gandew-inside", "id": "low-gandew", "kind": "gate", "name": "Low-Gandew", "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence", "at": [190, 296]},
+  {"side": "gandew-inside", "id": "levels-stair", "kind": "stairs", "name": null, "basis": "proposed", "source": "Deovandski, 2026-12-24: \"either a stair or elevator inside the mountain\"", "at": [320, 296]},
+  {"side": "gandew-inside", "id": "dungeons", "kind": "landmark", "name": null, "basis": "stated", "source": "Kingdoms.md › Gandew › Culture: the depths of the dungeons inside Gandew, beneath the sand", "at": [450, 372]},
+  {"side": "gandew-inside", "id": "vendor-1", "kind": "market", "name": null, "basis": "stated", "source": "Kingdoms.md › Gandew › Culture: one-person vendors sell food and drinks in the dungeons", "at": [250, 372]},
+  {"side": "sundeath-outside", "id": "main-door", "kind": "gate", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"that main door, so to speak, on the front of the mountain\"", "at": [320, 318]},
+  {"side": "sundeath-outside", "id": "pathway-1", "kind": "landmark", "name": null, "basis": "stated", "source": "City.md › Sundeath › Pathway: two massive holes that go from the entrance all the way close to the other end of the mountain", "at": [262, 278]},
+  {"side": "sundeath-outside", "id": "pathway-2", "kind": "landmark", "name": null, "basis": "stated", "source": "City.md › Sundeath › Pathway", "at": [378, 278]}
+ ]
+}

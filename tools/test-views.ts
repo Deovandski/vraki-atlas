@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Layout, Point } from '../src/atlas/model.ts';
 import { Scenery } from '../src/atlas/pixel/scenery.ts';
+import { sideView, type Side, type SidePoint } from '../src/atlas/pixel/sides.ts';
 import { CELL, GROUND, SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
 
@@ -87,5 +88,34 @@ test("every spot is inside its layout's frame, so the editor shows it when the l
     const l = layout(id), box = l.frame.bounds;
     if (!box) continue;
     for (const p of l.places as { id: string; at: Point }[]) assert.ok(p.at[0] >= box[0] && p.at[0] <= box[2] && p.at[1] >= box[1] && p.at[1] <= box[3], `${id}: ${p.id}`);
+  }
+});
+
+const second = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/sides.json'), 'utf8')) as { sides: Side[]; points: SidePoint[] };
+const sideOf = (id: string) => { const s = second.sides.find((q) => q.id === id) as Side; return sideView(s, second.points, layout(s.of), looks, scenery); };
+
+test('a second view stays apart from the places, and says which place it is of', () => {
+  for (const s of second.sides) {
+    assert.ok(!made.some((v) => v.id === s.id), `${s.id} is among the places`);
+    const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'views/sides', `${s.id}.json`), 'utf8')) as ViewData & { of: string; side: string; pictures: Record<string, { file: string }> };
+    assert.deepEqual([v.format, v.id, v.of, v.side, v.size], [1, s.id, s.of, s.side, SIZE]);
+    assert.ok(fs.existsSync(path.join(ROOT, 'views', v.pictures.pixel.file)), `${s.id} has no picture`);
+    assert.equal(v.walk.length, SIZE[1] / CELL);
+    for (const row of open(v.walk)) assert.ok(row.length === SIZE[0] / CELL && [...row].every((l) => l in GROUND), `${s.id}: a row of walk is wrong`);
+    for (const p of [...v.points, ...v.exits]) assert.ok(p.at[0] >= 0 && p.at[0] <= SIZE[0] && p.at[1] >= 0 && p.at[1] <= SIZE[1], `${s.id}: ${p.id} is off the picture`);
+  }
+  assert.ok(second.points.every((p) => second.sides.some((s) => s.id === p.side)), 'a point is on a view that is not listed');
+});
+
+test('a second view is drawn the same every time', () => {
+  for (const id of ['gandew-inside', 'sundeath-outside', 'likenia-lighthouse']) { const a = sideOf(id), b = sideOf(id); assert.deepEqual(a.data, b.data); assert.deepEqual(a.picture.px, b.picture.px); }
+});
+
+test('a lighthouse stands on dry land, where the world map has it', () => {
+  for (const s of second.sides.filter((q) => q.side === 'lighthouse')) {
+    const { data } = sideOf(s.id), p = data.points[0], at = s.at as Point, [x, y] = p.at;
+    assert.equal(p.id, 'lighthouse');
+    assert.ok(Math.hypot(data.frame.from[0] + x / data.frame.scale - at[0], data.frame.from[1] + y / data.frame.scale - at[1]) < 2, `${s.id} isn't at its spot on the map`);
+    assert.notEqual(open(data.walk)[Math.floor(y / CELL)][Math.floor(x / CELL)], 'w', `${s.id} stands in the water`);
   }
 });

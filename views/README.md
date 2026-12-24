@@ -7,6 +7,7 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 - `types.json`: the background types (pixel art, oil painting, …), the default one, and how each is scaled.
 - `<type>/<id>.png` or `.webp`: the picture of a place in that type. `<id>` is the place's id in HusbandOutWorld's `content/world-map.json`.
 - `<id>.json`: where things are, the same for every type.
+- `sides/<id>.json` and `sides/pixel/<id>.png`: a second view of a place, for whoever wants one (see [Second views](#second-views)).
 
 ## `<id>.json`, format 1
 
@@ -24,3 +25,17 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 **What is around a town** comes from the world map: `drafts/scenery.json` says what the ground is on every 2 x 2 units of it (`node tools/scenery.ts` traces it again when the map's picture changes). The town keeps its scale; past its border the map draws together towards the picture's edge, so the coast or the mountains it lies by are in sight. A layout point past `frame`'s town can't be placed on the picture with `frame` alone, so use `points` and `exits`.
 
 The pictures are seen from above at a slant, with fronts showing. They are not isometric. Gandew is seen from the front, and Sundeath is cut open, because the town is inside its mountain. A game that draws its own towns uses the layouts instead.
+
+## Second views
+
+`sides/` holds what isn't a place's main view (Deovandski, 2026-12-24):
+
+- **Gandew and Sundeath** are partly inside a mountain, so each has two views. The main one, `<id>.json`, is where all the named places are: Gandew's terraces outside, and Sundeath's streets inside. The other one is `gandew-inside` or `sundeath-outside`.
+- **Every lighthouse on the world map** has a view of its own, close by: `<place>-lighthouse`, 19 of them. Six stand by villages that have no name yet (`unnamed-46-lighthouse`).
+
+The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`).
+
+- `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
+- `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the stair between the levels, the lighthouse.
+- A reader that only knows `<id>.json` misses nothing: nothing in there points here.
+- They are drawn by `src/atlas/pixel/sides.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).

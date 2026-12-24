@@ -50,7 +50,7 @@ export interface Look {
   quarters?: { inside: string; moat: number; ground: string[]; roofs: string[] };
   /** The town's levels stand on a cliff, and the water beside them falls. */
   falls?: boolean;
-  /** The town is inside a mountain: rock all round its streets, and the desert in front of its doors. */
+  /** The town is inside a mountain: rock all round its streets, and the desert in front of its doors. Roads close together share one. */
   cave?: boolean;
 }
 export interface Thing { draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number }
@@ -177,7 +177,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { pi
     town = town.grow(15).shrink(15).or(town);
     town = town.not(water.grow(2)).not(cliff.grow(1)); if (levels.length) town = town.and(area(kinds('districts', 'level')).shrink(2));
     alleys = lanes(town.shrink(1), near, 16, 39).not(street.grow(1));
-    if (look.cave) { const door = Math.min(H - 34, Math.max(...exits.map((e) => t(((layout.exits as Spot[]).find((q) => q.id === e.id) as Spot).at)[1])) + 2), hall = town.grow(6).or(roads.grow(5)); cliff = full.where((_x, y) => y < door).not(hall); town = town.where((_x, y) => y < door - 6); alleys = alleys.and(town); front2 = door; }
+    if (look.cave) { const door = Math.min(H - 34, Math.max(...exits.map((e) => t(((layout.exits as Spot[]).find((q) => q.id === e.id) as Spot).at)[1])) + 2), doors = exits.map((e) => e.at[0]).sort((a, b) => a - b), hole = blank(); doors.forEach((x, n) => { if (n && x - doors[n - 1] < 90) hole.area([[doors[n - 1] - 6, door - 44], [x + 6, door - 44], [x + 6, door], [doors[n - 1] - 6, door]]); }); const hall = town.grow(6).or(roads.grow(5)).or(hole); cliff = full.where((_x, y) => y < door).not(hall); town = town.where((_x, y) => y < door - 6); alleys = alleys.and(town); front2 = door; }
   } else if (!front) town = ways.reduce((m, s) => (s.kind === 'trail' || s.kind === 'main-road' ? m : m.or(line(s))), blank()).grow(5).not(water);
 
   // Painting it, from the ground up.
@@ -300,18 +300,24 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { pi
   if (look.falls) mist(c, falling, water, f.to);
   if (look.fog) fogs(c, look.fog, id);
 
-  // What it costs to walk there, one letter a cell.
-  const letters: string[] = [], pierLike = planks.or(decks), blocked = tiers ? tiers.walls : cliff.or(walled), paths = street.or(alleys), ground2 = tiers ? tiers.floors : town.or(plaza);
-  for (let y = 0; y < H; y += CELL) {
+  // What it costs to walk there.
+  const letters = cells({ street: street.or(alleys), planks: planks.or(decks), water, blocked: tiers ? tiers.walls : cliff.or(walled), floor: tiers ? tiers.floors : town.or(plaza) });
+  return { picture: c, data: { format: 1, id, status: String(layout.status ?? 'draft'), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
+}
+
+/** `walk`: what most of each cell is, one letter a cell. */
+export function cells({ street, planks, water, blocked, floor }: Record<'street' | 'planks' | 'water' | 'blocked' | 'floor', Mask>): string[] {
+  const letters: string[] = [];
+  for (let y = 0; y < street.h; y += CELL) {
     let row = '';
-    for (let x = 0; x < W; x += CELL) {
+    for (let x = 0; x < street.w; x += CELL) {
       const seen = { s: 0, p: 0, f: 0, w: 0, x: 0 };
-      for (let j = 0; j < CELL; j++) for (let i = 0; i < CELL; i++) { const X = x + i, Y = y + j; if (street.at(X, Y) || paths.at(X, Y)) seen.s++; else if (pierLike.at(X, Y)) seen.p++; else if (water.at(X, Y)) seen.w++; else if (blocked.at(X, Y)) seen.x++; else if (ground2.at(X, Y)) seen.f++; }
+      for (let j = 0; j < CELL; j++) for (let i = 0; i < CELL; i++) { const X = x + i, Y = y + j; if (street.at(X, Y)) seen.s++; else if (planks.at(X, Y)) seen.p++; else if (water.at(X, Y)) seen.w++; else if (blocked.at(X, Y)) seen.x++; else if (floor.at(X, Y)) seen.f++; }
       row += seen.s > 3 ? 's' : seen.p > 1 ? 'p' : seen.w > 7 ? 'w' : seen.x > 7 ? 'x' : seen.f > 7 ? 'f' : 'o';
     }
     letters.push(row.replace(/(.)\1+/g, (run, l: string) => `${run.length}${l}`));
   }
-  return { picture: c, data: { format: 1, id, status: String(layout.status ?? 'draft'), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
+  return letters;
 }
 
 const cut3 = (n: number) => Math.round(n * 1000) / 1000;
