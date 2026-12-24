@@ -68,7 +68,7 @@ export function addPanel(app: App, el: HTMLElement): void {
       <button class="main" type="submit">${shape ? 'Draw it on the map' : 'Put it on the map'}</button></form></section>
     <section><h2>Names waiting for a spot <span class="count">${waiting.length}</span></h2>
       ${waiting.length > 8 ? `<input type="search" name="find" id="f-find" value="${esc(add.find)}" placeholder="Find a name" aria-label="Find a waiting name">` : ''}
-      <ul class="list">${rows.map(([key, w]) => `<li><button type="button" data-do="place" value="${esc(key)}"><b>${esc(w.name)}</b><span>${esc([cityName(w.in), w.why].filter(Boolean).join('. '))}</span></button></li>`).join('')}</ul>
+      <ul class="list">${rows.map(([key, w]) => `<li><button type="button" data-do="place" value="${esc(key)}"><b>${esc(w.name)}</b><span>${esc([cityName(w.in), w.why].filter(Boolean).join(': '))}</span></button></li>`).join('')}</ul>
       ${rows.length ? '' : `<p class="quiet">${waiting.length ? 'No waiting name fits here.' : 'Every name has a spot.'}</p>`}</section>`;
 }
 
