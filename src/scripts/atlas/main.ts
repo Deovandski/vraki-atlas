@@ -255,6 +255,7 @@ async function start(): Promise<void> {
       return;
     }
     if (panel === 'selected') return panels.editField(app, map, name, input);
+    if (name === 'zone-name') return panels.renameZone(app, input);
     if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); }
     else if (name === 'background') app.background = value as App['background'];
     else if (name === 'zoneBy') app.zoneBy = value;

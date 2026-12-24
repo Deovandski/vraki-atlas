@@ -17,7 +17,7 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
 
 ## The map and who owns it (read before touching data)
 - **HusbandOutWorld is the source of truth.** `content/world-map.json` there holds every place, landmark, road circle and route. `tools/data.ts` copies it at each build into `public/data/`, which is never committed. Never keep a second copy here, and never edit the copy.
-- **`drafts/` is what isn't official yet:** `layouts/<id>.json` (format in [drafts/layouts/README.md](drafts/layouts/README.md)), `unplaced.json` (names with no spot) and `zones.json` (53 proposed zones, not approved on 2026-12-24). To swap the zones, replace `zones.json`; the editor only needs `zones[].id`, `name`, `kind`, `hash`, `nature`, `bandits` and `shapes`. A layout hangs from a place's id, never from a zone.
+- **`drafts/` is what isn't official yet:** `layouts/<id>.json` (format in [drafts/layouts/README.md](drafts/layouts/README.md)), `unplaced.json` (names with no spot) and, for now, `zones.json`. The 53 zones are approved (Deovandski, 2026-12-24), and HusbandOutWorld's `content/zones.json` is their home: `tools/data.ts` and `tools/apply.ts` use it as soon as it's there, and `drafts/zones.json` goes then. Their names are his to change in the editor, so build on a zone's id, never its name. The editor needs `zones[].id`, `name`, `kind`, `hash`, `nature`, `region`, `bandits`, `label` and `shapes`. A layout hangs from a place's id, never from a zone.
 - **One item per line** in all of these files, so changes merge. `tools/apply.ts` keeps it that way.
 - **When Deovandski hands over a saved file:**
   1. Save it outside the repository, and clone HusbandOutWorld fresh.

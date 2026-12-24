@@ -4,7 +4,7 @@ import { Atlas, keyOf, layoutList, moveSpot, pictureToWorld, slug, splitKey, typ
 export type Edits = Record<Key, Item | null>;
 export type View = 'world' | (string & {}); // "world", or the id of the place whose layout is open
 
-export const PLACE_KINDS = { city: 'City', village: 'Village', poi: 'Point of interest', landmark: 'Landmark' } as const;
+export const PLACE_KINDS = { city: 'City', village: 'Village', poi: 'Point of interest', landmark: 'Landmark', water: 'Water' } as const;
 /** Layout parts a person can add, and the words for one of them. */
 export const PART_WORDS: Record<string, string> = { ground: 'Ground', districts: 'District', ways: 'Way', walls: 'Wall', buildings: 'Building', places: 'Place', exits: 'Way out' };
 export const PART_KINDS: Record<string, string[]> = {

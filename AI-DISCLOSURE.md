@@ -6,7 +6,7 @@ This repository was built with an AI assistant, **Claude** (by Anthropic), worki
 - **The world, its map and its names are human-made.** They are Deovandski Skibinski Junior's, with artwork by Mitsukiven and Feiourm. This repository keeps no copy of the map or its pictures: they come from [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) when the site is built.
 - **No AI-generated images.**
 - **The editor is AI-written:** the website's code and its own text, the tools and the docs.
-- **The drafts are AI-made proposals.** Claude traced the city layouts from Deovandski's sketches, proposed the village layouts along the map's roads, and proposed the zones. Every item in a layout says whether it was drawn or stated by the author, or proposed by Claude. None of it is official until Deovandski approves it.
+- **The drafts are AI-made proposals.** Claude traced the city layouts from Deovandski's sketches, proposed the village layouts along the map's roads, and proposed the zones, which he approved on 2026-12-24. Every item in a layout says whether it was drawn or stated by the author, or proposed by Claude. No layout is official until Deovandski approves it.
 - **A human decides.** Deovandski directs the work, edits the map, sets the rules and chooses what becomes official.
 
 ## Attribution statement
@@ -24,7 +24,7 @@ Modeled on the questions in IBM's [AI Attribution Toolkit](https://www.research.
 |---|---|---|
 | [src/](src) | Deovandski's idea; the layout, Settings and shared components of [Deovandski-repo-template](https://github.com/Deovandski/Deovandski-repo-template). | Designed and coded the editor and its text. |
 | [drafts/layouts/](drafts/layouts) | Deovandski's sketches, map and World Lore. | Traced the cities; proposed the villages. Each item's `basis` says which. |
-| [drafts/zones.json](drafts/zones.json) | The regions already on Deovandski's map. | Proposed the 53 zones. |
+| [drafts/zones.json](drafts/zones.json) | The regions already on Deovandski's map. | Proposed the 53 zones; approved by Deovandski. |
 | [drafts/unplaced.json](drafts/unplaced.json) | Names in the World Lore. | Listed the ones no map shows. |
 | [tools/](tools) | The template, plus `data.ts` and `apply.ts`, made for this editor. | Written by the AI. |
 | [public/icons/](public/icons), [public/link-preview.jpg](public/link-preview.jpg) | The template's placeholders. | Laid out by the AI. |

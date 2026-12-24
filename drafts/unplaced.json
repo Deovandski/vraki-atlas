@@ -5,5 +5,6 @@
  {"id": "wingarest-great-cluster", "name": "Great Cluster", "in": "wingarest", "kind": "landmark", "why": "named in the World Lore, no point on the map"},
  {"id": "flatland-hot-skin", "name": "Hot Skin", "in": "flatland", "kind": "landmark", "why": "named in the World Lore, no point on the map"},
  {"id": "sweetlake-bloody-honey", "name": "Bloody Honey", "in": "sweetlake", "kind": "landmark", "why": "named in the World Lore, no point on the map"},
- {"id": "waterfall-finger-cake-maker", "name": "Finger Cake Maker", "in": "waterfall", "kind": "landmark", "why": "named in the World Lore, no point on the map"}
+ {"id": "waterfall-finger-cake-maker", "name": "Finger Cake Maker", "in": "waterfall", "kind": "landmark", "why": "named in the World Lore, no point on the map"},
+ {"id": "the-deep", "name": "The Deep", "in": null, "kind": "water", "why": "the dark blue trenches: the World Lore names mid-Midwater, Otherside Strait and Newland Crossing"}
 ]

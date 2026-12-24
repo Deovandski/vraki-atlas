@@ -24,6 +24,17 @@ export function cities(app: App): [string, string][] {
 
 // ---------------------------------------------------------------- Layers
 
+/** Every zone's name in one list, to rename them in a row. The pieces of a split region come first: their names are
+ *  working names ("Sanbi Forests, west"). */
+function zoneNames(app: App): string {
+  const all = app.atlas.all('zones'), regions = new Map<unknown, number>();
+  for (const [, z] of all) regions.set(z.region, (regions.get(z.region) ?? 0) + 1);
+  const row = ([key, z]: [Key, Item]) => `<li><input name="zone-name" id="zone-${esc(z.id)}" data-key="${esc(key)}" value="${esc(z.name)}" autocomplete="off" aria-label="Name of ${esc(z.name)}"><button type="button" class="small" id="show-${esc(z.id)}" data-do="go" value="${esc(key)}" aria-label="Show ${esc(z.name)}">Show</button></li>`;
+  const split = all.filter(([, z]) => (regions.get(z.region) ?? 0) > 1), rest = all.filter((z) => !split.includes(z));
+  const list = (words: string, rows: [Key, Item][]) => (rows.length ? `<h3>${words}</h3><ul class="list">${rows.map(row).join('')}</ul>` : '');
+  return `<section><h2>Zone names</h2><p class="quiet">Type over a name to change it.</p>${list(`Working names <span class="count">${split.length}</span>`, split)}${list('The other zones', rest)}</section>`;
+}
+
 export function layersPanel(app: App, el: HTMLElement): void {
   const world = app.view === 'world', head = world ? undefined : app.atlas.get(keyOf(`layout:${app.view}/head`, app.view));
   const onMap = world || app.atlas.frame(app.view)?.space === 'world';
@@ -38,7 +49,8 @@ export function layersPanel(app: App, el: HTMLElement): void {
       return id === 'zones' && !n ? '' : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>`;
     }).join('')}
       ${world && !app.hidden.has('zones') ? field('Colour the zones by', `<select name="zoneBy" id="f-zoneBy">${option('kind', 'Kind of land or water', app.zoneBy)}${option('hash', 'Hash band', app.zoneBy)}${option('nature', 'Nature danger', app.zoneBy)}${option('bandits', 'Bandit danger', app.zoneBy)}</select>`, true)
-        + '<p class="quiet">The 53 zones are a proposal you have not approved yet.</p>' : ''}</section>`
+        : ''}</section>`
+    + (world && !app.hidden.has('zones') ? zoneNames(app) : '')
     + (onMap ? `<section><h2>Picture under it</h2>${BACKGROUNDS.map(([id, title]) => `<label class="check"><input type="radio" name="background" value="${id}"${app.background === id ? ' checked' : ''}><span>${title}</span></label>`).join('')}</section>` : '')
     + `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}">HusbandOutWorld ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
 }
@@ -128,7 +140,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))} (${r.circles})`);
     fields.push(`<p class="quiet field--wide">${on.length ? `On ${esc(on.join('; '))}.` : 'On no road yet. Say in the note which road it belongs to.'}</p>`);
   } else if (list === 'zones') {
-    what = 'Zone (proposed)';
+    what = 'Zone';
     fields.push(field('Name', text('name', it.name), true), field('Kind', `<select name="kind" id="f-kind">${['fresh', 'salt', 'highland', 'swamp', 'open', 'forest'].map((k) => option(k, k, it.kind)).join('')}</select>`), field('Hash band, 1 to 5', number('hash', it.hash)),
       field('Nature, 1 to 3', number('nature', it.nature)), field('Bandits, 1 to 3', number('bandits', it.bandits)),
       '<p class="quiet field--wide">Drag a corner to move the border; the zone next to it follows. A small dot between two corners adds one.</p>');
@@ -146,7 +158,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     if (Array.isArray(it.points)) fields.push(`<label class="check"><input type="checkbox" name="closed"${it.closed ? ' checked' : ''}><span>An area, not a line</span></label>`);
   }
   if (spot) fields.push(field('X', number('x', spot[0])), field('Y', number('y', spot[1])));
-  if (list === 'unnamed' || (list === 'places' && it.kind !== 'landmark' && it.kind !== 'poi')) {
+  if (list === 'unnamed' || (list === 'places' && !['landmark', 'poi', 'water'].includes(String(it.kind)))) {
     const layout = list === 'places' ? act.layoutOf(atlas, id) : id;
     actions.push(atlas.frame(layout) ? `<button type="button" class="main" data-do="open" value="${esc(layout)}">Open its layout</button>` : `<button type="button" data-do="start" value="${esc(layout)}">Start a layout</button>`);
   }
@@ -157,6 +169,14 @@ export function selectedPanel(app: App, el: HTMLElement): void {
   el.innerHTML = `<section><p class="what">${esc(what)}</p><h2>${esc(act.nameOf(atlas, key))}</h2><div class="fields">${fields.join('')}</div>
     ${list === 'notes' ? '' : field('Note for Claude about this change', `<textarea name="note" id="f-note" rows="2">${esc(atlas.noteOf(key))}</textarea>`, true)}
     <div class="actions">${actions.join('')}</div></section>`;
+}
+
+/** A name in the list of zone names was changed. */
+export function renameZone(app: App, input: HTMLInputElement): void {
+  const key = input.dataset.key!, zone = app.atlas.get(key), name = input.value.trim();
+  if (!zone) return;
+  if (!name) { app.say('It needs a name.'); return app.redraw(); }
+  app.atlas.commit(`Name ${name}`, { [key]: { ...zone, name } });
 }
 
 /** One field of the selected item was changed. */

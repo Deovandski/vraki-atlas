@@ -5,7 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as act from '../src/atlas/actions.ts';
-import { UNPLACED, WORLD, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import { UNPLACED, WORLD, ZONES, ZONES_DRAFT, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
 import { changeRows } from '../src/atlas/words.ts';
 
@@ -141,4 +141,22 @@ test('the drafts in this repository load, and applying a file changes only what 
   // Only the lines that changed: every other line of the layout is the same text.
   const city = String(waiting[1].in), old = new Set(disk.get(layoutFile(city))!.split('\n').map((l) => l.replace(/,$/, '')));
   assert.equal(written.get(layoutFile(city))!.split('\n').filter((l) => !old.has(l.replace(/,$/, ''))).length <= 2, true);
+});
+
+test('a renamed zone and a placed water: the official zones win over the draft, and a water waits for its area', () => {
+  const zone = { id: 'west', name: 'West', label: [5, 5], shapes: [] }, deep = { id: 'the-deep', name: 'The Deep', in: null, kind: 'water' };
+  const atlas = new Atlas({ world: { places: [], unnamed: [], circles: [] }, zones: { zones: [zone] }, layouts: [], unplaced: [deep] });
+  atlas.commit('Name', { 'zones/west': { ...zone, name: 'Mossy Side' } });
+  atlas.commit('Place', act.addPlace(atlas, 'world', { name: 'The Deep', kind: 'water', from: 'unplaced/the-deep' }, [7, 8]).edits);
+  const zones = `{\n "zones": [\n  ${JSON.stringify(zone)}\n ]\n}\n`;
+  const run = (disk: Record<string, string>) => {
+    const written = new Map<string, string | null>();
+    return { written, ...applyFile(JSON.parse(JSON.stringify(atlas.toFile())), { read: (f) => disk[f], write: (f, x) => written.set(f, x) }) };
+  };
+  const rest = { [WORLD]: '{\n "places": []\n}\n', [UNPLACED]: `[\n ${JSON.stringify(deep)}\n]\n`, [ZONES_DRAFT]: zones };
+  assert.deepEqual([...run(rest).written.keys()], [ZONES_DRAFT]);
+  const official = run({ ...rest, [ZONES]: zones });
+  assert.deepEqual([...official.written.keys()], [ZONES]);
+  assert.equal(JSON.parse(official.written.get(ZONES)!).zones[0].name, 'Mossy Side');
+  assert.equal(official.asks.length, 2);
 });

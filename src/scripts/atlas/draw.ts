@@ -54,8 +54,8 @@ export function roads(atlas: Atlas, world: World, look: Look): string {
 
 export function places(atlas: Atlas, look: Look): Record<string, string> {
   const out: Record<string, string> = { cities: '', villages: '', pois: '', landmarks: '', unnamed: '' };
-  const group: Record<string, string> = { city: 'cities', village: 'villages', poi: 'pois', landmark: 'landmarks' };
-  const shape: Record<string, string> = { city: '<rect x="-6" y="-6" width="12" height="12" rx="2"/>', poi: '<path d="M0-7 7 0 0 7-7 0Z"/>', landmark: '<circle r="4"/>', village: '<circle r="5"/>' };
+  const group: Record<string, string> = { city: 'cities', village: 'villages', poi: 'pois', landmark: 'landmarks', water: 'pois' };
+  const shape: Record<string, string> = { city: '<rect x="-6" y="-6" width="12" height="12" rx="2"/>', poi: '<path d="M0-7 7 0 0 7-7 0Z"/>', water: '<path d="M0-7 7 0 0 7-7 0Z"/>', landmark: '<circle r="4"/>', village: '<circle r="5"/>' };
   for (const [key, p] of atlas.all('places')) {
     const kind = String(p.kind);
     out[group[kind] ?? 'pois'] += pin(key, p, spotOf(p)!, `pin--${kind}`, String(p.name), look, shape[kind]);
