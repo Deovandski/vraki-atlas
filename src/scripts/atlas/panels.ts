@@ -155,7 +155,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
       field('First year', number('from', it.from, 'placeholder="Unknown"')), field('Last year', number('to', it.to, 'placeholder="Still there"')),
       field('Source', text('source', it.source), true));
     if (linked) actions.push(`<button type="button" data-do="world-spot" value="${esc(keyOf('places', String(it.ref)))}">Show on the world map</button>`);
-    if (Array.isArray(it.points)) fields.push(`<label class="check"><input type="checkbox" name="closed"${it.closed ? ' checked' : ''}><span>An area, not a line</span></label>`);
+    if (Array.isArray(it.points)) fields.push(`<label class="check"><input type="checkbox" name="closed"${it.closed ? ' checked' : ''}><span>${['ways', 'walls'].includes(l.part) ? 'The ends meet, like a ring' : 'An area, not a line'}</span></label>`);
   }
   if (spot) fields.push(field('X', number('x', spot[0])), field('Y', number('y', spot[1])));
   if (list === 'unnamed' || (list === 'places' && !['landmark', 'poi', 'water'].includes(String(it.kind)))) {
