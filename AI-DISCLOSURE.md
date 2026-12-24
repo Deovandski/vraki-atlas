@@ -4,7 +4,7 @@ This repository was built with an AI assistant, **Claude** (by Anthropic), worki
 
 ## The short version
 - **The world, its map and its names are human-made.** They are Deovandski Skibinski Junior's, with artwork by Mitsukiven and Feiourm. This repository keeps no copy of the map or its pictures: they come from [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) when the site is built.
-- **No AI-generated images.**
+- **No image model was used.** The pixel pictures of the cities and villages are drawn by code the AI wrote, from the layouts. A picture made by hand replaces the drawn one.
 - **The editor is AI-written:** the website's code and its own text, the tools and the docs.
 - **The drafts are AI-made proposals.** Claude traced the city layouts from Deovandski's sketches, proposed the village layouts along the map's roads, and proposed the zones, which he approved on 2026-12-24. Every item in a layout says whether it was drawn or stated by the author, or proposed by Claude. No layout is official until Deovandski approves it.
 - **A human decides.** Deovandski directs the work, edits the map, sets the rules and chooses what becomes official.
@@ -24,6 +24,7 @@ Modeled on the questions in IBM's [AI Attribution Toolkit](https://www.research.
 |---|---|---|
 | [src/](src) | Deovandski's idea; the layout, Settings and shared components of [Deovandski-repo-template](https://github.com/Deovandski/Deovandski-repo-template). | Designed and coded the editor and its text. |
 | [drafts/layouts/](drafts/layouts) | Deovandski's sketches, map and World Lore. | Traced the cities; proposed the villages. Each item's `basis` says which. |
+| [views/](views), [drafts/pixel.json](drafts/pixel.json) | The layouts, and the pixel look of Sinoi the Fisherman. | Wrote the code that draws every place's city view ([src/atlas/pixel/](src/atlas/pixel)) and chose the colours, roofs and special buildings, all for Deovandski to change. Placed the spots the games need (markets, docks, workshops), marked `proposed`. |
 | [drafts/zones.json](drafts/zones.json) | The regions already on Deovandski's map. | Proposed the 53 zones; approved by Deovandski. |
 | [drafts/factions.json](drafts/factions.json) | The factions, dates and events in the World Lore and the novels. | Proposed the other dates, how strong each faction is where, and fifteen new factions. Deovandski approved them on 2026-12-24, all but one. What the lore already said is marked `written`, with its source; what still waits for him is marked `proposed`. |
 | The backers shown in the editor ([The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki)) | Deovandski's game idea, and the factions of the World Lore. | Proposed every bonus and catch; approved by Deovandski on 2026-12-24. |

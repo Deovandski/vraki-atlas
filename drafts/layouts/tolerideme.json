@@ -42,7 +42,11 @@
   {"id": "tolerideme-fixed-price-hostel", "ref": "tolerideme-fixed-price-hostel", "kind": "landmark", "name": null, "at": [2240, 244], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "tolerideme-on-time-inn", "ref": "tolerideme-on-time-inn", "kind": "landmark", "name": null, "at": [2252, 214], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "tolerideme-empty-glass-hotel", "ref": "tolerideme-empty-glass-hotel", "kind": "landmark", "name": null, "at": [2280, 250], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "tolerideme-the-corkscrew-and-shovel", "ref": "tolerideme-the-corkscrew-and-shovel", "kind": "landmark", "name": null, "at": [2282, 270], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "tolerideme-the-corkscrew-and-shovel", "ref": "tolerideme-the-corkscrew-and-shovel", "kind": "landmark", "name": null, "at": [2282, 270], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [2248.3, 263], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [2221.2, 257.6], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [2259.2, 246.7], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2209, 197.8], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2203.0, 199.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["bahyum"]},

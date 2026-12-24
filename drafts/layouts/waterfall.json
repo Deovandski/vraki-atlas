@@ -77,7 +77,10 @@
   {"id": "waterfall-lower-docks", "ref": "waterfall-lower-docks", "kind": "landmark", "name": null, "at": [2380, 670], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "waterfall-upper-docks", "ref": "waterfall-upper-docks", "kind": "landmark", "name": null, "at": [2316, 532], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "waterfall-waterfall-mill-left", "ref": "waterfall-waterfall-mill-left", "kind": "landmark", "name": null, "at": [2315, 562], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "waterfall-waterfall-mill-right", "ref": "waterfall-waterfall-mill-right", "kind": "landmark", "name": null, "at": [2342, 552], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "waterfall-waterfall-mill-right", "ref": "waterfall-waterfall-mill-right", "kind": "landmark", "name": null, "at": [2342, 552], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [2370, 650], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [2328.2, 550], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2366.4, 640.9], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2306.7, 525.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["bahyum", "tolerideme"]},

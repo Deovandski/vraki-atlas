@@ -78,6 +78,22 @@ src/ (English, Astro + TypeScript)  ──astro build──▶  dist/  ──too
 - `npm run init -- <repo-name>`: the first step in a new repo. It fills in the name everywhere and keeps the stored translations matching.
 - `tools/llms.ts` runs last, on `_site/`: `llms.txt`, `llms-full.txt`, an `index.md` Markdown copy next to every English page, `sitemap.xml`, and `robots.txt` at a domain root. It reads the finished pages, so it sees exactly what visitors see, and it runs after the translations so the sitemap only lists languages that are translated enough to be indexed (`INDEX_COVERAGE`).
 
+## How the city views travel
+
+Added for this repository on 2026-12-24. Deovandski asked for one source of the city, kingdom and village views, which every game takes, and where a picture can be replaced.
+
+```
+drafts/layouts/<id>.json ─┐
+drafts/pixel.json ────────┼─ npm run views ─▶ views/ ─▶ HusbandOutWorld content/city-views/ ─┬─▶ Sinoi the Fisherman
+drafts/pictures/<type>/ ──┘                                                                 └─▶ The Lenders of Vraki
+```
+
+- **A view** is one data file per place (spots, ways out, lamps, where a person can walk) and one picture per background type. `pixel` is the first type. The data is the same for every type, so an oil painting of Sanbi needs no new spots.
+- **Drawn, unless someone made one:** `src/atlas/pixel/` draws the pixel picture from the layout. A picture in `drafts/pictures/<type>/` takes its place.
+- **Committed, though it could be built:** the other repositories copy files and never run this one's code, and a pull request here shows each picture that changed. CI runs `npm run views -- --check`, so the folder can't fall behind the layouts.
+- **Pulled, not pushed:** HusbandOutWorld's own workflow looks here several times a day and keeps one pull request open. Sinoi the Fisherman does the same with HusbandOutWorld, and The Lenders of Vraki reads the newest ones at each build. That way no repository holds a key to another, and Deovandski sees every step before it lands.
+- **What the games count on:** the ids of places, spots and exits, the framing, and the `format` number. The format is in [views/README.md](../views/README.md).
+
 ## Making the site readable by AI tools
 
 Background: Deovandski/Deovandski#147. An outside AI reader couldn't read the Deovandski site at all. The usual causes: some AI tools and company networks block `*.github.io`; search-based assistants only see pages Bing or Google have indexed, and new sites usually aren't; fetchers ignore `#fragments`, drop hidden content, don't run JavaScript and cut off long files. The fix there (Deovandski/Deovandski#150) is built into the template, so every repo starts with it:

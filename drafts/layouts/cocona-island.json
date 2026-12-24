@@ -72,7 +72,10 @@
   {"id": "house-46", "kind": "house", "name": null, "points": [[-41.1, 117.1], [-46.4, 125.4], [-52.5, 121.5], [-47.2, 113.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
  "places": [
-  {"id": "inn-1", "ref": null, "kind": "inn", "name": "Cocona Inn", "at": [55.2, 16.3], "from": null, "to": null, "basis": "stated", "source": "World Lore Q&A › Places to Sleep, Q64. Its spot is proposed"}
+  {"id": "inn-1", "ref": null, "kind": "inn", "name": "Cocona Inn", "at": [55.2, 16.3], "from": null, "to": null, "basis": "stated", "source": "World Lore Q&A › Places to Sleep, Q64. Its spot is proposed"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [5.9, 10.6], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-2", "ref": null, "kind": "dock", "name": null, "at": [53.7, 55.2], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [-16.4, -21.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [100.6, 65.4], "from": null, "to": null, "basis": "drawn", "source": "the cocona-island to freeish road, by boat here", "leads": ["freeish"]}

@@ -66,7 +66,12 @@
   {"id": "stilt-house-42", "kind": "stilt-house", "name": null, "points": [[173.2, 160.5], [180.9, 166.2], [176.3, 172.5], [168.5, 166.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "World Lore › Villages › Minala: all houses are built off the ground, because it floods every spring. Its spot is proposed"},
   {"id": "stilt-house-43", "kind": "stilt-house", "name": null, "points": [[199.9, 181.6], [208.4, 188.4], [203.0, 195.1], [194.5, 188.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "World Lore › Villages › Minala: all houses are built off the ground, because it floods every spring. Its spot is proposed"}
  ],
- "places": [],
+ "places": [
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [32.8, 38.5], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-2", "ref": null, "kind": "dock", "name": null, "at": [92.7, 85.2], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [19.4, 1.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "at": [-77.2, -71.4], "from": null, "to": null, "basis": "proposed", "source": "a spot to pitch a tent, for the games' city view; where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [-103.5, -33.2], "from": null, "to": null, "basis": "drawn", "source": "the deltacross to minala road, by boat here", "leads": ["deltacross"]},
   {"id": "boat-2", "ref": null, "kind": "boat", "name": null, "at": [-103.5, -33.2], "from": null, "to": null, "basis": "drawn", "source": "the minala to fork-point road, by boat here", "leads": ["fork-point"]},

@@ -40,7 +40,10 @@
   {"id": "sundeath-sundeath-embassy", "ref": "sundeath-sundeath-embassy", "kind": "landmark", "name": null, "at": [380, 1038], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sundeath-pathway-hostel", "ref": "sundeath-pathway-hostel", "kind": "landmark", "name": null, "at": [356, 1050], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sundeath-fost-eye-inn", "ref": "sundeath-fost-eye-inn", "kind": "landmark", "name": null, "at": [398, 1040], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "sundeath-drenched-in-perfume-hotel", "ref": "sundeath-drenched-in-perfume-hotel", "kind": "landmark", "name": null, "at": [362, 1034], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "sundeath-drenched-in-perfume-hotel", "ref": "sundeath-drenched-in-perfume-hotel", "kind": "landmark", "name": null, "at": [362, 1034], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [398.7, 1015.7], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [370.7, 1014.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [432, 1001], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [413.1, 1070.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]},

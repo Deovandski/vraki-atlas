@@ -76,7 +76,10 @@
   {"id": "flatland-sorefaries-line", "ref": "flatland-sorefaries-line", "kind": "landmark", "name": null, "at": [1478, 413], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "flatland-flatland-bathhouses", "ref": "flatland-flatland-bathhouses", "kind": "landmark", "name": null, "at": [1466, 476], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "flatland-geyser-side-hostel", "ref": "flatland-geyser-side-hostel", "kind": "landmark", "name": null, "at": [1465, 449], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "flatland-boiling-ramen-inn", "ref": "flatland-boiling-ramen-inn", "kind": "landmark", "name": null, "at": [1480, 478], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "flatland-boiling-ramen-inn", "ref": "flatland-boiling-ramen-inn", "kind": "landmark", "name": null, "at": [1480, 478], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [1517.2, 490.7], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1444.2, 487.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [1512.1, 421.2], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1537.0, 474.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway"]},

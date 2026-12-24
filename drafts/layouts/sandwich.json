@@ -60,7 +60,12 @@
   {"id": "house-37", "kind": "house", "name": null, "points": [[-63.1, 159.2], [-72.4, 165.9], [-77.4, 159.0], [-68.1, 152.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-38", "kind": "house", "name": null, "points": [[-80.0, 138.1], [-88.9, 147.2], [-94.5, 141.7], [-85.7, 132.6]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [-5.8, 3], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "dock-3", "ref": null, "kind": "dock", "name": null, "at": [56.6, 49.8], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [-18.3, -31.3], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "at": [-90.1, -84.4], "from": null, "to": null, "basis": "proposed", "source": "a spot to pitch a tent, for the games' city view; where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [84.9, 84.9], "from": null, "to": null, "basis": "drawn", "source": "the sandwich to endlessfog road, by boat here", "leads": ["endlessfog", "sanbi", "triangle"]}
  ],

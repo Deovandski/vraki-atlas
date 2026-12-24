@@ -83,7 +83,10 @@
   {"id": "sweetlake-sweetlake-embassy", "ref": "sweetlake-sweetlake-embassy", "kind": "landmark", "name": null, "at": [382, 1418], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sweetlake-sticky-floor-hostel", "ref": "sweetlake-sticky-floor-hostel", "kind": "landmark", "name": null, "at": [396, 1440], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sweetlake-black-mead-inn", "ref": "sweetlake-black-mead-inn", "kind": "landmark", "name": null, "at": [372, 1408], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "sweetlake-hive-view-hotel", "ref": "sweetlake-hive-view-hotel", "kind": "landmark", "name": null, "at": [376, 1436], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "sweetlake-hive-view-hotel", "ref": "sweetlake-hive-view-hotel", "kind": "landmark", "name": null, "at": [376, 1436], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "dock-1", "ref": null, "kind": "dock", "name": null, "at": [411.2, 1542], "from": null, "to": null, "basis": "proposed", "source": "boats to fish from, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [449.9, 1468.2], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [348, 1352.2], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [313.2, 1325.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sundeath"]},

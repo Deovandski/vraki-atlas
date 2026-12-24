@@ -33,6 +33,9 @@ jobs:
         run: npm run check
       - name: The editor's model, and applying a saved file
         run: npm test
+      # HusbandOutWorld and the games copy views/, so it has to be what the layouts give.
+      - name: The city views are up to date
+        run: npm run views -- --check
       - name: Copy the official map and build the site
         run: npm run build
       # What each page costs a visitor (perf-budget.json; CLAUDE.md › Performance). It only reports: over budget warns.

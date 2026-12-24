@@ -5,6 +5,7 @@ The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.c
 - **Move and place things:** cities, villages, points of interest, landmarks and road circles.
 - **Draw city and village layouts:** streets, canals, walls, districts and buildings, each with its first and last year.
 - **Place the names that wait:** every name in the World Lore that no map shows is listed under Add.
+- **See a layout as pixel art**, the way the games show it, and change it live.
 - **Rename and reshape the zones:** all 53, with borders their neighbours share.
 - **Leave notes** for Claude on a spot or on a change.
 
@@ -17,6 +18,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
+| City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
@@ -33,6 +35,17 @@ When a backer changed, add `--game ../The-Lenders-of-Vraki`.
 
 It changes only the lines it has to: places, circles and zones in the HusbandOutWorld clone, and layouts, waiting names and factions in `drafts/`, and backers in the game's clone. If the official map changed since the file was saved, it lists what clashes. Review both changes and open a pull request for each.
 
+## From here to the games
+
+```
+drafts/layouts/  ->  views/  ->  HusbandOutWorld content/city-views/  ->  Sinoi the Fisherman, The Lenders of Vraki
+```
+
+A merge here is enough. HusbandOutWorld looks for new layouts and views several times a day and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there, and The Lenders of Vraki reads the newest ones at each build. A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
+
+- **Move something:** edit the layout (here in the browser, then `tools/apply.ts`), and `npm run views` draws its picture again.
+- **Replace a picture, or add another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
+
 ## Commands
 
 | Command | What it does |
@@ -40,7 +53,8 @@ It changes only the lines it has to: places, circles and zones in the HusbandOut
 | `npm run dev` | The site, live, while editing |
 | `npm run data` | Copies the official map from GitHub and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
 | `npm run check` | Type check |
-| `npm test` | Tests of the editor's model and of `tools/apply.ts` |
+| `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
+| `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run build` | The site into `_site/` |
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |
@@ -54,7 +68,9 @@ src/atlas/            the editor without a screen: the map and its changes, what
 src/scripts/atlas/    the editor on the screen: drawing, pressing and dragging, the panels
 src/styles/editor.css the editor's styles
 src/components/       the header's gear, Settings, and the reusable components
-drafts/               what isn't official yet: layouts, waiting names, factions, zones
+src/atlas/pixel/      draws a layout as a pixel city view
+drafts/               what isn't official yet: layouts, waiting names, factions, zones, and how the city views look
+views/                the city views the games show (written by tools/views.ts)
 tools/data.ts         copies the official map and the drafts into public/data/ (not committed)
 tools/apply.ts        puts a saved file into the official map and the drafts
 ```
