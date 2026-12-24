@@ -86,8 +86,9 @@ export function layout(atlas: Atlas, id: string, look: Look): string {
       const points = it.points as Point[], closed = typeof it.closed === 'boolean' ? it.closed : CLOSED.includes(part);
       const d = linePath(points, closed), colour = colourOf(part, it.kind);
       const guess = it.basis === 'proposed' ? ' is-proposed' : '';
-      out.push(`<g class="part part--${part}${closed ? ' is-area' : ''}${guess}${chosen(look, key)}" data-key="${esc(key)}"><path class="hit" d="${d}"/>`
-        + `<path class="part__line" d="${d}" ${closed ? `fill="${colour}" stroke="${colour}"` : `stroke="${colour}"`}/><title>${esc(nameOf(atlas, key, it))}</title>`
+      const area = closed && part !== 'ways' && part !== 'walls'; // a ring road or a wall that closes is still a line
+      out.push(`<g class="part part--${part}${area ? ' is-area' : ''}${guess}${chosen(look, key)}" data-key="${esc(key)}"><path class="hit" d="${d}"/>`
+        + `<path class="part__line" d="${d}" ${area ? `fill="${colour}" stroke="${colour}"` : `stroke="${colour}"`}/><title>${esc(nameOf(atlas, key, it))}</title>`
         + (part === 'districts' && it.name ? `<g ${at(middle(points))}><g class="fix"><text class="zone__name" text-anchor="middle">${esc(it.name)}</text></g></g>` : '') + '</g>');
     }
   }
