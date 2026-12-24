@@ -9,6 +9,7 @@
 //   unplaced/<id>             a name nobody has given a spot yet
 //   notes/<id>                a note pinned to the map, for Claude to read; never goes into the lore
 //   layout:sanbi/ways/<id>    a part of a city's or village's layout (PARTS below)
+//   factions/red-winga        a faction; holds/, events/ and bases/ are its history (factions.ts)
 //   layout:sanbi/head/sanbi   that layout's own facts: name, kind, frame, people
 // The official item is never touched. An edit sits on top of it, so taking an edit back always works.
 
@@ -20,6 +21,8 @@ export const PARTS = ['ground', 'districts', 'ways', 'walls', 'buildings', 'plac
 export type Part = (typeof PARTS)[number];
 /** Parts whose items are one spot ("at") instead of a line or an area ("points"). */
 export const SPOTS: readonly string[] = ['places', 'exits'];
+/** The lists of drafts/factions.json that can change. */
+export const HISTORY = ['factions', 'holds', 'events', 'bases'] as const;
 export const BASES = ['drawn', 'stated', 'proposed'] as const;
 
 export interface Layout { format: number; id: string; name: string | null; kind: string; frame: Frame; [k: string]: unknown }
@@ -39,6 +42,7 @@ export interface Sources {
   zones?: { zones: Item[] };
   layouts?: Layout[];
   unplaced?: Item[];
+  factions?: { factions: Item[]; holds: Item[]; events: Item[]; bases: Item[] };
 }
 
 /** One change in the file the editor saves. `was` and `now` hold only the fields that differ. */
@@ -107,6 +111,7 @@ export function baseItems(src: Sources): Map<Key, Item> {
   put('circles', src.world.circles);
   put('zones', src.zones?.zones);
   put('unplaced', src.unplaced);
+  for (const list of HISTORY) put(list, src.factions?.[list]);
   for (const layout of src.layouts ?? []) {
     const head: Item = { id: layout.id };
     for (const [k, v] of Object.entries(layout)) if (!(PARTS as readonly string[]).includes(k)) head[k] = v;
@@ -132,6 +137,8 @@ export class Atlas {
   private edits = new Map<Key, Edit>();
   private done: Step[] = [];
   private undone: Step[] = [];
+  /** Goes up with every change, so what is worked out from the items can be kept until then. */
+  revision = 0;
   /** Called after every change, undo, redo and load. */
   onchange: () => void = () => {};
 
@@ -218,6 +225,7 @@ export class Atlas {
   }
   private put(edits: Map<Key, Edit | undefined>): void {
     for (const [key, edit] of edits) if (edit) this.edits.set(key, edit); else this.edits.delete(key);
+    this.revision++;
     this.onchange();
   }
   get canUndo(): string { return this.done.at(-1)?.label ?? ''; }
@@ -275,6 +283,7 @@ export class Atlas {
   /** Show exactly what a file says, and nothing else (another tab's work). */
   replaceWith(file: ChangeFile): void {
     this.edits.clear();
+    this.revision++;
     this.load(file);
     this.forgetSteps();
     this.onchange();

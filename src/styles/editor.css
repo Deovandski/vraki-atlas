@@ -5,14 +5,14 @@
 .page-editor main { flex: 1; min-height: 0; }
 .page-editor footer { display: none; } /* the guide page has it */
 
-.atlas { --side: 340px; --danger: #b3261e; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); font-size: calc(15px * var(--scale)); line-height: 1.45; }
+.atlas { --side: 384px; --danger: #b3261e; height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); font-size: calc(15px * var(--scale)); line-height: 1.45; }
 @media (prefers-color-scheme: dark) { .atlas { --danger: #ff8a80; } }
 .atlas__bar { grid-area: 1 / 1; display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rule); background: var(--paper); }
 .atlas__map { grid-area: 2 / 1; position: relative; min-width: 0; background: #20303a; }
 .atlas__side { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; min-height: 0; border-inline-start: 1px solid var(--rule); background: var(--paper); }
 
 /* ---------- Controls ---------- */
-.atlas button, .atlas select, .atlas input:not([type="checkbox"], [type="radio"]), .atlas textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 11px; min-height: 40px; }
+.atlas button, .atlas select, .atlas input:not([type="checkbox"], [type="radio"], [type="range"]), .atlas textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 11px; min-height: 40px; }
 .atlas button { cursor: pointer; background: var(--paper-2); }
 .atlas button:hover:not(:disabled) { border-color: var(--ink-soft); }
 .atlas button:disabled { opacity: .45; cursor: default; }
@@ -28,8 +28,8 @@
 .find .list { position: absolute; z-index: 5; inset: calc(100% + 4px) 0 auto; min-width: min(20rem, 80vw); max-height: 60vh; overflow: auto; margin: 0; padding: 6px; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
 
 /* ---------- The panel ---------- */
-.atlas__tabs { display: flex; border-bottom: 1px solid var(--rule); padding: 0 6px; }
-.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 6px; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
+.atlas__tabs { display: flex; overflow-x: auto; flex: none; border-bottom: 1px solid var(--rule); padding: 0 6px; }
+.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 4px; font-size: .95em; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
 .atlas__tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--share-accent); font-weight: 650; }
 .atlas__panel { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 24px; }
 .atlas__panel section { padding: 12px 0; }
@@ -71,7 +71,8 @@
 .atlas__zoom { position: absolute; inset-inline-end: 12px; top: 12px; display: grid; gap: 6px; }
 .atlas__zoom button { width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; display: grid; place-items: center; background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .atlas__banner { position: absolute; z-index: 2; top: 12px; inset-inline: 12px 68px; margin-inline: auto; width: fit-content; max-width: calc(100% - 80px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--paper); box-shadow: 0 4px 18px rgba(0, 0, 0, .4); font-weight: 600; }
-.atlas__line { position: absolute; inset: auto 0 0; margin: 0; padding: 5px 12px; display: flex; justify-content: space-between; gap: 16px; background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: .9em; pointer-events: none; }
+.atlas__foot { position: absolute; z-index: 1; inset: auto 0 0; pointer-events: none; }
+.atlas__line { margin: 0; padding: 5px 12px; display: flex; justify-content: space-between; gap: 16px; background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: .9em; }
 #where { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 
 /* ---------- What is drawn ---------- */
@@ -134,4 +135,63 @@
   .atlas input, .atlas select, .atlas textarea { font-size: 16px !important; } /* smaller makes an iPhone zoom in */
   .atlas__banner { inset-inline: 8px 60px; max-width: none; }
   #where { display: none; }
+}
+
+/* The list of zone names in Layers. */
+.atlas__panel h3 { font-size: 1em; margin: 14px 0 0; }
+.atlas .list li > input { flex: 1; min-width: 0; margin: 3px 0; }
+
+/* ---------- Factions: the year slider, the panel and the map ---------- */
+.timeline { pointer-events: auto; margin: 0 12px 12px; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: var(--paper); box-shadow: 0 4px 18px rgba(0, 0, 0, .4); }
+.timeline[hidden] { display: none; }
+.timeline input[type="range"] { flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: var(--share-accent); }
+.timeline__year { display: flex; align-items: baseline; gap: 5px; font-variant-numeric: tabular-nums; }
+.atlas .timeline__year input { width: 3.6em; padding: 3px 6px; font-size: 1.35em; font-weight: 700; text-align: center; }
+.timeline__steps { display: flex; gap: 5px; }
+.timeline button { padding-inline: 10px; }
+#play { min-width: 4.4em; }
+#map .ground { fill-rule: evenodd; stroke: rgba(255, 255, 255, .28); stroke-width: 1; pointer-events: none; }
+#map .ground:not(.is-held) { fill: transparent; }
+#map .ground.is-held { stroke: #fff; stroke-width: 2; stroke-dasharray: 7 5; }
+#map .ground.is-sure { stroke-dasharray: none; stroke-width: 2.5; }
+#map.is-picking .ground { pointer-events: all; cursor: pointer; }
+#map.is-picking .ground:hover { stroke: #ffd1e6; stroke-width: 3; }
+#map .ground.is-chosen { stroke: #ff2e88; stroke-width: 4; }
+#map.is-picking :is(.pin, .zone), #map .layer--flags { pointer-events: none; }
+#map.has-factions .zone path { fill-opacity: 0; }
+#map .flag { stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.swatch { display: inline-block; width: .95em; height: .95em; margin-inline-end: 7px; vertical-align: -.12em; border: 1px solid var(--ink-soft); border-radius: 4px; flex: none; }
+.tag { display: inline-block; font-style: normal; font-weight: 600; font-size: .78em; line-height: 1.5; padding: 0 6px; margin-inline-start: 6px; border: 1px solid currentColor; border-radius: 5px; white-space: nowrap; color: var(--ink-soft); }
+.tag--proposed { border-style: dashed; }
+.tag--ruled { color: var(--share-accent); }
+.line { display: inline-block; width: 26px; margin-inline: 0 6px; vertical-align: .25em; border-top: 2px dashed currentColor; }
+.line + .line, .line--sure { border-top-style: solid; }
+.line:not(.line--sure) { border-top-style: dashed; margin-inline-start: 12px; }
+.atlas .list li.hold > button:first-child { display: block; }
+.atlas .list li.hold select, .steps select { flex: none; width: 8.2em; }
+.atlas .list.steps { margin-bottom: 12px; }
+.atlas .list.steps input { flex: none; width: 4.4em; }
+.steps .tag { margin-inline: 0 auto; }
+.atlas .list li.is-open { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--rule); border-radius: 10px; }
+.atlas .list li.is-open :is(p, .actions) { margin: 0; }
+.atlas .list li.is-open > .field { width: 100%; }
+.events { margin-bottom: 12px !important; }
+.is-away { opacity: .62; }
+.atlas .list .name { color: var(--ink); font-size: 1em; }
+.curve { display: block; width: 100%; height: 28px; margin: 2px 0; border-bottom: 1px solid var(--rule); }
+.atlas__panel h2 + .curve { height: 48px; margin-bottom: 12px; }
+.curve path { stroke: var(--ink-soft); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.curve .curve__novels { stroke-dasharray: 3 3; stroke-width: 1; }
+.curve .curve__now { stroke: #ff2e88; stroke-width: 2; }
+.base { margin-bottom: 10px; }
+.base .row { align-items: end; margin: 4px 0 0; }
+.atlas input[type="color"] { padding: 3px; height: 40px; }
+@media (max-width: 860px) {
+  .timeline { margin: 0 8px 8px; flex-wrap: wrap; gap: 2px 8px; padding: 5px 8px; }
+  .timeline input[type="range"] { order: 9; flex-basis: 100%; height: 32px; }
+  .timeline__steps { margin-inline-start: auto; }
+  .atlas__tabs { padding: 0 2px; }
+  .atlas.is-open #said { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* the panel says it in full */
+  .atlas__tabs button { padding-inline: 2px; font-size: .9em; }
+  .atlas__tabs .count { margin-inline-start: 2px; }
 }

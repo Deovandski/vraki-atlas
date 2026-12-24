@@ -14,6 +14,8 @@ export class MapView {
   private groups: Record<string, SVGGElement> = {};
   private shown = '';
   private tiles = new Set<string>();
+  /** Draws the factions, once main.ts has loaded that part. */
+  ages: Pick<typeof import('./draw-factions.ts'), 'factions' | 'flags'> | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -21,7 +23,7 @@ export class MapView {
     this.svg = svg;
     this.app = app;
     svg.innerHTML = '<g></g>';
-    for (const id of ['art', 'zones', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'notes', 'handles', 'draft']) {
+    for (const id of ['art', 'zones', 'factions', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'flags', 'notes', 'handles', 'draft']) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', `layer layer--${id}`);
       svg.firstElementChild!.append(g);
@@ -43,6 +45,8 @@ export class MapView {
     if (viewKey !== this.shown) this.drawArt(viewKey);
     const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
+    on('factions', () => (world ? this.ages?.factions(app) ?? '' : ''));
+    groups.flags.innerHTML = world && !app.hidden.has('factions') ? this.ages?.flags(app) ?? '' : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, look) : ''));
     const spots = world ? draw.places(app.atlas, look) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
@@ -50,6 +54,10 @@ export class MapView {
     on('notes', () => draw.notes(app.atlas, app.view, look));
     this.svg.classList.toggle('in-layout', !world);
     this.svg.classList.toggle('is-armed', !!app.armed);
+    this.svg.classList.toggle('has-factions', !app.hidden.has('factions'));
+    this.svg.classList.toggle('is-picking', app.picking);
+    const ground = this.groups.factions.querySelector('.is-chosen');
+    ground?.parentElement?.append(ground);
     // The chosen thing is drawn last, on top of its neighbours.
     const chosen = this.svg.querySelector('.is-selected[data-key]');
     chosen?.parentElement?.append(chosen);
@@ -138,6 +146,8 @@ export class MapView {
     }
     this.stage.show(box);
   }
+  /** How far a finger reaches, in the map's own measure. */
+  reach(): number { return 22 / this.stage.view.k; }
   middle(): Point {
     const { width, height } = this.svg.getBoundingClientRect();
     return this.stage.toDrawing([width / 2, height / 2]);
@@ -158,6 +168,7 @@ export class MapView {
     const { app } = this, armed = app.armed;
     if (armed?.kind === 'spot') { armed.put(at); return; }
     if (armed) { armed.points.push([Math.round(at[0] * 10) / 10, Math.round(at[1] * 10) / 10]); app.redraw(); return; }
+    if (app.picking) { app.pick(target.closest<SVGElement>('[data-ground]')?.dataset.ground ?? null); return; }
     const corner = target.closest<SVGGElement>('[data-corner]'), between = target.closest<SVGGElement>('[data-between]');
     if (corner) { app.corner = corner.dataset.corner!; app.redraw(); return; }
     if (between) { this.addCorner(between.dataset.between!, null); return; }

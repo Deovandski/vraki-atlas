@@ -5,7 +5,8 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as act from '../src/atlas/actions.ts';
-import { UNPLACED, WORLD, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import { FACTIONS, UNPLACED, WORLD, ZONES, ZONES_DRAFT, applyFile, layoutFile, setLine, type Files } from '../src/atlas/apply.ts';
+import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
 import { changeRows } from '../src/atlas/words.ts';
 
@@ -141,4 +142,120 @@ test('the drafts in this repository load, and applying a file changes only what 
   // Only the lines that changed: every other line of the layout is the same text.
   const city = String(waiting[1].in), old = new Set(disk.get(layoutFile(city))!.split('\n').map((l) => l.replace(/,$/, '')));
   assert.equal(written.get(layoutFile(city))!.split('\n').filter((l) => !old.has(l.replace(/,$/, ''))).length <= 2, true);
+});
+
+test('a renamed zone and a placed water: the official zones win over the draft, and a water waits for its area', () => {
+  const zone = { id: 'west', name: 'West', label: [5, 5], shapes: [] }, deep = { id: 'the-deep', name: 'The Deep', in: null, kind: 'water' };
+  const atlas = new Atlas({ world: { places: [], unnamed: [], circles: [] }, zones: { zones: [zone] }, layouts: [], unplaced: [deep] });
+  atlas.commit('Name', { 'zones/west': { ...zone, name: 'Mossy Side' } });
+  atlas.commit('Place', act.addPlace(atlas, 'world', { name: 'The Deep', kind: 'water', from: 'unplaced/the-deep' }, [7, 8]).edits);
+  const zones = `{\n "zones": [\n  ${JSON.stringify(zone)}\n ]\n}\n`;
+  const run = (disk: Record<string, string>) => {
+    const written = new Map<string, string | null>();
+    return { written, ...applyFile(JSON.parse(JSON.stringify(atlas.toFile())), { read: (f) => disk[f], write: (f, x) => written.set(f, x) }) };
+  };
+  const rest = { [WORLD]: '{\n "places": []\n}\n', [UNPLACED]: `[\n ${JSON.stringify(deep)}\n]\n`, [ZONES_DRAFT]: zones };
+  assert.deepEqual([...run(rest).written.keys()], [ZONES_DRAFT]);
+  const official = run({ ...rest, [ZONES]: zones });
+  assert.deepEqual([...official.written.keys()], [ZONES]);
+  assert.equal(JSON.parse(official.written.get(ZONES)!).zones[0].name, 'Mossy Side');
+  assert.equal(official.asks.length, 2);
+});
+
+// ---------------------------------------------------------------- factions
+const line = (it: object) => `  ${JSON.stringify(it)}`;
+const past = {
+  factions: [{ id: 'red', name: 'Red', color: '#f00', new: false, ruling: 'waiting', about: '' }, { id: 'new', name: 'New', color: '#0f0', new: true, ruling: 'waiting', about: '' }],
+  holds: [{ id: 'red@place:forway', faction: 'red', ground: 'place:forway', years: [[900, 0], [1000, 2], [1100, 2]] as fac.Step[], written: [[1000, 1039]], ruled: [] }, { id: 'new@west', faction: 'new', ground: 'west', years: [[700, 1], [800, 0]] as fac.Step[], written: [], ruled: [] }],
+  events: [{ id: 'red-1000', faction: 'red', year: 1000, basis: 'written', text: 'Old words', source: 'Factions' }, { id: 'red-1090', faction: 'red', year: 1090, basis: 'proposed', text: 'Maybe' }],
+  bases: [{ id: 'red@den', faction: 'red', place: 'den', from: 1000, to: 1039, basis: 'proposed' }],
+};
+const pastAtlas = () => new Atlas({ world: { places: [{ id: 'forway', name: 'Forway', kind: 'city', x: 1, y: 1 }], unnamed: [], circles: [] }, zones: { zones: [{ id: 'west', name: 'West', label: [5, 5], shapes: [] }] }, factions: past });
+
+test('a strength moves in a straight line between its years, and is nothing outside them', () => {
+  const years = past.holds[0].years;
+  assert.deepEqual([899, 900, 950, 1000, 1050, 1100, 1101].map((y) => fac.levelAt(years, y)), [0, 0, 1, 2, 2, 2, 0]);
+  assert.equal(fac.YEARS.length, 144);
+  assert.ok(fac.YEARS.includes(1039));
+});
+
+test('a strength that is set stays from that year on', () => {
+  assert.deepEqual(fac.withLevel([], 800, 2), { years: [[800, 2], [1390, 2]], set: [800, 1390] });
+  assert.deepEqual(fac.withLevel([[800, 2], [1390, 2]], 1000, 3).years, [[800, 2], [1000, 3], [1390, 3]]);
+  assert.deepEqual(fac.withLevel([[800, 2], [1390, 2]], 1000, 0).years, [[800, 2], [1000, 0]]);
+  // Gone since 900, back in 1000: not growing in between.
+  assert.deepEqual(fac.withLevel([[800, 2], [900, 0]], 1000, 1).years, [[800, 2], [900, 0], [995, 0], [1000, 1], [1390, 1]]);
+  assert.deepEqual(fac.withLevel([[800, 2], [900, 2]], 1000, 1).years, [[800, 2], [900, 2], [901, 0], [995, 0], [1000, 1], [1390, 1]]);
+  // In the middle of a change, only that year is set.
+  assert.deepEqual(fac.withLevel([[800, 0], [900, 2], [1000, 0]], 850, 2).years, [[800, 0], [850, 2], [900, 2], [1000, 0]]);
+  assert.deepEqual(fac.withLevel([[800, 2], [900, 0]], 1000, 0).set, []);
+});
+
+test('the lore, rulings and proposals stay apart', () => {
+  const atlas = pastAtlas(), now = (y: number, show: fac.Show = 'all') => fac.holders(fac.bookOf(atlas), 'place:forway', y, show).map((h) => `${h.level} ${h.basis}`);
+  assert.deepEqual([now(1039), now(1050), now(1050, 'settled')], [['2 written'], ['2 proposed'], []]);
+  atlas.commit('Set', fac.setLevel(atlas, 'red', 'place:forway', 1050, 3));
+  assert.deepEqual([now(1050), now(1050, 'settled')], [['3 ruled'], ['3 ruled']]);
+  assert.deepEqual([now(1000), now(1020), now(1039)], [['2 written'], ['2 written'], ['2 written']], 'the lore before it stays as it was');
+  // Approving the faction settles its proposals; turning it down takes it off the map.
+  const f = atlas.get('factions/new')!;
+  atlas.commit('Yes', { 'factions/new': { ...f, ruling: 'approved' } });
+  assert.equal(fac.holders(fac.bookOf(atlas), 'west', 700, 'settled')[0].basis, 'ruled');
+  atlas.commit('No', { 'factions/new': { ...f, ruling: 'rejected' } });
+  assert.equal(fac.holders(fac.bookOf(atlas), 'west', 700, 'all').length, 0);
+  atlas.undo(); atlas.undo(); atlas.undo();
+  assert.deepEqual(now(1050), ['2 proposed']);
+});
+
+test('an approved faction can still have years and events that wait', () => {
+  const atlas = pastAtlas(), f = atlas.get('factions/red')!, hold = atlas.get('holds/red@place:forway')!;
+  atlas.commit('Yes', { 'factions/red': { ...f, ruling: 'approved' }, 'holds/red@place:forway': { ...hold, proposed: [[1060, 1100]] } });
+  const now = (y: number) => fac.holders(fac.bookOf(atlas), 'place:forway', y, 'all')[0].basis;
+  assert.deepEqual([now(1039), now(1050), now(1070)], ['written', 'ruled', 'proposed']);
+  assert.deepEqual(fac.stillProposed(atlas, 'red'), ['holds/red@place:forway', 'events/red-1090', 'bases/red@den']);
+  assert.deepEqual(fac.eventsAt(fac.bookOf(atlas), 1090, 'settled', null), []);
+  atlas.commit('All', fac.approve(atlas, 'red'));
+  assert.deepEqual([now(1039), now(1070)], ['written', 'ruled']);
+  assert.deepEqual(fac.stillProposed(atlas, 'red'), []);
+  assert.equal(atlas.get('events/red-1000')!.basis, 'written', 'the lore stays marked as the lore');
+});
+
+test('faction edits go into drafts/factions.json, and a change to written lore keeps the old words', () => {
+  const atlas = pastAtlas(), disk = `{\n "_about": [],\n${Object.entries(past).map(([k, l]) => ` "${k}": [\n${l.map(line).join(',\n')}\n ]`).join(',\n')}\n}\n`;
+  atlas.commit('Set', fac.setLevel(atlas, 'red', 'place:forway', 1039, 1));
+  atlas.commit('Write', fac.editEvent(atlas, 'red-1000', { text: 'New words' }));
+  atlas.commit('Yes', fac.editEvent(atlas, 'red-1090', {}));
+  atlas.commit('No', { 'factions/new': { ...atlas.get('factions/new')!, ruling: 'rejected' } });
+  const mine = fac.addFaction(atlas, 'Mine', '#00f');
+  atlas.commit('Add', mine.edits);
+  atlas.commit('Set', fac.setLevel(atlas, mine.id, 'west', 700, 1));
+  let text = '';
+  const { asks, done } = applyFile(JSON.parse(JSON.stringify(atlas.toFile())), { read: (f) => (f === FACTIONS ? disk : undefined), write: (f, t) => { assert.equal(f, FACTIONS); text = t!; } });
+  const out = JSON.parse(text);
+  assert.equal(done.length, 6);
+  assert.deepEqual(out.holds[0].years, [[900, 0], [1000, 2], [1039, 1], [1100, 1]]);
+  assert.deepEqual(out.holds[0].ruled, [1039, 1100]);
+  assert.deepEqual([out.events[0].basis, out.events[1].basis, out.events[1].text], ['ruled', 'ruled', 'Maybe']);
+  assert.deepEqual(out.factions.map((f: Item) => f.ruling), ['waiting', 'rejected', 'waiting']);
+  assert.equal(out.holds[2].id, 'mine@west');
+  assert.ok(asks.some((a) => a.includes('1039 was strong, now present')));
+  assert.ok(asks.some((a) => a.includes('"Old words"') && a.includes('"New words"')));
+  assert.equal(asks.length, 4);
+  const before = new Set(disk.split('\n').map((l) => l.replace(/,$/, '')));
+  assert.equal(text.split('\n').filter((l) => !before.has(l.replace(/,$/, ''))).length, 6);
+});
+
+test('drafts/factions.json: every line belongs to something that exists', () => {
+  const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/factions.json'), 'utf8')) as { factions: fac.Faction[]; holds: fac.Hold[]; events: fac.FactionEvent[]; bases: fac.Base[] };
+  const factions = new Set(all.factions.map((f) => f.id)), layouts = new Set(fs.readdirSync(path.join(ROOT, 'drafts/layouts')).map((f) => f.replace('.json', '')));
+  const zones = fs.existsSync(path.join(ROOT, 'drafts/zones.json')) ? new Set((JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/zones.json'), 'utf8')) as { zones: Item[] }).zones.map((z) => z.id)) : null;
+  for (const h of all.holds) {
+    assert.equal(h.id, `${h.faction}@${h.ground}`);
+    assert.ok(factions.has(h.faction), h.id);
+    assert.ok(h.ground.startsWith('place:') ? layouts.has(h.ground.slice(6)) : !zones || zones.has(h.ground), h.id);
+    assert.ok(h.years.length, h.id);
+    assert.ok(h.years.every(([y, l], i) => y >= fac.START && y <= fac.END && l >= 0 && l <= 3 && (!i || y > h.years[i - 1][0])), h.id);
+  }
+  for (const it of [...all.events, ...all.bases]) { assert.ok(factions.has(it.faction), it.id); assert.ok(['written', 'ruled', 'proposed'].includes(it.basis), it.id); }
+  for (const f of all.factions) assert.ok(f.ruling in fac.RULINGS && /^#[0-9a-f]{6}$/.test(f.color), f.id);
 });

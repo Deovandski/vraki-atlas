@@ -3,8 +3,9 @@
 //   node tools/apply.ts vraki-atlas-2026-12-24-1530.json --lore ../husbandoutworld           show what it would do
 //   node tools/apply.ts vraki-atlas-2026-12-24-1530.json --lore ../husbandoutworld --write   do it
 //
-// Places, unnamed villages and road circles go into HusbandOutWorld's content/world-map.json. Zones, layouts and the
-// names waiting for a spot are still drafts, so they go into drafts/ here. It changes files only: look at both diffs,
+// Places, unnamed villages and road circles go into HusbandOutWorld's content/world-map.json. Zones go into its
+// content/zones.json once it has one. Layouts, factions and the names waiting for a spot are still drafts, so they go into
+// drafts/ here. It changes files only: look at both diffs,
 // follow what it asks for, and open a pull request in each repository. The reading and writing is src/atlas/apply.ts.
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,10 +1,11 @@
 // Starts the editor on the home page: loads the map, puts back what this browser remembers, and joins the map, the
 // panels and the buttons together. Loaded by src/pages/index.astro.
 import * as act from '../../atlas/actions.ts';
-import { Atlas, checkFile, keyOf, layoutList, splitKey, type Item, type Key, type Layout } from '../../atlas/model.ts';
+import { Atlas, HISTORY, checkFile, keyOf, layoutList, splitKey, type Item, type Key, type Layout } from '../../atlas/model.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { App, Official, World } from './app.ts';
 import { esc } from './draw.ts';
+import * as fac from '../../atlas/factions.ts';
 import { MapView } from './map.ts';
 import * as panels from './panels.ts';
 
@@ -26,17 +27,21 @@ async function start(): Promise<void> {
     return res.json() as Promise<T>;
   };
   const [official, world, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'),
-    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[] }>('drafts.json')]);
-  const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced }, official.commit);
+    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
+  const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions }, official.commit);
 
   let panel = 'layers';
   // Redrawing the panel replaces its fields and buttons, so it waits until the key or the press that changed something
   // is over: Tab has moved to the next field, and a button pressed right after typing still gets its press.
   let due = false, pressing = false;
   const flush = (): void => { if (due && !pressing) { due = false; draw(); } };
+  let ages: typeof import('./history.ts') | undefined;
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads']), background: 'plain', zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', zoneBy: 'kind', year: null,
+    history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
+    get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
+    pick(ground) { ages?.pickGround(app, ground); if (ground && !narrow()) root.classList.add('is-open'); },
     select(key, how = {}) {
       if (key !== app.selected) app.corner = null;
       app.selected = key;
@@ -61,8 +66,9 @@ async function start(): Promise<void> {
 
   // ---- what this browser remembers
   try {
-    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; background?: App['background']; zoneBy?: string };
+    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: App['background']; zoneBy?: string };
     if (Array.isArray(look.hidden)) app.hidden = new Set(look.hidden);
+    if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
     if (look.background) app.background = look.background;
     if (look.zoneBy) app.zoneBy = look.zoneBy;
   } catch { /* nothing saved, or a private window */ }
@@ -73,6 +79,9 @@ async function start(): Promise<void> {
   } catch (error) { trouble = `Your saved work could not be opened (${error instanceof Error ? error.message : 'damaged'}). It is still in this browser until you change something.`; }
 
   const map = new MapView(svg, app);
+  const keepLook = (): void => {
+    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
+  };
   let saving = 0;
   const keep = (): void => {
     clearTimeout(saving); saving = 0;
@@ -104,8 +113,11 @@ async function start(): Promise<void> {
 
   // ---- panels
   const narrow = (): boolean => matchMedia('(max-width: 860px)').matches;
-  const views: Record<string, (app: App, el: HTMLElement) => void> = { layers: panels.layersPanel, add: panels.addPanel, selected: panels.selectedPanel, changes: panels.changesPanel };
+  const views: Record<string, (app: App, el: HTMLElement) => void> = { layers: panels.layersPanel, add: panels.addPanel, selected: panels.selectedPanel, factions: (_, el) => { if (ages) ages.historyPanel(app, el); else el.innerHTML = '<section><p>Loading the factions…</p></section>'; }, changes: panels.changesPanel };
   function openPanel(id: string, open = true): void {
+    // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
+    if (id === 'factions') withAges(() => {});
+    if (id === 'factions' && panel !== id) { app.selected = null; app.corner = null; app.hidden.delete('factions'); keepLook(); if (app.view === 'world') app.say('Press a zone or a city to see who is there.'); }
     panel = id;
     if (open) root.classList.add('is-open');
     draw();
@@ -128,6 +140,7 @@ async function start(): Promise<void> {
     undo.disabled = !atlas.canUndo; redo.disabled = !atlas.canRedo;
     undo.title = atlas.canUndo ? `Undo: ${atlas.canUndo}` : 'Nothing to undo'; redo.title = atlas.canRedo ? `Redo: ${atlas.canRedo}` : 'Nothing to redo';
     drawViews();
+    drawTimeline();
     const banner = $('#banner');
     banner.hidden = !app.armed;
     if (app.armed) {
@@ -147,6 +160,44 @@ async function start(): Promise<void> {
     if (select.dataset.markup !== markup) { select.innerHTML = markup; select.dataset.markup = markup; }
     select.value = app.view;
   }
+
+  // ---- the year slider
+  const slider = $<HTMLInputElement>('#slider'), yearBox = $<HTMLInputElement>('#year'), timeline = $('#timeline');
+  slider.max = String(fac.YEARS.length - 1);
+  let playing = 0;
+  const stop = (): void => { clearInterval(playing); playing = 0; };
+  const setYear = (y: number): void => {
+    app.history.year = y;
+    if (app.picking && app.history.ground && !playing) ages?.pickGround(app, app.history.ground); else app.redraw();
+  };
+  /** The slider's stop before or after the year. */
+  const step = (by: number): void => {
+    const y = app.history.year, next = by > 0 ? fac.YEARS.find((a) => a > y) : [...fac.YEARS].reverse().find((a) => a < y);
+    if (next !== undefined) setYear(next);
+  };
+  function play(): void {
+    if (playing) { stop(); app.redraw(); return; }
+    if (app.history.year >= fac.END) app.history.year = fac.START;
+    playing = window.setInterval(() => { step(1); if (app.history.year >= fac.END) stop(); }, 600);
+    app.redraw();
+  }
+  function drawTimeline(): void {
+    const { year } = app.history, on = app.view === 'world' && !app.hidden.has('factions'), at = fac.YEARS.findLastIndex((y) => y <= year);
+    timeline.hidden = !on;
+    root.classList.toggle('has-timeline', on);
+    if (!on) { stop(); return; }
+    slider.value = String(at);
+    slider.setAttribute('aria-valuetext', `${year} A.G.`);
+    if (document.activeElement !== yearBox || playing) yearBox.value = String(year);
+    $('#play').textContent = playing ? 'Pause' : 'Play';
+  }
+  slider.addEventListener('input', () => { stop(); setYear(fac.YEARS[Number(slider.value)]); });
+  yearBox.addEventListener('focus', stop);
+  yearBox.addEventListener('change', () => {
+    const y = Number(yearBox.value);
+    if (Number.isInteger(y) && y >= fac.START && y <= fac.END) setYear(y);
+    else { yearBox.value = String(app.history.year); app.say(`The years run from ${fac.START} to ${fac.END}.`); }
+  });
 
   // ---- everything that is pressed
   const actions: Record<string, (value: string) => void> = {
@@ -170,7 +221,17 @@ async function start(): Promise<void> {
     copy: () => { navigator.clipboard.writeText(JSON.stringify(atlas.toFile(), null, 1)).then(() => app.say('Copied. Paste it in the project chat.'), () => app.say('The browser refused to copy. Save the file instead.')); },
     load: () => $<HTMLInputElement>('#file').click(),
     clear: () => $<HTMLDialogElement>('#clear').showModal(),
+    play, earlier: () => { stop(); step(-1); }, later: () => { stop(); step(1); }, novels: () => { stop(); setYear(fac.NOW); },
   };
+  /** The factions are loaded when they are first opened, so the page opens as fast without them. */
+  function withAges(then: () => void): void {
+    if (ages) { then(); return; }
+    import('./history.ts').then((loaded) => {
+      if (!ages) { ages = loaded; map.ages = loaded; Object.assign(actions, loaded.historyActions(app, map, setYear)); }
+      then();
+      app.redraw();
+    }, () => app.say('The factions could not be loaded. Check your connection and open them again.'));
+  }
   root.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLButtonElement>('[data-do]');
     if (el) { actions[el.dataset.do!]?.(el.value); return; }
@@ -199,7 +260,14 @@ async function start(): Promise<void> {
   }
   /** Go to where a change was made. */
   function go(key: Key): void {
-    const l = layoutList(splitKey(key).list), item = atlas.get(key) ?? atlas.base.get(key);
+    const { list } = splitKey(key), l = layoutList(list), item = atlas.get(key) ?? atlas.base.get(key);
+    if ((HISTORY as readonly string[]).includes(list)) {
+      if (app.view !== 'world') app.open('world');
+      openPanel('factions');
+      stop();
+      withAges(() => ages!.showHistory(app, key, setYear));
+      return;
+    }
     const view = l ? l.place : key.startsWith('notes/') ? String(item?.view ?? 'world') : 'world';
     if (app.view !== view) app.open(view);
     if (key.startsWith('zones/')) app.hidden.delete('zones');
@@ -239,7 +307,8 @@ async function start(): Promise<void> {
   const el = $('#panel');
   el.addEventListener('pointerdown', () => { pressing = true; });
   for (const over of ['pointerup', 'pointercancel']) addEventListener(over, () => setTimeout(() => { pressing = false; flush(); }), { capture: true });
-  el.addEventListener('submit', (e) => { e.preventDefault(); panels.startAdding(app); });
+  el.addEventListener('focusin', (e) => { if ((e.target as Element).matches('input, textarea, select')) stop(); }); // playing would redraw what is being typed
+  el.addEventListener('submit', (e) => { e.preventDefault(); if (panel === 'factions') ages?.startFaction(app, $<HTMLInputElement>('#new-faction')); else panels.startAdding(app); });
   el.addEventListener('input', (e) => {
     const input = e.target as HTMLInputElement;
     if (panel === 'add' && input.name in panels.add && input.tagName === 'INPUT') {
@@ -254,12 +323,14 @@ async function start(): Promise<void> {
       if (name === 'type') { panels.add.kind = ''; app.redraw(); }
       return;
     }
+    if (panel === 'factions') return ages?.editHistory(app, input);
     if (panel === 'selected') return panels.editField(app, map, name, input);
-    if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); }
+    if (name === 'zone-name') return panels.renameZone(app, input);
+    if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); if (value === 'factions') withAges(() => {}); }
     else if (name === 'background') app.background = value as App['background'];
     else if (name === 'zoneBy') app.zoneBy = value;
     else if (name === 'year') { const y = parseInt(value, 10); app.year = Number.isFinite(y) ? y : null; }
-    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], background: app.background, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
+    keepLook();
     app.redraw();
   });
   $<HTMLSelectElement>('#view').addEventListener('change', (e) => app.open((e.target as HTMLSelectElement).value));
@@ -269,10 +340,10 @@ async function start(): Promise<void> {
   const find = $<HTMLInputElement>('#find'), found = $('#found');
   const search = (): void => {
     const q = find.value.trim().toLowerCase();
-    const hits = !q ? [] : [...atlas.all('places'), ...atlas.all('zones'), ...atlas.all('unplaced')].map(([key, it]) => ({ key, name: String(it.name), it, at: String(it.name).toLowerCase().indexOf(q) }))
+    const hits = !q ? [] : [...atlas.all('places'), ...atlas.all('zones'), ...atlas.all('factions'), ...atlas.all('unplaced')].map(([key, it]) => ({ key, name: String(it.name), it, at: String(it.name).toLowerCase().indexOf(q) }))
       .filter((h) => h.at >= 0).sort((a, b) => a.at - b.at || a.name.localeCompare(b.name)).slice(0, 12);
     const circle = /^\d+$/.test(q) && atlas.has(`circles/${q}`) ? [{ key: `circles/${q}`, name: `Road circle ${q}`, it: atlas.get(`circles/${q}`)! }] : [];
-    const kind = (h: { key: Key; it: Item }) => (h.key.startsWith('zones/') ? 'Zone' : h.key.startsWith('unplaced/') ? 'Waiting for a spot' : h.key.startsWith('circles/') ? 'Road circle' : `${act.PLACE_KINDS[h.it.kind as 'city'] ?? 'Place'}${h.it.in ? ` in ${act.nameOf(atlas, `places/${h.it.in}`)}` : ''}`);
+    const kind = (h: { key: Key; it: Item }) => (h.key.startsWith('zones/') ? 'Zone' : h.key.startsWith('factions/') ? 'Faction' : h.key.startsWith('unplaced/') ? 'Waiting for a spot' : h.key.startsWith('circles/') ? 'Road circle' : `${act.PLACE_KINDS[h.it.kind as 'city'] ?? 'Place'}${h.it.in ? ` in ${act.nameOf(atlas, `places/${h.it.in}`)}` : ''}`);
     found.innerHTML = [...circle, ...hits].map((h) => `<li><button type="button" value="${esc(h.key)}"><b>${esc(h.name)}</b><span>${esc(kind(h))}</span></button></li>`).join('') || (q ? '<li class="quiet">Nothing by that name.</li>' : '');
     found.hidden = !q;
   };
@@ -303,7 +374,7 @@ async function start(): Promise<void> {
     const typing = (e.target as Element).closest?.('input, textarea, select, dialog');
     if (e.key === 'Escape' && !(e.target as Element).closest?.('dialog')) {
       if (!found.hidden) { found.hidden = true; return; }
-      if (app.armed) app.arm(null); else if (!typing) app.select(null);
+      if (app.armed) app.arm(null); else if (typing) return; else if (app.picking) { if (app.history.ground) app.pick(null); else { app.history.faction = null; app.redraw(); } } else app.select(null);
     }
     if (typing || !(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
@@ -316,6 +387,7 @@ async function start(): Promise<void> {
     const units = app.view !== 'world' && atlas.frame(app.view)?.space === 'local' ? ' m' : '';
     where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
   };
+  if (!app.hidden.has('factions')) withAges(() => {});
   if (narrow()) root.classList.remove('is-open');
   root.classList.add('is-ready');
   const asked = decodeURIComponent(location.hash.slice(1));
