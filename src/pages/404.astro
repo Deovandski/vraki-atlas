@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 import ShrugDeo from '../components/reusable/ShrugDeo.astro';
 import { SITE_NAME, url } from '../lib/site';
 ---
-<Base noindex title="Page not found" section={SITE_NAME} description="There's no page at this address.">
+<Base noindex welcome={false} title="Page not found" section={SITE_NAME} description="There's no page at this address.">
   <section class="page lost" data-lost>
     <ShrugDeo label="Pixel Deo in his yellow robes and crown hat, shrugging" />
     <div>

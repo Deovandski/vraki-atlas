@@ -17,6 +17,11 @@ export const THEME_COLOR = '#07090a';
 /** localStorage key for Settings. Base.astro puts it on <html data-store>, where its inline script and
  *  src/scripts/settings.ts both read it. */
 export const STORAGE_KEY = 'vraki-atlas-site';
+/** localStorage key that remembers the welcome was seen (src/components/Welcome.astro). */
+export const WELCOME_KEY = 'vraki-atlas-welcome';
+/** Deovandski's own website, and the series'. */
+export const AUTHOR_URL = 'https://deovandski.com/';
+export const SERIES_URL = 'https://www.husbandoutworld.com/';
 
 /** The base path without a trailing slash: "/vraki-atlas", or "" at a domain root. */
 export const BASE = (config.base || '').replace(/\/$/, '');

@@ -6,6 +6,8 @@ The website at https://deovandski.github.io/vraki-atlas/ has no cookies, no anal
 
 The Settings menu (the gear, top right) saves your Text size choice in your browser's local storage, under the key `vraki-atlas-site`, so it is remembered next time. It never leaves your device; clearing the site's data removes it.
 
+**The welcome.** The first time you visit, a short welcome opens. Once you close it, your browser's local storage remembers that under the key `vraki-atlas-welcome`, so it doesn't open again. It never leaves your device; clearing the site's data brings the welcome back. Its links open deovandski.com and www.husbandoutworld.com only when you press them.
+
 **Your changes to the map.** The editor saves them in your browser's local storage as you work, under the key `vraki-atlas-work`, so closing the page loses nothing. Which layers and which picture are on is saved under `vraki-atlas-look`. Neither is sent anywhere. The JSON file is made in your browser, and only you decide who gets it. **Start over** removes your changes; clearing the site's data removes both.
 
 **Offline copies.** So the site (and the app, if you install it) opens without a connection, a service worker saves copies of the home page and of every page you open, with their styles, scripts and fonts, in your browser's Cache Storage. Images, the map's data and anything from other websites are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.

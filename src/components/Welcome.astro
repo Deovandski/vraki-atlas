@@ -1,0 +1,14 @@
+---
+// What a first-time visitor reads (Deovandski, 2026-12-24: "a small intro, talks about how this tool is used by me, and
+// then show links to my website and HusbandOutWorld"). How it opens and remembers is reusable/WelcomeDialog.astro.
+import WelcomeDialog from './reusable/WelcomeDialog.astro';
+import { AUTHOR_URL, SERIES_URL, SITE_NAME, WELCOME_KEY } from '../lib/site';
+---
+<WelcomeDialog title={`Welcome to ${SITE_NAME}`} storageKey={WELCOME_KEY} button="Look around" after="[data-pixel-loader]" linksLabel="See more" links={[
+  { href: SERIES_URL, label: 'HusbandOutWorld', note: 'The series, its lore and the finished world map' },
+  { href: AUTHOR_URL, label: 'Deovandski’s website', note: 'The author behind the series' },
+]}>
+  <p>This is the workbench behind the world of <cite>A Husband Out of This World</cite>, a light novel series by Deovandski.</p>
+  <p>Deovandski uses it to place cities and villages, draw their streets, name the land around them, and follow who holds what through the centuries. The changes are saved to a file, and once they’re checked they become part of the official world.</p>
+  <p>You can try everything. What you change stays in your browser, and the official map stays as it is.</p>
+</WelcomeDialog>
