@@ -40,8 +40,8 @@ async function start(): Promise<void> {
   const flush = (): void => { if (due && !pressing) { due = false; draw(); } };
   let ages: typeof import('./history.ts') | undefined, game: typeof import('./backers.ts') | undefined;
   const sideWords = (id: string): string => {
-    const { of, side } = app.second.sides.find((s) => s.id === id)!;
-    return `${act.nameOfLayout(atlas, of ?? app.view)}, ${panels.SIDE_WORDS[side].what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
+    const side = app.second.sides.find((s) => s.id === id)!;
+    return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
   };
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
