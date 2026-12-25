@@ -1,0 +1,50 @@
+---
+// The Facts page: what is true about a place that changes, such as Bahyum Castle, and the limits every game keeps. It
+// edits facts/<place>.json in the browser, shows an example of what the limits allow, and checks a game's own file.
+// The page is empty until src/scripts/facts.ts fills it, because everything on it can be edited.
+import Base from '../layouts/Base.astro';
+import { SITE_NAME, url } from '../lib/site';
+import '../styles/facts.css';
+---
+<Base title={SITE_NAME} section="Facts" description="What is true about the places that change, such as Bahyum Castle, and the limits every game keeps." noindex>
+  <article class="page facts" id="facts">
+    <h1 id="facts-name">Facts</h1>
+    <p class="lede">What is true about this place, for every game in any engine. A game builds its own version inside these limits. Deovandski changes the facts here, saves the file and hands it over.</p>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+
+    <section aria-labelledby="facts-example">
+      <h2 id="facts-example">An example</h2>
+      <p class="lede">Made only from the lists below, to show what the limits allow. It isn’t the castle of any game.</p>
+      <div class="facts-bar">
+        <div class="facts-states" id="facts-states" role="group" aria-label="Mood of the day"></div>
+        <button type="button" class="facts-btn" id="facts-next">Another day</button>
+      </div>
+      <p id="facts-count" aria-live="polite"></p>
+      <ul class="facts-key" id="facts-key" aria-label="What the colours mean"></ul>
+      <div class="facts-floors" id="facts-floors"></div>
+      <div id="facts-verdict" class="facts-verdict" aria-live="polite"></div>
+    </section>
+
+    <div id="facts-lists"></div>
+
+    <section aria-labelledby="facts-hand">
+      <h2 id="facts-hand">Changes</h2>
+      <ul id="facts-changes" class="facts-changes" aria-live="polite"></ul>
+      <div class="facts-bar">
+        <button type="button" class="facts-btn main" id="facts-save">Save the JSON file</button>
+        <label class="facts-btn">Open a saved file<input type="file" accept=".json,application/json" id="facts-open" /></label>
+        <button type="button" class="facts-btn" id="facts-over">Start over</button>
+      </div>
+      <p id="facts-said" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="facts-made">
+      <h2 id="facts-made">Check a game’s version</h2>
+      <p class="lede">A game writes down the rooms it made, the ways between them and who is inside. The check says which limits it breaks. The file stays in this browser. Its format is in the <a href="https://github.com/Deovandski/vraki-atlas/blob/main/facts/README.md">README of the fact sheets</a>.</p>
+      <div class="facts-bar"><label class="facts-btn">Open a game’s file<input type="file" accept=".json,application/json" id="facts-check" /></label></div>
+      <div id="facts-result" class="facts-verdict" aria-live="polite"></div>
+    </section>
+    <p><a href={url()}>Back to the map</a></p>
+  </article>
+</Base>
+<script>import '../scripts/facts.ts';</script>
