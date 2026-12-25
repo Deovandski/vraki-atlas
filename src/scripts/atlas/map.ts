@@ -124,6 +124,8 @@ export class MapView {
     // A layout under any other kind of picture shows that one, where there is one.
     const own = app.view !== 'world' && !['pixel', 'minimal'].includes(app.detail) ? app.details[app.detail]?.[app.view] : undefined;
     if (own) art.insertAdjacentHTML('beforeend', `<image href="${draw.esc(`${app.base}/data/${own.file}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`);
+    // A door can stand at the very edge of a layout: it stays in sight.
+    if (home && !app.side) for (const { view, at } of app.second.doors) if (view === app.view && at) home = [Math.min(home[0], at[0] - 12), Math.min(home[1], at[1] - 12), Math.max(home[2], at[0] + 12), Math.max(home[3], at[1] + 12)];
     this.stage.setBounds(bounds, home);
     if (sameView) this.zoomed();
     // The whole world is a thin strip on a phone held upright, so it starts closer, on Forway and Sanbi.
@@ -208,6 +210,9 @@ export class MapView {
     const corner = target.closest<SVGGElement>('[data-corner]'), between = target.closest<SVGGElement>('[data-between]');
     if (corner) { app.corner = corner.dataset.corner!; app.redraw(); return; }
     if (between) { this.addCorner(between.dataset.between!, null); return; }
+    const { left, top } = this.svg.getBoundingClientRect(), { x, y, k } = this.stage.view; // a door is under the layout's own drawing
+    const door = document.elementsFromPoint(left + at[0] * k + x, top + at[1] * k + y).map((el) => el.closest<SVGGElement>('#map [data-door]')).find(Boolean);
+    if (door) { app.enter(door.dataset.door!); return; }
     app.select(this.under(at)[0] ?? null);
     this.svg.focus({ preventScroll: true });
   }

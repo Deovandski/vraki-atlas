@@ -5,11 +5,15 @@
   "`of` is the place, `side` says what is shown, and a point's `at` is in the picture's own pixels (640 x 400), because a mountain's front and its inside aren't on the map. Stairs go from `at`, their foot, up to `to`.",
   "Gandew's main view is its outside, and Sundeath's is its inside, because that is where their named places are.",
   "Deovandski, 2026-12-24: \"every single lighthouse on the map, we need to draw a mini map for it as well\". A lighthouse's `at` is its foot, in the units of the world map, and `of` is the place it stands by. `coast` is the shore it is joined to, where that isn't the nearest one.",
+  "`doors` join two views, and each line is one side of a door: `arrive` is the door of the other view that leads back here. On a main view it stands on a `building` of the layout, or `at` a spot in the layout's own units with `draw` as its look; on a second view it is one of its `points`.",
+  "`floors` are the levels of a view that is cut open: `y` is where feet stand, `x` where it starts and ends, and `n` its number, 1 at the ground. Stairs and elevators find the floors they join by themselves.",
+  "`ways` are the public ways through a town that is closed to visitors, in the layout's units; `width` is in the picture's pixels.",
+  "`access` says who a spot is for: public (left out), badge, citizens, guests, staff, danger or closed. A game decides what its character does about it.",
   "How each one is drawn is in src/atlas/pixel/sides.ts and lighthouses.ts. `npm run views` writes them to views/sides/."
  ],
  "sides": [
-  {"id": "gandew-inside", "of": "gandew", "side": "inside", "basis": "proposed", "source": "Deovandski, 2026-12-24: the roads are inside the mountain, and \"a center nuclei of the mountain be elevators with stairs scattered (like a shopping mall)\""},
-  {"id": "sundeath-outside", "of": "sundeath", "side": "outside", "basis": "proposed", "source": "Deovandski, 2026-12-24: a main door on the front of the mountain; HusbandOutWorld, World Map (No Names).png: two holes behind a wall with one door"},
+  {"id": "gandew-inside", "of": "gandew", "side": "inside", "seen": "cut", "basis": "proposed", "source": "Deovandski, 2026-12-24: the roads are inside the mountain, and \"a center nuclei of the mountain be elevators with stairs scattered (like a shopping mall)\""},
+  {"id": "sundeath-outside", "of": "sundeath", "side": "outside", "seen": "front", "basis": "proposed", "source": "Deovandski, 2026-12-24: a main door on the front of the mountain; HusbandOutWorld, World Map (No Names).png: two holes behind a wall with one door"},
   {"id": "cliffbay-lighthouse", "of": "cliffbay", "side": "lighthouse", "at": [1516, 1516], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
   {"id": "cocona-island-lighthouse", "of": "cocona-island", "side": "lighthouse", "at": [1242, 1934], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
   {"id": "fastwater-lighthouse", "of": "fastwater", "side": "lighthouse", "at": [2660, 1100], "coast": [2632, 1066], "basis": "drawn", "source": "HusbandOutWorld, World Map Metadata.png: its lighthouse, at the foot of the tower"},
@@ -34,6 +38,7 @@
   {"side": "gandew-inside", "id": "high-gandew", "kind": "gate", "name": "High-Gandew", "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence", "at": [266, 160]},
   {"side": "gandew-inside", "id": "medium-gandew", "kind": "gate", "name": "Medium-Gandew", "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence", "at": [420, 228]},
   {"side": "gandew-inside", "id": "low-gandew", "kind": "gate", "name": "Low-Gandew", "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence", "at": [190, 296]},
+  {"side": "gandew-inside", "id": "foot-gate", "kind": "gate", "name": null, "basis": "proposed", "source": "HusbandOutWorld, World Map (No Names).png: a carved door at the mountain's foot. That it opens on Low Gandew, by the elevators, is Claude's proposal", "at": [264, 296]},
   {"side": "gandew-inside", "id": "elevators", "kind": "elevator", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"a center nuclei of the mountain be elevators\"", "at": [320, 296]},
   {"side": "gandew-inside", "id": "stairs-1", "kind": "stairs", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"stairs scattered (like a shopping mall)\"", "at": [206, 372], "to": [236, 296]},
   {"side": "gandew-inside", "id": "stairs-2", "kind": "stairs", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"stairs scattered (like a shopping mall)\"", "at": [408, 372], "to": [372, 296]},
@@ -41,10 +46,32 @@
   {"side": "gandew-inside", "id": "stairs-4", "kind": "stairs", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"stairs scattered (like a shopping mall)\"", "at": [520, 296], "to": [478, 228]},
   {"side": "gandew-inside", "id": "stairs-5", "kind": "stairs", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"stairs scattered (like a shopping mall)\"", "at": [204, 228], "to": [234, 160]},
   {"side": "gandew-inside", "id": "stairs-6", "kind": "stairs", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"stairs scattered (like a shopping mall)\"", "at": [462, 228], "to": [414, 160]},
-  {"side": "gandew-inside", "id": "dungeons", "kind": "landmark", "name": null, "basis": "stated", "source": "Kingdoms.md › Gandew › Culture: the depths of the dungeons inside Gandew, beneath the sand", "at": [450, 372]},
+  {"side": "gandew-inside", "id": "dungeons", "kind": "landmark", "name": "Dungeons", "access": "danger", "basis": "stated", "source": "Kingdoms.md › Gandew › Culture: the depths of the dungeons inside Gandew, beneath the sand", "at": [450, 372]},
   {"side": "gandew-inside", "id": "vendor-1", "kind": "market", "name": null, "basis": "stated", "source": "Kingdoms.md › Gandew › Culture: one-person vendors sell food and drinks in the dungeons", "at": [250, 372]},
   {"side": "sundeath-outside", "id": "main-door", "kind": "gate", "name": null, "basis": "stated", "source": "Deovandski, 2026-12-24: \"that main door, so to speak, on the front of the mountain\"", "at": [320, 318]},
   {"side": "sundeath-outside", "id": "pathway-1", "kind": "landmark", "name": null, "basis": "stated", "source": "City.md › Sundeath › Pathway: two massive holes that go from the entrance all the way close to the other end of the mountain", "at": [262, 278]},
   {"side": "sundeath-outside", "id": "pathway-2", "kind": "landmark", "name": null, "basis": "stated", "source": "City.md › Sundeath › Pathway", "at": [378, 278]}
+ ],
+ "doors": [
+  {"view": "gandew", "id": "foot-gate", "building": "gate-2", "to": "gandew-inside", "arrive": "foot-gate", "basis": "drawn", "source": "HusbandOutWorld, World Map (No Names).png: the middle one of the carved doors at the mountain's foot"},
+  {"view": "gandew-inside", "id": "foot-gate", "point": "foot-gate", "to": "gandew", "arrive": "foot-gate", "basis": "proposed", "source": "the other side of it"},
+  {"view": "gandew", "id": "low-gate", "draw": "doorway", "at": [348.1, 198.4], "to": "gandew-inside", "arrive": "low-gate", "basis": "proposed", "source": "Deovandski, 2026-12-24: the terraces are joined only inside; where the door is, is Claude's proposal"},
+  {"view": "gandew-inside", "id": "low-gate", "point": "low-gandew", "to": "gandew", "arrive": "low-gate", "basis": "proposed", "source": "the other side of it"},
+  {"view": "gandew", "id": "medium-gate", "draw": "doorway", "at": [434.5, 157.5], "to": "gandew-inside", "arrive": "medium-gate", "basis": "proposed", "source": "Deovandski, 2026-12-24: the terraces are joined only inside; where the door is, is Claude's proposal"},
+  {"view": "gandew-inside", "id": "medium-gate", "point": "medium-gandew", "to": "gandew", "arrive": "medium-gate", "basis": "proposed", "source": "the other side of it"},
+  {"view": "gandew", "id": "high-gate", "draw": "doorway", "at": [403.7, 123.5], "to": "gandew-inside", "arrive": "high-gate", "basis": "proposed", "source": "Deovandski, 2026-12-24: the terraces are joined only inside; where the door is, is Claude's proposal"},
+  {"view": "gandew-inside", "id": "high-gate", "point": "high-gandew", "to": "gandew", "arrive": "high-gate", "basis": "proposed", "source": "the other side of it"},
+  {"view": "sundeath-outside", "id": "main-door", "point": "main-door", "to": "sundeath", "arrive": "main-door", "basis": "stated", "source": "Deovandski, 2026-12-24: \"that main door, so to speak, on the front of the mountain\""},
+  {"view": "sundeath", "id": "main-door", "draw": "stone-door", "at": [375.7, 1070.6], "to": "sundeath-outside", "arrive": "main-door", "basis": "stated", "source": "Deovandski, 2026-12-24: \"that main door, so to speak, on the front of the mountain\""}
+ ],
+ "floors": [
+  {"view": "gandew-inside", "id": "floor-3", "n": 3, "name": "High-Gandew", "y": 160, "x": [196, 444], "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence"},
+  {"view": "gandew-inside", "id": "floor-2", "n": 2, "name": "Medium-Gandew", "y": 228, "x": [130, 510], "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence"},
+  {"view": "gandew-inside", "id": "floor-1", "n": 1, "name": "Low-Gandew", "y": 296, "x": [66, 574], "basis": "stated", "source": "Kingdoms.md › Gandew › Name Influence"},
+  {"view": "gandew-inside", "id": "floor-0", "n": 0, "name": "Dungeons", "y": 372, "x": [40, 600], "access": "danger", "basis": "stated", "source": "Kingdoms.md › Gandew › Culture: the depths of the dungeons inside Gandew, beneath the sand"}
+ ],
+ "ways": [
+  {"view": "sundeath", "id": "pathway-1", "name": "Pathway", "points": [[375.7, 1069], [369, 1064.5], [363.9, 1058], [364.8, 1045.8], [365.8, 1039.2], [369.8, 1029.8], [371.2, 1029.8], [374.2, 1021.2], [375.2, 1018.8], [377.2, 1010.8], [379.8, 1010.2], [380.2, 1007.2], [382.2, 1003.8], [382.8, 999.8], [374.2, 992.8], [367.8, 990.2], [363.8, 990.2]], "width": 8, "basis": "proposed", "source": "City.md › Sundeath › Pathway: two massive holes that go from the entrance all the way close to the other end of the mountain, and the only place for non-citizens; which streets they are is Claude's reading of the layout"},
+  {"view": "sundeath", "id": "pathway-2", "name": "Pathway", "points": [[375.7, 1069], [383, 1064.5], [387.9, 1058], [388.2, 1050.8], [391.2, 1047.2], [392.8, 1036.2], [391.2, 1034.8], [391.2, 1023.8], [392.8, 1021.8], [393.2, 1018.8], [396.2, 1012.2], [398.2, 1011.8], [398.8, 1010.2], [405.2, 1003.2], [405.8, 1001.2], [409.2, 999.2], [420.8, 999.2], [423.8, 1000.8], [429.2, 1001.2]], "width": 8, "basis": "proposed", "source": "City.md › Sundeath › Pathway: two massive holes that go from the entrance all the way close to the other end of the mountain, and the only place for non-citizens; which streets they are is Claude's reading of the layout"}
  ]
 }

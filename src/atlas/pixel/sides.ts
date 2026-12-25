@@ -7,24 +7,30 @@ import { drift } from './nature.ts';
 import { ROOFS, SPRITES, TREES, tree } from './sprites.ts';
 import type { Scenery } from './scenery.ts';
 import { lighthouseView } from './lighthouses.ts';
+import { access, floorsOf, joined, of, type Access, type Floor, type Second, type ViewDoor } from './inside.ts';
 import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
 
-export interface Side { id: string; of: string; side: 'inside' | 'outside' | 'lighthouse'; basis: string; at?: Point; coast?: Point }
-export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point; to?: Point }
+export interface Side { id: string; of: string; side: 'inside' | 'outside' | 'lighthouse'; basis: string; seen?: 'front' | 'cut'; at?: Point; coast?: Point }
+export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point; to?: Point; access?: Access }
 export interface SideData extends ViewData { of: string; side: string }
 interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: ViewData['exits']; tall: Record<string, number> }
 
-export function sideView(side: Side, points: SidePoint[], layout: Layout, looks: Looks, scenery: Scenery): { picture: Canvas; data: SideData } {
+export function sideView(side: Side, second: Second, layout: Layout, looks: Looks, scenery: Scenery): { picture: Canvas; data: SideData } {
   if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout, looks, scenery, side.coast); return { picture, data: { ...data, of: side.of, side: side.side } }; }
   const draw = { 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath }[side.id];
   if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
-  const [W, H] = SIZE, c = new Canvas(W, H), mine = points.filter((p) => p.side === side.id), scene = draw(c, mine, layout);
-  const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20 })), none = new Mask(W, H);
-  return { picture: c, data: { format: 1, id: side.id, of: side.of, side: side.side, status: 'draft', size: SIZE, frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, lamps: scene.lamps, walk: cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
+  const [W, H] = SIZE, c = new Canvas(W, H), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout, floors);
+  const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20, ...access(p.access), ...(floorsOf(p, floors) && { floors: floorsOf(p, floors) }) })), none = new Mask(W, H);
+  const ways: ViewDoor[] = doors.map((d) => {
+    const at = mine.find((p) => p.id === d.point)?.at;
+    if (!at) throw new Error(`drafts/sides.json: door ${d.id} of ${side.id} needs a "point" of that view.`);
+    return { id: d.id, point: d.point, at, to: d.to, arrive: d.arrive, ...access(d.access), basis: d.basis };
+  });
+  return { picture: c, data: { format: 1, id: side.id, of: side.of, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...(side.side === 'inside' && { parent: side.of }), size: SIZE, frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), lamps: scene.lamps, walk: cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
 }
 
 /** Gandew cut open: a street with houses on every level, the elevators in the middle, stairs here and there, and the dungeons under the sand. */
-function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
+function insideGandew(c: Canvas, points: SidePoint[], layout: Layout, levelsIn: Floor[]): Scene {
   const { w: W, h: H } = c, roll = dice('gandew inside'), blank = () => new Mask(W, H), lamps: Point[] = [];
   // The same mountain as the main view, from the same outlines, so the two fit over each other.
   const levels = ((layout.districts as (Item & { kind: string; points: Point[] })[] | undefined) ?? []).filter((d) => d.kind === 'level');
@@ -47,7 +53,7 @@ function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
     return m;
   };
   const STONE = { back: '7d5c44', dark: '6b4c38', floor: 'b9806a', road: 'd9bf92' }, COLD = { back: '76808f', dark: '5f6878', floor: 'cfd8e4', road: 'e8eef4' }, DEEP = { back: '4a3a3a', dark: '3c2e30', floor: '8a6a48', road: 'b08c5c' };
-  const spots: [number, number, number, number, typeof STONE][] = [[160, 44, 196, 444, COLD], [228, 50, 130, 510, STONE], [296, 54, 66, 574, STONE], [372, 38, 40, 600, DEEP]], room = spots.map(([y, t, l, r, look]) => hall(y, t, l, r, look));
+  const spots: [number, number, number, number, typeof STONE][] = levelsIn.map((f, n) => [f.y, [44, 50, 54, 38][n], f.x[0], f.x[1], [COLD, STONE, STONE, DEEP][n]]), room = spots.map(([y, t, l, r, look]) => hall(y, t, l, r, look));
   // The dungeons: tunnels that beasts dug, off the lowest hall.
   for (const [a, b] of [[[92, 352], [150, 338]], [[158, 350], [198, 336]], [[424, 350], [482, 337]], [[498, 352], [556, 339]]] as [Point, Point][]) { const m = blank().line([a, [(a[0] + b[0]) / 2, a[1] - 14], b], 11).and(cut); c.fill(m.grow(2), '3a281e'); c.fill(m, '241a1c'); for (const q of [[b[0] - 3, b[1]], [b[0] + 2, b[1]]]) c.dot(q[0], q[1], 'fee761'); }
 
@@ -105,7 +111,8 @@ function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
   const tall: Record<string, number> = {};
   for (const p of points) {
     const [x, y] = p.at;
-    if (p.kind === 'gate') { c.box(x - 13, y - 30, x + 13, y, '3a281e'); c.box(x - 11, y - 28, x + 11, y, 'a87846'); c.round(x, y - 15, 8, 9, 'fff6dc'); c.box(x - 8, y - 15, x + 8, y, 'f6d794'); c.box(x - 8, y - 5, x + 8, y, 'd9a866'); c.box(x - 14, y - 32, x + 14, y - 29, '8a4836'); c.row(x - 12, x + 12, y - 33, 'b86f50'); lamps.push([x - 12, y - 12], [x + 12, y - 12]); tall[p.id] = 33; }
+    if (p.id === 'foot-gate') { SPRITES.gateway.draw(c, x, y, { roof: ROOFS.clay, wall: 'ead4aa', w: 13, floors: 1, lamps }); for (let j = 0; j < 12; j++) c.row(x - 1 - (j >> 1), x + (j >> 1), y - 11 + j, j < 5 ? 'fff6dc' : 'f6d794'); tall[p.id] = SPRITES.gateway.tall; }
+    else if (p.kind === 'gate') { c.box(x - 13, y - 30, x + 13, y, '3a281e'); c.box(x - 11, y - 28, x + 11, y, 'a87846'); c.round(x, y - 15, 8, 9, 'fff6dc'); c.box(x - 8, y - 15, x + 8, y, 'f6d794'); c.box(x - 8, y - 5, x + 8, y, 'd9a866'); c.box(x - 14, y - 32, x + 14, y - 29, '8a4836'); c.row(x - 12, x + 12, y - 33, 'b86f50'); lamps.push([x - 12, y - 12], [x + 12, y - 12]); tall[p.id] = 33; }
     else if (p.id === 'dungeons') { c.box(x - 15, y - 25, x + 15, y, '6e5f5a'); c.round(x, y - 11, 10, 9, '15100f'); c.box(x - 10, y - 11, x + 10, y, '15100f'); for (let i = -8; i <= 8; i += 4) c.col(x + i, y - 18, y, '8b9bb4'); c.row(x - 10, x + 10, y - 9, '8b9bb4'); c.row(x - 15, x + 15, y - 25, '94847c'); tall[p.id] = 25; lamps.push([x - 13, y - 12], [x + 13, y - 12]); c.dot(x - 13, y - 12, 'fee761'); c.dot(x + 13, y - 12, 'fee761'); }
     else if (p.kind === 'market') { SPRITES.stall.draw(c, x, y, { roof: ROOFS.red, wall: 'ead4aa', w: 13, floors: 1, lamps }); tall[p.id] = SPRITES.stall.tall; }
     else tall[p.id] = p.to ? 20 : 30;
@@ -150,9 +157,7 @@ function outsideSundeath(c: Canvas, points: SidePoint[], layout: Layout): Scene 
     stone(dx - 172, dx - 24, dy, 13); stone(dx + 24, dx + 172, dy, 13);
     for (const [x0, x1] of [[dx - 206, dx - 162], [dx + 162, dx + 206]]) { stone(x0, x1, dy + 3, 25); for (let x = x0 + 8; x < x1 - 4; x += 10) { c.box(x, dy - 15, x + 3, dy - 11, '41281c'); c.dot(x + 1, dy - 13, 'fee761'); lamps.push([x + 1, dy - 13]); } c.box(((x0 + x1) >> 1) - 3, dy - 6, ((x0 + x1) >> 1) + 3, dy + 3, '5e3a22'); }
     // The door, of pale stone, open.
-    c.box(dx - 27, dy - 37, dx + 27, dy + 1, '8b8aa8'); c.box(dx - 25, dy - 35, dx - 18, dy + 1, 'c0c4dc'); c.box(dx + 18, dy - 35, dx + 25, dy + 1, 'a8abc6'); c.box(dx - 30, dy - 42, dx + 30, dy - 36, 'd8dcec'); c.row(dx - 30, dx + 30, dy - 42, 'ffffff'); c.row(dx - 30, dx + 30, dy - 36, '6e6d8c'); c.box(dx - 17, dy - 35, dx + 17, dy + 1, 'd9b27c'); c.box(dx - 17, dy - 35, dx + 17, dy - 24, '5a4a52');
-    c.round(dx, dy - 25, 14, 9, 'd9b27c'); c.box(dx - 9, dy - 20, dx + 9, dy + 1, 'f6e6c4'); c.box(dx - 17, dy - 24, dx - 12, dy + 1, '7a4a2a'); c.box(dx + 12, dy - 24, dx + 17, dy + 1, '6b3f24'); c.col(dx - 15, dy - 22, dy, 'fee761'); c.col(dx + 15, dy - 22, dy, 'fee761');
-    c.round(dx, dy - 39, 4, 2, 'fee761'); for (const x of [dx - 21, dx + 21]) { c.box(x - 1, dy - 22, x + 1, dy - 19, 'f2a65e'); c.dot(x, dy - 23, 'fff6dc'); lamps.push([x, dy - 22]); }
+    SPRITES['stone-door'].draw(c, dx, dy, { roof: ROOFS.white, wall: 'ead4aa', w: 13, floors: 1, lamps });
   } });
   // Beasts of the land, in mud, with eyes of Fost stone (City.md › Sundeath › Customs), two and two along the roads.
   const beast = (x: number, y: number, k: number) => { c.box(x - 8, y - 4, x + 8, y, 'b98a50'); c.row(x - 8, x + 8, y - 4, 'e8c58c'); c.box(x - 6 , y - 11, x + 6, y - 5, '8f6440'); c.box(x + (k > 0 ? 2 : -6), y - 21, x + (k > 0 ? 6 : -2), y - 10, '9a6e46'); c.box(x + (k > 0 ? 2 : -9), y - 22, x + (k > 0 ? 9 : -2), y - 17, 'a87c50'); c.row(x - 6, x + 6, y - 11, 'b98a5c'); c.dot(x + 5 * k, y - 20, '4fe0e8'); c.dot(x + 5 * k + 1, y - 20, 'c8fbff'); c.row(x - 7, x + 7, y + 1, 'a87846'); lamps.push([x + 5 * k, y - 20]); };

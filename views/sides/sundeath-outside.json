@@ -4,6 +4,7 @@
  "of": "sundeath",
  "side": "outside",
  "status": "draft",
+ "seen": "front",
  "size": [640, 400],
  "frame": {"space": "side", "from": [0, 0], "scale": 1},
  "pictures": {"pixel": {"file": "sides/pixel/sundeath-outside.png", "size": [640, 400], "made": "code"}},
@@ -17,6 +18,9 @@
   {"id": "road-1", "kind": "road", "leads": ["flatland"], "at": [620, 366]},
   {"id": "road-2", "kind": "road", "leads": ["blood", "gandew", "sweetlake"], "at": [20, 372]},
   {"id": "road-3", "kind": "road", "leads": ["midridge"], "at": [330, 394]}
+ ],
+ "doors": [
+  {"id": "main-door", "point": "main-door", "at": [320, 318], "to": "sundeath", "arrive": "main-door", "basis": "stated"}
  ],
  "walk": [
   "160o",

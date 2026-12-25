@@ -22,9 +22,33 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 | `lamps` | Where light comes from at night |
 | `walk` | What the ground is, for finding a way through the streets: 100 rows of 160 cells, 4 units each. `12s3f` is 12 cells of street and 3 of town ground. `s` street, `f` town ground, `o` open country, `p` pier or bridge, `w` water, `x` blocked |
 
+These are only there when a view has them. A reader that doesn't know one of them, or a word in it, carries on without it:
+
+| Key | What it is |
+|---|---|
+| `seen` | How it is drawn: `top` (left out), `front`, or `cut` (cut open from the side) |
+| `parent` | The view around this one: where Back goes when this one was opened directly |
+| `enter` | The view the place opens on, when that isn't the main one. Sundeath opens on `sundeath-outside` |
+| `doors` | The ways to its other views (see [Doors](#doors)) |
+| `floors` | The levels of a view that is cut open: `id`, `n` (1 at the ground, 0 and less below it), `name`, `y` (where feet stand), `x` (where it starts and ends). A stair or an elevator among the `points` has `floors`, the ids of the ones it joins |
+| `ways` | The public ways through a town whose other streets are closed to visitors: `id`, `name`, `points`, `width` |
+| `access` | On a point, door, floor or way: who it is for. `public` (left out), `badge`, `citizens`, `guests`, `staff`, `danger` or `closed`. It says what is true there; each game decides what its character does about it |
+
 **What is around a town** comes from the world map: `drafts/scenery.json` says what the ground is on every 2 x 2 units of it (`node tools/scenery.ts` traces it again when the map's picture changes). The town keeps its scale; past its border the map draws together towards the picture's edge, so the coast or the mountains it lies by are in sight. A layout point past `frame`'s town can't be placed on the picture with `frame` alone, so use `points` and `exits`.
 
 The pictures are seen from above at a slant, with fronts showing. They are not isometric. Gandew is seen from the front, and Sundeath is cut open, because the town is inside its mountain. A game that draws its own towns uses the layouts instead.
+
+## Doors
+
+A place's views are stacked: the world map, its outside, its inside, and back. A door joins two of them:
+
+`{"id": "low-gate", "point": "low-gandew", "at": [190, 296], "to": "gandew", "arrive": "low-gate", "basis": "proposed"}`
+
+- `at` is its foot in this view, `to` the view it leads to, and `arrive` the door there where one comes out. **That door always leads back here** (`npm test` checks it).
+- `point` is the spot of this view it is at, which has its name, `kind` and `tall`. A door that isn't at a listed spot has them itself.
+- Ids never change once they are out, because a game's save can point at them.
+
+Gandew has four: one at its foot and one on each terrace, because nothing joins the terraces outside. Sundeath has one, its main door, where both pathways start.
 
 ## Second views
 
@@ -37,5 +61,5 @@ The format is the same, with two more keys: `of` (the place's id; an `unnamed-` 
 
 - `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
 - `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the elevators between the levels, the lighthouse.
-- A reader that only knows `<id>.json` misses nothing: nothing in there points here.
+- A reader that only knows `<id>.json` can leave out `doors`, `parent` and `enter`: nothing else in there points here.
 - They are drawn by `src/atlas/pixel/sides.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).
