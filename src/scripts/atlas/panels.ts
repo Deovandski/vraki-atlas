@@ -44,9 +44,13 @@ const SIDE_WORDS = {
   lighthouse: { what: 'its lighthouse, up close', open: 'See its lighthouse up close', pick: 'Its lighthouse, up close' },
   embassy: { what: 'the inside of its embassy', open: 'See the inside of its embassy', pick: 'Inside its embassy' },
   palace: { what: 'the inside of its palace', open: 'See the inside of its palace', pick: 'Inside its palace' },
+  grounds: { what: 'the grounds of its castle', open: 'Go through the castle gate', pick: 'The castle: its grounds' },
 } as const;
 /** An embassy that one town has for itself is Forway's: the lowest floors of the palace. */
-export const wordsOf = (s: Side) => SIDE_WORDS[s.side === 'embassy' && s.of ? 'palace' : s.side];
+export function wordsOf(s: Side): { what: string; open: string; pick: string } {
+  if (s.side === 'floor' || s.side === 'tower') { const name = s.name ?? s.id; return { what: `its castle, ${name}`, open: `See its castle: ${name}`, pick: `The castle: ${name}` }; }
+  return SIDE_WORDS[s.side === 'embassy' && s.of ? 'palace' : s.side];
+}
 /** A place's second views, and the buildings it shares with other towns: those it has a door to. */
 const sidesOf = (app: App, view: string) => app.second.sides.filter((s) => (s.shared ? app.second.doors.some((d) => d.view === view && d.to === s.id) : s.of === view));
 /** The view a place opens with: from outside where it has one (Deovandski, 2026-12-24: "Initially, one from the outside in"), or its layout's. */
@@ -218,7 +222,8 @@ export function selectedPanel(app: App, el: HTMLElement): void {
   if (list === 'unnamed' || (list === 'places' && !['landmark', 'poi', 'water'].includes(String(it.kind)))) {
     const layout = list === 'places' ? act.layoutOf(atlas, id) : id;
     actions.push(atlas.frame(layout) ? `<button type="button" class="main" data-do="open" value="${esc(layout)}">Open its layout</button>` : `<button type="button" data-do="start" value="${esc(layout)}">Start a layout</button>`);
-    for (const s of sidesOf(app, layout)) actions.push(`<button type="button" data-do="side" value="${esc(s.shared ? `${layout}/${s.id}` : s.id)}">${wordsOf(s).open}</button>`);
+    // Only the views a town itself opens on: the rest of a castle is through its gate.
+    for (const s of sidesOf(app, layout).filter((q) => !q.parent || q.parent === layout)) actions.push(`<button type="button" data-do="side" value="${esc(s.shared ? `${layout}/${s.id}` : s.id)}">${wordsOf(s).open}</button>`);
   }
   const why = act.keeps(atlas, key);
   if (app.corner) actions.push('<button type="button" data-do="corner">Remove this corner</button>');

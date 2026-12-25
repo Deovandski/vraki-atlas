@@ -11,18 +11,22 @@ export type Access = (typeof ACCESS)[number];
 export interface Door { view: string; id: string; to: string; arrive?: string; basis: string; access?: Access; kind?: string; name?: string | null; at?: Point; point?: string; building?: string; draw?: string }
 export interface Floor { view: string; id: string; n: number; name: string | null; y: number; x: Point; basis: string; access?: Access }
 export interface Way { view: string; id: string; name: string | null; points: Point[]; width: number; basis: string; access?: Access }
+/** A named part of a floor seen from above, by its outline, and a doorway between two of them. */
+export interface Room { view: string; id: string; name: string; kind: string; area: Point[]; basis: string; access?: Access }
+export interface Join { view: string; rooms: [string, string]; at: Point }
 /** What is different about a shared building in one of its towns. */
 export interface Town { view: string; town: string; general: string | null; basis: string }
 /** drafts/sides.json: the second views, what is in them, and how they join the main ones. */
-export interface Second { sides: Side[]; points: SidePoint[]; doors: Door[]; floors: Floor[]; ways: Way[]; towns: Town[] }
+export interface Second { sides: Side[]; points: SidePoint[]; doors: Door[]; floors: Floor[]; rooms: Room[]; joins: Join[]; ways: Way[]; towns: Town[] }
 
 /** The same as the views/ files say it. */
 export interface ViewDoor { id: string; point?: string; at: Point; to: string; arrive?: string; kind?: string; name?: string | null; tall?: number; access?: Access; basis: string }
 export type ViewFloor = Omit<Floor, 'view'>;
 export type ViewWay = Omit<Way, 'view'>;
-export interface Joined { seen?: 'front' | 'cut'; parent?: string; enter?: string; doors?: ViewDoor[]; floors?: ViewFloor[]; ways?: ViewWay[] }
+export type ViewRoom = Omit<Room, 'view'>;
+export interface Joined { seen?: 'front' | 'cut'; parent?: string; enter?: string; doors?: ViewDoor[]; floors?: ViewFloor[]; ways?: ViewWay[]; rooms?: ViewRoom[]; joins?: [string, string, Point][] }
 
-export const NONE: Second = { sides: [], points: [], doors: [], floors: [], ways: [], towns: [] };
+export const NONE: Second = { sides: [], points: [], doors: [], floors: [], rooms: [], joins: [], ways: [], towns: [] };
 export const of = <T extends { view: string }>(list: T[], view: string): T[] => list.filter((v) => v.view === view);
 
 /** How a place's main view is seen, and what is around it: a town inside its mountain opens on the mountain. */

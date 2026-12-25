@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { Layout, Point } from '../src/atlas/model.ts';
 import { Scenery } from '../src/atlas/pixel/scenery.ts';
 import { ACCESS, type Second } from '../src/atlas/pixel/inside.ts';
-import { walk } from '../src/atlas/pixel/canvas.ts';
+import { Mask, walk } from '../src/atlas/pixel/canvas.ts';
 import { sideView, type Side } from '../src/atlas/pixel/sides.ts';
 import { CELL, GROUND, SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
@@ -96,6 +96,8 @@ test("every spot is inside its layout's frame, so the editor shows it when the l
 const second = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/sides.json'), 'utf8')) as Second;
 const sideOf = (id: string) => { const s = second.sides.find((q) => q.id === id) as Side; return sideView(s, second, s.of ? layout(s.of) : undefined, looks, scenery); };
 
+const castle = second.sides.filter((s) => s.id.startsWith('sanbi-castle-')).map((s) => s.id);
+
 test('a second view stays apart from the places, and says which place it is of', () => {
   for (const s of second.sides) {
     assert.ok(!made.some((v) => v.id === s.id), `${s.id} is among the places`);
@@ -113,7 +115,7 @@ test('a second view stays apart from the places, and says which place it is of',
 });
 
 test('a second view is drawn the same every time', () => {
-  for (const id of ['embassy', 'forway-palace', 'gandew-inside', 'sundeath-outside', 'likenia-lighthouse']) { const a = sideOf(id), b = sideOf(id); assert.deepEqual(a.data, b.data); assert.deepEqual(a.picture.px, b.picture.px); }
+  for (const id of ['embassy', 'forway-palace', 'gandew-inside', 'sundeath-outside', 'likenia-lighthouse', ...castle]) { const a = sideOf(id), b = sideOf(id); assert.deepEqual(a.data, b.data); assert.deepEqual(a.picture.px, b.picture.px); }
 });
 
 test('a lighthouse stands on dry land, where the world map has it', () => {
@@ -152,7 +154,23 @@ test('a door can be told from the spots around it, and pressed by itself', () =>
 });
 
 test('access is one of the words the games know', () => {
-  for (const v of joinedViews) for (const it of [...v.points, ...(v.doors ?? []), ...(v.floors ?? []), ...(v.ways ?? [])]) assert.ok(it.access === undefined || ACCESS.includes(it.access), `${v.id}: ${it.id}`);
+  for (const v of joinedViews) for (const it of [...v.points, ...(v.doors ?? []), ...(v.floors ?? []), ...(v.ways ?? []), ...(v.rooms ?? [])]) assert.ok(it.access === undefined || ACCESS.includes(it.access), `${v.id}: ${it.id}`);
+});
+
+test('every room and door of the castle can be walked to, and it is all for guests', () => {
+  assert.equal(castle.length, 7);
+  for (const id of castle) {
+    const v = viewOf(id) as ViewData & { access?: string }, rows = open(v.walk), free = ([x, y]: Point) => (rows[Math.floor(y / CELL)]?.[Math.floor(x / CELL)] ?? 'x') !== 'x';
+    assert.ok(v.access === 'guests' && [...v.doors!, ...(v.rooms ?? [])].every((it) => it.access === 'guests'), `${id} is for guests`);
+    // Walk from the first door, cell by cell.
+    const start = v.doors![0].at, key = (x: number, y: number) => y * 1000 + x, todo: Point[] = [[Math.floor(start[0] / CELL), Math.floor(start[1] / CELL)]], seen = new Set([key(...todo[0])]);
+    assert.ok(free(start), `${id}: nobody can stand at ${v.doors![0].id}`);
+    while (todo.length) { const [x, y] = todo.pop()!; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const at: Point = [(x + i) * CELL, (y + j) * CELL]; if (free(at) && !seen.has(key(x + i, y + j))) { seen.add(key(x + i, y + j)); todo.push([x + i, y + j]); } } }
+    const near = ([x, y]: Point) => [-2, -1, 0, 1, 2].some((i) => [-2, -1, 0, 1, 2].some((j) => seen.has(key(Math.floor(x / CELL) + i, Math.floor(y / CELL) + j))));
+    for (const d of v.doors!) assert.ok(near(d.at), `${id}: ${d.id} can't be reached`);
+    for (const r of v.rooms ?? []) { const room = new Mask(...v.size).area(r.area); assert.ok([...seen].some((k) => room.at((k % 1000) * CELL + 2, Math.floor(k / 1000) * CELL + 2)), `${id}: ${r.id} can't be reached`); }
+    for (const [a, b, at] of v.joins ?? []) assert.ok(v.rooms!.some((r) => r.id === a) && v.rooms!.some((r) => r.id === b) && near(at), `${id}: ${a} and ${b} don't open into each other`);
+  }
 });
 
 test('in a view cut open, stairs and elevators say which floors they join, and nobody stands between floors', () => {
