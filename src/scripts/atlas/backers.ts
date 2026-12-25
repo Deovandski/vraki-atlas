@@ -6,6 +6,7 @@ import { keyOf } from '../../atlas/model.ts';
 import type { App } from './app.ts';
 import { esc } from './draw.ts';
 import { field, option, text } from './panels.ts';
+import { AUTHOR } from '../../atlas/credits.ts';
 
 const tag = (words: string, kind = '') => `<em class="tag${kind && ` tag--${kind}`}">${esc(words)}</em>`;
 const lane = (b: bk.Backer) => tag(`${bk.LANES[b.lane] ?? b.lane}${b.lane_later ? `, ${b.lane_later}` : ''}`, `lane-${esc(b.lane)}`);
@@ -24,7 +25,7 @@ export function backersPanel(app: App, el: HTMLElement): void {
 function list(app: App, all: bk.Backer[]): string {
   const shown = bk.inLane(all, app.game.lane);
   return `<section><h2>Backers <span class="count">${shown.length}</span></h2>
-      <p>Who can stand behind the player in <b>The Lenders of Vraki</b>. This is game design. Nothing here changes the lore.</p>
+      <p>Who can stand behind the player in <b>The Lenders of Vraki</b>. This is game design. Nothing here changes the lore. “You” in a bonus or a catch is the player.</p>
       ${field('Show', `<select name="b-show" id="f-b-show">${option('', 'Every lane', app.game.lane)}${options(bk.LANES, app.game.lane)}</select>`)}</section>`
     + Object.entries(bk.GROUPS).map(([group, words]) => {
       const mine = shown.filter((b) => b.group === group);
@@ -45,7 +46,7 @@ function one(app: App, b: bk.Backer, all: bk.Backer[]): string {
   return `<section><div class="actions"><button type="button" data-do="backer" value="">All backers</button><button type="button" data-do="backer" value="${esc(near(-1))}" id="backer-before">Previous</button><button type="button" data-do="backer" value="${esc(near(1))}" id="backer-next">Next</button></div>
       <p class="what">Backer in The Lenders of Vraki</p><h2>${esc(b.name)}${lane(b)}</h2>
       <div class="fields">${field('Name', text('b-name', b.name), true)}
-      ${field('Your ruling', `<select name="b-ruling" id="f-b-ruling">${options(RULINGS, b.ruling)}</select>`)}
+      ${field(`${AUTHOR}’s ruling`, `<select name="b-ruling" id="f-b-ruling">${options(RULINGS, b.ruling)}</select>`)}
       ${field('Joins', `<select name="b-group" id="f-b-group">${options(bk.GROUPS, b.group)}</select>`)}
       ${field('Lane', `<select name="b-lane" id="f-b-lane">${options(bk.LANES, b.lane)}</select>`)}
       ${field('How the lane changes', text('b-lane_later', b.lane_later, 'placeholder="then shark"'))}</div></section>

@@ -1,6 +1,6 @@
 # Vraki Atlas
 
-The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.com). It's an internal tool: you change the world map in the browser, save a JSON file, and hand that file over to be made official.
+The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.com). It's an internal tool: Deovandski changes the world map in the browser, saves a JSON file, and hands that file over to be made official.
 
 - **Move and place things:** cities, villages, points of interest, landmarks and road circles.
 - **Draw city and village layouts:** streets, canals, walls, districts and buildings, each with its first and last year.

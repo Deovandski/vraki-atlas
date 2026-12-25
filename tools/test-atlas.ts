@@ -9,6 +9,7 @@ import { BACKERS, FACTIONS, UNPLACED, WORLD, ZONES, applyFile, layoutFile, setLi
 import * as bk from '../src/atlas/backers.ts';
 import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
+import { drawnBy, pictureWords } from '../src/atlas/credits.ts';
 import { changeRows } from '../src/atlas/words.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -288,4 +289,13 @@ test('the years a faction is on the map are said in the slider\'s steps', () => 
   const src = sources();
   src.factions = { factions: [{ id: 'a', name: 'A' }], holds: [{ id: 'a@west', faction: 'a', ground: 'west', years: [[700, 0], [705, 1], [780, 0], [1200, 0], [1205, 1], [1390, 1]], written: [], ruled: [] }], events: [], bases: [] };
   assert.equal(bk.yearsOnMap(fac.bookOf(new Atlas(src)), 'a'), '705 to 780, 1205 to the end');
+});
+
+test('every city map has its name and credits both illustrators, and the drafts name Deovandski', () => {
+  for (const file of fs.readdirSync(path.join(ROOT, 'drafts/layouts')).filter((f) => f.endsWith('.json'))) {
+    const raw = fs.readFileSync(path.join(ROOT, 'drafts/layouts', file), 'utf8'), { frame } = JSON.parse(raw) as Layout;
+    if (frame?.space === 'picture') assert.match(pictureWords(frame), /^(?!City map).+, by Mitsukiven and Feiourm$/, `${file}: add its map to src/atlas/credits.ts`);
+    assert.doesNotMatch(raw, /\b(the author|your)\b/i, file);
+  }
+  assert.equal(drawnBy({ space: 'world' }), 'Deovandski');
 });

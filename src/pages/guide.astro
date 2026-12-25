@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
 import { REPO_URL, SITE_NAME, url } from '../lib/site';
 ---
 <Base title={SITE_NAME} section="Guide" description="How to use Vraki Atlas: place names, move things, draw city layouts and hand the changes over." noindex>
   <article class="page prose">
     <h1>Guide</h1>
-    <p>Vraki Atlas is where the world map of #HusbandOutWorld gets edited. You change the map here, save a JSON file, and drop it in the project chat. Claude checks it and makes it official.</p>
+    <p>Vraki Atlas is where the world map of #HusbandOutWorld gets edited. Deovandski changes the map here, saves a JSON file and hands it to Claude, who checks it and makes it official. Anyone may try the same tools: a change stays in the browser it was made in.</p>
 
     <h2>Moving things</h2>
     <p>Press a place to select it, then drag it. The first press only selects, so moving around the map never shifts a place by accident. The arrow keys move the selected thing by one, and by ten with Shift. You can also type its X and Y.</p>
@@ -20,30 +21,30 @@ import { REPO_URL, SITE_NAME, url } from '../lib/site';
     <p>First year and last year say when something stood. The year box in the Layers panel shows the layout as it was in that year.</p>
 
     <h2>The city view the games show</h2>
-    <p>In a layout, choose <b>Pixel art, as the games show it</b> under <b>Picture under it</b> in the Layers panel. It’s drawn from the layout as you change it, so you see where the market or the docks end up. Move, add or remove a place, and hand the file over as usual: the new picture then goes to HusbandOutWorld, and from there to the games.</p>
+    <p>In a layout, choose <b>Pixel art, as the games show it</b> under <b>Picture under it</b> in the Layers panel. It’s drawn from the layout as you change it, so it shows where the market or the docks end up. When Deovandski moves, adds or removes a place and hands the file over, the new picture goes to HusbandOutWorld, and from there to the games.</p>
     <p>Gandew and Sundeath have two pictures, <b>from outside</b> and <b>from inside</b>, and open from outside. A village with a lighthouse on the world map has <b>its lighthouse, up close</b>. Press the place on the world map to open them, or choose them under <b>Picture under it</b>. The layout belongs to the picture the games show; the other one is only to look at.</p>
-    <p>A picture you or an artist makes can replace the drawn one, and other types of background, such as an oil painting, can stand beside it. Give the picture to Claude, or put it in the repository’s <code>drafts/pictures/</code> folder.</p>
+    <p>A picture by Deovandski or an illustrator can replace the drawn one, and other types of background, such as an oil painting, can stand beside it. Those pictures go in the repository’s <code>drafts/pictures/</code> folder.</p>
 
     <h2>Zones</h2>
     <p>Turn on Zones in the Layers panel to see the 53 zones. Their names are listed under the layers: type over one to change it, or press Show to see where it is. Neighbours share their border, so moving a corner moves it for both, and no gap opens between them.</p>
 
     <h2>Factions through the years</h2>
-    <p>Open the Factions panel to see who holds what, from 680 to 1390 A.G. Drag the slider under the map, press Play, or type a year. Stronger colour means a stronger hold, and stripes mean the ground is shared. A solid border is in the lore or approved by you. A dashed border is a proposal.</p>
+    <p>Open the Factions panel to see who holds what, from 680 to 1390 A.G. Drag the slider under the map, press Play, or type a year. Stronger colour means a stronger hold, and stripes mean the ground is shared. A solid border is in the lore or approved by Deovandski. A dashed border is a proposal.</p>
     <p>Press a zone or a city, then choose how strong each faction is there in that year. If they were steady there or not there yet, it stays that way from then on. If other years are set after it, it moves in a straight line to the next one. Choose one faction to see every year that is set, and to change its name, colour, story and bases.</p>
-    <p><b>Your ruling</b> says what you think of a whole faction: approved, needs changes or turned down. One you turn down leaves the map, and the no is kept. Nothing becomes lore until you hand the file over.</p>
+    <p><b>Deovandski’s ruling</b> says what Deovandski decided about a whole faction: approved, needs changes or turned down. One that is turned down leaves the map, and the no is kept. Nothing becomes lore until Deovandski hands the file over.</p>
 
     <h2>The game’s backers</h2>
-    <p>The Backers panel lists who can stand behind the player in The Lenders of Vraki, each with a bonus and a catch. Choose a lane to see only those, press one to change it, and use Previous and Next to read through them. <b>Your ruling</b> works as it does for factions.</p>
-    <p>All of this is game design, so it stays apart from the lore. Your edits go into the same JSON file.</p>
+    <p>The Backers panel lists who can stand behind the player in The Lenders of Vraki, each with a bonus and a catch. Choose a lane to see only those, press one to change it, and use Previous and Next to read through them. <b>Deovandski’s ruling</b> works as it does for factions. “You” in a bonus or a catch is the player.</p>
+    <p>All of this is game design, so it stays apart from the lore. The edits go into the same JSON file.</p>
 
-    <h2>Your own tracking map</h2>
-    <p>Under <b>Picture under it</b>, choose <b>Your tracking map</b> to see your handwritten numbers and streets while you place things.</p>
+    <h2>The pictures under the map</h2>
+    <p>The world map and the Sanbi city map are by {ILLUSTRATORS}. <b>Picture under it</b> shows the world map with or without its banners. <b>{AUTHOR}’s tracking map</b> is the same map with Deovandski’s handwritten numbers and streets on it, which most of the city layouts were traced from.</p>
 
     <h2>Handing it over</h2>
-    <p>The Changes panel lists what you did, in words. <b>Save the JSON file</b> downloads it. The file holds only your changes, so it still works if the official map moved on in the meantime. To carry on in another browser, use <b>Open a saved file</b> there.</p>
+    <p>The Changes panel lists every change, in words. <b>Save the JSON file</b> downloads it. The file holds only the changes, so it still works if the official map moved on in the meantime. To carry on in another browser, use <b>Open a saved file</b> there.</p>
 
     <h2 id="privacy">Privacy</h2>
-    <p>This website has no cookies, no analytics and no ads. Your changes stay in this browser until you save the file or start over. Nothing is sent anywhere. It also remembers which layers are on, your text size, and that you have seen the welcome.</p>
+    <p>This website has no cookies, no analytics and no ads. Changes stay in this browser until the file is saved or someone presses Start over. Nothing is sent anywhere. It also remembers which layers are on, your text size, and that you have seen the welcome.</p>
     <p>To open without a connection, the site saves copies of its pages, styles and scripts in your browser’s storage. The map itself is never saved that way, so editing needs a connection to start. The whole policy is in <a href={`${REPO_URL}/blob/main/PRIVACY.md`}>PRIVACY.md</a>.</p>
     <p><a class="btn" href={url()}>Open the map</a></p>
   </article>

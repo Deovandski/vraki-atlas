@@ -195,6 +195,8 @@
 .atlas input[type="color"] { padding: 3px; height: 40px; }
 /* The pixel picture under a layout: the drawing over it hides, and a line or an area shows when it's pointed at or picked. */
 .pixel-art { image-rendering: pixelated; }
+/* It stands alone: whatever was under the layout goes once the pixel picture is there (it would stick out around it). */
+.layer--art:has(> .pixel-art) > :not(.pixel-art) { display: none; }
 .on-pixel-art .part .part__line { opacity: 0; fill-opacity: .15; }
 .on-pixel-art .part:hover .part__line { opacity: .7; }
 .on-pixel-art .part.is-selected .part__line { opacity: 1; }
