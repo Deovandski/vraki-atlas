@@ -8,11 +8,11 @@ import { example, examples } from '../src/facts/example.ts';
 import { edits, lostOnMap, newId, print, problems, rule, type Facts, type Made } from '../src/facts/model.ts';
 import { outOfDate, places, sheet } from './facts.ts';
 
-const known = Object.keys(TESTS), bahyum = sheet('bahyum');
+const known = Object.keys(TESTS), bahyum = sheet('bahyum'), nari = sheet('nari-caverns');
 const failed = (m: Made, f = bahyum) => { const r = check(f, m); return [...r.unreadable, ...[...r.broken, ...r.unexplained].map((x) => x.limit)]; };
 
 /** A made-up place with everything Bahyum doesn't use: spots that stay, a long way in, several ways in and no states.
- *  The Nari Caverns are meant to have this shape. Nothing here is lore. */
+ *  Nothing here is lore. */
 const tunnels: Facts = {
   ...bahyum, place: 'test-tunnels', name: 'Test tunnels', step: 'hour', states: [],
   changes: [{ id: 'tunnels', what: 'The tunnels', every: 7, unit: 'day', because: 'alive' }],
@@ -49,13 +49,30 @@ test('an example keeps every limit, at any size', () => {
   }
 });
 
+test('the caverns keep every limit, and the way to the core follows its number', () => {
+  const none = { unreadable: [], broken: [], unexplained: [], explained: [], untested: [] };
+  for (const size of [10, 15]) assert.deepEqual(check(nari, examples(nari, 400, 1, size)), none, `size ${size}`);
+  // Any 20 days in a row are enough to tell, not only the first ones.
+  const long = examples(nari, 400);
+  for (let i = 0; i < 400; i += ENOUGH) assert.deepEqual(failed({ ...long, days: long.days.slice(i, i + ENOUGH) }, nari), [], `from day ${i + 1}`);
+  for (const number of [5, 6, 12, 20]) {
+    const f = structuredClone(nari); f.limits.find((l) => l.test === 'average-way')!.number = number;
+    assert.deepEqual(failed(examples(f, 60), f), [], `${number} days in`);
+  }
+  assert.deepEqual(example(nari, 3, ''), example(nari, 3, ''));
+});
+
+test('the caverns are drawn without two rooms in one place', () => {
+  for (let day = 1; day < 40; day++) { const { day: d, spots } = example(nari, day, ''); assert.equal(new Set(spots.map((s) => `${s.x} ${s.y}`)).size, d.rooms.length); }
+});
+
 test('the same day and state give the same example', () => {
   assert.deepEqual(example(bahyum, 7, 'moody'), example(bahyum, 7, 'moody'));
   assert.notDeepEqual(example(bahyum, 7, 'moody').day.rooms, example(bahyum, 8, 'moody').day.rooms);
 });
 
 test('each limit catches the file that breaks it, and no other limit does', () => {
-  for (const l of bahyum.limits) assert.deepEqual(failed(broken(bahyum, l)), [l.id]);
+  for (const f of places().map(sheet)) for (const l of f.limits) assert.deepEqual(failed(broken(f, l), f), [l.id], f.name);
 });
 
 test('a place with fixed spots, long ways and no states is checked too', () => {
@@ -72,6 +89,7 @@ test('a place with fixed spots, long ways and no states is checked too', () => {
   const one = dug(); one.days = one.days.slice(0, 1);
   assert.deepEqual(check(tunnels, one).untested.map((x) => x.limit), ['core-is-far', 'tunnels-shift'], 'one version can’t tell an average or a change');
   assert.deepEqual(failed(examples(tunnels, 9, 1, 12), tunnels).filter((l) => l !== 'core-is-far'), [], 'an example puts the fixed spots in');
+  assert.deepEqual(failed(examples(tunnels, 60), tunnels), [], 'and its core is as far as the limit says');
 });
 
 test('a fact sheet names points and zones of the map', () => {

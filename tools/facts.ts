@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { broken } from '../src/facts/broken.ts';
-import { TESTS, check, type Finding } from '../src/facts/check.ts';
+import { ENOUGH, TESTS, check, type Finding } from '../src/facts/check.ts';
 import { examples } from '../src/facts/example.ts';
 import { edits, lostOnMap, print, problems, rule, type Facts, type Made } from '../src/facts/model.ts';
 
@@ -25,7 +25,7 @@ export function exampleFiles(): Map<string, string> {
   const out = new Map<string, string>();
   for (const p of places()) {
     const f = sheet(p);
-    out.set(`${p}/good.json`, print(examples(f, 1, 2, 10)));
+    out.set(`${p}/good.json`, print(examples(f, f.states.length > 1 ? 1 : ENOUGH, 2, 10)));
     for (const l of f.limits) out.set(`${p}/broken-${l.id}.json`, print(broken(f, l)));
   }
   return out;

@@ -1,20 +1,21 @@
 ---
-// The Facts page: what is true about a place that changes, such as Bahyum Castle, and the limits every game keeps. It
+// The Facts page: what is true about a place that changes, such as Bahyum Castle and the Nari Caverns, and the limits every game keeps. It
 // edits facts/<place>.json in the browser, shows an example of what the limits allow, and checks a game's own file.
 // The page is empty until src/scripts/facts.ts fills it, because everything on it can be edited.
 import Base from '../layouts/Base.astro';
 import { SITE_NAME, url } from '../lib/site';
 import '../styles/facts.css';
 ---
-<Base title={SITE_NAME} section="Facts" description="What is true about the places that change, such as Bahyum Castle, and the limits every game keeps." noindex>
+<Base title={SITE_NAME} section="Facts" description="What is true about the places that change, such as Bahyum Castle and the Nari Caverns, and the limits every game keeps." noindex>
   <article class="page facts" id="facts">
+    <nav class="facts-states facts-places" id="facts-places" aria-label="Places"></nav>
     <h1 id="facts-name">Facts</h1>
     <p class="lede">What is true about this place, for every game in any engine. A game builds its own version inside these limits. Deovandski changes the facts here, saves the file and hands it over.</p>
     <noscript><p>This page needs JavaScript.</p></noscript>
 
     <section aria-labelledby="facts-example">
       <h2 id="facts-example">An example</h2>
-      <p class="lede">Made only from the lists below, to show what the limits allow. It isn’t the castle of any game.</p>
+      <p class="lede">Made only from the lists below, to show what the limits allow. No game has to look like it.</p>
       <div class="facts-bar">
         <div class="facts-states" id="facts-states" role="group" aria-label="Mood of the day"></div>
         <button type="button" class="facts-btn" id="facts-next">Another day</button>
