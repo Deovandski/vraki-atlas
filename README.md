@@ -19,6 +19,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
+| What is true about a place that changes (Bahyum Castle), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
@@ -57,6 +58,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views several 
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
 | `node tools/scenery.ts --lore <HusbandOutWorld clone>` | Traces the world map's coasts, rivers, forests and mountains again, for the country around each city view. Only after the map's picture changes; then `npm run views` |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
+| `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
 | `npm run build` | The site into `_site/` |
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |
@@ -73,6 +75,8 @@ src/components/       the header's gear, Settings, and the reusable components
 src/atlas/pixel/      draws a layout as a pixel city view
 drafts/               what isn't official yet: layouts, waiting names, factions, and how the city views look
 views/                the city views the games show (written by tools/views.ts)
+facts/                what is true about places that change, for any game in any engine
+src/facts/            the check every engine shares, and the example it draws
 tools/data.ts         copies the official map and the drafts into public/data/ (not committed), with the pictures of the Detailed View
 tools/apply.ts        puts a saved file into the official map and the drafts
 ```
