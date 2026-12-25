@@ -3,6 +3,7 @@ import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
 import type { Side, SidePoint } from '../../atlas/pixel/sides.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
+import type { Details } from '../../atlas/towns.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 
 export interface Route { from: string; to: string; ids: number[]; circles: number }
@@ -26,8 +27,9 @@ export interface App {
   /** Layers that are off. */
   hidden: Set<string>;
   background: 'plain' | 'names' | 'sketch' | 'none';
-  /** What is under a city's or village's layout: its pixel picture, or what was there before. */
-  under: 'pixel' | 'map';
+  /** The Detailed View: which kind of picture the cities and villages have, on the world map and under a layout ('pixel', 'minimal', …), or 'none'. */
+  detail: string;
+  details: Details;
   /** The second views (drafts/sides.json), and the one that is shown in place of the layout: only to look at, nothing in it moves. */
   second: { sides: Side[]; points: SidePoint[] };
   side: string | null;

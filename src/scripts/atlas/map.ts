@@ -17,6 +17,8 @@ export class MapView {
   /** Draws the factions, once main.ts has loaded that part. */
   ages: Pick<typeof import('./draw-factions.ts'), 'factions' | 'flags'> | null = null;
   private painting = 0;
+  /** The Detailed View's pictures on the world map, once that part is loaded. */
+  private towns: import('./details.ts').DetailLayer | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -24,7 +26,7 @@ export class MapView {
     this.svg = svg;
     this.app = app;
     svg.innerHTML = '<g></g>';
-    for (const id of ['art', 'zones', 'factions', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'flags', 'notes', 'handles', 'draft']) {
+    for (const id of ['art', 'details', 'zones', 'factions', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'flags', 'notes', 'handles', 'draft']) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', `layer layer--${id}`);
       svg.firstElementChild!.append(g);
@@ -42,7 +44,7 @@ export class MapView {
   // ---- drawing
   draw(): void {
     const { app, groups } = this, look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy }, world = app.view === 'world';
-    const viewKey = `${app.view}${app.side ? ` ${app.side}` : ''}|${app.background}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
+    const viewKey = `${app.view}${app.side ? ` ${app.side}` : ''}|${app.background}|${app.view === 'world' ? '' : app.detail}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
     if (viewKey !== this.shown) this.drawArt(viewKey);
     this.paint();
     const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
@@ -70,12 +72,25 @@ export class MapView {
   private paint(): void {
     const { app } = this, id = app.view, old = this.groups.art.querySelector('.pixel-art');
     clearTimeout(this.painting);
-    this.svg.classList.toggle('on-pixel-art', id !== 'world' && app.under === 'pixel');
-    if (id === 'world' || app.under !== 'pixel') { old?.remove(); return; }
+    this.svg.classList.toggle('on-pixel-art', id !== 'world' && app.detail === 'pixel');
+    this.drawTowns();
+    if (id === 'world' || app.detail !== 'pixel') { old?.remove(); return; }
     this.painting = window.setTimeout(async () => {
       const { showPixelArt } = await import('./pixel-art.ts');
       await showPixelArt(app, id, this.groups.art);
     }, old ? 600 : 0);
+  }
+  private drawTowns(): void {
+    const { app } = this;
+    if (app.view !== 'world' || app.detail === 'none') { this.towns?.clear(); return; }
+    if (this.towns) { this.towns.draw(); return; }
+    import('./details.ts').then(({ DetailLayer }) => {
+      this.towns ??= new DetailLayer(app, this.groups.details, () => {
+        const { width, height } = this.svg.getBoundingClientRect(), [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
+        return { x0, y0, x1, y1, k: this.stage.view.k };
+      });
+      this.drawTowns();
+    }, () => app.say('The pictures of the cities could not be loaded. Check your connection and reload the page.'));
   }
   /** Is this view measured on the world map? */
   onWorldMap(): boolean { return this.app.view === 'world' || !this.app.side && this.app.atlas.frame(this.app.view)?.space === 'world'; }
@@ -99,13 +114,16 @@ export class MapView {
       const pic = app.official.pictures[frame.picture.path];
       const size = frame.picture.size ?? pic?.size ?? [2400, 1266];
       bounds = [0, 0, size[0], size[1]];
-      if (pic && app.background !== 'none') art.innerHTML = image(pic.file, size);
+      art.innerHTML = pic && app.detail === 'minimal' ? image(pic.file, size) : blank(bounds);
     } else if (frame) {
       const [x0, y0, x1, y1] = frame.bounds ?? [-300, -300, 300, 300], pad = Math.max(x1 - x0, y1 - y0);
       bounds = [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
       home = [x0, y0, x1, y1];
-      art.innerHTML = `<rect class="blank" x="${bounds[0]}" y="${bounds[1]}" width="${bounds[2] - bounds[0]}" height="${bounds[3] - bounds[1]}"/><path class="grid" d="${grid(bounds)}"/>`;
+      art.innerHTML = blank(bounds);
     }
+    // A layout under any other kind of picture shows that one, where there is one.
+    const own = app.view !== 'world' && !['pixel', 'minimal'].includes(app.detail) ? app.details[app.detail]?.[app.view] : undefined;
+    if (own) art.insertAdjacentHTML('beforeend', `<image href="${draw.esc(`${app.base}/data/${own.file}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`);
     this.stage.setBounds(bounds, home);
     if (sameView) this.zoomed();
     // The whole world is a thin strip on a phone held upright, so it starts closer, on Forway and Sanbi.
@@ -119,6 +137,7 @@ export class MapView {
     const step = this.app.view !== 'world' ? 4 : k < 0.45 ? 0 : k < 0.9 ? 1 : k < 2 ? 2 : k < 4.5 ? 3 : 4;
     this.svg.dataset.close = String(step);
     if (this.app.background === 'sketch' && this.onWorldMap()) this.drawTiles();
+    if (this.app.view === 'world' && this.app.detail !== 'none') this.towns?.look();
     this.drawHandles();
   }
   /** The author's tracking map comes in tiles; only the ones on the screen are opened. */
@@ -281,6 +300,8 @@ export class MapView {
 
 }
 
+/** Plain ground with squares, for a layout with no picture under it. */
+const blank = (b: Box): string => `<rect class="blank" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/><path class="grid" d="${grid(b)}"/>`;
 function grid([x0, y0, x1, y1]: Box): string {
   const step = 10 ** Math.floor(Math.log10((x1 - x0) / 3)) / 2 || 50;
   let d = '';

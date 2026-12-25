@@ -10,7 +10,7 @@
   "scripts": {
     "data": "node tools/data.ts",
     "dev": "node tools/data.ts && astro dev",
-    "test": "node --test tools/test-atlas.ts tools/test-views.ts",
+    "test": "node --test tools/test-atlas.ts tools/test-views.ts tools/test-towns.ts",
     "views": "node tools/views.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/stats.ts",

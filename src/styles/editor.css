@@ -193,6 +193,16 @@
 .base { margin-bottom: 10px; }
 .base .row { align-items: end; margin: 4px 0 0; }
 .atlas input[type="color"] { padding: 3px; height: 40px; }
+/* ---------- The two rows of picture cards, and the Detailed View on the world map ---------- */
+.picker { --reel-card: 124px; --reel-accent: #ff5ab3; text-align: center; }
+.picker h2 { text-align: start; }
+.atlas .picker__reel button { min-height: 0; padding: 0; background: none; border-color: var(--rule); color: var(--ink); border-radius: 50%; }
+#pickers .picker__reel :is(.reel__name, .reel__detail) { white-space: normal; }
+#pickers .picker__reel .reel__art--icon { color: var(--reel-muted, #a9a3c2); }
+#missing { margin: 8px 0 0; color: var(--danger); font-weight: 600; }
+#missing:empty { display: none; }
+.layer--details { pointer-events: none; }
+.layer--details image { transform: scale(max(1, calc(var(--least) * var(--inv)))); }
 /* The pixel picture under a layout: the drawing over it hides, and a line or an area shows when it's pointed at or picked. */
 .pixel-art { image-rendering: pixelated; }
 /* It stands alone: whatever was under the layout goes once the pixel picture is there (it would stick out around it). */
@@ -202,6 +212,8 @@
 .on-pixel-art .part.is-selected .part__line { opacity: 1; }
 .on-pixel-art .part:not(:hover, .is-selected) .zone__name { opacity: 0; }
 @media (max-width: 860px) {
+  .picker { --reel-card: 106px; }
+  .atlas .atlas__panel .picker { padding: 6px 0; }
   .timeline { margin: 0 8px 8px; flex-wrap: wrap; gap: 2px 8px; padding: 5px 8px; }
   .timeline input[type="range"] { order: 9; flex-basis: 100%; height: 32px; }
   .timeline__steps { margin-inline-start: auto; }

@@ -29,7 +29,7 @@ async function start(): Promise<void> {
     return res.json() as Promise<T>;
   };
   const [official, world, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'),
-    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
+    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; details: App['details']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
   const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
 
   let panel = 'layers';
@@ -44,7 +44,7 @@ async function start(): Promise<void> {
   };
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', under: 'map', second: drafts.second ?? { sides: [], points: [] }, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', details: drafts.details, second: drafts.second ?? { sides: [], points: [] }, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },
     get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
@@ -61,7 +61,7 @@ async function start(): Promise<void> {
       if (view !== 'world' && !atlas.frame(view)) view = 'world';
       app.view = view;
       app.selected = null; app.corner = null; app.armed = null; app.year = null;
-      app.side = app.under === 'pixel' ? panels.firstSide(app) : null;
+      app.side = app.detail === 'pixel' ? panels.firstSide(app) : null;
       const hash = view === 'world' ? '' : `#${view}`;
       if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
       if (panel === 'selected') panel = 'layers';
@@ -75,11 +75,11 @@ async function start(): Promise<void> {
 
   // ---- what this browser remembers
   try {
-    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: App['background']; under?: App['under']; zoneBy?: string };
+    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: App['background']; detail?: string; zoneBy?: string };
     if (Array.isArray(look.hidden)) app.hidden = new Set(look.hidden);
     if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
     if (look.background) app.background = look.background;
-    if (look.under) app.under = look.under;
+    if (look.detail === 'none' || look.detail === 'pixel' || look.detail && drafts.details[look.detail]) app.detail = look.detail;
     if (look.zoneBy) app.zoneBy = look.zoneBy;
   } catch { /* nothing saved, or a private window */ }
   let trouble = '';
@@ -90,7 +90,7 @@ async function start(): Promise<void> {
 
   const map = new MapView(svg, app);
   const keepLook = (): void => {
-    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, under: app.under, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
+    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, detail: app.detail, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
   };
   let saving = 0;
   const keep = (): void => {
@@ -226,7 +226,7 @@ async function start(): Promise<void> {
     side: (id) => {
       const side = app.second.sides.find((s) => s.id === id);
       if (!side) return;
-      app.under = 'pixel';
+      app.detail = 'pixel';
       app.open(side.of);
       app.side = id;
       if (narrow()) root.classList.remove('is-open');
@@ -328,6 +328,19 @@ async function start(): Promise<void> {
     dialog.returnValue = '';
   });
 
+  // ---- the pictures
+  const viewSaid = (): void => app.say(app.side ? sideWords(app.side) : `The layout of ${act.nameOfLayout(atlas, app.view)}.`);
+  panels.onPick((which, id) => {
+    if (which === 'background') app.background = id as App['background'];
+    else {
+      app.detail = id;
+      if (app.view === 'world') app.say(panels.missing(app) || (id === 'none' ? 'Only the pins.' : 'Zoom in on a place to see its picture up close.'));
+      else { app.side = id === 'pixel' && !app.selected && !app.armed ? panels.firstSide(app) : null; viewSaid(); }
+    }
+    keepLook();
+    app.redraw();
+  });
+
   // ---- everything that is typed or ticked
   const el = $('#panel');
   el.addEventListener('pointerdown', () => { pressing = true; });
@@ -353,11 +366,9 @@ async function start(): Promise<void> {
     if (panel === 'selected') return panels.editField(app, map, name, input);
     if (name === 'zone-name') return panels.renameZone(app, input);
     if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); if (value === 'factions') withAges(() => {}); }
-    else if (name === 'background') { app.background = value as App['background']; app.under = 'map'; app.side = null; }
-    else if (name === 'under') { app.side = value.startsWith('side:') ? value.slice(5) : null; app.under = value === 'map' ? 'map' : 'pixel'; app.selected = null; app.corner = null; app.armed = null; }
+    else if (name === 'side') { app.side = value || null; app.selected = null; app.corner = null; app.armed = null; viewSaid(); }
     else if (name === 'zoneBy') app.zoneBy = value;
     else if (name === 'year') { const y = parseInt(value, 10); app.year = Number.isFinite(y) ? y : null; }
-    if (app.view !== 'world' && ['background', 'under'].includes(name)) app.say(app.side ? sideWords(app.side) : `The layout of ${act.nameOfLayout(atlas, app.view)}.`);
     keepLook();
     app.redraw();
   });

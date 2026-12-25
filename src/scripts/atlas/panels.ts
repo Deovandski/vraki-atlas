@@ -1,9 +1,10 @@
 // The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts, Backers in backers.ts). Each is drawn from the items every time something
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
-import { AUTHOR, drawnBy, pictureWords, ILLUSTRATORS } from '../../atlas/credits.ts';
+import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import { changeRows } from '../../atlas/words.ts';
+import { MISSING, counted } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import { esc } from './draw.ts';
 import type { MapView } from './map.ts';
@@ -12,7 +13,6 @@ const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
   ['cities', 'Cities', 'world'], ['villages', 'Villages', 'world'], ['unnamed', 'Unnamed villages (?)', 'world'], ['pois', 'Points of interest', 'world'],
   ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['notes', 'Notes', 'both'],
 ];
-const BACKGROUNDS: [string, string][] = [['plain', `World map, by ${ILLUSTRATORS}`], ['names', 'The same map, with its banners'], ['sketch', `${AUTHOR}’s tracking map`], ['none', 'No picture']];
 
 export const option = (value: string, words: string, chosen: unknown) => `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
 export const field = (words: string, input: string, wide = false) => `<label class="field${wide ? ' field--wide' : ''}"><span>${words}</span>${input}</label>`;
@@ -45,13 +45,41 @@ export const SIDE_WORDS = {
 const sidesOf = (app: App, view: string) => app.second.sides.filter((s) => s.of === view);
 /** The view a place opens with: from outside where it has one (Deovandski, 2026-12-24: "Initially, one from the outside in"), or its layout's. */
 export const firstSide = (app: App): string | null => sidesOf(app, app.view).find((s) => s.side === 'outside')?.id ?? null;
-/** The pixel pictures of the open place: its layout's own, and its second views. */
-function pictures(app: App): string {
-  const mine = sidesOf(app, app.view), other = mine.find((s) => s.side !== 'lighthouse')?.side, main = other === 'inside' ? ', from outside' : other === 'outside' ? ', from inside' : '';
-  const rows = [['pixel', `Pixel art${main}, as the games show it`], ...mine.map((s) => [`side:${s.id}`, s.side === 'lighthouse' ? 'Its lighthouse, up close' : `Pixel art, ${SIDE_WORDS[s.side].what}`])];
+/** The sides of the open place, where it has more than one: only in the Pixel View. */
+function sides(app: App): string {
+  const mine = app.view === 'world' || app.detail !== 'pixel' ? [] : sidesOf(app, app.view), other = mine.find((s) => s.side !== 'lighthouse')?.side;
+  if (!mine.length) return '';
+  const rows = [['', other === 'inside' ? 'From outside' : other === 'outside' ? 'From inside' : 'The village'], ...mine.map((s) => [s.id, { outside: 'From outside', inside: 'From inside', lighthouse: 'Its lighthouse, up close' }[s.side]])];
   if (other === 'outside') rows.reverse();
-  const on = app.under !== 'pixel' ? '' : app.side ? `side:${app.side}` : 'pixel';
-  return rows.map(([id, title]) => `<label class="check"><input type="radio" name="under" value="${esc(id)}"${on === id ? ' checked' : ''}><span>${title}</span></label>`).join('');
+  return `<section><h2>Which side</h2>${rows.map(([id, title]) => `<label class="check"><input type="radio" name="side" value="${esc(id)}"${(app.side ?? '') === id ? ' checked' : ''}><span>${title}</span></label>`).join('')}</section>`;
+}
+
+/** The two rows of cards that choose the pictures (index.astro). They are kept, and put back each time the panel is drawn. */
+const pickers = document.querySelector<HTMLElement>('#pickers')!, reels = [...pickers.querySelectorAll<HTMLElement>('[data-reel]')];
+const picks = { background: pickers.dataset.background!.split(' '), detail: pickers.dataset.detail!.split(' ') };
+/** Tells which picture was chosen once its card has come to rest, so the page isn't drawn again while it moves. */
+export function onPick(told: (which: 'background' | 'detail', id: string) => void): void {
+  const waits: Record<string, number> = {};
+  reels.forEach((reel, i) => reel.addEventListener('reel:change', (e) => {
+    const which = i ? 'detail' : 'background', { index, source } = (e as CustomEvent<{ index: number; source: string }>).detail;
+    clearTimeout(waits[which]);
+    if (source === 'user') waits[which] = window.setTimeout(() => told(which, picks[which][index]), 300);
+  }));
+}
+/** The warning of a Detailed View that some places have no picture for, or nothing. */
+export function missing(app: App): string {
+  const { have, of } = counted(app.atlas, app.details, app.detail), names = have.map((id) => act.nameOfLayout(app.atlas, id));
+  if (app.detail === 'none' || have.length === of) return '';
+  return `${MISSING}. ${names.length > 3 ? `${names.length} of ${of} places have one.` : `Only ${names.join(' and ')} ${names.length > 1 ? 'have' : 'has'} one.`}`;
+}
+function showPickers(app: App, onMap: boolean): void {
+  // Under a layout the world map only shows when nothing else covers it.
+  const covered = app.view !== 'world' && (!onMap || !!app.details[app.detail]?.[app.view]), line = pickers.querySelector<HTMLElement>('#missing')!, words = missing(app);
+  pickers.querySelector<HTMLElement>('.picker')!.hidden = covered;
+  for (const [i, id] of [app.background, app.detail].entries()) reels[i].dispatchEvent(new CustomEvent('reel:select', { detail: { index: Math.max(0, picks[i ? 'detail' : 'background'].indexOf(id)) } }));
+  if (line.textContent !== words) line.textContent = words;
+  document.querySelector('#pickers-here')!.append(pickers);
+  pickers.hidden = false;
 }
 
 export function layersPanel(app: App, el: HTMLElement): void {
@@ -63,6 +91,7 @@ export function layersPanel(app: App, el: HTMLElement): void {
       ${((head.notes as string[] | undefined) ?? []).map((n) => `<p class="quiet">${esc(n)}</p>`).join('')}
       <div class="field field--wide"><label for="f-year">Show it in the year (A.G.)</label><div class="row"><input id="f-year" name="year" inputmode="numeric" value="${app.year ?? ''}" placeholder="Every year"><button type="button" data-do="year" value="">Every year</button></div></div>
       <button type="button" data-do="world">Back to the world map</button></section>` : '')
+    + `<div id="pickers-here"></div>${sides(app)}${world || app.detail !== 'pixel' ? '' : `<p class="quiet">${app.side ? 'This picture is only to look at. To move something, choose the other side.' : 'To see the streets and walls as lines, choose None.'}</p>`}`
     + (app.side ? '' : `<section><h2>Show</h2>${LAYERS.filter(([id, , view]) => (world || view === 'both') && (onMap || id !== 'roads')).map(([id, title]) => {
       const n = id === 'zones' ? app.atlas.all('zones').length : 0;
       return id === 'zones' && !n ? '' : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>`;
@@ -70,11 +99,8 @@ export function layersPanel(app: App, el: HTMLElement): void {
       ${world && !app.hidden.has('zones') ? field('Colour the zones by', `<select name="zoneBy" id="f-zoneBy">${option('kind', 'Kind of land or water', app.zoneBy)}${option('hash', 'Hash band', app.zoneBy)}${option('nature', 'Nature danger', app.zoneBy)}${option('bandits', 'Bandit danger', app.zoneBy)}</select>`, true)
         : ''}</section>`)
     + (world && !app.hidden.has('zones') ? zoneNames(app) : '')
-    + `<section><h2>Picture under it</h2>${world ? '' : pictures(app)}${onMap
-      ? BACKGROUNDS.map(([id, title]) => `<label class="check"><input type="radio" name="background" value="${id}"${app.background === id && (world || app.under !== 'pixel') ? ' checked' : ''}><span>${title}</span></label>`).join('')
-      : `<label class="check"><input type="radio" name="under" value="map"${app.under === 'pixel' ? '' : ' checked'}><span>${app.atlas.frame(app.view)?.space === 'picture' ? esc(pictureWords(app.atlas.frame(app.view))) : 'A plain grid'}</span></label>`}
-      ${app.side ? '<p class="quiet">This view is only to look at. To move something, choose another picture.</p>' : !world && app.under === 'pixel' ? '<p class="quiet">Drawn from the layout as it is now. Spots too close together are moved apart.</p>' : ''}</section>`
     + `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}">HusbandOutWorld ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
+  showPickers(app, onMap);
 }
 
 // ---------------------------------------------------------------- Add

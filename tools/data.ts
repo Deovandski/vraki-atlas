@@ -20,10 +20,15 @@
 // The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
 //   backers.json      data/backers.json, unchanged (none until that repository has it)
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
+import sharp, { type Region, type Sharp } from 'sharp';
+import type { Layout } from '../src/atlas/model.ts';
+import { SIZE } from '../src/atlas/pixel/view.ts';
+import { fade, type Detail, type Details } from '../src/atlas/towns.ts';
+import { drawTowns } from './draw-towns.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, 'public', 'data');
@@ -79,10 +84,76 @@ async function backers(): Promise<unknown[]> {
 // ---------------------------------------------------------------- drafts
 const DRAFTS = path.join(ROOT, 'drafts');
 const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined);
+/** The pictures of the Detailed View, for the world map: every place's city view (views/, or drawn here for a village with no name yet) and the
+ *  illustrators' city maps. Each fades out at its border and comes twice: small, for the whole map, and full. */
+async function writeDetails(layouts: Layout[]): Promise<Details> {
+  const VIEWS = path.join(ROOT, 'views'), out: Details = { pixel: {}, minimal: {} }, jobs: (() => Promise<unknown>)[] = [];
+  const pictures = (json(path.join(OUT, 'index.json')) as Index).pictures, { sides } = json(path.join(DRAFTS, 'sides.json')) as { sides: { id: string; of: string; side: string }[] };
+  // Nothing they are drawn from changed: the ones from last time stay.
+  const stamp = createHash('sha256'), done = path.join(OUT, 'details', 'index.json');
+  for (const from of ['drafts', 'views', 'src/atlas', 'tools/data.ts', 'tools/draw-towns.ts', 'public/data/index.json', 'node_modules/sharp/package.json'].map((p) => path.join(ROOT, p))) {
+    const files = fs.statSync(from).isDirectory() ? fs.readdirSync(from, { recursive: true, encoding: 'utf8' }).sort().map((f) => path.join(from, f)) : [from];
+    for (const f of files) if (fs.statSync(f).isFile()) stamp.update(f).update(fs.readFileSync(f));
+  }
+  const made = stamp.digest('hex'), last = json(done) as { made: string; details: Details } | undefined;
+  if (last?.made === made) return last.details;
+  fs.rmSync(path.join(OUT, 'details'), { recursive: true, force: true });
+  const add = (kind: string, id: string, at: Omit<Detail, 'file'>, picture: Sharp, pixels: boolean) => {
+    fs.mkdirSync(path.join(OUT, 'details', kind), { recursive: true });
+    (out[kind] ??= {})[id] = { file: `details/${kind}/${id}`, ...at };
+    jobs.push(async () => {
+      const { data, info: { width, height } } = await picture.resize({ width: 1280, withoutEnlargement: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data[(y * width + x) * 4 + 3] = Math.round(255 * fade(x, y, width, height));
+      const faded = () => sharp(data, { raw: { width, height, channels: 4 } }), file = path.join(OUT, 'details', kind, id);
+      await faded().webp(pixels ? { lossless: true, effort: 2 } : { quality: 84 }).toFile(`${file}.webp`);
+      await faded().resize({ width: 160 }).webp({ quality: 78 }).toFile(`${file}-small.webp`);
+    });
+  };
+  for (const layout of layouts) {
+    const { id } = layout, file = path.join(VIEWS, `${id}.json`), picture = layout.frame.picture;
+    if (picture && pictures[picture.path]) add('minimal', id, { from: [0, 0], scale: 1, size: picture.size ?? pictures[picture.path].size }, sharp(path.join(OUT, pictures[picture.path].file)), false);
+    if (!fs.existsSync(file)) continue;
+    const view = json(file) as { frame: { from: [number, number]; scale: number }; pictures: Record<string, { file: string }> }, outside = sides.find((s) => s.of === id && s.side === 'outside');
+    for (const [kind, { file: from }] of Object.entries(view.pictures)) {
+      // A town inside its mountain is seen from outside here, as when it is opened.
+      const shown = kind === 'pixel' && outside ? `sides/pixel/${outside.id}.png` : from;
+      add(kind, id, { from: view.frame.from, scale: view.frame.scale, size: SIZE }, sharp(path.join(VIEWS, shown)), kind === 'pixel');
+    }
+  }
+  for (const { id, w, h, rgb, from, scale } of await drawTowns(layouts.filter((l) => !fs.existsSync(path.join(VIEWS, `${l.id}.json`))))) add('pixel', id, { from, scale, size: SIZE }, sharp(rgb, { raw: { width: w, height: h, channels: 3 } }), true);
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
+  fs.writeFileSync(done, JSON.stringify({ made, details: out }));
+  return out;
+}
+/** The small pictures on the cards that choose them: the same corner of the world map, around Forway, and Sanbi. */
+async function writeCovers(details: Details): Promise<void> {
+  const { pictures, sketch } = json(path.join(OUT, 'index.json')) as Index, world = json(path.join(OUT, 'world-map.json')) as { pictures: Record<'plain' | 'names', string> };
+  fs.mkdirSync(path.join(OUT, 'covers'), { recursive: true });
+  const cover = (name: string, picture: Sharp) => picture.resize(280, 280, { fit: 'cover' }).webp({ quality: 80 }).toFile(path.join(OUT, 'covers', `${name}.webp`));
+  const corner = { left: 1560, top: 640, width: 420, height: 420 };
+  for (const name of ['plain', 'names'] as const) {
+    const file = path.join(OUT, pictures[world.pictures[name]].file), by = (await sharp(file).metadata()).width / 4000, at = (n: number) => Math.round(n * by);
+    await cover(name, sharp(file).extract({ left: at(corner.left), top: at(corner.top), width: at(corner.width), height: at(corner.height) }));
+  }
+  const by = sketch.size[0] / 4000 / sketch.tile;
+  await cover('sketch', sharp(path.join(OUT, 'sketch', `${Math.floor(corner.left * by)}-${Math.floor(corner.top * by)}.webp`)));
+  for (const [kind, all] of Object.entries(details)) {
+    const id = all.sanbi ? 'sanbi' : Object.keys(all)[0];
+    if (id) await cover(kind, sharp(path.join(OUT, `${all[id].file}.webp`)).flatten({ background: '#0b0918' }).extract(await middleOf(path.join(OUT, `${all[id].file}.webp`))));
+  }
+}
+async function middleOf(file: string): Promise<Region> {
+  const { width = 0, height = 0 } = await sharp(file).metadata(), side = Math.round(height * 0.64);
+  return { left: Math.round((width - side) / 2), top: Math.round((height - side) / 2), width: side, height: side };
+}
+
 async function writeDrafts(): Promise<void> {
   const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
   const { zones } = json(path.join(OUT, 'zones.json')) as { zones: { id: string }[] };
-  const drafts = { zones: { zones }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), backers: await backers() };
+  const layouts = files.map((f) => json(path.join(DRAFTS, 'layouts', f)) as Layout), details = await writeDetails(layouts);
+  await writeCovers(details);
+  const kinds = (json(path.join(DRAFTS, 'pictures', 'types.json')) as { types: { id: string; name: string }[] }).types.map(({ id, name }) => [id, name]);
+  const drafts = { zones: { zones }, layouts, details, kinds, unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), backers: await backers() };
   const ids = new Set(zones.map((z) => z.id)), lost = drafts.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
   if (lost.length) console.warn(`::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`);
   fs.mkdirSync(OUT, { recursive: true });
