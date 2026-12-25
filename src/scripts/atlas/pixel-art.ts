@@ -31,8 +31,9 @@ export async function drawTown(app: App, id: string, second?: Side): Promise<{ c
   pen.putImageData(image, 0, 0);
   const spot = ([x, y]: Point): Point => [x / scale + from[0], y / scale + from[1]];
   // A door goes in or out of the mountain: out, when it leads to the view from outside, or to the main one of a place whose other view is the inside.
-  const out = (to: string) => (app.second.sides.find((s) => s.id === to)?.side ?? (second?.side === 'inside' ? 'outside' : 'inside')) === 'outside';
-  const doors = (data.doors ?? []).map((d) => { const at = data.points.find((p) => p.id === d.point)?.name; return { at: spot(d.at), to: d.to, words: `${at ? `${at}: ` : ''}${out(d.to) ? 'way out' : 'way in'}`.replace(/^w/, 'W') }; });
+  const out = (to: string) => to === 'back' || (app.second.sides.find((s) => s.id === to)?.side ?? (second?.side === 'inside' ? 'outside' : 'inside')) === 'outside';
+  // One at a spot of the layout has no mark: a press there selects the spot, and its panel opens the door.
+  const doors = (data.doors ?? []).filter((d) => second || !d.point).map((d) => { const at = data.points.find((p) => p.id === d.point)?.name; return { at: spot(d.at), to: d.to, words: `${at ? `${at}: ` : ''}${out(d.to) ? 'way out' : 'way in'}`.replace(/^w/, 'W') }; });
   return { canvas, from: from as Point, scale, points: second ? data.points.filter((p) => !data.doors?.some((d) => d.point === p.id)) : [], doors };
 }
 

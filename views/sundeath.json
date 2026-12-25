@@ -25,7 +25,8 @@
   {"id": "road-3", "kind": "road", "leads": ["midridge"], "at": [362, 388]}
  ],
  "doors": [
-  {"id": "main-door", "at": [335, 331], "to": "sundeath-outside", "arrive": "main-door", "kind": "gate", "name": null, "tall": 42, "basis": "stated"}
+  {"id": "main-door", "at": [335, 331], "to": "sundeath-outside", "arrive": "main-door", "kind": "gate", "name": null, "tall": 42, "basis": "stated"},
+  {"id": "embassy", "point": "sundeath-sundeath-embassy", "at": [346, 245], "to": "embassy", "arrive": "front-door", "basis": "stated"}
  ],
  "ways": [
   {"id": "pathway-1", "name": "Pathway", "points": [[335, 327], [317, 315], [304, 298], [306, 265], [309, 248], [319, 223], [323, 223], [331, 201], [334, 194], [339, 173], [346, 172], [347, 164], [352, 155], [354, 144], [331, 126], [314, 119], [304, 119]], "width": 8, "basis": "proposed"},

@@ -26,6 +26,9 @@
   {"id": "road-2", "kind": "boat", "leads": ["hifuna"], "at": [486, 20]},
   {"id": "road-3", "kind": "boat", "leads": ["endlessfog", "newland", "sanbi"], "at": [626, 150]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "tastyleaf-tastyleaf-embassy", "at": [449, 165], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "47o4w71o38w",
   "46o10w63o41w",

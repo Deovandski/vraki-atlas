@@ -46,8 +46,8 @@ export interface App {
   pick(ground: string | null): void;
   select(key: Key | null, how?: { go?: boolean; panel?: boolean }): void;
   open(view: View): void;
-  /** Opens one of the views of a place: a second one, or its main one. */
-  enter(view: string): void;
+  /** Opens one of the views of a place: a second one, or its main one. A building many towns have is opened in `place`. */
+  enter(view: string, place?: string): void;
   arm(armed: Armed | null): void;
   /** Say something in the line under the map. */
   say(words: string): void;

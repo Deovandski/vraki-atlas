@@ -38,6 +38,9 @@
   {"id": "road-4", "kind": "road", "leads": [], "at": [626, 318]},
   {"id": "road-5", "kind": "road", "leads": ["forway"], "at": [14, 354]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "sanbi-sanbi-embassy", "at": [294, 258], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "45o114wo",
   "46o113wo",

@@ -50,6 +50,10 @@ A place's views are stacked: the world map, its outside, its inside, and back. A
 
 Gandew has four: one at its foot and one on each terrace, because nothing joins the terraces outside. Sundeath has one, its main door, where both pathways start.
 
+## A building many towns have
+
+The embassy is one view, `sides/embassy.json`, because every embassy has the same floor plan. It has `"shared": true` instead of `of`, and its `side` is `embassy`. A town's door leads to it (`"to": "embassy", "arrive": "front-door"`), and its front door leads `"back"`: out to the town it was entered from. `towns` lists the towns that have one, by their ids, and what is known of the one there (`general`: who runs it, or `null`).
+
 ## Second views
 
 `sides/` holds what isn't a place's main view (Deovandski, 2026-12-24):
@@ -57,7 +61,7 @@ Gandew has four: one at its foot and one on each terrace, because nothing joins 
 - **Gandew and Sundeath** are partly inside a mountain, so each has two views. The main one, `<id>.json`, is where all the named places are: Gandew's terraces outside, and Sundeath's streets inside. The other one is `gandew-inside` or `sundeath-outside`.
 - **Every lighthouse on the world map** has a view of its own, close by: `<place>-lighthouse`, 19 of them. Six stand by villages that have no name yet (`unnamed-46-lighthouse`).
 
-The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`).
+The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy, above, is here too.
 
 - `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
 - `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the elevators between the levels, the lighthouse.

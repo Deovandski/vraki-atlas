@@ -21,6 +21,9 @@
  "exits": [
   {"id": "road-1", "kind": "boat", "leads": ["tolerideme", "waterfall"], "at": [22, 388]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "wingarest-red-winga-embassy", "at": [200, 258], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "91o11x58o",
   "160o",

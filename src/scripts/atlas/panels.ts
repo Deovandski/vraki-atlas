@@ -41,16 +41,18 @@ export const SIDE_WORDS = {
   outside: { what: 'from outside', open: 'See it from outside' },
   inside: { what: 'from inside', open: 'See the inside' },
   lighthouse: { what: 'its lighthouse, up close', open: 'See its lighthouse up close' },
+  embassy: { what: 'the inside of its embassy', open: 'See the inside of its embassy' },
 } as const;
-const sidesOf = (app: App, view: string) => app.second.sides.filter((s) => s.of === view);
+/** A place's second views, and the buildings it shares with other towns: those it has a door to. */
+const sidesOf = (app: App, view: string) => app.second.sides.filter((s) => (s.shared ? app.second.doors.some((d) => d.view === view && d.to === s.id) : s.of === view));
 /** The view a place opens with: from outside where it has one (Deovandski, 2026-12-24: "Initially, one from the outside in"), or its layout's. */
 export const firstSide = (app: App): string | null => sidesOf(app, app.view).find((s) => s.side === 'outside')?.id ?? null;
 /** The sides of the open place, where it has more than one: only in the Pixel View. */
 function sides(app: App): string {
-  const mine = app.view === 'world' || app.detail !== 'pixel' ? [] : sidesOf(app, app.view), other = mine.find((s) => s.side !== 'lighthouse')?.side;
+  const mine = app.view === 'world' || app.detail !== 'pixel' ? [] : sidesOf(app, app.view).sort((a, b) => Number(a.shared ?? 0) - Number(b.shared ?? 0)), other = mine.find((s) => s.side === 'inside' || s.side === 'outside')?.side;
   if (!mine.length) return '';
-  const rows = [['', other === 'inside' ? 'From outside' : other === 'outside' ? 'From inside' : 'The village'], ...mine.map((s) => [s.id, { outside: 'From outside', inside: 'From inside', lighthouse: 'Its lighthouse, up close' }[s.side]])];
-  if (other === 'outside') rows.reverse();
+  const rows = [['', other === 'inside' ? 'From outside' : other === 'outside' ? 'From inside' : mine.some((s) => s.shared) ? 'The town' : 'The village'], ...mine.map((s) => [s.id, { outside: 'From outside', inside: 'From inside', lighthouse: 'Its lighthouse, up close', embassy: 'Inside its embassy' }[s.side]])];
+  if (other === 'outside') [rows[0], rows[1]] = [rows[1], rows[0]]; // from the outside in; the embassy, if any, comes last
   return `<section><h2>Which side</h2>${rows.map(([id, title]) => `<label class="check"><input type="radio" name="side" value="${esc(id)}"${(app.side ?? '') === id ? ' checked' : ''}><span>${title}</span></label>`).join('')}</section>`;
 }
 
@@ -202,6 +204,9 @@ export function selectedPanel(app: App, el: HTMLElement): void {
       field('How sure', `<select name="basis" id="f-basis">${BASES.map((b) => option(b, { drawn: `Drawn by ${drawnBy(atlas.frame(l.place))}`, stated: 'The lore says so', proposed: 'A proposal' }[b], it.basis)).join('')}</select>`),
       field('First year', number('from', it.from, 'placeholder="Unknown"')), field('Last year', number('to', it.to, 'placeholder="Still there"')),
       field('Source', text('source', it.source), true));
+    // A building with a view of its own inside: the embassy.
+    const inside = l.part === 'places' && app.second.sides.find((s) => app.second.doors.some((d) => d.view === l.place && d.point === it.id && d.to === s.id));
+    if (inside) actions.push(`<button type="button" class="main" data-do="side" value="${esc(`${l.place}/${inside.id}`)}">${SIDE_WORDS[inside.side].open}</button>`);
     if (linked) actions.push(`<button type="button" data-do="world-spot" value="${esc(keyOf('places', String(it.ref)))}">Show on the world map</button>`);
     if (Array.isArray(it.points)) fields.push(`<label class="check"><input type="checkbox" name="closed"${it.closed ? ' checked' : ''}><span>${['ways', 'walls'].includes(l.part) ? 'The ends meet, like a ring' : 'An area, not a line'}</span></label>`);
   }
@@ -209,7 +214,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
   if (list === 'unnamed' || (list === 'places' && !['landmark', 'poi', 'water'].includes(String(it.kind)))) {
     const layout = list === 'places' ? act.layoutOf(atlas, id) : id;
     actions.push(atlas.frame(layout) ? `<button type="button" class="main" data-do="open" value="${esc(layout)}">Open its layout</button>` : `<button type="button" data-do="start" value="${esc(layout)}">Start a layout</button>`);
-    for (const s of sidesOf(app, layout)) actions.push(`<button type="button" data-do="side" value="${esc(s.id)}">${SIDE_WORDS[s.side].open}</button>`);
+    for (const s of sidesOf(app, layout)) actions.push(`<button type="button" data-do="side" value="${esc(s.shared ? `${layout}/${s.id}` : s.id)}">${SIDE_WORDS[s.side].open}</button>`);
   }
   const why = act.keeps(atlas, key);
   if (app.corner) actions.push('<button type="button" data-do="corner">Remove this corner</button>');

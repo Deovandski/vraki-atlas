@@ -41,7 +41,7 @@ async function start(): Promise<void> {
   let ages: typeof import('./history.ts') | undefined, game: typeof import('./backers.ts') | undefined;
   const sideWords = (id: string): string => {
     const { of, side } = app.second.sides.find((s) => s.id === id)!;
-    return `${act.nameOfLayout(atlas, of)}, ${panels.SIDE_WORDS[side].what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
+    return `${act.nameOfLayout(atlas, of ?? app.view)}, ${panels.SIDE_WORDS[side].what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
   };
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
@@ -69,10 +69,11 @@ async function start(): Promise<void> {
       app.redraw();
       app.say(view === 'world' ? 'The world map.' : app.side ? sideWords(app.side) : `The layout of ${act.nameOfLayout(atlas, view)}.`);
     },
-    enter(view) {
+    enter(view, place) {
+      if (view === 'back') view = app.view; // out of a building many towns have, to the town it was entered from
       const side = app.second.sides.find((s) => s.id === view);
       app.detail = 'pixel';
-      app.open(side?.of ?? view);
+      app.open(place ?? side?.of ?? (side ? app.view : view));
       app.side = side?.id ?? null;
       if (narrow()) root.classList.remove('is-open');
       app.say(side ? sideWords(side.id) : `The layout of ${act.nameOfLayout(atlas, view)}.`);
@@ -232,7 +233,7 @@ async function start(): Promise<void> {
     finish: () => { if (app.armed?.kind === 'shape') app.armed.finish(app.armed.points); },
     world: () => app.open('world'),
     open: (id) => app.open(id),
-    side: (id) => app.enter(id),
+    side: (id) => { const [view, place] = id.split('/').reverse(); app.enter(view, place); },
     start: (id) => { atlas.commit(`Start the layout of ${id}`, act.startLayout(atlas, id)); app.open(id); openPanel('add'); },
     year: () => { app.year = null; app.redraw(); },
     place: (key) => panels.placeWaiting(app, key),
