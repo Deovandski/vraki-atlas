@@ -5,7 +5,7 @@ The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.c
 - **Move and place things:** cities, villages, points of interest, landmarks and road circles.
 - **Draw city and village layouts:** streets, canals, walls, districts and buildings, each with its first and last year.
 - **Place the names that wait:** every name in the World Lore that no map shows is listed under Add.
-- **See a layout as pixel art**, the way the games show it, and change it live.
+- **See a layout as pixel art**, the way the games show it, and change it live. The Detailed View lays every place's picture on the world map, at every zoom.
 - **Rename and reshape the zones:** all 53, with borders their neighbours share.
 - **Leave notes** for Claude on a spot or on a change.
 
@@ -73,7 +73,7 @@ src/components/       the header's gear, Settings, and the reusable components
 src/atlas/pixel/      draws a layout as a pixel city view
 drafts/               what isn't official yet: layouts, waiting names, factions, and how the city views look
 views/                the city views the games show (written by tools/views.ts)
-tools/data.ts         copies the official map and the drafts into public/data/ (not committed)
+tools/data.ts         copies the official map and the drafts into public/data/ (not committed), with the pictures of the Detailed View
 tools/apply.ts        puts a saved file into the official map and the drafts
 ```
 
