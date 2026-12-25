@@ -28,6 +28,7 @@ Modeled on the questions in IBM's [AI Attribution Toolkit](https://www.research.
 | The zones shown in the editor (`content/zones.json` in [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld)) | The regions already on Deovandski's map. | Proposed the 53 zones; approved by Deovandski. |
 | [drafts/factions.json](drafts/factions.json) | The factions, dates and events in the World Lore and the novels. | Proposed the other dates, how strong each faction is where, and fifteen new factions. Deovandski approved them on 2026-12-24, all but one. What the lore already said is marked `written`, with its source; what still waits for him is marked `proposed`. |
 | The backers shown in the editor ([The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki)) | Deovandski's game idea, and the factions of the World Lore. | Proposed every bonus and catch; approved by Deovandski on 2026-12-24. |
+| [facts/](facts), [src/facts/](src/facts) | Bahyum Castle in the World Lore, and Deovandski's rulings of 2026-12-25. | Gathered the facts, proposed the rooms and limits marked `proposed`, and wrote the check and the examples. |
 | [drafts/unplaced.json](drafts/unplaced.json) | Names in the World Lore. | Listed the ones no map shows. |
 | [tools/](tools) | The template, plus `data.ts` and `apply.ts`, made for this editor. | Written by the AI. |
 | [public/icons/](public/icons), [public/link-preview.jpg](public/link-preview.jpg) | The template's placeholders. | Laid out by the AI. |
