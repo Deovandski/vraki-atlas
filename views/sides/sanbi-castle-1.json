@@ -28,7 +28,7 @@
  "rooms": [
   {"id": "atrium", "name": "Atrium", "kind": "hall", "area": [[220, 96], [412, 96], [412, 296], [220, 296]], "access": "guests", "basis": "drawn"},
   {"id": "kitchen", "name": "Kitchen", "kind": "kitchen", "area": [[420, 96], [600, 96], [600, 188], [420, 188]], "access": "guests", "basis": "drawn"},
-  {"id": "parlor", "name": "Drinking parlor", "kind": "parlor", "area": [[420, 204], [600, 204], [600, 296], [420, 296]], "access": "guests", "basis": "proposed"},
+  {"id": "parlor", "name": "Drinking parlor", "kind": "parlor", "area": [[420, 204], [600, 204], [600, 296], [420, 296]], "access": "guests", "basis": "stated"},
   {"id": "storage", "name": "Storage", "kind": "storage", "area": [[40, 96], [212, 96], [212, 196], [152, 196], [152, 296], [40, 296]], "access": "guests", "basis": "drawn"},
   {"id": "bath-1", "name": "Bathroom", "kind": "bathroom", "area": [[156, 212], [212, 212], [212, 244], [156, 244]], "access": "guests", "basis": "drawn"},
   {"id": "bath-2", "name": "Bathroom", "kind": "bathroom", "area": [[156, 260], [212, 260], [212, 296], [156, 296]], "access": "guests", "basis": "drawn"}
