@@ -108,7 +108,7 @@ function draw(): void {
       const [x, y] = mid(r.id), g = drawn('g', { style: `--g: ${colour(r.group)}` }), name = now.rooms.find((k) => k.id === r.kind)?.name ?? r.kind, words = name.split(' '), cut = Math.ceil(words.length / 2);
       const lives = d.lives.filter((l) => l.room === r.id), few = lives.filter((l) => now.limits.some((q) => q.test === 'at-most-beings' && q.about === l.being)), many = lives.filter((l) => !few.includes(l)).reduce((n, l) => n + l.count, 0);
       const lines = words.length > 1 ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : [name], under = few.length || many ? 1 : 0, top = y + 4 - ((lines.length + under - 1) * 13) / 2;
-      g.append(drawn('rect', { x: x - W / 2 + 5, y: y - H / 2 + 5, width: W - 10, height: H - 10, rx: 6 }), ...lines.map((t, i) => drawn('text', { x, y: top + i * 13 }, t)));
+      g.append(drawn('rect', { x: x - W / 2 + 5, y: y - H / 2 + 5, width: W - 10, height: H - 10, rx: 6 }), ...lines.map((t, i) => drawn('text', { x, y: top + i * 13, class: t.length > 11 ? 'long' : '' }, t)));
       if (few.length) g.append(drawn('text', { x, y: top + lines.length * 13, class: 'who rare' }, `${now.beings.find((b) => b.id === few[0].being)!.name.split(' ').at(-1)}${many ? ` +${many}` : ''}`));
       else if (many) g.append(drawn('text', { x, y: top + lines.length * 13, class: 'who' }, `${many} inside`));
       svg.append(g);
