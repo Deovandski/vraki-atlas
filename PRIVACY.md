@@ -10,6 +10,8 @@ The Settings menu (the gear, top right) saves your Text size choice in your brow
 
 **Your changes to the map.** The editor saves them in your browser's local storage as you work, under the key `vraki-atlas-work`, so closing the page loses nothing. Which layers and which picture are on is saved under `vraki-atlas-look`. Neither is sent anywhere. The JSON file is made in your browser, and only you decide who gets it. **Start over** removes your changes; clearing the site's data removes both.
 
+**Your changes to the facts.** The Facts page saves them the same way, under the key `vraki-atlas-facts`. A game's file opened there to be checked is only read, never saved or sent. **Start over** on that page removes your changes.
+
 **Offline copies.** So the site (and the app, if you install it) opens without a connection, a service worker saves copies of the home page and of every page you open, with their styles, scripts and fonts, in your browser's Cache Storage. Images, the map's data and anything from other websites are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.
 
 **Stats for nerds.** The debug page (Settings › DEBUG, `/debug/`) shows what your browser tells the page about itself: browser and device, screen, storage use, connection, page timings. It reads this only to show it to you on that page. Nothing is saved and nothing is sent anywhere; the page only asks this website for its build file (`stats.json`) and times three small requests to it.
