@@ -10,7 +10,7 @@ import { lighthouseView } from './lighthouses.ts';
 import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
 
 export interface Side { id: string; of: string; side: 'inside' | 'outside' | 'lighthouse'; basis: string; at?: Point; coast?: Point }
-export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point }
+export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point; to?: Point }
 export interface SideData extends ViewData { of: string; side: string }
 interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: ViewData['exits']; tall: Record<string, number> }
 
@@ -23,7 +23,7 @@ export function sideView(side: Side, points: SidePoint[], layout: Layout, looks:
   return { picture: c, data: { format: 1, id: side.id, of: side.of, side: side.side, status: 'draft', size: SIZE, frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, lamps: scene.lamps, walk: cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
 }
 
-/** Gandew cut open: a street with houses on every level, one stair through all of them, and the dungeons under the sand. */
+/** Gandew cut open: a street with houses on every level, the elevators in the middle, stairs here and there, and the dungeons under the sand. */
 function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
   const { w: W, h: H } = c, roll = dice('gandew inside'), blank = () => new Mask(W, H), lamps: Point[] = [];
   // The same mountain as the main view, from the same outlines, so the two fit over each other.
@@ -49,17 +49,46 @@ function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
   const STONE = { back: '7d5c44', dark: '6b4c38', floor: 'b9806a', road: 'd9bf92' }, COLD = { back: '76808f', dark: '5f6878', floor: 'cfd8e4', road: 'e8eef4' }, DEEP = { back: '4a3a3a', dark: '3c2e30', floor: '8a6a48', road: 'b08c5c' };
   const spots: [number, number, number, number, typeof STONE][] = [[160, 44, 196, 444, COLD], [228, 50, 130, 510, STONE], [296, 54, 66, 574, STONE], [372, 38, 40, 600, DEEP]], room = spots.map(([y, t, l, r, look]) => hall(y, t, l, r, look));
   // The dungeons: tunnels that beasts dug, off the lowest hall.
-  for (const [a, b] of [[[92, 352], [150, 338]], [[180, 350], [222, 336]], [[404, 350], [468, 337]], [[498, 352], [556, 339]]] as [Point, Point][]) { const m = blank().line([a, [(a[0] + b[0]) / 2, a[1] - 14], b], 11).and(cut); c.fill(m.grow(2), '3a281e'); c.fill(m, '241a1c'); for (const q of [[b[0] - 3, b[1]], [b[0] + 2, b[1]]]) c.dot(q[0], q[1], 'fee761'); }
+  for (const [a, b] of [[[92, 352], [150, 338]], [[158, 350], [198, 336]], [[424, 350], [482, 337]], [[498, 352], [556, 339]]] as [Point, Point][]) { const m = blank().line([a, [(a[0] + b[0]) / 2, a[1] - 14], b], 11).and(cut); c.fill(m.grow(2), '3a281e'); c.fill(m, '241a1c'); for (const q of [[b[0] - 3, b[1]], [b[0] + 2, b[1]]]) c.dot(q[0], q[1], 'fee761'); }
 
-  // The stair, up a shaft through every level.
-  const L = 298, R = 342, shaft = cut.where((x, y) => x >= L && x <= R && y > 118 && y < 384);
-  c.fill(shaft.grow(3).not(shaft), '3a281e'); c.fill(shaft, '2e2226'); for (let y = 120; y < 384; y += 6) for (let x = L + (y % 12 ? 0 : 5); x < R; x += 10) if (shaft.at(x + 8, y)) c.box(x, y, Math.min(R, x + 8), y + 4, '38292c');
-  const stops = [382, 340, 306, 272, 238, 204, 170], side = (n: number) => (n % 2 ? R - 5 : L + 5), flights: Point[] = stops.map((y, n) => [side(n), y]);
-  for (let n = 0; n < flights.length - 1; n++) { const [x0, y0] = flights[n], [x1, y1] = flights[n + 1], far = n % 2; for (let i = 0; i <= 40; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / 40), y = Math.round(y0 + ((y1 - y0) * i) / 40 / 1); const Y = y - (y % 3); c.box(x - 1, Y, x + 1, Y + 1, far ? 'c49a62' : 'ead4aa'); c.box(x - 1, Y + 2, x + 1, Y + 4, far ? '7d5a36' : '9a7343'); if (i % 8 === 4) c.col(x, Y - 6, Y - 1, '6b4a2c'); street.dot(x, Y, 2, 3); } c.box(x1 - 5, y1, x1 + 5, y1 + 2, 'ead4aa'); }
-  for (const [y] of spots) { c.box(L - 3, y + 3, R + 3, y + 10, 'd9bf92'); c.box(L - 3, y + 11, R + 3, y + 13, '7d5a36'); street.area([[L - 3, y + 3], [R + 3, y + 3], [R + 3, y + 10], [L - 3, y + 10]]); lamps.push([L - 6, y - 12], [R + 6, y - 12]); }
+  // The stairs, here and there, as in a shopping mall: each climbs behind its street, through the rock, and comes out on the back of the level above.
+  const stairs = points.filter((p): p is SidePoint & { to: Point } => p.kind === 'stairs' && !!p.to);
+  for (const { at: [x0, y0], to: [x1, y1] } of stairs) {
+    const way = blank().line([[x0, y0 - 9], [x1, y1 - 7]], 20).where((_x, y) => y > y1 + 13 && y <= y0 + 1).and(cut), rock = way.not(room.reduce((m, r) => m.or(r), blank()));
+    c.fill(rock.grow(2).not(room.reduce((m, r) => m.or(r), blank())).where((_x, y) => y > y1 + 13), '3a281e'); c.fill(rock, '4a3830');
+    const n = Math.round((y0 - y1) / 4);
+    for (let i = 0; i < n; i++) { // one step at a time; the floor of the level above hides the last ones
+      const x = Math.round(x0 + ((x1 - x0) * (i + 0.5)) / n), y = Math.round(y0 - ((y0 - y1) * i) / n), half = Math.ceil(Math.abs(x1 - x0) / n / 2) + 1; street.dot(x, y, 2, 3);
+      if (y - 3 <= y1 + 13) continue;
+      c.box(x - half, y - 3, x + half, y - 2, 'f6dfb0'); c.box(x - half, y - 1, x + half, y + 1, 'a87846'); c.box(x - half, y + 2, x + half, y + 3, '5a3a24'); if (y - 10 > y1 + 13) { c.dot(x, y - 10, 'c49a62'); if (i % 3 === 0) c.col(x, y - 9, y - 4, '7d5a36'); }
+    }
+    // Where it comes out: a small shelter over the last steps.
+    c.box(x1 - 8, y1 - 15, x1 + 8, y1 + 2, '3a281e'); c.box(x1 - 6, y1 - 13, x1 + 6, y1 + 2, '241a1c'); for (let i = 0; i < 4; i++) c.box(x1 - 5, y1 + 1 - i * 3, x1 + 5, y1 + 1 - i * 3, i < 2 ? 'ead4aa' : 'a87846'); c.box(x1 - 10, y1 - 17, x1 + 10, y1 - 15, '8a4836'); c.row(x1 - 8, x1 + 8, y1 - 18, 'b86f50'); lamps.push([x1 - 7, y1 - 9], [x1 + 7, y1 - 9]);
+  }
+
+  // The elevators, up the middle of the mountain through every level: three cars on cables, each with a counterweight, and a gate on every floor.
+  const L = 284, R = 356, mid = [297, 320, 343], TOP = 108, core = cut.where((x, y) => x >= L && x <= R && y > TOP && y < 384);
+  c.fill(core.grow(3).not(core), '3a281e'); c.fill(core, '2e2226'); for (let y = TOP; y < 384; y += 6) for (let x = L + (y % 12 ? 0 : 5); x < R; x += 10) if (core.at(x + 8, y)) c.box(x, y, Math.min(R, x + 8), y + 4, '38292c');
+  for (const x of mid) { c.box(x - 9, TOP + 14, x + 9, 383, '1d1518'); c.col(x - 9, TOP + 14, 383, '6b4a2c'); c.col(x + 9, TOP + 14, 383, '6b4a2c'); for (let y = TOP + 24; y < 380; y += 12) { c.row(x - 9, x - 7, y, '9a7343'); c.row(x + 7, x + 9, y, '9a7343'); } }
+  c.box(L, TOP + 9, R, TOP + 12, '7d5a36'); c.row(L, R, TOP + 8, 'c49a62');
+  const cars: [number, number][] = [[mid[0], 296], [mid[1], 196], [mid[2], 372]], weights = [186, 336, 126];
+  cars.forEach(([x, foot], n) => {
+    c.round(x, TOP + 6, 6, 6, '3a281e'); c.round(x, TOP + 6, 5, 5, '9a7343'); c.round(x, TOP + 6, 3, 3, '3a281e'); c.dot(x, TOP + 6, 'ead4aa');
+    c.col(x + 5, TOP + 8, weights[n], '8b9bb4'); c.box(x + 3, weights[n], x + 7, weights[n] + 11, '5a6988'); c.row(x + 3, x + 7, weights[n], '8b9bb4');
+    c.col(x - 1, TOP + 10, foot - 22, 'c0cbdc'); c.col(x + 1, TOP + 10, foot - 22, '8b9bb4');
+    c.box(x - 8, foot - 22, x + 8, foot + 2, '5a3a24'); c.box(x - 7, foot - 19, x + 7, foot - 1, 'f6d794'); c.box(x - 7, foot - 19, x + 7, foot - 15, 'fff6dc'); c.box(x - 8, foot - 23, x + 8, foot - 21, '8a4836'); c.row(x - 6, x + 6, foot - 24, 'b86f50'); c.box(x - 8, foot, x + 8, foot + 2, 'a87846');
+    for (const [q, coat] of [[x - 4, 'a22633'], [x + 3, '3e8948']] as [number, string][]) { c.box(q - 1, foot - 7, q + 1, foot - 1, coat); c.box(q - 1, foot - 10, q + 1, foot - 8, '8a5a3c'); }
+    lamps.push([x, foot - 18]);
+  });
+  for (let y = TOP + 14; y < 384; y++) for (const x of mid) street.dot(x, y, 2, 2);
+  for (const [y] of spots) {
+    for (const x of mid) { const here = cars.some(([cx, foot]) => cx === x && foot === y); c.box(x - 11, y - 27, x - 9, y + 2, 'a87846'); c.box(x + 9, y - 27, x + 11, y + 2, 'a87846'); c.box(x - 11, y - 29, x + 11, y - 26, '7d5a36'); c.row(x - 11, x + 11, y - 30, 'c49a62'); if (!here) for (let i = -7; i <= 7; i += 2) c.col(x + i, y - 10, y + 2, '9a7343'); if (!here) c.row(x - 8, x + 8, y - 11, 'c49a62'); lamps.push([x, y - 28]); }
+    c.box(L - 3, y + 3, R + 3, y + 10, 'd9bf92'); c.box(L - 3, y + 11, R + 3, y + 13, '7d5a36'); street.area([[L - 3, y + 3], [R + 3, y + 3], [R + 3, y + 10], [L - 3, y + 10]]);
+  }
 
   // Houses along the back of every level, and lanterns on the wall between them.
-  const clear = (x: number, y: number) => x < L - 12 || x > R + 12 ? !points.some((p) => Math.abs(p.at[1] - y) < 16 && Math.abs(p.at[0] - x) < 22) : false;
+  const nearStair = (x: number, y: number, room: number) => stairs.some(({ at: [x0, y0], to: [x1, y1] }) => (y1 === y && Math.abs(x - x1) < room + 6) || (y0 === y && x > Math.min(x0, x1) - room && x < Math.max(x0, x1) + room));
+  const clear = (x: number, y: number) => (x < L - 12 || x > R + 12) && !nearStair(x, y, 8) && !points.some((p) => p.kind !== 'stairs' && Math.abs(p.at[1] - y) < 16 && Math.abs(p.at[0] - x) < 22);
   spots.forEach(([y, , l, r], n) => {
     if (n === 3) return;
     for (let x = l + 12; x < r - 8; x += 10 + ((roll() * 4) | 0)) {
@@ -67,19 +96,19 @@ function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
       const roof = ROOFS[['clay', 'straw', 'brown'][(roll() * 3) | 0]], tall = 1 + ((roll() * 2.5) | 0), X = x, Y = y + ((roll() * 2) | 0); houses.push(() => SPRITES.tower.draw(c, X, Y, { roof, wall: 'ead4aa', w: 9, floors: tall, lamps }));
     }
     // The front row, across the street, seen over its roofs.
-    for (let x = l + 20; x < r - 14; x += 30 + ((roll() * 26) | 0)) { const X = x, Y = y + 13; if (!room[n].at(X, Y - 1) || Math.abs(X - 320) < 40 || points.some((p) => Math.abs(p.at[1] - y) < 16 && Math.abs(p.at[0] - X) < 26)) continue; const roof = ROOFS[['clay', 'straw', 'brown'][(roll() * 3) | 0]]; houses.push(() => SPRITES.house.draw(c, X, Y, { roof, wall: 'ead4aa', w: 10, floors: 1, chimney: false, lamps })); }
+    for (let x = l + 20; x < r - 14; x += 30 + ((roll() * 26) | 0)) { const X = x, Y = y + 13; if (!room[n].at(X, Y - 1) || Math.abs(X - 320) < 48 || stairs.some((q) => (q.at[1] === y && Math.abs(q.at[0] - X) < 14) || (q.to[1] === y && Math.abs(q.to[0] - X) < 14)) || points.some((p) => p.kind !== 'stairs' && Math.abs(p.at[1] - y) < 16 && Math.abs(p.at[0] - X) < 26)) continue; const roof = ROOFS[['clay', 'straw', 'brown'][(roll() * 3) | 0]]; houses.push(() => SPRITES.house.draw(c, X, Y, { roof, wall: 'ead4aa', w: 10, floors: 1, chimney: false, lamps })); }
   });
   houses.forEach((h) => h());
   for (const [x, y] of lamps) { c.dot(x, y, 'fff6dc'); c.dot(x, y + 1, 'fee761'); }
   // Beasts' bones and a few fires in the deep, and the ways out to each terrace, with daylight in them.
-  for (let n = 0; n < 7; n++) { const x = 70 + n * 78 + ((roll() * 20) | 0); if (Math.abs(x - 320) < 34 || points.some((p) => p.at[1] > 340 && Math.abs(p.at[0] - x) < 30) || !room[3].at(x, 370)) continue; c.row(x - 5, x + 4, 371, 'e8e2d0'); for (let i = -4; i < 5; i += 2) c.col(x + i, 368, 370, 'cfc6ae'); }
+  for (let n = 0; n < 7; n++) { const x = 70 + n * 78 + ((roll() * 20) | 0); if (Math.abs(x - 320) < 42 || nearStair(x, 372, 8) || points.some((p) => p.at[1] > 340 && Math.abs(p.at[0] - x) < 30) || !room[3].at(x, 370)) continue; c.row(x - 5, x + 4, 371, 'e8e2d0'); for (let i = -4; i < 5; i += 2) c.col(x + i, 368, 370, 'cfc6ae'); }
   const tall: Record<string, number> = {};
   for (const p of points) {
     const [x, y] = p.at;
     if (p.kind === 'gate') { c.box(x - 13, y - 30, x + 13, y, '3a281e'); c.box(x - 11, y - 28, x + 11, y, 'a87846'); c.round(x, y - 15, 8, 9, 'fff6dc'); c.box(x - 8, y - 15, x + 8, y, 'f6d794'); c.box(x - 8, y - 5, x + 8, y, 'd9a866'); c.box(x - 14, y - 32, x + 14, y - 29, '8a4836'); c.row(x - 12, x + 12, y - 33, 'b86f50'); lamps.push([x - 12, y - 12], [x + 12, y - 12]); tall[p.id] = 33; }
     else if (p.id === 'dungeons') { c.box(x - 15, y - 25, x + 15, y, '6e5f5a'); c.round(x, y - 11, 10, 9, '15100f'); c.box(x - 10, y - 11, x + 10, y, '15100f'); for (let i = -8; i <= 8; i += 4) c.col(x + i, y - 18, y, '8b9bb4'); c.row(x - 10, x + 10, y - 9, '8b9bb4'); c.row(x - 15, x + 15, y - 25, '94847c'); tall[p.id] = 25; lamps.push([x - 13, y - 12], [x + 13, y - 12]); c.dot(x - 13, y - 12, 'fee761'); c.dot(x + 13, y - 12, 'fee761'); }
     else if (p.kind === 'market') { SPRITES.stall.draw(c, x, y, { roof: ROOFS.red, wall: 'ead4aa', w: 13, floors: 1, lamps }); tall[p.id] = SPRITES.stall.tall; }
-    else tall[p.id] = 40;
+    else tall[p.id] = p.to ? 20 : 30;
   }
   return { street: street.and(cut), floor, blocked: new Mask(W, H, new Uint8Array(W * H).fill(1)), lamps, exits: [], tall };
 }

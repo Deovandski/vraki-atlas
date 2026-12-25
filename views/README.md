@@ -36,6 +36,6 @@ The pictures are seen from above at a slant, with fronts showing. They are not i
 The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`).
 
 - `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
-- `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the stair between the levels, the lighthouse.
+- `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the elevators between the levels, the lighthouse.
 - A reader that only knows `<id>.json` misses nothing: nothing in there points here.
 - They are drawn by `src/atlas/pixel/sides.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).
