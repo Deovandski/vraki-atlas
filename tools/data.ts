@@ -36,6 +36,22 @@ const gameAt = args.indexOf('--game');
 const game = gameAt >= 0 ? args[gameAt + 1] : process.env.GAME;
 
 interface Index { repo: string; commit: string; pictures: Record<string, { file: string; size: [number, number] }>; sketch: { size: [number, number]; tile: number } }
+/** Fetches from GitHub, and tries again when it's busy (429 or 5xx) or drops the connection: 2, 4, 8 and 16 seconds apart. */
+async function get(url: string, wait = 2): Promise<Response> {
+  let why: unknown;
+  try {
+    const res = await fetch(url);
+    if (wait > 16 || (res.status !== 429 && res.status < 500)) return res;
+    why = `${res.status} ${res.statusText}`;
+  } catch (error) {
+    if (wait > 16) throw error;
+    why = error;
+  }
+  console.warn(`GitHub didn't answer (${why}). Trying again in ${wait} seconds.`);
+  await new Promise((done) => setTimeout(done, wait * 1000));
+  return get(url, wait * 2);
+}
+
 // ---------------------------------------------------------------- the game
 /** The backers, read again at every build. When GitHub can't be reached, the last copy stays. */
 async function backers(): Promise<unknown[]> {
@@ -44,7 +60,7 @@ async function backers(): Promise<unknown[]> {
   if (game) text = fs.existsSync(path.join(game, file)) ? fs.readFileSync(path.join(game, file), 'utf8') : null;
   else try {
     const commit = execFileSync('git', ['ls-remote', `https://github.com/${GAME_REPO}`, 'refs/heads/main'], { encoding: 'utf8' }).split(/\s/)[0];
-    const res = await fetch(`https://raw.githubusercontent.com/${GAME_REPO}/${commit}/${file}`);
+    const res = await get(`https://raw.githubusercontent.com/${GAME_REPO}/${commit}/${file}`);
     if (res.ok) text = await res.text();
     else if (res.status !== 404) throw new Error(`${file}: ${res.status} ${res.statusText}`);
   } catch (error) {
@@ -91,7 +107,7 @@ if (lore) {
     process.exit(0);
   }
   read = async (file) => {
-    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${commit}/${file.split('/').map(encodeURIComponent).join('/')}`);
+    const res = await get(`https://raw.githubusercontent.com/${REPO}/${commit}/${file.split('/').map(encodeURIComponent).join('/')}`);
     if (!res.ok) throw new Error(`${file}: ${res.status} ${res.statusText}`);
     return Buffer.from(await res.arrayBuffer());
   };
