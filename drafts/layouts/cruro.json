@@ -41,8 +41,8 @@
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [3171.2, 633.8], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
-  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2790.0, 659.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sanbi", "waterfall"]},
-  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [3149.0, 330.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tastyleaf"]}
+  {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [2790.0, 659.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["sanbi", "waterfall"]},
+  {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [3149.0, 330.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["tastyleaf"]}
  ],
  "people": [
   {"year": 1039, "count": 7000, "basis": "stated", "source": "content/world-map.json"}

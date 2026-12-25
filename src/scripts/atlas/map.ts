@@ -42,7 +42,7 @@ export class MapView {
   // ---- drawing
   draw(): void {
     const { app, groups } = this, look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy }, world = app.view === 'world';
-    const viewKey = `${app.view}|${app.background}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
+    const viewKey = `${app.view}${app.side ? ` ${app.side}` : ''}|${app.background}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
     if (viewKey !== this.shown) this.drawArt(viewKey);
     this.paint();
     const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
@@ -52,8 +52,8 @@ export class MapView {
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, look) : ''));
     const spots = world ? draw.places(app.atlas, look) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
-    groups.layout.innerHTML = world ? '' : draw.layout(app.atlas, app.view, look);
-    on('notes', () => draw.notes(app.atlas, app.view, look));
+    groups.layout.innerHTML = world || app.side ? '' : draw.layout(app.atlas, app.view, look);
+    on('notes', () => (app.side ? '' : draw.notes(app.atlas, app.view, look)));
     this.svg.classList.toggle('in-layout', !world);
     this.svg.classList.toggle('is-armed', !!app.armed);
     this.svg.classList.toggle('has-factions', !app.hidden.has('factions'));
@@ -74,21 +74,25 @@ export class MapView {
     if (id === 'world' || app.under !== 'pixel') { old?.remove(); return; }
     this.painting = window.setTimeout(async () => {
       const { showPixelArt } = await import('./pixel-art.ts');
-      showPixelArt(app, id, this.groups.art);
-    }, old ? 250 : 0);
+      await showPixelArt(app, id, this.groups.art);
+    }, old ? 600 : 0);
   }
   /** Is this view measured on the world map? */
-  onWorldMap(): boolean { return this.app.view === 'world' || this.app.atlas.frame(this.app.view)?.space === 'world'; }
+  onWorldMap(): boolean { return this.app.view === 'world' || !this.app.side && this.app.atlas.frame(this.app.view)?.space === 'world'; }
 
   private drawArt(viewKey: string): void {
-    const { app } = this, sameView = this.shown.split('|')[0] === app.view, frame = app.view === 'world' ? undefined : app.atlas.frame(app.view);
+    const { app } = this, sameView = this.shown.split('|')[0] === viewKey.split('|')[0], frame = app.view === 'world' ? undefined : app.atlas.frame(app.view);
     const art = this.groups.art;
     this.shown = viewKey;
     this.tiles.clear();
     art.innerHTML = '';
     let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]], home: Box | undefined = frame?.bounds;
     const image = (file: string, [w, h]: Point) => `<image href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
-    if (this.onWorldMap()) {
+    if (app.side) { // a second view is measured in its own pixels
+      bounds = [-160, -100, 800, 500];
+      home = [0, 0, 640, 400];
+      art.innerHTML = '<rect class="blank" x="-160" y="-100" width="960" height="600"/>';
+    } else if (this.onWorldMap()) {
       const pick = app.background === 'names' ? app.world.pictures.names : app.world.pictures.plain;
       if (app.background !== 'none') art.innerHTML = image(app.official.pictures[pick].file, app.world.size);
     } else if (frame?.space === 'picture' && frame.picture) {

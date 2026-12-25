@@ -1,0 +1,137 @@
+// A second view of a place that is partly inside a mountain (drafts/sides.json): Gandew's inside, and Sundeath from outside.
+// Seen from the front, and drawn from nothing but the list of its points, so the same list always gives the same picture.
+import type { Item, Layout, Point } from '../model.ts';
+import { Canvas, Mask, dice, walk } from './canvas.ts';
+import { terraces } from './mountain.ts';
+import { drift } from './nature.ts';
+import { ROOFS, SPRITES, TREES, tree } from './sprites.ts';
+import type { Scenery } from './scenery.ts';
+import { lighthouseView } from './lighthouses.ts';
+import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
+
+export interface Side { id: string; of: string; side: 'inside' | 'outside' | 'lighthouse'; basis: string; at?: Point; coast?: Point }
+export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point }
+export interface SideData extends ViewData { of: string; side: string }
+interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: ViewData['exits']; tall: Record<string, number> }
+
+export function sideView(side: Side, points: SidePoint[], layout: Layout, looks: Looks, scenery: Scenery): { picture: Canvas; data: SideData } {
+  if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout, looks, scenery, side.coast); return { picture, data: { ...data, of: side.of, side: side.side } }; }
+  const draw = { 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath }[side.id];
+  if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
+  const [W, H] = SIZE, c = new Canvas(W, H), mine = points.filter((p) => p.side === side.id), scene = draw(c, mine, layout);
+  const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20 })), none = new Mask(W, H);
+  return { picture: c, data: { format: 1, id: side.id, of: side.of, side: side.side, status: 'draft', size: SIZE, frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, lamps: scene.lamps, walk: cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
+}
+
+/** Gandew cut open: a street with houses on every level, one stair through all of them, and the dungeons under the sand. */
+function insideGandew(c: Canvas, points: SidePoint[], layout: Layout): Scene {
+  const { w: W, h: H } = c, roll = dice('gandew inside'), blank = () => new Mask(W, H), lamps: Point[] = [];
+  // The same mountain as the main view, from the same outlines, so the two fit over each other.
+  const levels = ((layout.districts as (Item & { kind: string; points: Point[] })[] | undefined) ?? []).filter((d) => d.kind === 'level');
+  const all = levels.flatMap((d) => d.points), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, k = 480 / (Math.max(...xs) - Math.min(...xs)), my = Math.min(...ys);
+  const { floors, walls } = terraces(c, levels.map((d) => d.points.map(([x, y]): Point => [(x - mx) * k + W / 2, (y - my) * k + 128])), 'gandew'), cone = floors.or(walls);
+  const wob = drift('gandew cut'), cut = cone.shrink(17).where((x, y) => y > 84 + 6 * wob(x * 4, 9) && y < 388);
+  c.fill(cut.grow(2).not(cut), 'e8c58c'); c.fill(cut, '5a4030'); c.speckle(cut, ['503829', '644837', '4a3325'], 0.06, [3, 10], roll); c.speckle(cut, ['7a5a42'], 0.01, [1, 3], roll);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (cut.at(x, y)) { const v = y + 7 * Math.sin(x / 60) + 3 * Math.sin(x / 17); if (((v % 34) + 34) % 34 < 1.2) c.dot(x, y, '6e4f3a'); } // the layers of its rock
+  const sand = cut.where((x, y) => y > 308 + 3 * Math.sin(x / 21) && y < 322 + 3 * Math.sin(x / 16)); c.fill(sand, 'd9a866'); c.speckle(sand, ['e8c07e', 'c49050'], 0.08, [2, 8], roll);
+
+  // The halls. Each one is a long cave with a flat floor: houses at the back, the street in front of them.
+  const street = blank(), floor = blank(), houses: (() => void)[] = [];
+  const hall = (y: number, tall: number, l: number, r: number, look: { back: string; dark: string; floor: string; road: string }) => {
+    const roof = drift(`gandew hall ${y}`), m = cut.shrink(5).where((x, yy) => x > l && x < r && yy <= y + 13 && yy > y - tall + 11 * roof(x * 3, 1) + 14 * Math.max(0, Math.abs((x - (l + r) / 2) / ((r - l) / 2)) ** 6));
+    c.fill(m.grow(2).not(m), '3a281e'); c.fill(m, look.back); c.speckle(m, [look.dark], 0.05, [2, 7], roll);
+    c.fill(m.where((x, yy) => !m.at(x, yy - 7)), look.dark); c.fill(m.where((x, yy) => !m.at(x, yy - 3)), '3a281e');
+    const f = m.where((_x, yy) => yy >= y - 1), s = m.where((_x, yy) => yy >= y + 3 && yy <= y + 10);
+    c.fill(f, look.floor); c.fill(s, look.road); c.speckle(s, ['ead4aa', 'c9a878'], 0.05, [1, 3], roll); c.fill(m.where((_x, yy) => yy === y + 13), '3a281e');
+    for (let i = 0; i < m.on.length; i++) { if (f.on[i]) floor.on[i] = 1; if (s.on[i]) street.on[i] = 1; }
+    return m;
+  };
+  const STONE = { back: '7d5c44', dark: '6b4c38', floor: 'b9806a', road: 'd9bf92' }, COLD = { back: '76808f', dark: '5f6878', floor: 'cfd8e4', road: 'e8eef4' }, DEEP = { back: '4a3a3a', dark: '3c2e30', floor: '8a6a48', road: 'b08c5c' };
+  const spots: [number, number, number, number, typeof STONE][] = [[160, 44, 196, 444, COLD], [228, 50, 130, 510, STONE], [296, 54, 66, 574, STONE], [372, 38, 40, 600, DEEP]], room = spots.map(([y, t, l, r, look]) => hall(y, t, l, r, look));
+  // The dungeons: tunnels that beasts dug, off the lowest hall.
+  for (const [a, b] of [[[92, 352], [150, 338]], [[180, 350], [222, 336]], [[404, 350], [468, 337]], [[498, 352], [556, 339]]] as [Point, Point][]) { const m = blank().line([a, [(a[0] + b[0]) / 2, a[1] - 14], b], 11).and(cut); c.fill(m.grow(2), '3a281e'); c.fill(m, '241a1c'); for (const q of [[b[0] - 3, b[1]], [b[0] + 2, b[1]]]) c.dot(q[0], q[1], 'fee761'); }
+
+  // The stair, up a shaft through every level.
+  const L = 298, R = 342, shaft = cut.where((x, y) => x >= L && x <= R && y > 118 && y < 384);
+  c.fill(shaft.grow(3).not(shaft), '3a281e'); c.fill(shaft, '2e2226'); for (let y = 120; y < 384; y += 6) for (let x = L + (y % 12 ? 0 : 5); x < R; x += 10) if (shaft.at(x + 8, y)) c.box(x, y, Math.min(R, x + 8), y + 4, '38292c');
+  const stops = [382, 340, 306, 272, 238, 204, 170], side = (n: number) => (n % 2 ? R - 5 : L + 5), flights: Point[] = stops.map((y, n) => [side(n), y]);
+  for (let n = 0; n < flights.length - 1; n++) { const [x0, y0] = flights[n], [x1, y1] = flights[n + 1], far = n % 2; for (let i = 0; i <= 40; i++) { const x = Math.round(x0 + ((x1 - x0) * i) / 40), y = Math.round(y0 + ((y1 - y0) * i) / 40 / 1); const Y = y - (y % 3); c.box(x - 1, Y, x + 1, Y + 1, far ? 'c49a62' : 'ead4aa'); c.box(x - 1, Y + 2, x + 1, Y + 4, far ? '7d5a36' : '9a7343'); if (i % 8 === 4) c.col(x, Y - 6, Y - 1, '6b4a2c'); street.dot(x, Y, 2, 3); } c.box(x1 - 5, y1, x1 + 5, y1 + 2, 'ead4aa'); }
+  for (const [y] of spots) { c.box(L - 3, y + 3, R + 3, y + 10, 'd9bf92'); c.box(L - 3, y + 11, R + 3, y + 13, '7d5a36'); street.area([[L - 3, y + 3], [R + 3, y + 3], [R + 3, y + 10], [L - 3, y + 10]]); lamps.push([L - 6, y - 12], [R + 6, y - 12]); }
+
+  // Houses along the back of every level, and lanterns on the wall between them.
+  const clear = (x: number, y: number) => x < L - 12 || x > R + 12 ? !points.some((p) => Math.abs(p.at[1] - y) < 16 && Math.abs(p.at[0] - x) < 22) : false;
+  spots.forEach(([y, , l, r], n) => {
+    if (n === 3) return;
+    for (let x = l + 12; x < r - 8; x += 10 + ((roll() * 4) | 0)) {
+      if (!clear(x, y) || !room[n].at(x - 7, y - 24) || !room[n].at(x + 7, y - 24) || roll() < 0.07) { if (room[n].at(x, y - 16) && clear(x, y)) lamps.push([x, y - 14]); continue; }
+      const roof = ROOFS[['clay', 'straw', 'brown'][(roll() * 3) | 0]], tall = 1 + ((roll() * 2.5) | 0), X = x, Y = y + ((roll() * 2) | 0); houses.push(() => SPRITES.tower.draw(c, X, Y, { roof, wall: 'ead4aa', w: 9, floors: tall, lamps }));
+    }
+    // The front row, across the street, seen over its roofs.
+    for (let x = l + 20; x < r - 14; x += 30 + ((roll() * 26) | 0)) { const X = x, Y = y + 13; if (!room[n].at(X, Y - 1) || Math.abs(X - 320) < 40 || points.some((p) => Math.abs(p.at[1] - y) < 16 && Math.abs(p.at[0] - X) < 26)) continue; const roof = ROOFS[['clay', 'straw', 'brown'][(roll() * 3) | 0]]; houses.push(() => SPRITES.house.draw(c, X, Y, { roof, wall: 'ead4aa', w: 10, floors: 1, chimney: false, lamps })); }
+  });
+  houses.forEach((h) => h());
+  for (const [x, y] of lamps) { c.dot(x, y, 'fff6dc'); c.dot(x, y + 1, 'fee761'); }
+  // Beasts' bones and a few fires in the deep, and the ways out to each terrace, with daylight in them.
+  for (let n = 0; n < 7; n++) { const x = 70 + n * 78 + ((roll() * 20) | 0); if (Math.abs(x - 320) < 34 || points.some((p) => p.at[1] > 340 && Math.abs(p.at[0] - x) < 30) || !room[3].at(x, 370)) continue; c.row(x - 5, x + 4, 371, 'e8e2d0'); for (let i = -4; i < 5; i += 2) c.col(x + i, 368, 370, 'cfc6ae'); }
+  const tall: Record<string, number> = {};
+  for (const p of points) {
+    const [x, y] = p.at;
+    if (p.kind === 'gate') { c.box(x - 13, y - 30, x + 13, y, '3a281e'); c.box(x - 11, y - 28, x + 11, y, 'a87846'); c.round(x, y - 15, 8, 9, 'fff6dc'); c.box(x - 8, y - 15, x + 8, y, 'f6d794'); c.box(x - 8, y - 5, x + 8, y, 'd9a866'); c.box(x - 14, y - 32, x + 14, y - 29, '8a4836'); c.row(x - 12, x + 12, y - 33, 'b86f50'); lamps.push([x - 12, y - 12], [x + 12, y - 12]); tall[p.id] = 33; }
+    else if (p.id === 'dungeons') { c.box(x - 15, y - 25, x + 15, y, '6e5f5a'); c.round(x, y - 11, 10, 9, '15100f'); c.box(x - 10, y - 11, x + 10, y, '15100f'); for (let i = -8; i <= 8; i += 4) c.col(x + i, y - 18, y, '8b9bb4'); c.row(x - 10, x + 10, y - 9, '8b9bb4'); c.row(x - 15, x + 15, y - 25, '94847c'); tall[p.id] = 25; lamps.push([x - 13, y - 12], [x + 13, y - 12]); c.dot(x - 13, y - 12, 'fee761'); c.dot(x + 13, y - 12, 'fee761'); }
+    else if (p.kind === 'market') { SPRITES.stall.draw(c, x, y, { roof: ROOFS.red, wall: 'ead4aa', w: 13, floors: 1, lamps }); tall[p.id] = SPRITES.stall.tall; }
+    else tall[p.id] = 40;
+  }
+  return { street: street.and(cut), floor, blocked: new Mask(W, H, new Uint8Array(W * H).fill(1)), lamps, exits: [], tall };
+}
+
+/** Sundeath's mountain in the desert: the two holes of the Pathway in its front, and the wall before them with one door. */
+function outsideSundeath(c: Canvas, points: SidePoint[], layout: Layout): Scene {
+  const { w: W, h: H } = c, roll = dice('sundeath outside'), full = new Mask(W, H, new Uint8Array(W * H).fill(1)), blank = () => new Mask(W, H), lamps: Point[] = [], at = (id: string) => points.find((p) => p.id === id)?.at ?? [W / 2, H / 2] as Point;
+  const a = drift('sundeath dunes'), b = drift('sundeath slopes'), SAND = ['fbe3ac', 'f6d794', 'f0c97c', 'e8b96a', 'dca658', 'c98f48', 'b07a3c'];
+  const paint = (m: Mask, f: (x: number, y: number) => number) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m.at(x, y)) { const v = f(x, y) + ((x + y) % 2 ? 0.18 : -0.18); c.dot(x, y, SAND[Math.max(0, Math.min(6, Math.round(v)))]); } };
+  paint(full, (x, y) => 2 + (a(x * 0.8, y * 3) - 0.5) * 2.4 + 0.5 * Math.sin(y / 11 + 5 * a(x * 0.5, y)) - (y < 70 ? 0.6 : 0));
+  // The mountain: smooth and wide, worn by sand, lit from the left as on the world map.
+  const [dx, dy] = at('main-door'), peak: Point = [dx + 22, 34], foot = dy - 38, top = (x: number) => { const u = (x - peak[0]) / (x < peak[0] ? 268 : 262); return Math.abs(u) >= 1 ? 999 : peak[1] + (foot - peak[1]) * (1 - (1 - Math.abs(u)) ** 1.25 * (1 + 0.5 * Math.abs(u))) + 9 * (a(x * 2.4, 3) - 0.5) + 4 * Math.sin(x / 13); };
+  const low = (x: number) => foot + 12 * Math.sin(((x - 60) / 520) * Math.PI) + 3 * Math.sin(x / 19), hill = full.where((x, y) => y > top(x) && y < low(x));
+  paint(hill, (x, y) => { const u = (x - peak[0]) / 262, d = (y - peak[1]) / (foot - peak[1]), rib = Math.sin((u / (0.35 + d)) * 9 + 3 * b(x * 1.5, y * 1.2)); return 2.7 + u * 2.6 + rib * 0.95 + (b(x * 3, y * 3) - 0.5) * 1.8; });
+  c.fill(hill.where((x, y) => !hill.at(x, y - 1)), 'fff0c4');
+  const tail = full.where((x, y) => y >= low(x) && y < low(x) + 9 && top(x) < 900); c.fill(tail.where((x, y) => (x * 3 + y * 5) % 7 < 3), 'c98f48');
+
+  // The two holes, and the roads that go in.
+  const court = blank().area([[dx - 176, foot + 4], [dx + 176, foot + 4], [dx + 196, dy + 1], [dx - 196, dy + 1]]), street = blank(), blocked = hill.or(blank());
+  c.fill(court, 'd9b27c'); c.speckle(court, ['ead4aa', 'c99c62'], 0.06, [2, 6], roll);
+  const hole = (id: string, rx: number, ry: number) => {
+    const [x, y] = at(id), m = full.where((X, Y) => Y <= y && ((X - x) / (rx + 3 * Math.sin(Y / 5))) ** 2 + ((Y - y) / (ry + 2 * Math.sin(X / 7))) ** 2 < 1);
+    c.fill(m.grow(7).where((X, Y) => Y <= y).not(m), 'b07a3c'); c.fill(m.grow(4).where((X, Y) => Y <= y).not(m), '8f5f2e'); c.fill(m, '3f2a1c'); c.fill(m.shrink(5).or(m.where((X, Y) => Y > y - 4 && Math.abs(X - x) < rx - 8)), '2a1b14'); c.fill(m.where((X, Y) => ((X - x) / (rx * 0.6)) ** 2 + ((Y - y) / (ry * 0.62)) ** 2 < 1), '170e0c');
+    c.fill(m.where((X, Y) => !m.at(X, Y - 4) && X < x + rx * 0.4), '6b4526');
+    for (let i = 0; i < 5; i++) { const s = 1 - i * 0.18, Y = Math.round(y - 3 - i * 6), w = rx * 0.7 * s; for (const X of [x - w, x + w]) { c.dot(Math.round(X), Y - 5, 'fee761'); c.dot(Math.round(X), Y - 4, 'f2a65e'); if (i < 3) c.col(Math.round(X), Y - 3, Y, '6b4526'); lamps.push([Math.round(X), Y - 5]); } }
+    const road = blank().area([[x - 5, y - ry * 0.5], [x + 5, y - ry * 0.5], [x + 13, y + 1], [x - 13, y + 1]]); c.fill(road.and(m), '7a5a3a'); return m;
+  };
+  const h1 = hole('pathway-1', 46, 54), h2 = hole('pathway-2', 33, 42);
+  const roadTo = (pts: Point[], w: number) => { const m = blank().line(pts, w); c.fill(m.grow(1), 'a5714c'); c.fill(m, 'f6e6c4'); c.speckle(m, ['ead4aa', 'fff6dc'], 0.06, [1, 2], roll); for (let i = 0; i < m.on.length; i++) if (m.on[i]) street.on[i] = 1; };
+  for (const id of ['pathway-1', 'pathway-2']) { const [x, y] = at(id); roadTo([[x, y + 1], [x + (dx - x) * 0.35, y + 14], [dx, dy - 5]], 11); }
+  // The ways out leave from the one door: the same roads as in the main view.
+  const outs = ((layout.exits as (Item & { kind: string; leads?: string[]; at: Point })[] | undefined) ?? []), ends: Record<string, Point> = { gandew: [20, 372], midridge: [330, 394], flatland: [620, 366] }, exits: ViewData['exits'] = [];
+  for (const e of outs) { const end = Object.entries(ends).find(([to]) => e.leads?.includes(to))?.[1]; if (!end) continue; exits.push({ id: String(e.id), kind: e.kind, leads: e.leads ?? [], at: end }); roadTo([[dx, dy + 2], [dx + (end[0] - dx) * 0.1, dy + 26], [dx + (end[0] - dx) * 0.55, dy + 26 + (end[1] - dy - 26) * 0.45], [end[0] + (end[0] < 100 ? -24 : end[0] > 540 ? 24 : 0), end[1] + (end[1] > 390 ? 10 : 0)]], 7); }
+
+  // The wall: long, low and made of the mountain's own stone, a house with windows at each end, and the door in the middle.
+  const stand: { y: number; draw: () => void }[] = [];
+  const stone = (x0: number, x1: number, y: number, h: number) => { c.box(x0, y - h, x1, y, 'c98f5a'); c.box(x0, y - h - 5, x1, y - h, 'e8b987'); c.row(x0, x1, y - h - 5, 'fbe3ac'); c.row(x0, x1, y - h + 1, '9a6a3e'); for (let j = y - h + 5; j < y; j += 5) for (let i = x0 + (j % 2 ? 3 : 8); i < x1; i += 11) c.col(i, j, j + 2, 'a87846'); c.row(x0, x1, y, '7a5230'); for (let i = 1; i < 5; i++) for (let X = x0; X <= x1; X++) if ((X + i) % 2) c.dot(X, y + i, 'b98a50'); };
+  stand.push({ y: dy, draw: () => {
+    stone(dx - 172, dx - 24, dy, 13); stone(dx + 24, dx + 172, dy, 13);
+    for (const [x0, x1] of [[dx - 206, dx - 162], [dx + 162, dx + 206]]) { stone(x0, x1, dy + 3, 25); for (let x = x0 + 8; x < x1 - 4; x += 10) { c.box(x, dy - 15, x + 3, dy - 11, '41281c'); c.dot(x + 1, dy - 13, 'fee761'); lamps.push([x + 1, dy - 13]); } c.box(((x0 + x1) >> 1) - 3, dy - 6, ((x0 + x1) >> 1) + 3, dy + 3, '5e3a22'); }
+    // The door, of pale stone, open.
+    c.box(dx - 27, dy - 37, dx + 27, dy + 1, '8b8aa8'); c.box(dx - 25, dy - 35, dx - 18, dy + 1, 'c0c4dc'); c.box(dx + 18, dy - 35, dx + 25, dy + 1, 'a8abc6'); c.box(dx - 30, dy - 42, dx + 30, dy - 36, 'd8dcec'); c.row(dx - 30, dx + 30, dy - 42, 'ffffff'); c.row(dx - 30, dx + 30, dy - 36, '6e6d8c'); c.box(dx - 17, dy - 35, dx + 17, dy + 1, 'd9b27c'); c.box(dx - 17, dy - 35, dx + 17, dy - 24, '5a4a52');
+    c.round(dx, dy - 25, 14, 9, 'd9b27c'); c.box(dx - 9, dy - 20, dx + 9, dy + 1, 'f6e6c4'); c.box(dx - 17, dy - 24, dx - 12, dy + 1, '7a4a2a'); c.box(dx + 12, dy - 24, dx + 17, dy + 1, '6b3f24'); c.col(dx - 15, dy - 22, dy, 'fee761'); c.col(dx + 15, dy - 22, dy, 'fee761');
+    c.round(dx, dy - 39, 4, 2, 'fee761'); for (const x of [dx - 21, dx + 21]) { c.box(x - 1, dy - 22, x + 1, dy - 19, 'f2a65e'); c.dot(x, dy - 23, 'fff6dc'); lamps.push([x, dy - 22]); }
+  } });
+  // Beasts of the land, in mud, with eyes of Fost stone (City.md › Sundeath › Customs), two and two along the roads.
+  const beast = (x: number, y: number, k: number) => { c.box(x - 8, y - 4, x + 8, y, 'b98a50'); c.row(x - 8, x + 8, y - 4, 'e8c58c'); c.box(x - 6 , y - 11, x + 6, y - 5, '8f6440'); c.box(x + (k > 0 ? 2 : -6), y - 21, x + (k > 0 ? 6 : -2), y - 10, '9a6e46'); c.box(x + (k > 0 ? 2 : -9), y - 22, x + (k > 0 ? 9 : -2), y - 17, 'a87c50'); c.row(x - 6, x + 6, y - 11, 'b98a5c'); c.dot(x + 5 * k, y - 20, '4fe0e8'); c.dot(x + 5 * k + 1, y - 20, 'c8fbff'); c.row(x - 7, x + 7, y + 1, 'a87846'); lamps.push([x + 5 * k, y - 20]); };
+  for (const [x, y, k] of [[dx - 74, dy + 19, 1], [dx + 74, dy + 19, -1], [dx - 122, dy + 22, 1], [dx + 122, dy + 22, -1]]) stand.push({ y, draw: () => beast(x, y, k) });
+  // A few plants of the desert, none on the roads.
+  const no = street.grow(12).or(hill.grow(6)).or(court.grow(8)).or(blank().area([[dx - 215, dy - 30], [dx + 215, dy - 30], [dx + 215, dy + 12], [dx - 215, dy + 12]])), taken: Point[] = stand.slice(1).map((s) => [0, s.y]);
+  for (let n = 0; n < 190; n++) { const x = Math.round(12 + roll() * (W - 24)), y = Math.round(24 + roll() * (H - 34)), oasis = Math.hypot(x - 20, (y - 340) * 2) < 90; if (no.at(x, y) || no.at(x, y - 8) || (Math.abs(x - dx) < 80 && y > dy) || (!oasis && roll() < 0.6) || taken.some(([u, v]) => Math.abs(u - x) < 15 && Math.abs(v - y) < 9)) continue; taken.push([x, y]); const kinds = TREES[oasis ? 'plains' : 'desert'], kind = kinds[(roll() * kinds.length) | 0]; stand.push({ y, draw: () => tree(c, x, y, kind) }); }
+  stand.sort((p, q) => p.y - q.y).forEach((s) => s.draw());
+  walk([[dx - 172, dy], [dx - 27, dy]], 2, (x, y) => blocked.dot(x, y - 3, 2, 5)); walk([[dx + 27, dy], [dx + 172, dy]], 2, (x, y) => blocked.dot(x, y - 3, 2, 5));
+  return { street, floor: court, blocked: blocked.not(h1).not(h2), lamps, exits, tall: { 'main-door': 42, 'pathway-1': 54, 'pathway-2': 42 } };
+}

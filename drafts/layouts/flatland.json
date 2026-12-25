@@ -85,7 +85,7 @@
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1537.0, 474.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["forway"]},
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [1387.0, 455.5], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["gandew", "sundeath"]},
   {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [1479.8, 408.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["fuhrair"]},
-  {"id": "road-4", "ref": null, "kind": "road", "name": null, "at": [1537.0, 443.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["hifuna"]}
+  {"id": "road-4", "ref": null, "kind": "boat", "name": null, "at": [1537.0, 443.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["hifuna"]}
  ],
  "people": [
   {"year": 1039, "count": 35000, "basis": "stated", "source": "content/world-map.json"}

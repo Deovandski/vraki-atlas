@@ -14,7 +14,9 @@
 //                     phone only opens the ones on the screen
 // What isn't official yet comes from drafts/ in this repository:
 //   drafts.json       the official zones, every drafts/layouts/<id>.json, drafts/unplaced.json
-//                     drafts/factions.json and drafts/pixel.json (how the city views are drawn), in one file
+//                     drafts/factions.json, drafts/pixel.json (how the city views are drawn) and
+//                     drafts/sides.json (the second views), in one file
+//   scenery.json      drafts/scenery.json, unchanged (the country around every city view)
 // The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
 //   backers.json      data/backers.json, unchanged (none until that repository has it)
 import { execFileSync } from 'node:child_process';
@@ -64,10 +66,11 @@ const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.rea
 async function writeDrafts(): Promise<void> {
   const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
   const { zones } = json(path.join(OUT, 'zones.json')) as { zones: { id: string }[] };
-  const drafts = { zones: { zones }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), backers: await backers() };
+  const drafts = { zones: { zones }, layouts: files.map((f) => json(path.join(DRAFTS, 'layouts', f))), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), backers: await backers() };
   const ids = new Set(zones.map((z) => z.id)), lost = drafts.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
   if (lost.length) console.warn(`::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`);
   fs.mkdirSync(OUT, { recursive: true });
+  fs.copyFileSync(path.join(DRAFTS, 'scenery.json'), path.join(OUT, 'scenery.json'));
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
   console.log(`public/data/drafts.json: ${zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
 }

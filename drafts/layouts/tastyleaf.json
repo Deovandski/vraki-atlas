@@ -74,12 +74,12 @@
   {"id": "landmark-1", "ref": null, "kind": "landmark", "name": "Tastyleaf Tree", "at": [3258, 284], "from": null, "to": null, "basis": "proposed", "source": "the middle of its four grounds"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [3285.2, 270.8], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [3297.3, 255.7], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [3370.9, 249.7], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [3356.0, 268.0], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
  ],
  "exits": [
-  {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [3210.0, 287.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["cruro"]},
-  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [3210.0, 269.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["hifuna"]},
-  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [3380.0, 256.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["endlessfog", "newland", "sanbi"]}
+  {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [3210.0, 287.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["cruro"]},
+  {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [3210.0, 269.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["hifuna"]},
+  {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [3380.0, 256.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["endlessfog", "newland", "sanbi"]}
  ],
  "people": [
   {"year": 1039, "count": 3000, "basis": "stated", "source": "content/world-map.json"}

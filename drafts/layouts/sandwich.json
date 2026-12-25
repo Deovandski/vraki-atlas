@@ -21,6 +21,7 @@
  "walls": [],
  "districts": [],
  "buildings": [
+  {"id": "lighthouse-1", "kind": "lighthouse", "name": "Sandwich's lighthouse", "points": [[19.0, 86.0], [16.4, 92.4], [10.0, 95.0], [3.6, 92.4], [1.0, 86.0], [3.6, 79.6], [10.0, 77.0], [16.4, 79.6]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "World Map Metadata.png: the lighthouse drawn on the village. Its exact spot is proposed"},
   {"id": "house-1", "kind": "house", "name": null, "points": [[32.0, 7.6], [38.8, 15.5], [32.5, 21.0], [25.7, 13.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-2", "kind": "house", "name": null, "points": [[11.7, 25.9], [20.6, 34.9], [14.3, 41.2], [5.4, 32.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-3", "kind": "house", "name": null, "points": [[-29.0, -8.0], [-37.2, -15.8], [-32.2, -21.2], [-23.9, -13.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},

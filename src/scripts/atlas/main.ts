@@ -29,7 +29,7 @@ async function start(): Promise<void> {
     return res.json() as Promise<T>;
   };
   const [official, world, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'),
-    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; pixel?: Looks; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
+    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
   const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
 
   let panel = 'layers';
@@ -38,15 +38,20 @@ async function start(): Promise<void> {
   let due = false, pressing = false;
   const flush = (): void => { if (due && !pressing) { due = false; draw(); } };
   let ages: typeof import('./history.ts') | undefined, game: typeof import('./backers.ts') | undefined;
+  const sideWords = (id: string): string => {
+    const { of, side } = app.second.sides.find((s) => s.id === id)!;
+    return `${act.nameOfLayout(atlas, of)}, ${panels.SIDE_WORDS[side].what}. This view is only to look at.`;
+  };
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', under: 'map', looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', under: 'map', second: drafts.second ?? { sides: [], points: [] }, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },
     get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
     pick(ground) { ages?.pickGround(app, ground); if (ground && !narrow()) root.classList.add('is-open'); },
     select(key, how = {}) {
       if (key !== app.selected) app.corner = null;
+      if (key) app.side = null; // it is in the layout, so the layout shows
       app.selected = key;
       if (key && how.panel !== false) openPanel('selected', !narrow());
       app.redraw();
@@ -56,13 +61,14 @@ async function start(): Promise<void> {
       if (view !== 'world' && !atlas.frame(view)) view = 'world';
       app.view = view;
       app.selected = null; app.corner = null; app.armed = null; app.year = null;
+      app.side = app.under === 'pixel' ? panels.firstSide(app) : null;
       const hash = view === 'world' ? '' : `#${view}`;
       if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
       if (panel === 'selected') panel = 'layers';
       app.redraw();
-      app.say(view === 'world' ? 'The world map.' : `The layout of ${act.nameOfLayout(atlas, view)}.`);
+      app.say(view === 'world' ? 'The world map.' : app.side ? sideWords(app.side) : `The layout of ${act.nameOfLayout(atlas, view)}.`);
     },
-    arm(armed) { app.armed = armed; app.corner = null; if (armed && narrow()) root.classList.remove('is-open'); app.redraw(); if (armed) svg.focus({ preventScroll: true }); },
+    arm(armed) { app.armed = armed; app.corner = null; if (armed) app.side = null; if (armed && narrow()) root.classList.remove('is-open'); app.redraw(); if (armed) svg.focus({ preventScroll: true }); },
     say(words) { said.textContent = words; },
     redraw() { due = true; if (!pressing) setTimeout(flush); },
   };
@@ -217,6 +223,15 @@ async function start(): Promise<void> {
     finish: () => { if (app.armed?.kind === 'shape') app.armed.finish(app.armed.points); },
     world: () => app.open('world'),
     open: (id) => app.open(id),
+    side: (id) => {
+      const side = app.second.sides.find((s) => s.id === id);
+      if (!side) return;
+      app.under = 'pixel';
+      app.open(side.of);
+      app.side = id;
+      if (narrow()) root.classList.remove('is-open');
+      app.say(sideWords(id));
+    },
     start: (id) => { atlas.commit(`Start the layout of ${id}`, act.startLayout(atlas, id)); app.open(id); openPanel('add'); },
     year: () => { app.year = null; app.redraw(); },
     place: (key) => panels.placeWaiting(app, key),
@@ -338,10 +353,11 @@ async function start(): Promise<void> {
     if (panel === 'selected') return panels.editField(app, map, name, input);
     if (name === 'zone-name') return panels.renameZone(app, input);
     if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); if (value === 'factions') withAges(() => {}); }
-    else if (name === 'background') { app.background = value as App['background']; app.under = 'map'; }
-    else if (name === 'under') app.under = value as App['under'];
+    else if (name === 'background') { app.background = value as App['background']; app.under = 'map'; app.side = null; }
+    else if (name === 'under') { app.side = value.startsWith('side:') ? value.slice(5) : null; app.under = value === 'map' ? 'map' : 'pixel'; app.selected = null; app.corner = null; app.armed = null; }
     else if (name === 'zoneBy') app.zoneBy = value;
     else if (name === 'year') { const y = parseInt(value, 10); app.year = Number.isFinite(y) ? y : null; }
+    if (app.view !== 'world' && ['background', 'under'].includes(name)) app.say(app.side ? sideWords(app.side) : `The layout of ${act.nameOfLayout(atlas, app.view)}.`);
     keepLook();
     app.redraw();
   });
@@ -395,7 +411,7 @@ async function start(): Promise<void> {
   });
 
   map.onhover = (at) => {
-    if (!at) { where.textContent = ''; return; }
+    if (!at || app.side) { where.textContent = ''; return; }
     const units = app.view !== 'world' && atlas.frame(app.view)?.space === 'local' ? ' m' : '';
     where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
   };

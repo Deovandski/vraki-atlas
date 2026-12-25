@@ -50,8 +50,8 @@
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2203.0, 199.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["bahyum"]},
-  {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [2333.0, 300.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["wingarest"]},
-  {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [2267.1, 302.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["waterfall"]}
+  {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [2333.0, 300.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["wingarest"]},
+  {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [2267.1, 302.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["waterfall"]}
  ],
  "people": [
   {"year": 1039, "count": 70000, "basis": "stated", "source": "content/world-map.json"}

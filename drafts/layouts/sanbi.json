@@ -4,7 +4,7 @@
  "name": "Sanbi",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "picture", "view": "top", "bounds": [400, 330, 1900, 1080], "metres_per_unit": 2.6, "scale_basis": "proposed: 150 people a hectare over the streets drawn", "picture": {"path": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png", "size": [2400, 1266]}},
+ "frame": {"space": "picture", "view": "top", "bounds": [400, 330, 1900, 1080], "metres_per_unit": 2.6, "scale_basis": "proposed: 150 people a hectare over the streets drawn", "picture": {"path": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png", "size": [2400, 1266]}, "on_map": [0.07957, -0.03843, 2377.84, 0.02139, 0.10703, 880.92]},
  "ground": [
   {"id": "water-1", "kind": "water", "name": null, "points": [[740, 424], [900, 388], [1050, 372], [1180, 368], [1320, 372], [1500, 390], [1670, 428], [1514, 518], [1340, 508], [1220, 472], [1120, 458], [1010, 486], [920, 500], [820, 474]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/Sanbi City Map.png, rough"}
  ],

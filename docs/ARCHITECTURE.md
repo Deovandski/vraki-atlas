@@ -84,12 +84,14 @@ Added for this repository on 2026-12-24. Deovandski asked for one source of the 
 
 ```
 drafts/layouts/<id>.json ─┐
-drafts/pixel.json ────────┼─ npm run views ─▶ views/ ─▶ HusbandOutWorld content/city-views/ ─┬─▶ Sinoi the Fisherman
+drafts/pixel.json ────────┤
+drafts/scenery.json ──────┼─ npm run views ─▶ views/ ─▶ HusbandOutWorld content/city-views/ ─┬─▶ Sinoi the Fisherman
 drafts/pictures/<type>/ ──┘                                                                 └─▶ The Lenders of Vraki
 ```
 
 - **A view** is one data file per place (spots, ways out, lamps, where a person can walk) and one picture per background type. `pixel` is the first type. The data is the same for every type, so an oil painting of Sanbi needs no new spots.
 - **Drawn, unless someone made one:** `src/atlas/pixel/` draws the pixel picture from the layout. A picture in `drafts/pictures/<type>/` takes its place.
+- **The country around a town is read, not guessed:** `tools/scenery.ts` traces HusbandOutWorld's world map into `drafts/scenery.json` (what the ground is on every 2 x 2 map units), so a delta stays a delta. The editor draws the same pictures in the browser, and can't read a 48 megapixel map there, which is why the trace is a small file of its own.
 - **Committed, though it could be built:** the other repositories copy files and never run this one's code, and a pull request here shows each picture that changed. CI runs `npm run views -- --check`, so the folder can't fall behind the layouts.
 - **Pulled, not pushed:** HusbandOutWorld's own workflow looks here several times a day and keeps one pull request open. Sinoi the Fisherman does the same with HusbandOutWorld, and The Lenders of Vraki reads the newest ones at each build. That way no repository holds a key to another, and Deovandski sees every step before it lands.
 - **What the games count on:** the ids of places, spots and exits, the framing, and the `format` number. The format is in [views/README.md](../views/README.md).
