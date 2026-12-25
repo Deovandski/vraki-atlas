@@ -2,10 +2,11 @@
  "format": 1,
  "id": "gandew",
  "status": "draft",
+ "seen": "front",
  "size": [640, 400],
  "frame": {"space": "world", "from": [199.969, 34.543], "scale": 1.62},
  "pictures": {"pixel": {"file": "pixel/gandew.png", "size": [640, 400], "made": "code"}},
- "lamps": [[271, 146], [287, 146], [407, 208], [253, 217], [327, 223], [546, 227], [97, 237], [209, 269], [311, 279], [339, 288], [68, 354], [56, 349], [80, 349], [543, 362], [531, 357], [555, 357], [316, 378], [304, 373], [328, 373]],
+ "lamps": [[322, 135], [338, 135], [271, 146], [287, 146], [372, 190], [388, 190], [407, 208], [253, 217], [327, 223], [546, 227], [97, 237], [232, 256], [248, 256], [209, 269], [311, 279], [339, 288], [68, 354], [56, 349], [80, 349], [543, 362], [531, 357], [555, 357], [316, 378], [304, 373], [328, 373]],
  "points": [
   {"id": "gandew-tower-training", "ref": "gandew-tower-training", "kind": "landmark", "name": null, "basis": "stated", "at": [97, 239], "tall": 20},
   {"id": "gandew-central-farm", "ref": "gandew-central-farm", "kind": "landmark", "name": null, "basis": "stated", "at": [214, 271], "tall": 14},
@@ -25,6 +26,12 @@
  "exits": [
   {"id": "road-1", "kind": "road", "leads": ["flatland", "sundeath"], "at": [555, 388]},
   {"id": "road-2", "kind": "road", "leads": ["sunland"], "at": [54, 388]}
+ ],
+ "doors": [
+  {"id": "foot-gate", "at": [316, 381], "to": "gandew-inside", "arrive": "foot-gate", "kind": "gate", "name": null, "tall": 19, "basis": "drawn"},
+  {"id": "low-gate", "at": [240, 265], "to": "gandew-inside", "arrive": "low-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"},
+  {"id": "medium-gate", "at": [380, 199], "to": "gandew-inside", "arrive": "medium-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"},
+  {"id": "high-gate", "at": [330, 144], "to": "gandew-inside", "arrive": "high-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"}
  ],
  "walk": [
   "160o",

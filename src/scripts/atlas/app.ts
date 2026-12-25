@@ -1,7 +1,7 @@
 // What the parts of the editor share.
 import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
-import type { Side, SidePoint } from '../../atlas/pixel/sides.ts';
+import type { Second } from '../../atlas/pixel/inside.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Details } from '../../atlas/towns.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
@@ -31,7 +31,7 @@ export interface App {
   detail: string;
   details: Details;
   /** The second views (drafts/sides.json), and the one that is shown in place of the layout: only to look at, nothing in it moves. */
-  second: { sides: Side[]; points: SidePoint[] };
+  second: Second;
   side: string | null;
   /** How towns look in their pixel pictures (drafts/pixel.json). */
   looks: Looks;
@@ -46,6 +46,8 @@ export interface App {
   pick(ground: string | null): void;
   select(key: Key | null, how?: { go?: boolean; panel?: boolean }): void;
   open(view: View): void;
+  /** Opens one of the views of a place: a second one, or its main one. */
+  enter(view: string): void;
   arm(armed: Armed | null): void;
   /** Say something in the line under the map. */
   say(words: string): void;

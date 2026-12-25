@@ -5,6 +5,7 @@
 import type { Item, Layout, Point } from '../model.ts';
 import { Canvas, Mask, dice, walk } from './canvas.ts';
 import { cavern, terraces } from './mountain.ts';
+import { NONE, access, around, joined, of, round, type Access, type Joined, type Second, type ViewDoor } from './inside.ts';
 import { COUNTRY, WATERS, drift, farms, field, ofKind, paintWater, peak, range, giants, reeds, rock, woods, type Peak } from './nature.ts';
 import { shortcut } from './roads.ts';
 import { LETTERS, WET, type Ground, type Scenery } from './scenery.ts';
@@ -57,9 +58,9 @@ export interface Thing { draw?: string; roof?: string; flag?: string; sign?: str
 export interface Looks { places: Record<string, Look>; things: Record<string, Thing> }
 
 type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number };
-type Spot = Item & { kind: string; at: Point; ref?: string | null; name?: string | null; basis?: string; leads?: string[] };
-export interface ViewPoint { id: string; ref: string | null; kind: string; name: string | null; basis: string; at: Point; tall: number }
-export interface ViewData {
+type Spot = Item & { kind: string; at: Point; ref?: string | null; name?: string | null; basis?: string; leads?: string[]; access?: Access };
+export interface ViewPoint { id: string; ref: string | null; kind: string; name: string | null; basis: string; at: Point; tall: number; access?: Access; floors?: string[] }
+export interface ViewData extends Joined {
   format: 1; id: string; status: string; size: Point;
   /** Picture pixel = (layout point - from) x scale. */
   frame: { space: string; from: Point; scale: number };
@@ -87,7 +88,7 @@ const HOUSES: readonly string[] = ['house', 'stilt-house', 'ruined-house', 'home
 const PLANKS: readonly string[] = ['dock', 'boardwalk', 'bridge'];
 const WIDE: Record<string, number> = { 'main-street': 6, 'main-road': 6, 'ring-road': 5, street: 4, trail: 3, lane: 3, quay: 4, dock: 5, boardwalk: 4, bridge: 5, 'cliff-walk': 3, stairs: 3, terrace: 4, elevator: 1 };
 
-export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { picture: Canvas; data: ViewData } {
+export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, second: Second = NONE): { picture: Canvas; data: ViewData } {
   const [W, H] = SIZE, id = layout.id, look = looks.places[id] ?? {}, roll = dice(id), pick = <T>(list: readonly T[]): T => list[(roll() * list.length) | 0];
   const land = LANDS[look.land ?? 'forest'], seas = WATERS[look.water ?? 'salt'], c = new Canvas(W, H), local = layout.frame.space === 'local', city = layout.kind === 'city', front = layout.frame.view === 'front';
   const [bx0, by0, bx1, by1] = layout.frame.bounds ?? [0, 0, 1, 1];
@@ -160,7 +161,9 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { pi
   }
   if (!nodes.length && !front && spots.length > 1 && !kinds('districts', 'tribe-land').length && look.houses !== 0) for (const s of spots.slice(1)) if (!water.at(...s.at)) outRoads.push([s.at, spots[0].at]);
   const roads = outRoads.reduce((m, r) => m.or(blank().line(r, city ? 4 : 5)), blank());
-  street = street.or(roads);
+  // The public ways through a town that is closed to visitors: wider than its other streets.
+  const open = of(second.ways, id).map((s) => ({ ...s, points: all(s.points) }));
+  street = street.or(roads); for (const s of open) street = street.or(blank().line(s.points, s.width));
   let planks = blank(); for (const s of kinds('ways', ...PLANKS)) planks = planks.or(line(s));
   if (look.bridges !== false) planks = planks.or(street.and(water)); else planks = planks.or(roads.and(water).not(core.grow(2)));
   street = street.not(water).not(planks);
@@ -237,6 +240,14 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { pi
     const special = thingOf(p) ?? looks.things[String(p.id)], word = BY_WORD.find(([r]) => r.test(String(p.id)))?.[1], name = special?.draw ?? BY_KIND[p.kind] ?? word ?? 'inn';
     return { p, at, special, name, sprite: SPRITES[name], shoreside: WATERSIDE(p) };
   }), water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined));
+  // The doors to its other views: one of the layout's own buildings, or a doorway that is drawn here.
+  const doors: ViewDoor[] = of(second.doors, id).map((d) => {
+    const b = d.building ? list('buildings').find((s) => s.id === d.building) : undefined, foot = b && all(b.points);
+    if (!foot && !d.at) throw new Error(`drafts/sides.json: door ${d.id} of ${id} has no "at", and no building ${d.building ?? ''} in the layout.`);
+    const at = round(foot ? [middle(foot)[0], Math.max(...foot.map((p) => p[1]))] : t(d.at!)), sprite = SPRITES[d.draw ?? b?.kind ?? 'doorway'];
+    if (!b) put(at[0], at[1], sprite.wide, () => sprite.draw(c, at[0], at[1], { roof: ROOFS.clay, wall: 'ead4aa', w: 13, floors: 1, lamps }));
+    return { id: d.id, at, to: d.to, arrive: d.arrive, kind: d.kind ?? 'gate', name: d.name ?? null, tall: sprite.tall, ...access(d.access), basis: d.basis };
+  });
   const points: ViewPoint[] = []; let plaza = blank();
   let decks = planks;
   for (const { p, at: [x, y], special, name, sprite, shoreside } of places) {
@@ -247,7 +258,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { pi
     else if (grid && name !== 'none') for (let j = -7; j <= 5; j++) for (let i = -(sprite.wide >> 1) - 3; i <= (sprite.wide >> 1) + 3; i++) if (Math.abs(i) + Math.abs(j) < (sprite.wide >> 1) + 9) plaza.set(x + i, y + j);
     put(x, y, sprite.wide, () => sprite.draw(c, x, y, dress));
     if (name === 'tent' && /camp/.test(String(p.id))) for (const [i, j] of [[-19, 5], [18, 7], [-9, 15], [10, -10]]) if (!water.at(x + i, y + j)) put(x + i, y + j, 13, () => SPRITES.tent.draw(c, x + i, y + j, dress));
-    points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall });
+    points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall, ...access(p.access) });
   }
   plaza = plaza.not(water).not(street); c.fill(plaza, land.floor[2]); c.speckle(plaza, [land.road[1]], 0.12, [1, 2], roll);
 
@@ -302,7 +313,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery): { pi
 
   // What it costs to walk there.
   const letters = cells({ street: street.or(alleys), planks: planks.or(decks), water, blocked: tiers ? tiers.walls : cliff.or(walled), floor: tiers ? tiers.floors : town.or(plaza) });
-  return { picture: c, data: { format: 1, id, status: String(layout.status ?? 'draft'), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
+  return { picture: c, data: { format: 1, id, status: String(layout.status ?? 'draft'), ...around(layout, second), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, ...joined(doors, [], open.map(({ view: _, ...w }) => ({ id: w.id, name: w.name, ...access(w.access), points: w.points.map(round), width: w.width, basis: w.basis }))), lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
 }
 
 /** `walk`: what most of each cell is, one letter a cell. */

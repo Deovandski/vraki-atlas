@@ -35,8 +35,8 @@
  "districts": [],
  "buildings": [],
  "places": [
-  {"id": "sundeath-trial-center", "ref": "sundeath-trial-center", "kind": "landmark", "name": null, "at": [382, 1026], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "sundeath-pharaohs", "ref": "sundeath-pharaohs", "kind": "landmark", "name": null, "at": [369, 998], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-trial-center", "ref": "sundeath-trial-center", "kind": "landmark", "name": null, "access": "citizens", "at": [382, 1026], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "sundeath-pharaohs", "ref": "sundeath-pharaohs", "kind": "landmark", "name": null, "access": "citizens", "at": [369, 998], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sundeath-sundeath-embassy", "ref": "sundeath-sundeath-embassy", "kind": "landmark", "name": null, "at": [380, 1038], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sundeath-pathway-hostel", "ref": "sundeath-pathway-hostel", "kind": "landmark", "name": null, "at": [356, 1050], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "sundeath-fost-eye-inn", "ref": "sundeath-fost-eye-inn", "kind": "landmark", "name": null, "at": [398, 1040], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},

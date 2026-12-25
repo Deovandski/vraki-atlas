@@ -169,6 +169,14 @@ const statue: Draw = (c, x, y) => { c.box(x - 4, y - 3, x + 4, y, '8b9bb4'); c.b
 const pit: Draw = (c, x, y) => { c.round(x, y - 3, 12, 6, '7d5a3e'); c.round(x, y - 2, 10, 4, '5e4130'); c.round(x, y - 1, 7, 2, DARK); c.col(x + 9, y - 14, y - 4, PLANK); c.row(x + 1, x + 9, y - 14, PLANK); c.col(x + 1, y - 13, y - 5, 'c0cbdc'); };
 const mine: Draw = (c, x, y, { lamps }) => { c.round(x, y, 9, 9, '8b9bb4', true); c.round(x, y, 5, 6, DARK, true); c.col(x - 5, y - 6, y, WOOD); c.col(x + 5, y - 6, y, WOOD); c.row(x - 5, x + 5, y - 7, WOOD); lamps.push([x, y - 2]); };
 const arch: Draw = (c, x, y) => { for (const i of [-7, 5]) c.box(x + i, y - 9, x + i + 2, y, '8b9bb4'); c.box(x - 8, y - 12, x + 8, y - 10, 'c0cbdc'); };
+/** Sundeath's main door: pale stone, and open. */
+const stoneDoor: Draw = (c, x, y, { lamps }) => {
+  c.box(x - 27, y - 37, x + 27, y + 1, '8b8aa8'); c.box(x - 25, y - 35, x - 18, y + 1, 'c0c4dc'); c.box(x + 18, y - 35, x + 25, y + 1, 'a8abc6'); c.box(x - 30, y - 42, x + 30, y - 36, 'd8dcec'); c.row(x - 30, x + 30, y - 42, 'ffffff'); c.row(x - 30, x + 30, y - 36, '6e6d8c'); c.box(x - 17, y - 35, x + 17, y + 1, 'd9b27c'); c.box(x - 17, y - 35, x + 17, y - 24, '5a4a52');
+  c.round(x, y - 25, 14, 9, 'd9b27c'); c.box(x - 9, y - 20, x + 9, y + 1, 'f6e6c4'); c.box(x - 17, y - 24, x - 12, y + 1, '7a4a2a'); c.box(x + 12, y - 24, x + 17, y + 1, '6b3f24'); c.col(x - 15, y - 22, y, 'fee761'); c.col(x + 15, y - 22, y, 'fee761');
+  c.round(x, y - 39, 4, 2, 'fee761'); for (const i of [x - 21, x + 21]) { c.box(i - 1, y - 22, i + 1, y - 19, 'f2a65e'); c.dot(i, y - 23, 'fff6dc'); lamps.push([i, y - 22]); }
+};
+/** A way into the mountain from one of its terraces, cut in the wall behind it. */
+const doorway: Draw = (c, x, y, { lamps }) => { c.box(x - 10, y - 21, x + 10, y, '3a281e'); c.box(x - 9, y - 20, x + 9, y, 'a87846'); c.round(x, y - 11, 6, 7, '241a1c'); c.box(x - 6, y - 11, x + 6, y, '241a1c'); c.box(x - 6, y - 3, x + 6, y, '5a4030'); c.box(x - 11, y - 23, x + 11, y - 20, '8a4836'); c.row(x - 9, x + 9, y - 24, 'b86f50'); for (const i of [-8, 8]) { c.dot(x + i, y - 9, 'fff6dc'); c.dot(x + i, y - 8, 'fee761'); lamps.push([x + i, y - 9]); } };
 const farm: Draw = (c, x, y, o) => { for (let j = 0; j < 6; j++) c.row(x + 3, x + 20, y - 1 - j * 2, ['63c74d', 'fee761', '3e8948'][j % 3]); hall(c, x - 5, y, { ...o, w: 12, floors: 1, roof: ROOFS.red }); };
 const pyramid: Draw = (c, x, y) => { shadow(c, x, y, 34); for (let j = 0; j < 20; j++) { c.row(x - 20 + j, x, y - j, j % 4 ? 'f6d79a' : 'd9b070'); c.row(x, x + 20 - j, y - j, j % 4 ? 'c79a6b' : 'a5714c'); } c.box(x - 2, y - 4, x + 1, y, DARK); };
 const hive: Draw = (c, x, y) => { for (const [dx, s] of [[-9, 0], [0, 4], [9, 0]]) { for (let j = 0; j < 9 + s; j++) { const w = j < 6 + s ? 4 : 4 - (j - 5 - s); c.row(x + dx - w, x + dx + w, y - j, j % 3 ? 'e8b84a' : 'a5714c'); } c.box(x + dx - 1, y - 2, x + dx, y - 1, DARK); } };
@@ -181,6 +189,7 @@ export const SPRITES: Record<string, { draw: Draw; tall: number; wide: number }>
   'hot-pit': { draw: arena('e8c078', 'a5714c'), tall: 11, wide: 28 }, 'warm-pit': { draw: arena('c99a68', '8f5f45'), tall: 11, wide: 28 }, 'snow-pit': { draw: arena('ffffff', '8b9bb4'), tall: 11, wide: 28 },
   tent: { draw: tent, tall: 8, wide: 15 }, mill: { draw: mill, tall: 12, wide: 20 }, lift: { draw: lift, tall: 18, wide: 16 }, geyser: { draw: geyser, tall: 13, wide: 14 }, tree: { draw: bigTree, tall: 42, wide: 42 }, statue: { draw: statue, tall: 13, wide: 14 },
   pit: { draw: pit, tall: 15, wide: 24 }, mine: { draw: mine, tall: 10, wide: 18 }, arch: { draw: arch, tall: 13, wide: 18 }, farm: { draw: farm, tall: 14, wide: 34 }, pyramid: { draw: pyramid, tall: 20, wide: 40 }, hive: { draw: hive, tall: 14, wide: 28 },
+  'stone-door': { draw: stoneDoor, tall: 42, wide: 60 }, doorway: { draw: doorway, tall: 24, wide: 24 },
   none: { draw: () => {}, tall: 4, wide: 10 },
 };
 
