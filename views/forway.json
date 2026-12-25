@@ -5,7 +5,7 @@
  "size": [640, 400],
  "frame": {"space": "world", "from": [1614.019, 749.162], "scale": 2.1},
  "pictures": {"pixel": {"file": "pixel/forway.png", "size": [640, 400], "made": "code"}},
- "lamps": [[414, 231], [364, 274], [251, 233], [324, 108], [382, 109], [481, 86], [433, 139], [376, 186], [441, 182], [370, 205], [451, 220], [432, 273], [371, 230], [469, 313], [403, 291], [377, 308], [335, 312], [282, 318], [162, 340], [223, 299], [229, 267], [209, 209], [282, 217], [284, 168], [278, 117], [232, 83], [262, 84], [284, 87], [232, 92], [246, 95], [277, 98], [262, 100], [486, 100], [268, 110], [281, 111], [254, 113], [265, 126], [160, 132], [181, 133], [148, 141], [171, 144], [225, 153], [145, 155], [152, 164], [272, 164], [175, 170], [404, 169], [322, 171], [146, 175], [370, 174], [244, 177], [270, 188], [218, 199], [296, 201], [244, 211], [270, 214], [322, 221], [338, 221], [330, 181], [363, 220], [174, 236], [161, 237], [288, 239], [345, 245], [170, 247], [157, 252], [380, 251], [184, 257], [164, 262], [314, 260], [306, 267], [322, 267], [172, 274], [185, 274], [235, 281], [274, 284], [432, 287]],
+ "lamps": [[414, 231], [364, 274], [251, 233], [324, 108], [382, 109], [481, 86], [433, 139], [376, 186], [441, 182], [370, 205], [451, 220], [432, 273], [371, 230], [469, 313], [403, 291], [377, 308], [335, 312], [282, 318], [162, 340], [223, 299], [229, 267], [209, 209], [282, 217], [284, 168], [228, 83], [288, 86], [264, 87], [250, 91], [233, 95], [263, 99], [486, 100], [290, 103], [258, 110], [289, 119], [255, 124], [272, 126], [171, 133], [147, 136], [173, 142], [152, 145], [225, 153], [150, 156], [272, 164], [404, 169], [322, 171], [148, 173], [370, 174], [244, 177], [270, 188], [218, 199], [296, 201], [244, 211], [270, 214], [322, 221], [338, 221], [330, 181], [363, 220], [158, 231], [288, 239], [163, 243], [345, 245], [168, 255], [154, 259], [314, 260], [306, 267], [322, 267], [159, 271], [173, 272], [235, 281], [274, 284], [432, 287]],
  "points": [
   {"id": "forway-cooking-school", "ref": "forway-cooking-school", "kind": "landmark", "name": null, "basis": "stated", "at": [270, 216], "tall": 18},
   {"id": "forway-tailoring-school", "ref": "forway-tailoring-school", "kind": "landmark", "name": null, "basis": "stated", "at": [270, 190], "tall": 18},
@@ -20,13 +20,12 @@
   {"id": "forway-white-bell-homestead", "ref": "forway-white-bell-homestead", "kind": "landmark", "name": null, "basis": "stated", "at": [370, 176], "tall": 20},
   {"id": "forway-lonida-stadium", "ref": "forway-lonida-stadium", "kind": "landmark", "name": null, "basis": "stated", "at": [389, 216], "tall": 16},
   {"id": "forway-lishin-ruins", "ref": "forway-lishin-ruins", "kind": "landmark", "name": null, "basis": "stated", "at": [297, 178], "tall": 11},
-  {"id": "forway-forway-castle", "ref": "forway-forway-castle", "kind": "landmark", "name": null, "basis": "stated", "at": [330, 221], "tall": 80},
+  {"id": "forway-forway-castle", "ref": "forway-forway-castle", "kind": "embassy", "name": null, "basis": "stated", "at": [330, 221], "tall": 80},
   {"id": "forway-broken-knuckle", "ref": "forway-broken-knuckle", "kind": "landmark", "name": null, "basis": "stated", "at": [235, 283], "tall": 18},
   {"id": "forway-the-stamped-form-inn", "ref": "forway-the-stamped-form-inn", "kind": "landmark", "name": null, "basis": "stated", "at": [345, 247], "tall": 18},
   {"id": "forway-red-corner-hotel", "ref": "forway-red-corner-hotel", "kind": "landmark", "name": null, "basis": "stated", "at": [404, 171], "tall": 18},
   {"id": "forway-the-black-bathtub", "ref": "forway-the-black-bathtub", "kind": "landmark", "name": null, "basis": "stated", "at": [322, 173], "tall": 18},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [314, 266], "tall": 18},
-  {"id": "embassy-1", "ref": null, "kind": "embassy", "name": null, "basis": "proposed", "at": [380, 253], "tall": 25},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "basis": "proposed", "at": [363, 222], "tall": 18},
   {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "basis": "proposed", "at": [486, 102], "tall": 18},
   {"id": "scientist-1", "ref": null, "kind": "scientist", "name": null, "basis": "proposed", "at": [432, 289], "tall": 18}
