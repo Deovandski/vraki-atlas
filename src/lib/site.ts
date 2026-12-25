@@ -38,6 +38,7 @@ export const REPO_URL = 'https://github.com/Deovandski/vraki-atlas';
  *  a file under src/pages/ and, if it belongs in the menu, a line here. An empty list shows no menu at all. */
 export const NAV: { href: string; label: string }[] = [
   { href: url(), label: 'Map' },
+  { href: url('facts/'), label: 'Facts' },
   { href: url('guide/'), label: 'Guide' },
   { href: REPO_URL, label: 'GitHub' },
 ];

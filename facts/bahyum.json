@@ -1,0 +1,92 @@
+{
+ "format": 1,
+ "revision": 1,
+ "place": "bahyum",
+ "name": "Bahyum Castle",
+ "status": "draft",
+ "step": "room",
+ "facts": [
+  {"id": "built-by", "says": "The Buhraies, an ancient species, built the castle for experiments on souls.", "basis": "written", "source": "World Lore › Beasts, Walking Skin; World Timeline, Bahyum Castle Period", "layer": "public"},
+  {"id": "army-factory", "says": "It was their biggest research station, where they tried to make an automated army factory, and they struggled to control it.", "basis": "written", "source": "World Lore › World Timeline, Bahyum Castle Period", "layer": "bts"},
+  {"id": "alive", "says": "The castle is alive and moody.", "basis": "written", "source": "World Lore › Beasts, Walking Skin", "layer": "public"},
+  {"id": "ruins", "says": "It is massive, and in ruins.", "basis": "written", "source": "World Lore › Land, Bahyum", "layer": "public"},
+  {"id": "rooms-shift", "says": "Its rooms change every day.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "public"},
+  {"id": "kinds-of-rooms", "says": "Some rooms are for science, some for storage, some for cattle and blood harvesting, and there are entertainment and dining rooms and a lot more.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "public"},
+  {"id": "wings", "says": "Rooms of one group usually stay together, as a wing.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "public"},
+  {"id": "new-room", "says": "Once in a while, someone finds a brand-new room ready for ransacking.", "basis": "written", "source": "World Lore › Land, Bahyum", "layer": "public"},
+  {"id": "mood-shared", "says": "Its mood of the day is the same for everyone: the Bahyum-meter.", "basis": "written", "source": "HusbandOutWorld, /data/castle-mood.json", "layer": "public"},
+  {"id": "mood-enemies", "says": "The moodier it is, the more enemies it has.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "public"},
+  {"id": "visitors", "says": "Adventurers, bandits and researchers explore it. Its bandits answer to the Wood People.", "basis": "written", "source": "World Lore › Land, Bahyum", "layer": "public"},
+  {"id": "undead", "says": "Endless experiments with the Walking Heart Stone left tons of undead of different species inside.", "basis": "written", "source": "World Lore › Beasts, Walking Flesh", "layer": "public"},
+  {"id": "flatheads-lead", "says": "Everyone assumes the Walking Flatheads are the leaders of the castle.", "basis": "written", "source": "World Lore › Beasts, Walking Flathead", "layer": "public"},
+  {"id": "flatheads-few", "says": "There are a few Walking Flatheads. Nobody knows how many.", "basis": "written", "source": "World Lore › Beasts, Walking Flathead", "layer": "public"},
+  {"id": "lived-in", "says": "Some rooms have no fights in them. They make the castle feel lived in.", "basis": "proposed", "source": "", "layer": "public"},
+  {"id": "sinoi-never", "says": "Sinoi the Fisherman never goes in.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "public"}
+ ],
+ "changes": [
+  {"id": "rooms", "what": "The rooms, and how they are joined", "every": 1, "unit": "day", "because": "rooms-shift"}
+ ],
+ "states": [
+  {"id": "good-mood", "level": 1, "name": "Good Mood", "means": "Quiet. The doors stand open."},
+  {"id": "restless", "level": 2, "name": "Restless", "means": "Quiet outside. Walking Skin patrol the halls."},
+  {"id": "moody", "level": 3, "name": "Moody", "means": "Stragglers on the plains."},
+  {"id": "bad-mood", "level": 4, "name": "Bad Mood", "means": "Walking Skin packs raid nearby farms. Something big is awake."},
+  {"id": "furious", "level": 5, "name": "Furious", "means": "The fog drinks souls, and undead spill onto the plains."}
+ ],
+ "groups": [
+  {"id": "way", "name": "Ways in and through"},
+  {"id": "science", "name": "Science"},
+  {"id": "stores", "name": "Storage and arms"},
+  {"id": "blood", "name": "Cattle and blood"},
+  {"id": "court", "name": "Dining and entertainment"},
+  {"id": "ruins", "name": "Ruins and visitors"}
+ ],
+ "rooms": [
+  {"id": "way-in", "name": "Way in", "group": "way", "basis": "written", "source": "World Lore › Land, Bahyum"},
+  {"id": "passage", "name": "Passage or stairs", "group": "way", "basis": "proposed", "source": ""},
+  {"id": "laboratory", "name": "Laboratory", "group": "science", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "specimen-tanks", "name": "Specimen tanks", "group": "science", "basis": "proposed", "source": ""},
+  {"id": "workshop", "name": "Workshop", "group": "science", "basis": "proposed", "source": ""},
+  {"id": "storeroom", "name": "Storeroom", "group": "stores", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "armory", "name": "Armory", "group": "stores", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "cattle-pens", "name": "Cattle pens", "group": "blood", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "blood-harvest", "name": "Blood harvest", "group": "blood", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "cell-block", "name": "Cell block", "group": "blood", "basis": "proposed", "source": ""},
+  {"id": "dining-room", "name": "Dining room", "group": "court", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "ballroom", "name": "Ballroom", "group": "court", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "entertainment-room", "name": "Entertainment room", "group": "court", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "collapsed-hall", "name": "Collapsed hall", "group": "ruins", "basis": "proposed", "source": ""},
+  {"id": "bandit-camp", "name": "Bandit camp", "group": "ruins", "basis": "proposed", "source": ""},
+  {"id": "research-camp", "name": "Researchers’ camp", "group": "ruins", "basis": "proposed", "source": ""},
+  {"id": "new-room", "name": "Brand-new room", "group": "ruins", "basis": "written", "source": "World Lore › Land, Bahyum"}
+ ],
+ "beings": [
+  {"id": "walking-skin", "name": "Walking Skin", "hostile": 1, "basis": "written", "source": "World Lore › Beasts, Walking Skin"},
+  {"id": "walking-flesh", "name": "Walking Flesh", "hostile": 1, "basis": "written", "source": "World Lore › Beasts, Walking Flesh"},
+  {"id": "walking-flathead", "name": "Walking Flathead", "hostile": 1, "basis": "written", "source": "World Lore › Beasts, Walking Flathead"},
+  {"id": "bandit", "name": "Bandit", "hostile": 1, "basis": "written", "source": "World Lore › Land, Bahyum"},
+  {"id": "researcher", "name": "Researcher", "hostile": 0, "basis": "written", "source": "World Lore › Land, Bahyum"},
+  {"id": "adventurer", "name": "Adventurer", "hostile": 0, "basis": "written", "source": "World Lore › Land, Bahyum"}
+ ],
+ "fixed": [],
+ "effects": [],
+ "limits": [
+  {"id": "known-rooms", "says": "Every room is one of the kinds above, or the game’s own kind inside one of the groups.", "test": "known-rooms", "about": "", "number": 0, "within": 0, "strength": "always", "because": "kinds-of-rooms", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "known-beings", "says": "Everyone inside is on the list above, or marked as the game’s own.", "test": "known-beings", "about": "", "number": 0, "within": 0, "strength": "always", "because": "undead", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "all-reached", "says": "Every room can be reached from a way in.", "test": "all-reached", "about": "", "number": 0, "within": 0, "strength": "always", "because": "visitors", "basis": "proposed", "source": ""},
+  {"id": "rooms-change", "says": "The rooms are never the same after a change.", "test": "changes", "about": "rooms", "number": 0, "within": 0, "strength": "always", "because": "rooms-shift", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "mood-raises-enemies", "says": "On average, each worse mood has more enemies than the one before it.", "test": "rises-with-state", "about": "", "number": 0, "within": 0, "strength": "always", "because": "mood-enemies", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "few-flatheads", "says": "Never more Walking Flatheads at once than this.", "test": "at-most-beings", "about": "walking-flathead", "number": 3, "within": 0, "strength": "always", "because": "flatheads-few", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "some-ruins", "says": "At least this many rooms are ruins.", "test": "at-least-group", "about": "ruins", "number": 1, "within": 0, "strength": "usually", "because": "ruins", "basis": "proposed", "source": ""},
+  {"id": "new-room-is-rare", "says": "No more brand-new rooms in a day than this.", "test": "at-most-rooms", "about": "new-room", "number": 1, "within": 0, "strength": "usually", "because": "new-room", "basis": "proposed", "source": ""},
+  {"id": "wings-together", "says": "On each floor, the rooms of a group are joined, straight or through ruins and passages.", "test": "groups-joined", "about": "ruins", "number": 0, "within": 0, "strength": "usually", "because": "wings", "basis": "ruled", "source": "Deovandski, 2026-12-25"}
+ ],
+ "free": [
+  {"id": "shape", "says": "Its shape: tiles, halls in 3D, a side view, or a list of rooms to tap."},
+  {"id": "size", "says": "How many floors and rooms."},
+  {"id": "dice", "says": "How its rooms are drawn, and with which random numbers. Two games may show different castles on the same day."},
+  {"id": "fights", "says": "What an enemy can do, and how strong it is."},
+  {"id": "loot", "says": "What a room holds."},
+  {"id": "who", "says": "Which of its characters go in, and how far."}
+ ]
+}
