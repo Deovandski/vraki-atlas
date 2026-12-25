@@ -34,6 +34,8 @@ function pin(key: Key, item: Item, p: Point, cls: string, name: string, look: Lo
 }
 /** A named spot that is only there to read: it can't be picked or moved. */
 export const name = (p: Point, words: string): string => `<g class="pin pin--place pin--still" ${at(p)}><g class="fix"><circle r="5"/><text x="9" y="4">${esc(words)}</text></g></g>`;
+/** A door to another view of the same place: a press goes through it. */
+export const door = (p: Point, view: string, words: string): string => `<g class="pin pin--door" data-door="${esc(view)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/><path d="M-5 6V-3A5 5 0 0 1 5-3V6Z"/><text x="9" y="4">${esc(words)}</text></g><title>${esc(words)}: press to go through</title></g>`;
 
 export function zones(atlas: Atlas, look: Look): string {
   const colours = ZONE_COLOURS[look.zoneBy] ?? ZONE_COLOURS.kind;

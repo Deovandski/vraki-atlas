@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Layout, Point } from '../src/atlas/model.ts';
 import { Scenery } from '../src/atlas/pixel/scenery.ts';
-import { sideView, type Side, type SidePoint } from '../src/atlas/pixel/sides.ts';
+import { ACCESS, type Second } from '../src/atlas/pixel/inside.ts';
+import { walk } from '../src/atlas/pixel/canvas.ts';
+import { sideView, type Side } from '../src/atlas/pixel/sides.ts';
 import { CELL, GROUND, SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
 
@@ -91,8 +93,8 @@ test("every spot is inside its layout's frame, so the editor shows it when the l
   }
 });
 
-const second = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/sides.json'), 'utf8')) as { sides: Side[]; points: SidePoint[] };
-const sideOf = (id: string) => { const s = second.sides.find((q) => q.id === id) as Side; return sideView(s, second.points, layout(s.of), looks, scenery); };
+const second = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/sides.json'), 'utf8')) as Second;
+const sideOf = (id: string) => { const s = second.sides.find((q) => q.id === id) as Side; return sideView(s, second, layout(s.of), looks, scenery); };
 
 test('a second view stays apart from the places, and says which place it is of', () => {
   for (const s of second.sides) {
@@ -118,4 +120,56 @@ test('a lighthouse stands on dry land, where the world map has it', () => {
     assert.ok(Math.hypot(data.frame.from[0] + x / data.frame.scale - at[0], data.frame.from[1] + y / data.frame.scale - at[1]) < 2, `${s.id} isn't at its spot on the map`);
     assert.notEqual(open(data.walk)[Math.floor(y / CELL)][Math.floor(x / CELL)], 'w', `${s.id} stands in the water`);
   }
+});
+
+const joinedViews = [...made, ...second.sides.map((s) => JSON.parse(fs.readFileSync(path.join(ROOT, 'views/sides', `${s.id}.json`), 'utf8')) as ViewData)];
+const viewOf = (id: string) => joinedViews.find((v) => v.id === id)!;
+
+test('every door has its other side, which leads back', () => {
+  let doors = 0;
+  for (const v of joinedViews) for (const d of v.doors ?? []) {
+    doors++;
+    const back = viewOf(d.to)?.doors?.find((q) => q.id === d.arrive);
+    assert.ok(back, `${v.id}: ${d.id} leads to ${d.to}, which has no door ${d.arrive}`);
+    assert.deepEqual([back.to, back.arrive], [v.id, d.id], `${d.to}: ${back.id} doesn't lead back`);
+  }
+  assert.equal(doors, second.doors.length);
+  for (const v of joinedViews) for (const other of [v.parent, v.enter]) assert.ok(other === undefined || viewOf(other), `${v.id}: there is no view ${other}`);
+});
+
+test('a door can be told from the spots around it, and pressed by itself', () => {
+  for (const v of joinedViews) for (const [i, d] of (v.doors ?? []).entries()) {
+    const point = v.points.find((p) => p.id === d.point);
+    if (d.point) assert.deepEqual(point?.at, d.at, `${v.id}: ${d.id}`);
+    else assert.ok(!v.points.some((p) => p.id === d.id), `${v.id}: ${d.id} is also a spot`);
+    assert.ok(d.at[0] >= 20 && d.at[0] <= SIZE[0] - 20 && d.at[1] >= 40 && d.at[1] <= SIZE[1] - 10, `${v.id}: ${d.id} is at ${d.at}`);
+    for (const q of [...v.points.filter((p) => p !== point), ...v.doors!.slice(0, i)]) assert.ok(Math.abs(d.at[0] - q.at[0]) >= 22 || Math.abs(d.at[1] - q.at[1]) >= 20, `${v.id}: ${d.id} is on ${q.id}`);
+  }
+});
+
+test('access is one of the words the games know', () => {
+  for (const v of joinedViews) for (const it of [...v.points, ...(v.doors ?? []), ...(v.floors ?? []), ...(v.ways ?? [])]) assert.ok(it.access === undefined || ACCESS.includes(it.access), `${v.id}: ${it.id}`);
+});
+
+test("Gandew's stairs and elevators say which floors they join, and nobody stands between floors", () => {
+  const { points, floors = [] } = viewOf('gandew-inside');
+  assert.deepEqual(floors.map((f) => f.n), [3, 2, 1, 0]);
+  for (const p of points) {
+    const at = floors.find((f) => f.y === p.at[1]);
+    assert.ok(at && p.at[0] > at.x[0] && p.at[0] < at.x[1], `${p.id} isn't on a floor`);
+    if (p.kind === 'stairs') assert.equal(p.floors?.length, 2, p.id);
+    if (p.kind === 'elevator') assert.equal(p.floors?.length, floors.length);
+  }
+});
+
+test("a visitor can walk Sundeath's pathways from the main door to their far ends, and reach what is for them", () => {
+  const v = viewOf('sundeath'), rows = open(v.walk), ways = v.ways ?? [], door = v.doors![0];
+  assert.equal(ways.length, 2);
+  for (const { id, points } of ways) {
+    assert.ok(Math.hypot(points[0][0] - door.at[0], points[0][1] - door.at[1]) < 8, `${id} starts at the main door`);
+    walk(points, 2, (x, y) => assert.equal(rows[Math.floor(y / CELL)][Math.floor(x / CELL)], 's', `${id} is off the street at ${x}, ${y}`));
+  }
+  const far = ([x, y]: Point) => { let least = Infinity; for (const { points } of ways) walk(points, 1, (u, w) => { least = Math.min(least, Math.hypot(u - x, w - y)); }); return least; };
+  // The embassy is the furthest: it stands between the two, in the middle of a side street.
+  for (const p of v.points) if (!p.access) assert.ok(far(p.at) <= 32, `${p.id} is public, and ${Math.round(far(p.at))} pixels from a pathway`);
 });
