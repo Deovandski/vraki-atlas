@@ -16,14 +16,14 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What | Where it lives |
 |---|---|
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
-| The travel rules: where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`private_only`, `guild_rides`). Copied at every build, and only shown here. |
+| The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`fares`, `ways`, `private_only`, `guild_rides`). Copied at every build, and only shown here. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
 | What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
-| What is traded between the regions, who has the comparative advantage, what the way costs, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
+| What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |

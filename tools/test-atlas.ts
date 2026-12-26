@@ -10,7 +10,7 @@ import * as bk from '../src/atlas/backers.ts';
 import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
 import { drawnBy } from '../src/atlas/credits.ts';
-import { guildRides, noSharedBoat, privateOnly, tiesUpAt } from '../src/atlas/travel.ts';
+import { guildRides, kingdomRoute, noSharedBoat, privateOnly, tiesUpAt, tripCost } from '../src/atlas/travel.ts';
 import { changeRows } from '../src/atlas/words.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -318,4 +318,12 @@ test('a guild\'s boat is shown where it ties up', () => {
   const travel = { guild_rides: [ride] };
   assert.deepEqual(['sanbi-old-wharf', 'sanbi-dockyard'].map((p) => guildRides(travel, p).length), [1, 0]);
   assert.deepEqual([tiesUpAt(ride, 'sanbi-old-wharf'), tiesUpAt(ride, 'sanbi')], [true, false]);
+});
+
+test('a road costs what the travel rules say, by its circles', () => {
+  const travel = { fares: { main: 3, other: 5, main_roads: [['forway', 'sanbi']] as [string, string][] }, ways: [{ id: 'shared', name: 'Shared Wagon', fare: 1 }, { id: 'private', name: 'Private Wagon', fare: 1.6, escort: 8 }], private_only: { places: ['cruro'] } };
+  assert.deepEqual(tripCost(travel, { from: 'sanbi', to: 'forway', circles: 6 }), { days: 6, seat: 3, shared: 18, alone: 77 });
+  assert.deepEqual(tripCost(travel, { from: 'sanbi', to: 'cruro', circles: 10 }), { days: 10, seat: 5, alone: 160 });
+  assert.equal(kingdomRoute(travel, { from: 'forway', to: 'sanbi', via: 'somewhere' }), false);
+  assert.equal(tripCost({}, { from: 'forway', to: 'sanbi', circles: 6 }), undefined, 'no rules, no price');
 });

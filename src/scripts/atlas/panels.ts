@@ -3,7 +3,7 @@
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
-import { guildRides, noSharedBoat, privateOnly, tiesUpAt } from '../../atlas/travel.ts';
+import { guildRides, noSharedBoat, privateOnly, tiesUpAt, tripCost } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Side } from '../../atlas/pixel/sides.ts';
 import { MISSING, counted } from '../../atlas/towns.ts';
@@ -223,8 +223,12 @@ export function selectedPanel(app: App, el: HTMLElement): void {
   } else if (list === 'circles') {
     what = 'Road circle';
     fields.push(field('Road colour', `<select name="look" id="f-look">${Object.keys(app.world.looks).map((c) => option(c, c, it.look)).join('')}</select>`, true));
-    const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))} (${r.circles}${privateOnly(app.travel, r) ? ', private boats only' : ''})`);
-    fields.push(`<p class="quiet field--wide">${on.length ? `On ${esc(on.join('; '))}.` : 'On no road yet. Say in the note which road it belongs to.'}</p>`);
+    const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => {
+      const c = tripCost(app.travel, r), ends = `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))}`;
+      const costs = c ? [c.shared !== undefined && `shared ${c.shared}`, c.alone !== undefined && `private ${c.alone}`].filter(Boolean).join(', ') : '';
+      return `<li><b>${esc(ends)}</b>, ${r.circles} days${privateOnly(app.travel, r) ? ', private boats only' : ''}${costs && `<br>${costs} Pearls`}</li>`;
+    });
+    fields.push(on.length ? `<div class="quiet field--wide"><p>On ${on.length === 1 ? 'this road' : `these ${on.length} roads`}, with what one traveller pays from end to end:</p><ul>${on.join('')}</ul></div>` : '<p class="quiet field--wide">On no road yet. Say in the note which road it belongs to.</p>');
   } else if (list === 'zones') {
     what = 'Zone';
     fields.push(field('Name', text('name', it.name), true), field('Kind', `<select name="kind" id="f-kind">${['fresh', 'salt', 'highland', 'swamp', 'open', 'forest'].map((k) => option(k, k, it.kind)).join('')}</select>`), field('Hash band, 1 to 5', number('hash', it.hash)),
