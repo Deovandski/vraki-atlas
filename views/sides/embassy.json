@@ -11,10 +11,12 @@
  "lamps": [[320, 40], [116, 344], [205, 338], [352, 338], [404, 338], [160, 292], [330, 292], [440, 292], [226, 246], [360, 246], [502, 246], [262, 200], [362, 200], [424, 200], [262, 154], [366, 154], [212, 108], [402, 108], [282, 62], [334, 62]],
  "points": [
   {"id": "front-door", "ref": null, "kind": "gate", "name": null, "basis": "stated", "at": [140, 368], "tall": 30},
+  {"id": "cleanup-desk", "ref": null, "kind": "landmark", "name": "Cleanup desk", "basis": "proposed", "at": [185, 368], "tall": 24},
   {"id": "quest-boards", "ref": null, "kind": "landmark", "name": "Quest boards", "basis": "stated", "at": [240, 368], "tall": 28},
   {"id": "treaty", "ref": null, "kind": "landmark", "name": "Prosperity Treaty", "basis": "stated", "at": [316, 368], "tall": 32},
   {"id": "lounge", "ref": null, "kind": "landmark", "name": "Adventurer lounge", "basis": "stated", "at": [410, 368], "tall": 24},
   {"id": "bank", "ref": null, "kind": "landmark", "name": "Bank", "basis": "stated", "at": [262, 322], "tall": 24},
+  {"id": "loan-desk", "ref": null, "kind": "landmark", "name": "Loan desk", "basis": "proposed", "at": [326, 322], "tall": 24},
   {"id": "badges", "ref": null, "kind": "landmark", "name": "Badges", "basis": "stated", "at": [390, 322], "tall": 24},
   {"id": "administration", "ref": null, "kind": "landmark", "name": "Administration", "basis": "stated", "at": [250, 276], "tall": 24},
   {"id": "library", "ref": null, "kind": "landmark", "name": "Library", "basis": "stated", "at": [316, 276], "tall": 33},

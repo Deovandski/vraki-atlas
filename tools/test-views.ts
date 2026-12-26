@@ -207,6 +207,29 @@ test("the lowest seven floors of Forway's palace are the embassy's, and its door
   for (const v of [palace, viewOf('forway')]) assert.equal(v.doors!.find((d) => d.arrive)!.access, undefined);
 });
 
+// The games open their own menus at these spots (Deovandski, 2026-12-26: "make sure this is set in stone as to where things are at").
+// A spot may move a little along its floor. A line here only changes once every game that uses the spot has agreed.
+const SET_IN_STONE: Record<string, string[]> = {
+  'floor-1': ['front-door', 'cleanup-desk', 'quest-boards', 'treaty', 'lounge'],
+  'floor-2': ['bank', 'loan-desk', 'badges'],
+  'floor-3': ['administration', 'library', 'contract-room'],
+  'floor-4': ['offices'],
+  'floor-5': ['winga-mail'],
+  'floor-6': ['winga-rest'],
+  'floor-7': ['generals-room']
+};
+
+test('the spots of the embassy that games build on keep their ids, their floors and their order, with room for a finger between them', () => {
+  for (const id of ['embassy', 'forway-palace']) {
+    const { points, floors = [] } = viewOf(id);
+    for (const [floor, ids] of Object.entries(SET_IN_STONE)) {
+      const y = floors.find((f) => f.id === floor)?.y;
+      assert.deepEqual(points.filter((p) => p.at[1] === y && p.kind !== 'stairs').sort((a, b) => a.at[0] - b.at[0]).map((p) => p.id), ids, `${id}: ${floor}`);
+    }
+    for (const a of points) for (const b of points) if (a !== b && a.at[1] === b.at[1]) assert.ok(Math.abs(a.at[0] - b.at[0]) >= 40, `${id}: ${a.id} and ${b.id} are too close`);
+  }
+});
+
 test("a visitor can walk Sundeath's pathways from the main door to their far ends, and reach what is for them", () => {
   const v = viewOf('sundeath'), rows = open(v.walk), ways = v.ways ?? [], door = v.doors!.find((d) => d.id === 'main-door')!;
   assert.equal(ways.length, 2);

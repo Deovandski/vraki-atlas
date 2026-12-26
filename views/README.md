@@ -59,6 +59,18 @@ The embassy is one view, `sides/embassy.json`, because every embassy has the sam
 
 Forway has no embassy building. Its embassy is the lowest seven floors of the palace, so `sides/forway-palace.json` is a view of Forway's own (`of`), also with `side` `embassy`. Floors 1 to 7 have the same ids and names as the embassy's, 8 and 9 are for Sapphire adventurers and officials, and 0 is the research under the ground. It has ten floors, so its `size` is `[896, 560]`: larger than the others, in the same shape.
 
+**The spots of floors 1 to 7 are set in stone,** because the games open their own menus at them. The palace's have the same ids as the embassy's. Each keeps its id, its floor and its place in the row, and may only move a little along the floor. `npm test` stops on a change (`SET_IN_STONE` in `tools/test-views.ts`). From the left:
+
+| Floor | Spots |
+|---|---|
+| 7 | `generals-room` |
+| 6 | `winga-rest` |
+| 5 | `winga-mail` |
+| 4 | `offices` |
+| 3 | `administration`, `library`, `contract-room` |
+| 2 | `bank`, `loan-desk`, `badges` |
+| 1 | `front-door`, `cleanup-desk`, `quest-boards`, `treaty`, `lounge` |
+
 ## Sanbi Castle
 
 The castle is seven views, all for `guests`. The door is the castle on Sanbi's own view, and leads to the grounds inside its wall. From there one goes in by any of the six doors, or into one of the three towers.
