@@ -1,0 +1,35 @@
+/* The Mail page (src/pages/mail.astro), on top of adventurers.css. One hue, darker for longer: BANDS in src/lib/mail-bands.ts. */
+.mail { --band-home: #c9285a; --band-near: #d5f2f1; --band-week: #7fcfd0; --band-far: #22858d; --band-edge: #0b3f4a; }
+.mail-pick { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
+.mail-pick label { display: grid; gap: 4px; font-weight: 600; min-width: 0; }
+.mail-pick select, .mail-pick button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: 400 calc(16px * var(--scale))/1.3 var(--sans); max-width: 100%; }
+.mail-pick button { background: var(--paper-2); font-weight: 600; cursor: pointer; }
+.mail-pick button:hover { border-color: var(--share-accent); }
+.mail-answer { min-height: 4.2em; margin: 14px 0; }
+.mail-answer b { display: block; font: 700 calc(34px * var(--scale))/1.2 var(--sans); }
+.mail-map { position: relative; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.mail-map img { display: block; width: 100%; height: auto; }
+.mail-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mail-map .spot { cursor: pointer; }
+.mail-map circle { stroke: #07090a; stroke-width: 7; }
+.mail-map .chosen circle { stroke: #fff; stroke-width: 16; }
+.mail-map text { font: 700 70px var(--sans); fill: #07090a; pointer-events: none; }
+.mail-map .band-far text, .mail-map .band-edge text { fill: #fff; }
+.mail-map .flight { fill: none; stroke: #fff; stroke-width: 14; stroke-dasharray: 34 26; paint-order: stroke; }
+.mail .band-home { fill: var(--band-home); background: var(--band-home); }
+.mail .band-near { fill: var(--band-near); background: var(--band-near); }
+.mail .band-week { fill: var(--band-week); background: var(--band-week); }
+.mail .band-far { fill: var(--band-far); background: var(--band-far); }
+.mail .band-edge { fill: var(--band-edge); background: var(--band-edge); }
+.mail-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: calc(15px * var(--scale)); }
+.mail-key i { display: inline-block; width: 14px; height: 14px; margin-inline-end: 6px; border: 1px solid var(--ink-soft); border-radius: 50%; vertical-align: -2px; }
+.mail-note { color: var(--ink-soft); }
+.mail .chosen th, .mail .chosen td { background: var(--paper-2); font-weight: 700; }
+.mail .adv-key + .adv-list { margin-top: 12px; }
+/* On a phone the map is a tenth of its size, so the towns grow to keep their numbers readable. */
+@media (max-width: 760px) {
+  .mail-map .embassy circle { r: 92px; }
+  .mail-map .spot:not(.embassy) circle { r: 34px; }
+  .mail-map text { font-size: 122px; }
+  .mail-map .flight { stroke-width: 26; }
+}

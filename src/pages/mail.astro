@@ -1,0 +1,63 @@
+---
+// The Mail page: how Winga mail works and how long it takes, the same for every game. The rule is "winga_mail" in
+// HusbandOutWorld's content/travel.json, so it's changed there; src/atlas/winga.ts works out the days.
+import Base from '../layouts/Base.astro';
+import { SIZE, rule, table } from '../lib/mail';
+import { BANDS } from '../lib/mail-bands';
+import { SERIES_URL, SITE_NAME, url } from '../lib/site';
+import '../styles/adventurers.css';
+import '../styles/mail.css';
+const { towns } = table();
+const groups = [{ label: 'With an embassy', of: towns.filter((t) => t.embassy) }, { label: 'Other places', of: towns.filter((t) => !t.embassy) }];
+const picks = [{ id: 'mail-from', label: 'From', first: 'sanbi' }, { id: 'mail-to', label: 'To', first: 'forway' }];
+const decides = ['What people write to each other, and what comes of it.', 'Whether a Winga can get lost or be caught on the way.', 'What a kingdom’s own private Wingas carry and cost.'];
+---
+<Base title={SITE_NAME} section="Mail" description="Winga mail for every game: what a letter costs, how many days it takes between any two places in Vraki, and what every game keeps." noindex>
+  <article class="page adventurers mail" id="mail" data-table={url('mail.json')}>
+    <h1>Winga mail</h1>
+    <p class="lede">How long a letter takes to fly between two places. It is the same in every game, so nobody knows the news before the Winga lands.</p>
+    {!rule && <p>The rule isn’t in the official map’s copy yet. It shows here at the first build after it is.</p>}
+    {rule && <Fragment>
+      <h2 id="how-long">How long it takes</h2>
+      <div class="mail-pick">
+        {picks.map((p) => (
+          <label>{p.label}
+            <select id={p.id}>{groups.map((g) => <optgroup label={g.label}>{g.of.map((t) => <option value={t.id} selected={t.id === p.first}>{t.name}</option>)}</optgroup>)}</select>
+          </label>
+        ))}
+        <button type="button" id="mail-swap">Swap</button>
+      </div>
+      <p class="mail-answer" id="mail-answer" aria-live="polite"></p>
+      <noscript><p>The days need JavaScript.</p></noscript>
+      <div class="mail-map" data-no-zoom>
+        <img src={url('data/pictures/world-map-no-names.webp')} alt="" width={SIZE[0]} height={SIZE[1]} loading="lazy" />
+        <svg id="mail-map" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true"></svg>
+      </div>
+      <ul class="mail-key" aria-label="What the colours mean">{BANDS.map((b) => <li><i class={`band-${b.id}`}></i>{b.label}</li>)}</ul>
+      <p class="mail-note">A number is a town with an embassy, and how many days a letter takes to get there. Press a place on the map to send the letter there.</p>
+      <div class="adv-table" id="mail-table"></div>
+
+      <h2>What every game keeps</h2>
+      <ul class="adv-key" aria-label="Whose word a line is">
+        <li><b class="adv-basis written">written</b> it is in the lore</li>
+        <li><b class="adv-basis ruled">ruled</b> Deovandski said so</li>
+        <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
+      </ul>
+      <ul class="adv-list">{rule.keeps.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}<small>{s.source}</small></span></li>)}</ul>
+
+      <h2>What each game decides</h2>
+      <ul>{decides.map((d) => <li>{d}</li>)}</ul>
+
+      <h2>For a game</h2>
+      <p>The days between every two places are one file on the lore’s website: <a href={`${SERIES_URL}data/winga-mail.json`}><code>/data/winga-mail.json</code></a>. A game looks its days up there. The rule itself is in HusbandOutWorld’s <code>content/travel.json</code>, beside the travel rules, and it is changed there.</p>
+      <ul>
+        <li>The way is the one with the fewest road circles, by land or water alike. Where two roads share a circle, the letter changes roads.</li>
+        <li>A place on no road counts from its nearest road circle. When that is far, the flight there counts too, at {rule.off_road_km_per_day} km a day.</li>
+        <li>Lands past the edge of the map have no days, because nobody has counted the way there.</li>
+      </ul>
+    </Fragment>}
+  </article>
+</Base>
+<script>
+  import '../scripts/mail';
+</script>
