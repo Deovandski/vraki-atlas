@@ -68,7 +68,7 @@
   "services": [
    {"id": "seat-kingdom", "name": "Shared Wagon or Boat, a kingdom route", "unit": "circle", "priced": "fares.main", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore › Economy, Fares by the Circle"},
    {"id": "seat-other", "name": "Shared Wagon or Boat, any other road", "unit": "circle", "priced": "fares.other", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore › Economy, Fares by the Circle"},
-   {"id": "winga-letter", "name": "Winga letter to any embassy", "unit": "letter", "price": 1, "basis": "written", "source": "World Lore › Embassies & Guilds, Cross-Kingdom Courier Services"},
+   {"id": "winga-letter", "name": "Winga letter to any embassy", "unit": "letter", "priced": "winga_mail.price", "basis": "written", "source": "World Lore › Embassies & Guilds, Cross-Kingdom Courier Services"},
    {"id": "deltacross-person", "name": "Deltacross ferry, a person", "unit": "passage", "priced": "crossings.deltacross_ferry.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
    {"id": "deltacross-wagon", "name": "Deltacross ferry, a wagon", "unit": "passage", "priced": "crossings.deltacross_ferry.wagon", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
    {"id": "waterfall-elevator", "name": "Waterfall elevator", "unit": "person", "priced": "crossings.waterfall_elevator.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},

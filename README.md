@@ -17,6 +17,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 |---|---|
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
 | The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`fares`, `ways`, `private_only`, `guild_rides`). Copied at every build, and only shown here. |
+| How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
@@ -25,6 +26,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
 | What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
+| The weather of any place on any day, worked out from the date, for every game (a draft) | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md). |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
@@ -51,7 +53,7 @@ drafts/layouts/  ->  views/  ->  HusbandOutWorld content/city-views/  ->  Sinoi 
 A merge here is enough. HusbandOutWorld looks for new layouts and views several times a day and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there, and The Lenders of Vraki reads the newest ones at each build. A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
 
 - **Move something:** edit the layout (here in the browser, then `tools/apply.ts`), and `npm run views` draws its picture again.
-- **Replace a picture, or add another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
+- **Add a pixel picture by Mitsukiven and Feiourm, or another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
 
 ## Commands
 

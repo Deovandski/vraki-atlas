@@ -32,7 +32,7 @@ test('a steady price changes once in 100 years, by a tenth in whole Pearls', () 
   assert.deepEqual(updatesBetween(prices, 680, 1390), [600, 700, 800, 900, 1000, 1100, 1200, 1300]);
 });
 test('a steady service finds its price in the travel rules', () => {
-  const travel = { fares: { main: 3, other: 5 }, food: { per_day: 3 }, nights: { tiers: [{ id: 'pearl', price: 10 }] }, crossings: [{ id: 'deltacross_ferry', person: 2, wagon: 15 }, { id: 'waterfall_elevator', person: 20 }] };
+  const travel = { winga_mail: { price: 1 }, fares: { main: 3, other: 5 }, food: { per_day: 3 }, nights: { tiers: [{ id: 'pearl', price: 10 }] }, crossings: [{ id: 'deltacross_ferry', person: 2, wagon: 15 }, { id: 'waterfall_elevator', person: 20 }] };
   const cost = Object.fromEntries(trade.prices.services.map((s) => [s.id, priceOf(s, travel)]));
   assert.deepEqual([cost['seat-kingdom'], cost['seat-other'], cost['deltacross-wagon'], cost['waterfall-elevator'], cost['pearl-inn'], cost['winga-letter']], [3, 5, 15, 20, 10, 1]);
   assert.throws(() => priceOf({ id: 'x', name: 'X', unit: 'one', priced: 'fares.none', basis: 'proposed', source: '' }, travel), /no number at/);
