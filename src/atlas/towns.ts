@@ -6,9 +6,22 @@ import type { Atlas, Point } from './model.ts';
 /** One picture of a place. A point of its layout is at (point - from) x scale on it, in units of which it has `size`. */
 export interface Detail { file: string; from: Point; scale: number; size: Point;
   /** A town inside its mountain is seen from outside; this is the picture of what's in there. */
-  inside?: string }
+  inside?: string;
+  /** This kind has none here, so another kind's picture stands in. */
+  stand?: true }
 /** By kind of picture (pixel, minimal, …), then by place. */
 export type Details = Record<string, Record<string, Detail>>;
+
+/** A kind of picture (drafts/pictures/types.json). `over`: its pictures take the place of that kind's, one place at a time. */
+export interface Kind { id: string; name: string; over?: string }
+/** Is this kind pixel art: the drawn pictures, or the ones by the illustrators over them? */
+export const isPixel = (kinds: Kind[], kind: string): boolean => kind === 'pixel' || kinds.some((k) => k.id === kind && k.over === 'pixel');
+/** Fills in what a kind that goes over another one doesn't have yet. */
+export function standIn(details: Details, kinds: Kind[]): Details {
+  const out = { ...details };
+  for (const { id, over } of kinds) if (over) out[id] = { ...Object.fromEntries(Object.entries(out[over] ?? {}).map(([place, d]) => [place, { ...d, stand: true as const }])), ...details[id] };
+  return out;
+}
 
 /** Where the picture's middle is on the world map, its size there, and the least it is on the screen, in pixels across. */
 export interface Town { at: Point; size: Point; least: number }
@@ -38,10 +51,11 @@ export function fade(x: number, y: number, w: number, h: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** How many places with a layout have a picture of this kind. Pixel art is drawn from the layout, so it's never missing. */
+/** How many places with a layout have a picture of this kind. Pixel art is drawn from the layout, so it's never missing. A kind that goes over it
+ *  is only made for places with a name: the games show no others. */
 export function counted(atlas: Atlas, details: Details, kind: string): { have: string[]; of: number } {
-  const all = atlas.layouts();
-  return { have: kind === 'pixel' ? all : all.filter((id) => details[kind]?.[id]), of: all.length };
+  const over = Object.values(details[kind] ?? {}).some((d) => d.stand), all = atlas.layouts().filter((id) => !over || !id.startsWith('unnamed-'));
+  return { have: kind === 'pixel' ? all : all.filter((id) => details[kind]?.[id] && !details[kind][id].stand), of: all.length };
 }
 /** The warning of a kind of picture that some places don't have (Deovandski's words, 2026-12-25). */
 export const MISSING = '(!) Several missing artwork';

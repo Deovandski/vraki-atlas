@@ -1,6 +1,7 @@
 // The city views without a screen: what a layout becomes, and what a game counts on. Run with `npm test`.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,7 @@ import { Mask, walk } from '../src/atlas/pixel/canvas.ts';
 import { sideView, type Side } from '../src/atlas/pixel/sides.ts';
 import { CELL, GROUND, SIZE, pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { png } from './png.ts';
+import { views } from './views.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const looks = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/pixel.json'), 'utf8')) as Looks;
@@ -257,4 +259,24 @@ test("a visitor can walk Sundeath's pathways from the main door to their far end
   const far = ([x, y]: Point) => { let least = Infinity; for (const { points } of ways) walk(points, 1, (u, w) => { least = Math.min(least, Math.hypot(u - x, w - y)); }); return least; };
   // The embassy is the furthest: it stands between the two, in the middle of a side street.
   for (const p of v.points) if (!p.access) assert.ok(far(p.at) <= 32, `${p.id} is public, and ${Math.round(far(p.at))} pixels from a pathway`);
+});
+
+test('a picture by the illustrators stands beside the drawn one, also of a second view', async () => {
+  const at = fs.mkdtempSync(path.join(os.tmpdir(), 'views-')), hand = path.join(at, 'made', 'pixel-illustrators'), OUT = path.join(at, 'views'), only = ['sundeath'];
+  const put = (file: string, w: number, h: number) => { fs.mkdirSync(path.dirname(path.join(hand, file)), { recursive: true }); fs.writeFileSync(path.join(hand, file), png(new Uint32Array(w * h).fill(0x41587a), w, h)); };
+  const opened = (file: string) => (JSON.parse(fs.readFileSync(path.join(OUT, file), 'utf8')) as { pictures: Record<string, { file: string; made: string }> }).pictures, run = () => views({ made: path.join(at, 'made'), OUT, only });
+  try {
+    await run();
+    assert.deepEqual(Object.keys(opened('sundeath.json')), ['pixel']);
+    put('sundeath.png', 640, 400); put('sides/sundeath-outside.png', 640, 400);
+    await run();
+    for (const [file, picture] of [['sundeath.json', 'pixel-illustrators/sundeath.png'], ['sides/sundeath-outside.json', 'sides/pixel-illustrators/sundeath-outside.png']]) {
+      assert.deepEqual([opened(file).pixel.made, opened(file)['pixel-illustrators'].made, opened(file)['pixel-illustrators'].file], ['code', 'hand', picture]);
+      assert.ok(fs.existsSync(path.join(OUT, picture)));
+    }
+    put('sundeath.png', 1280, 800);
+    await assert.rejects(run, /has to be 640 x 400/);
+    fs.rmSync(path.join(hand, 'sundeath.png')); put('nowhere.png', 640, 400);
+    await assert.rejects(run, /no place with that id/);
+  } finally { fs.rmSync(at, { recursive: true, force: true }); }
 });

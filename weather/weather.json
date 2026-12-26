@@ -1,0 +1,53 @@
+{
+  "_about": [
+    "Vraki's weather, worked out from the date (Deovandski, 2026-12-26). src/atlas/weather.ts, weather.py and weather.gd read this file and give the same answer.",
+    "Nothing is stored: weather(day, half timehunk, x, y) is the same in every game, on any day of any year.",
+    "'seed' is one constant for the whole world. It was picked so that the days with weather in Vols 1 to 3 come out as written (story.json). Once official it never changes.",
+    "'temperature' and 'humidity' are the World Lore's own tables (World Map, Name, Vraki Calendar & UOM › Seasons): one row per month, one column per 0, 2, 4, 6 and 8 km.",
+    "'climates': km is the height, 'water' false means the lore's rule 'if not close to water, treat like 1 km' (humidity), 'odds' is the chance in 100 of each weather in the middle of each month: clear, cloudy, rain, storm, fog. They start from Sinoi the Fisherman's odds and are proposed.",
+    "'warm' and 'dry' move a climate off the lore's tables (degrees, humidity points), 'swing' is half the gap between the coldest and the warmest hour, 'every_day' is weather that comes every day at those half timehunks.",
+    "'cold_snap' (Deovandski, 2026-12-26: \"Cold snaps\"): in the months marked 1, the coldest spells drop up to 'drop' degrees further and every other day is 'lift' degrees milder, so the month keeps the lore's average.",
+    "Rain falls as snow at 'snow_at' degrees or colder, so where it snows follows from the lore's temperatures.",
+    "'zones' gives every zone of content/zones.json its climate, by id; 'places' the few places that differ from their zone.",
+    "Half timehunks are counted from midnight: 0 is Monnolow, 4 Sunnalow, 8 Sunnolow (noon), 12 Monnalow."
+  ],
+  "seed": 3038036,
+  "days": [85, 110, 85, 85],
+  "km": [0, 2, 4, 6, 8],
+  "temperature": [[20, 15, 10, 0, -10], [30, 25, 20, 10, 0], [15, 10, 5, -5, -15], [10, 5, 0, -10, -20]],
+  "humidity": [[85, 75, 65, 50, 40], [90, 80, 70, 55, 45], [85, 75, 65, 50, 40], [75, 65, 55, 40, 30]],
+  "drift": [-300, -170],
+  "spell": 3.5,
+  "snow_at": 2,
+  "cold_snap": {"months": [0, 0, 0, 1], "drop": 11, "lift": 2.4},
+  "climates": {
+    "coast":    {"name": "Coast and delta", "km": 0, "water": true, "swing": 4, "odds": [[30, 24, 30, 6, 10], [50, 24, 14, 8, 4], [28, 30, 18, 14, 10], [32, 36, 20, 6, 6]]},
+    "plains":   {"name": "Plains and inland forest", "km": 0, "water": false, "swing": 6, "odds": [[36, 24, 28, 4, 8], [54, 24, 13, 6, 3], [32, 32, 18, 8, 10], [36, 36, 18, 3, 7]]},
+    "stormy":   {"name": "Storm coast", "km": 0, "water": true, "swing": 3, "odds": [[26, 22, 28, 18, 6], [40, 20, 14, 23, 3], [20, 24, 20, 31, 5], [26, 32, 20, 17, 5]]},
+    "island":   {"name": "Fog islands", "km": 0, "water": true, "warm": [6, -2, 9, 13], "swing": 3, "every_day": {"weather": "rain", "hunks": [10, 11]}, "odds": [[14, 14, 20, 8, 44], [20, 16, 16, 12, 36], [12, 14, 16, 14, 44], [14, 16, 16, 8, 46]]},
+    "swamp":    {"name": "Swamps", "km": 0, "water": true, "swing": 4, "odds": [[24, 24, 32, 6, 14], [38, 26, 20, 8, 8], [22, 28, 22, 10, 18], [28, 34, 20, 4, 14]]},
+    "falls":    {"name": "Under the waterfalls", "km": 0, "water": true, "swing": 3, "odds": [[10, 20, 56, 6, 8], [20, 27, 42, 7, 4], [10, 24, 48, 9, 9], [12, 28, 48, 5, 7]]},
+    "plateau":  {"name": "Buhraies plateau", "km": 2, "water": true, "swing": 5, "odds": [[36, 24, 25, 4, 11], [54, 24, 12, 6, 4], [32, 30, 16, 7, 15], [36, 34, 19, 3, 8]]},
+    "hills":    {"name": "Low mountains", "km": 3.5, "water": false, "swing": 5, "odds": [[36, 26, 25, 5, 8], [52, 25, 13, 6, 4], [32, 32, 18, 8, 10], [34, 34, 22, 3, 7]]},
+    "peaks":    {"name": "Fuhrair's heights", "km": 6, "water": false, "swing": 5, "odds": [[36, 27, 25, 6, 6], [48, 26, 16, 6, 4], [32, 30, 24, 8, 6], [34, 30, 26, 5, 5]]},
+    "desert":   {"name": "Desert", "km": 0, "water": false, "warm": [5, 5, 5, 3], "dry": -45, "swing": 11, "odds": [[79, 15, 4, 2, 0], [88, 9, 1, 2, 0], [80, 15, 3, 2, 0], [76, 18, 5, 1, 0]]}
+  },
+  "zones": {
+    "coast": ["sanbi-bay", "aldemeri-reach", "deltamouth", "ganyrami-bay", "midwater-coast", "midwater-deep", "sanbi-forests-west", "sanbi-forests-east", "delta-forests", "shared-delta", "freeish-bay", "blood-lakes", "sweetlake", "freeish-forests-north", "freeish-forests-east", "freeish-forests-south"],
+    "plains": ["plains-west", "plains-middle", "plains-east", "forkwaters", "freeish-forests-west", "woodland", "midridge-ponds", "hifuna"],
+    "stormy": ["triangle-forests-north", "triangle-forests-south", "stormwater", "whiteland-sea", "otherside-strait", "eastreach", "newland-crossing", "badwater"],
+    "island": ["fogwater-coast", "fogwater-open", "endless-forest", "boiling-lake", "endlessboil"],
+    "swamp": ["cruro-swamps", "cruro-forests-north", "cruro-forests-east"],
+    "plateau": ["buhraies-plains-west", "buhraies-plains-east", "tolerideme-sea", "lukewarm-lake", "fost-run"],
+    "hills": ["nari-mountains"],
+    "peaks": ["fuhrair-mountains-north", "fuhrair-mountains-south"],
+    "desert": ["gandew-desert-sunpathing", "gandew-desert-south", "gandew-desert-open", "midridge", "flatland-oasis"]
+  },
+  "places": {
+    "waterfall": {"climate": "falls"},
+    "gandew": {"climate": "desert", "km": 4, "warm": [0, 0, 0, 0]},
+    "sundeath": {"climate": "desert", "km": 2},
+    "old-fuhrair": {"climate": "peaks", "km": 5},
+    "endlessboil": {"climate": "island", "km": 3.5}
+  }
+}
