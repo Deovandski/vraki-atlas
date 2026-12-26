@@ -40,7 +40,7 @@ That changed how a layout is read. It is the skeleton of a town, not the town. T
 
 Three names stood on two old pictures of Sanbi, Sanbi West, Sanbi SouthWest and Sanbi SouthEast, and nothing in the World Lore said what they were. Villages, or parts of the city? Deovandski answered: "these are districts of Sanbi Kingdom", with "Sanbi Central" as a new one "alongside Sanbi East (which also has a village named Sanbi East)" (2026-12-26). So Sanbi has five, and the village keeps its name.
 
-Deovandski asked for districts in the other kingdoms and in Forway too, from the hints in the books and the World Lore. These are proposals:
+Deovandski asked for districts in the other kingdoms and in Forway too, from the hints in the books and the World Lore. These were proposed, and Deovandski approved them the same day:
 
 | Place | Districts | What they come from |
 |---|---|---|
