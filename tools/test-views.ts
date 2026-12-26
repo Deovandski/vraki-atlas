@@ -199,12 +199,12 @@ test('every embassy opens on the shared one, and only its first floor is for any
   for (const v of towns) assert.ok(v.doors?.some((d) => d.to === 'embassy' && v.points.find((p) => p.id === d.point)?.ref?.endsWith('-embassy')), `${v.id}: its embassy has no door`);
 });
 
-test("the lowest seven floors of Forway's palace are the embassy's, and a badge is needed at its door", () => {
+test("the lowest seven floors of Forway's palace are the embassy's, and its door is open to anyone", () => {
   const [palace, embassy] = [viewOf('forway-palace'), viewOf('embassy')], same = (v: ViewData) => v.floors!.filter((f) => f.n > 0 && f.n < 8).map((f) => [f.id, f.name, f.access]);
   assert.deepEqual(same(palace), same(embassy));
   for (const p of embassy.points) assert.ok(palace.points.some((q) => q.id === p.id && q.name === p.name), `the palace has no ${p.id}`);
   assert.equal(palace.parent, 'forway');
-  for (const v of [palace, viewOf('forway')]) assert.equal(v.doors!.find((d) => d.arrive)!.access, 'badge');
+  for (const v of [palace, viewOf('forway')]) assert.equal(v.doors!.find((d) => d.arrive)!.access, undefined);
 });
 
 test("a visitor can walk Sundeath's pathways from the main door to their far ends, and reach what is for them", () => {
@@ -214,6 +214,9 @@ test("a visitor can walk Sundeath's pathways from the main door to their far end
     assert.ok(Math.hypot(points[0][0] - door.at[0], points[0][1] - door.at[1]) < 8, `${id} starts at the main door`);
     walk(points, 2, (x, y) => assert.equal(rows[Math.floor(y / CELL)][Math.floor(x / CELL)], 's', `${id} is off the street at ${x}, ${y}`));
   }
+  // Only the main door leads in (Deovandski, 2026-12-25: "There's only 2 main tunnels"): the rock is closed on both sides of it.
+  const ahead = rows[Math.floor((door.at[1] - 5) / CELL)], openings = [...ahead].map((cell, i) => (cell === 'x' ? -1 : i * CELL)).filter((x) => x >= 0);
+  assert.ok(openings.length > 0 && openings.every((x) => Math.abs(x - door.at[0]) < 32), 'there is another way into the mountain');
   const far = ([x, y]: Point) => { let least = Infinity; for (const { points } of ways) walk(points, 1, (u, w) => { least = Math.min(least, Math.hypot(u - x, w - y)); }); return least; };
   // The embassy is the furthest: it stands between the two, in the middle of a side street.
   for (const p of v.points) if (!p.access) assert.ok(far(p.at) <= 32, `${p.id} is public, and ${Math.round(far(p.at))} pixels from a pathway`);

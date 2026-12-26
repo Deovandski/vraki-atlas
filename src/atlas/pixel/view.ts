@@ -147,11 +147,13 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const cliffs = kindAt('c').not(water), high = kindAt('mk').not(water), hubs = nodes.length ? nodes : spots.filter(({ at: [x, y], p }) => !water.at(x, y) && !WATERSIDE(p)).map((s) => s.at), exits: ViewData['exits'] = [], outRoads: Point[][] = [], wakes: Point[][] = [];
   let street = core; for (const s of ways) street = street.or(line(s));
   const crossing = water.far(true), landSide = water.far();
+  // A town inside a mountain has one main door (drafts/sides.json), and every road out leaves from it, over the ground in front.
+  const main = look.cave ? of(second.doors, id).find((d) => d.at && d.draw) : undefined, gate: Point | null = main ? t(main.at as Point).map(Math.round) as Point : null;
   for (const e of (layout.exits as Spot[] | undefined) ?? []) {
     if (e.kind === 'village') { const [x, y] = t(e.at); exits.push({ id: String(e.id), kind: e.kind, leads: e.leads ?? [], at: [Math.round(x), Math.round(y)] }); continue; }
     const boatly = e.kind === 'boat', want = border(t(e.at), W, H), seaside = boatly ? spots.filter(({ p }) => WATERSIDE(p)).map((s) => s.at) : [];
-    const starts = boatly ? shoreline(seaside.length ? seaside : hubs, water, crossing) : hubs;
-    const cost = (x: number, y: number) => { const i = y * W + x, wet = water.on[i] === 1; if (boatly) return wet ? (crossing[i] < 6 ? 2 : 1) : 40; return wet ? 9 : street.on[i] ? 0.5 : cliffs.on[i] ? 7 : high.on[i] ? 3 : landSide[i] < 7 ? 2.2 : LETTERS[ground[i]] === 'f' ? 1.3 : 1; };
+    const starts = boatly ? shoreline(seaside.length ? seaside : hubs, water, crossing) : gate ? [gate] : hubs;
+    const cost = (x: number, y: number) => { const i = y * W + x, wet = water.on[i] === 1; if (gate && y < gate[1] + 16) return y < gate[1] ? 900 : 6; if (boatly) return wet ? (crossing[i] < 6 ? 2 : 1) : 40; return wet ? 9 : street.on[i] ? 0.5 : cliffs.on[i] ? 7 : high.on[i] ? 3 : landSide[i] < 7 ? 2.2 : LETTERS[ground[i]] === 'f' ? 1.3 : 1; };
     const end = (at: Point) => { const i = Math.min(H - 1, at[1]) * W + Math.min(W - 1, at[0]); if (boatly !== (water.on[i] === 1) && (boatly || crossing[i] > 3)) return 900; return Math.hypot(at[0] - want[0], at[1] - want[1]) * 0.42 + exits.reduce((a, q) => { const d = Math.hypot(at[0] - q.at[0], at[1] - q.at[1]); return a + (d < 46 ? (46 - d) * 3 : 0); }, 0); };
     const way = front || !starts.length ? null : shortcut(starts, W, H, cost, end), last = way?.[0] ?? want;
     exits.push({ id: String(e.id), kind: e.kind, leads: e.leads ?? [], at: [Math.round(Math.max(14, Math.min(W - 14, last[0]))), Math.round(Math.max(20, Math.min(H - 12, last[1])))] });
@@ -175,12 +177,12 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const grid = city && majors.length > 0 && look.houses !== 0 && !front, rough = drift(`${id} outline`), reach = look.reach ?? 34;
   let town = blank(), alleys = blank(), front2 = 0;
   if (grid) {
-    const near = nearest(majors.map((s) => all(s.closed ? [...s.points, s.points[0]] : s.points)), W, H), ribbon = outRoads.length ? roads.far() : null;
+    const near = nearest(majors.map((s) => all(s.closed ? [...s.points, s.points[0]] : s.points)), W, H), ribbon = outRoads.length && !gate ? roads.far() : null;
     town = full.where((x, y) => { const i = y * W + x, r = reach * (0.45 + 0.8 * rough(x * 1.4, y * 1.4) + 0.35 * rough(x * 4 + 900, y * 4)); return near.far[i] < r || (ribbon !== null && ribbon[i] < 13 && near.far[i] < r + 42); });
     town = town.grow(15).shrink(15).or(town);
     town = town.not(water.grow(2)).not(cliff.grow(1)); if (levels.length) town = town.and(area(kinds('districts', 'level')).shrink(2));
     alleys = lanes(town.shrink(1), near, 16, 39).not(street.grow(1));
-    if (look.cave) { const door = Math.min(H - 34, Math.max(...exits.map((e) => t(((layout.exits as Spot[]).find((q) => q.id === e.id) as Spot).at)[1])) + 2), doors = exits.map((e) => e.at[0]).sort((a, b) => a - b), hole = blank(); doors.forEach((x, n) => { if (n && x - doors[n - 1] < 90) hole.area([[doors[n - 1] - 6, door - 44], [x + 6, door - 44], [x + 6, door], [doors[n - 1] - 6, door]]); }); const hall = town.grow(6).or(roads.grow(5)).or(hole); cliff = full.where((_x, y) => y < door).not(hall); town = town.where((_x, y) => y < door - 6); alleys = alleys.and(town); front2 = door; }
+    if (look.cave) { const door = Math.min(H - 34, Math.max(...exits.map((e) => t(((layout.exits as Spot[]).find((q) => q.id === e.id) as Spot).at)[1])) + 2), doors = exits.map((e) => e.at[0]).sort((a, b) => a - b), hole = blank(); if (!gate) doors.forEach((x, n) => { if (n && x - doors[n - 1] < 90) hole.area([[doors[n - 1] - 6, door - 44], [x + 6, door - 44], [x + 6, door], [doors[n - 1] - 6, door]]); }); if (gate) hole.area([[gate[0] - 37, door - 44], [gate[0] + 37, door - 44], [gate[0] + 37, door - 20], [gate[0] + 28, door - 18], [gate[0] + 28, door], [gate[0] - 28, door], [gate[0] - 28, door - 18], [gate[0] - 37, door - 20]]); const hall = town.grow(6).or(gate ? hole : roads.grow(5).or(hole)); cliff = full.where((_x, y) => y < door).not(hall); town = town.where((_x, y) => y < door - 6); alleys = alleys.and(town); front2 = door; }
   } else if (!front) town = ways.reduce((m, s) => (s.kind === 'trail' || s.kind === 'main-road' ? m : m.or(line(s))), blank()).grow(5).not(water);
 
   // Painting it, from the ground up.
