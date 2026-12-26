@@ -31,6 +31,9 @@ export class MapView {
   private landing = false;
   /** The selected icon was held, so lifting the finger doesn't go in. */
   private kept = false;
+  /** Day and night, and the two widgets: what they are, and how each is taken away again. */
+  private daylight: { painter: import('./daylight.ts').Daylight; stop: (() => void) | null } | null = null;
+  private widgets: { painter: import('./widgets.ts').Widgets; stop: (() => void) | null } | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -143,6 +146,7 @@ export class MapView {
     if (this.life) {
       this.life.draw();
       this.drawWeather();
+      this.drawDay();
       return;
     }
     import('./life.ts').then(
@@ -156,6 +160,7 @@ export class MapView {
         );
         this.life.draw();
         this.drawWeather();
+        this.drawDay();
       },
       () => {
         /* the map works without them */
@@ -185,6 +190,41 @@ export class MapView {
         /* the map works without it */
       },
     );
+  }
+  /** Day and night over the world map, and the Time Keeper and the Bahyum-meter at its foot. */
+  private drawDay(): void {
+    const { app } = this,
+      life = this.life!,
+      world = app.view === 'world',
+      on = (...ids: string[]) => world && ids.some((id) => !app.hidden.has(id));
+    const shift = (its: { painter: import('./life.ts').Painter; stop: (() => void) | null }, show: boolean) => {
+      if (show) its.stop ??= life.add(its.painter);
+      else {
+        its.stop?.();
+        its.stop = null;
+      }
+    };
+    const night = on('daylight'),
+      below = on('bahyum-meter', 'time-keeper'),
+      missing = () => {
+        /* the map works without them */
+      };
+    if (this.daylight) shift(this.daylight, night);
+    else if (night)
+      import('./daylight.ts').then(({ Daylight }) => {
+        this.daylight ??= { painter: new Daylight(app), stop: null };
+        shift(this.daylight, app.view === 'world' && !app.hidden.has('daylight'));
+      }, missing);
+    if (this.widgets) {
+      shift(this.widgets, below);
+      this.widgets.painter.draw();
+      life.look();
+    } else if (below)
+      import('./widgets.ts').then(({ Widgets }) => {
+        if (this.widgets) return;
+        this.widgets = { painter: new Widgets(app, document.querySelector('.atlas__foot')!), stop: null };
+        this.drawDay();
+      }, missing);
   }
   /** The part of the map on the screen. */
   private seen(): import('./details.ts').Seen {

@@ -57,6 +57,8 @@ export interface App {
   hidden: Set<string>;
   /** Everything that moves on the map was stopped (life.ts), and stays so on the next visit. */
   still: boolean;
+  /** How many seconds a day on the map takes (src/atlas/pace.ts). */
+  pace: number;
   background: 'plain' | 'sketch' | 'none';
   /** The Detailed View: which kind of picture the cities and villages have, on the world map and under a layout ('pixel', 'pixel-illustrators', …), or 'none'. */
   detail: string;

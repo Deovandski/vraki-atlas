@@ -34,6 +34,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
 | What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
+| Where the sun and the moon are over the map at any time of any day (a draft) | [daylight/](daylight). The numbers are [daylight/daylight.json](daylight/daylight.json), and the sums are in its [README](daylight/README.md). |
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | Zones (approved 2026-12-24) | HusbandOutWorld, `content/zones.json`. Copied at every build, never kept here. |
 

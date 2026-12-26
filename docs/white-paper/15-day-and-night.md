@@ -1,0 +1,58 @@
+# 15. Day and night
+
+*Status: proposed.*
+
+The map moved, but the light on it never changed. This chapter is about giving it a day and a night, and about a question that turned out to be larger than it looked: does the sun rise everywhere at once?
+
+## What was asked
+
+Deovandski asked for a day and night cycle on the world map, with the Time Keeper on screen showing the current time, and for "a proposal to have the sun/moon tracking [correctly] on sunrise/sunset instead of a simple mask layer that changes with the night over the entire screen" (2026-12-26).
+
+A mask is easy. The whole map gets darker in the evening and lighter in the morning. It looks fine for a town. For a map it's a little strange, because the map is wide.
+
+## How wide is the map?
+
+The World Lore gives the scale: a kilometre and a half to each dot of the picture. So the map is 6,000 km from west to east, a little farther than from Lisbon to the Ural Mountains.
+
+It says a few more things that matter here. The sun behaves like ours. The South Pole lies below the bottom of the map, so this is the southern part of the planet. What it doesn't say is how large the planet is.
+
+If it's as large as Earth, then the sun needs more than four hours to get from the east side of the map to the west side. When it comes up in Tastyleaf, Gandew still has three hours of night ahead.
+
+## Where the sun is
+
+So the proposal doesn't darken the map. It asks, for each spot, how high the sun stands there. That takes the date, the time, and how far south and east the spot is. It's the same sum that tells anybody on Earth when the sun rises.
+
+A few things then happen without anybody drawing them:
+
+- **The night comes from the east** and crosses the map, with a red edge.
+- **The edge leans.** In summer the south has the longer days, so the light reaches the bottom of the map first. In winter it's the other way round.
+- **The days get longer and shorter.** Forway has fourteen hours of sun at midsummer and ten at midwinter.
+- **At noon the sun stands in the north,** as it does in Australia.
+
+In spring and autumn it rises over Forway at six and sets at six. That is where the Time Keeper has the start of Sunnalow and of Monnalow.
+
+## The moon
+
+The moon of Vraki is green, and otherwise much like ours. It rises as the sun sets when it's full, and later every night after that. A night with a full moon is less dark than one without.
+
+How long does it take from one full moon to the next? The World Lore doesn't say. The first three volumes have eight dated nights with a moon in the sky, so they were used as a test: is there a month as long as Earth's that fits all of them? There isn't. The best one fits six. Either the month is shorter, or some of those nights had help from a storyteller. That is for Deovandski to say.
+
+## One clock for everybody
+
+If the sun rises at different times, is it a different time of day in the east?
+
+On Earth it is, and it made such a mess of the railways that time zones were invented. The proposal here is simpler. All of Vraki keeps Forway's time, so every game and every Time Keeper agree, and only the light is different. In spring the sun then comes up in Tastyleaf a little after four by the clock, and in Gandew at half past seven.
+
+There is something to think about, though. A Time Keeper works by the light that falls on it, like a sundial. A real sundial would show the time of its own town.
+
+## How fast
+
+At 20 seconds a day, which is what Deovandski asked for, the night crosses the map in under four seconds. Two buttons beside the date make a day last between five seconds and five minutes. Slowed down to a minute or more, the edge of the night can be followed from town to town.
+
+It costs little. The light is worked out for a coarse grid over the map and smoothed, because a sunrise has no sharp corners.
+
+## What is still open
+
+- Whether the sun crosses the map, or the whole map has one light. Both are built, and the difference is one word in a file.
+- How large the planet is, and how long the moon's month is.
+- Whether a Time Keeper far in the east shows another time than one in Forway.

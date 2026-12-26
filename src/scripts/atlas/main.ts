@@ -13,6 +13,7 @@ import {
   type Layout,
 } from '../../atlas/model.ts';
 import { AUTHOR } from '../../atlas/credits.ts';
+import { PACE, paceOf } from '../../atlas/pace.ts';
 import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
 import { trail, waysIn } from '../../atlas/enter.ts';
 import { changeRows } from '../../atlas/words.ts';
@@ -122,6 +123,7 @@ async function start(): Promise<void> {
     armed: null,
     hidden: hiddenLayers(),
     still: false,
+    pace: PACE,
     background: 'plain',
     detail: 'pixel',
     zooming: 'static',
@@ -227,8 +229,10 @@ async function start(): Promise<void> {
       zooming?: string;
       zoneBy?: string;
       still?: boolean;
+      pace?: number;
     };
     app.still = !!look.still;
+    app.pace = paceOf(look.pace);
     app.hidden = hiddenLayers(look);
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
     if (look.zooming === 'dynamic') app.zooming = look.zooming;
@@ -262,6 +266,7 @@ async function start(): Promise<void> {
           zooming: app.zooming,
           zoneBy: app.zoneBy,
           still: app.still,
+          pace: app.pace,
         }),
       );
     } catch {

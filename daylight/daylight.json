@@ -1,0 +1,44 @@
+{
+  "_about": [
+    "Where the sun and the moon are over Vraki at any moment, for the Atlas and for any game that wants the same day and night. src/atlas/sun.ts reads it, and README.md here explains the steps.",
+    "Each thing says where it comes from ('basis'): 'written' is in the World Lore or a published volume, 'ruled' is Deovandski's, and 'proposed' waits for Deovandski."
+  ],
+  "mode": {
+    "is": "sweep",
+    "basis": "proposed",
+    "note": "'sweep': the sun rises in the east first, and day and night cross the map. 'whole': the whole map has the light of Forway, and darkens and brightens at once."
+  },
+  "clock": {
+    "place": "forway",
+    "basis": "proposed",
+    "note": "One clock for all of Vraki, so that every game and the Time Keeper agree on the time. At noon the sun is highest here."
+  },
+  "planet": {
+    "km_around": 40000,
+    "middle_south": 34,
+    "tilt": 23.44,
+    "basis": "proposed",
+    "note": "How far it is around the planet, how many degrees south the middle of the map lies, and how far the planet leans. The World Lore says that the sun behaves like ours and that the map is in the southern part, with the pole below it, but gives no sizes: these are Earth's."
+  },
+  "midsummer": {
+    "of": 140,
+    "basis": "proposed",
+    "note": "The longest day, counted from 1: Paulin 55th, the middle of summer. The shortest is half a year later, in the middle of Adrian."
+  },
+  "moon": {
+    "days": 29.53,
+    "full": { "year": 1039, "of": 157 },
+    "colour": "#61f878",
+    "basis": "proposed",
+    "note": "The colour is written. A full moon on Paulin 72nd, 1039 A.G., and as many days from one to the next as on Earth."
+  },
+  "look": {
+    "dark": 0.56,
+    "moonlit": 0.4,
+    "night": [6, 12, 34],
+    "moonlight": [8, 44, 40],
+    "glow": [255, 138, 66],
+    "basis": "proposed",
+    "note": "How dark the night is over the map without a moon and under a full one, and its colours."
+  }
+}
