@@ -8,7 +8,7 @@ The Settings menu (the gear, top right) saves your Text size choice in your brow
 
 **The welcome.** The first time you visit, a short welcome opens. Once you close it, your browser's local storage remembers that under the key `vraki-atlas-welcome`, so it doesn't open again. It never leaves your device; clearing the site's data brings the welcome back. Its links open deovandski.com and www.husbandoutworld.com only when you press them.
 
-**Your changes to the map.** The editor saves them in your browser's local storage as you work, under the key `vraki-atlas-work`, so closing the page loses nothing. Which layers and which picture are on is saved under `vraki-atlas-look`. Neither is sent anywhere. The JSON file is made in your browser, and only you decide who gets it. **Start over** removes your changes; clearing the site's data removes both.
+**Your changes to the map.** The editor saves them in your browser's local storage as you work, under the key `vraki-atlas-work`, so closing the page loses nothing. Which layers and which pictures are on, and how they follow the zoom, is saved under `vraki-atlas-look`. Neither is sent anywhere. The JSON file is made in your browser, and only you decide who gets it. **Start over** removes your changes; clearing the site's data removes both.
 
 **Your changes to the facts.** The Facts page saves them the same way, under the key `vraki-atlas-facts` for Bahyum Castle and `vraki-atlas-facts-<place>` for any other place. A game's file opened there to be checked is only read, never saved or sent. **Start over** on that page removes your changes to the place it shows.
 

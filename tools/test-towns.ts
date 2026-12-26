@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { Atlas, type Item, type Layout } from '../src/atlas/model.ts';
 import { counted, fade, townOf } from '../src/atlas/towns.ts';
+import { closest, crowded, gameUnit, openAt, seenAt, stepTo, type Lies } from '../src/atlas/zoom.ts';
 
 const drafts = path.resolve(import.meta.dirname, '..', 'drafts', 'layouts'), read = (id: string) => JSON.parse(fs.readFileSync(path.join(drafts, `${id}.json`), 'utf8')) as Layout;
 const places: Item[] = [{ id: 'sanbi', name: 'Sanbi', kind: 'city', x: 2401, y: 1012 }, { id: 'forway', name: 'Forway', kind: 'city', x: 1760, y: 820 }, { id: 'lakeeye', name: 'Lakeeye', kind: 'village', x: 1300, y: 900 }];
@@ -37,4 +38,37 @@ test('the places without a picture of a kind are counted', () => {
   const sanbi = { file: '', from: [0, 0] as [number, number], scale: 1, size: [1, 1] as [number, number] };
   assert.deepEqual(counted(atlas, { minimal: { sanbi } }, 'minimal'), { have: ['sanbi'], of: 3 });
   assert.equal(counted(atlas, {}, 'pixel').have.length, 3);
+});
+
+// ---- Dynamic: the zoom of The Lenders of Vraki
+const city: Lies = { id: 'forway', spot: [1000, 500], at: [1005, 505], size: [160, 100] }, village: Lies = { id: 'lakeeye', spot: [1300, 900], at: [1300, 900], size: [44, 27.5] };
+const towns = [city, village], view: [number, number] = [800, 600];
+
+test('the pins are alone from afar, then come the cities, then the villages, and a mountain opens last', () => {
+  assert.deepEqual([0.5, 1.1].map((k) => seenAt(false, k)), [0, 1]);
+  assert.deepEqual([1.1, 2].map((k) => seenAt(true, k)), [0, 1]);
+  assert.deepEqual([2.6, 3.8].map((k) => openAt(160, k)), [0, 1]);
+});
+test('a village beside another one is drawn smaller, but not too small', () => {
+  assert.deepEqual(crowded([0, 0], [[0, 0], [100, 0]], [640, 400]), [44, 27.5]);
+  assert.deepEqual(crowded([0, 0], [[0, 0], [20, 0]], [640, 400]), [32, 20]);
+  assert.deepEqual(crowded([0, 0], [[0, 0], [5, 0]], [640, 400]), [20, 12.5]);
+});
+test('the map goes closer where a town is on the screen', () => {
+  assert.equal(closest(towns, [0, 0, 100, 100]), 1.6);
+  assert.equal(closest(towns, [900, 400, 1100, 600]), 10.4);
+  assert.ok(closest(towns, [1290, 890, 1310, 910]) > 30);
+});
+test('a step closer goes into the town that is near, and one further away halves the zoom', () => {
+  assert.deepEqual(stepTo(towns, null, view, { at: [1000, 500], k: 0.4 }, true), { at: [1000, 500], k: 0.8 });
+  const inside = stepTo(towns, null, view, { at: [1040, 520], k: 1.6 }, true);
+  assert.deepEqual(inside.at, city.at);
+  assert.ok(inside.k > 5 && inside.k <= 10.4, String(inside.k));
+  assert.deepEqual(stepTo(towns, null, view, inside, true), { at: city.at, k: 10.4 });
+  assert.deepEqual(stepTo(towns, null, view, { at: [3000, 500], k: 1.5 }, true), { at: [3000, 500], k: 1.6 });
+  assert.deepEqual(stepTo(towns, null, view, { at: [1000, 500], k: 8 }, false), { at: [1000, 500], k: 4 });
+});
+test('the game\'s zoom is in its own units, larger on a large screen', () => {
+  assert.equal(gameUnit(360, 640), 1);
+  near(gameUnit(1920, 1080), 1.5, 1e-9); near(gameUnit(412, 915), 412 / 360, 1e-9);
 });

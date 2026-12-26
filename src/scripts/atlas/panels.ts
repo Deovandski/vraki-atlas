@@ -68,8 +68,10 @@ function sides(app: App): string {
 /** The two rows of cards that choose the pictures (index.astro). They are kept, and put back each time the panel is drawn. */
 const pickers = document.querySelector<HTMLElement>('#pickers')!, reels = [...pickers.querySelectorAll<HTMLElement>('[data-reel]')];
 const picks = { background: pickers.dataset.background!.split(' '), detail: pickers.dataset.detail!.split(' ') };
-/** Tells which picture was chosen once its card has come to rest, so the page isn't drawn again while it moves. */
-export function onPick(told: (which: 'background' | 'detail', id: string) => void): void {
+const zooming = pickers.querySelector<HTMLElement>('[data-pill-switch]')!;
+/** Tells which picture was chosen once its card has come to rest, so the page isn't drawn again while it moves, and which way the switch went. */
+export function onPick(told: (which: 'background' | 'detail' | 'zooming', id: string) => void): void {
+  zooming.addEventListener('switch:change', (e) => { const { id, source } = (e as CustomEvent<{ id: string; source: string }>).detail; if (source === 'user') told('zooming', id.replace('zooming-', '')); });
   const waits: Record<string, number> = {};
   reels.forEach((reel, i) => reel.addEventListener('reel:change', (e) => {
     const which = i ? 'detail' : 'background', { index, source } = (e as CustomEvent<{ index: number; source: string }>).detail;
@@ -89,6 +91,8 @@ function showPickers(app: App, onMap: boolean): void {
   pickers.querySelector<HTMLElement>('.picker')!.hidden = covered;
   for (const [i, id] of [app.background, app.detail].entries()) reels[i].dispatchEvent(new CustomEvent('reel:select', { detail: { index: Math.max(0, picks[i ? 'detail' : 'background'].indexOf(id)) } }));
   if (line.textContent !== words) line.textContent = words;
+  zooming.hidden = app.view !== 'world';
+  zooming.dispatchEvent(new CustomEvent('switch:select', { bubbles: true, detail: { id: `zooming-${app.zooming}` } }));
   document.querySelector('#pickers-here')!.append(pickers);
   pickers.hidden = false;
 }

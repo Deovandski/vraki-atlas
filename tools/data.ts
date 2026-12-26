@@ -104,8 +104,10 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
   if (last?.made === made) return last.details;
   fs.rmSync(path.join(OUT, 'details'), { recursive: true, force: true });
   const add = (kind: string, id: string, at: Omit<Detail, 'file'>, picture: Sharp, pixels: boolean) => {
+    (out[kind] ??= {})[id] = { file: write(kind, id, picture, pixels), ...at };
+  };
+  const write = (kind: string, id: string, picture: Sharp, pixels: boolean): string => {
     fs.mkdirSync(path.join(OUT, 'details', kind), { recursive: true });
-    (out[kind] ??= {})[id] = { file: `details/${kind}/${id}`, ...at };
     jobs.push(async () => {
       const { data, info: { width, height } } = await picture.resize({ width: 1280, withoutEnlargement: true }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
       for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data[(y * width + x) * 4 + 3] = Math.round(255 * fade(x, y, width, height));
@@ -113,6 +115,7 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
       await faded().webp(pixels ? { lossless: true, effort: 2 } : { quality: 84 }).toFile(`${file}.webp`);
       await faded().resize({ width: 160 }).webp({ quality: 78 }).toFile(`${file}-small.webp`);
     });
+    return `details/${kind}/${id}`;
   };
   for (const layout of layouts) {
     const { id } = layout, file = path.join(VIEWS, `${id}.json`), picture = layout.frame.picture;
@@ -121,8 +124,8 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
     const view = json(file) as { frame: { from: [number, number]; scale: number }; pictures: Record<string, { file: string }> }, outside = sides.find((s) => s.of === id && s.side === 'outside');
     for (const [kind, { file: from }] of Object.entries(view.pictures)) {
       // A town inside its mountain is seen from outside here, as when it is opened.
-      const shown = kind === 'pixel' && outside ? `sides/pixel/${outside.id}.png` : from;
-      add(kind, id, { from: view.frame.from, scale: view.frame.scale, size: SIZE }, sharp(path.join(VIEWS, shown)), kind === 'pixel');
+      const shown = kind === 'pixel' && outside ? `sides/pixel/${outside.id}.png` : from, inside = shown === from ? {} : { inside: write(kind, `${id}-inside`, sharp(path.join(VIEWS, from)), true) };
+      add(kind, id, { from: view.frame.from, scale: view.frame.scale, size: SIZE, ...inside }, sharp(path.join(VIEWS, shown)), kind === 'pixel');
     }
   }
   for (const { id, w, h, rgb, from, scale } of await drawTowns(layouts.filter((l) => !fs.existsSync(path.join(VIEWS, `${l.id}.json`))))) add('pixel', id, { from, scale, size: SIZE }, sharp(rgb, { raw: { width: w, height: h, channels: 3 } }), true);
@@ -132,14 +135,12 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
 }
 /** The small pictures on the cards that choose them: the same corner of the world map, around Forway, and Sanbi. */
 async function writeCovers(details: Details): Promise<void> {
-  const { pictures, sketch } = json(path.join(OUT, 'index.json')) as Index, world = json(path.join(OUT, 'world-map.json')) as { pictures: Record<'plain' | 'names', string> };
+  const { pictures, sketch } = json(path.join(OUT, 'index.json')) as Index, world = json(path.join(OUT, 'world-map.json')) as { pictures: { plain: string } };
   fs.mkdirSync(path.join(OUT, 'covers'), { recursive: true });
   const cover = (name: string, picture: Sharp) => picture.resize(280, 280, { fit: 'cover' }).webp({ quality: 80 }).toFile(path.join(OUT, 'covers', `${name}.webp`));
   const corner = { left: 1560, top: 640, width: 420, height: 420 };
-  for (const name of ['plain', 'names'] as const) {
-    const file = path.join(OUT, pictures[world.pictures[name]].file), by = (await sharp(file).metadata()).width / 4000, at = (n: number) => Math.round(n * by);
-    await cover(name, sharp(file).extract({ left: at(corner.left), top: at(corner.top), width: at(corner.width), height: at(corner.height) }));
-  }
+  const file = path.join(OUT, pictures[world.pictures.plain].file), size = (await sharp(file).metadata()).width / 4000, at = (n: number) => Math.round(n * size);
+  await cover('plain', sharp(file).extract({ left: at(corner.left), top: at(corner.top), width: at(corner.width), height: at(corner.height) }));
   const by = sketch.size[0] / 4000 / sketch.tile;
   await cover('sketch', sharp(path.join(OUT, 'sketch', `${Math.floor(corner.left * by)}-${Math.floor(corner.top * by)}.webp`)));
   for (const [kind, all] of Object.entries(details)) {
@@ -213,7 +214,7 @@ fs.mkdirSync(path.join(OUT, 'pictures'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'sketch'));
 
 const index: Index = { repo: REPO, commit, pictures: {}, sketch: { size: [0, 0], tile: TILE } };
-for (const file of new Set([...Object.values(world.pictures), ...world.city_maps.map((c) => c.picture)])) {
+for (const file of new Set([world.pictures.plain, ...world.city_maps.map((c) => c.picture)])) {
   const name = `${path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`;
   const { width, height } = await sharp(await read(file)).webp({ quality: 82 }).toFile(path.join(OUT, 'pictures', name));
   index.pictures[file] = { file: `pictures/${name}`, size: [width, height] };
