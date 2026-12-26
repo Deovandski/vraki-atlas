@@ -13,7 +13,7 @@ const regions = fs.readdirSync('people/regions').sort().map((f) => JSON.parse(fs
 <Base title={SITE_NAME} section="People" description="Who lives in Vraki in any year: names, trades, traits, vices and four generations of family, for every game." noindex>
   <article class="page people" id="people" data-files={url('data/people/')} data-map={url('data/world-map.json')} data-from={FROM} data-to={TO}>
     <h1>People</h1>
-    <p class="lede">Who lives where in any year, for every game. A program made them from the rules in <code>people/</code>, so they are not lore. The known people are, and what is written about them comes only from the lore.</p>
+    <p class="lede">Who lives where in any year, for every game. A program made them from the rules in <code>people/</code>, so they are not lore. The known people are, and what is written about them comes only from the lore. Everybody has a face, dressed for their work and where they live, and it is the same in every game.</p>
     <noscript><p>This page needs JavaScript.</p></noscript>
     <div class="people-time">
       <label>Region <select id="p-region">{regions.map((r) => <option value={r.id}>{r.name}{r.approved ? '' : ' (draft)'}</option>)}</select></label>

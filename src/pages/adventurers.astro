@@ -81,7 +81,7 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
     </ul>
 
     <h2 id="adv-faces">Faces</h2>
-    <p>Every adventurer has a face, and the same one in every game. It comes from who they are: skin, hair, eyes, nose and build from the parents, clothes from where they grew up, armour and the stone at the collar from their rank. They turn grey with the years. The <a href={url('people/?find=adventurer')}>People page</a> shows all of them, in any year.</p>
+    <p>Every adventurer has a face, and the same one in every game. It comes from who they are: skin, hair, eyes, nose and build from the parents, clothes from where they grew up, armour and the stone at the collar from their rank. They turn grey with the years. The <a href={url('people/?find=adventurer')}>People page</a> shows all of them, in any year, and everybody else's.</p>
 
     {lists.map((l) => (
       <section aria-labelledby={`adv-${l.id}`}>

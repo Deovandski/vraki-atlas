@@ -14,7 +14,7 @@ let people: People, kids: number[][], known: Known[] = [], order: number[] = [],
 /** The Moves side of the page: every move of the region, and where the places lie on the map. */
 let moving = false, moves: Move[] = [], spots: Record<string, Spot> = {};
 
-/** The faces of adventurers. Their file is fetched once, after the people, and a list without faces comes first. */
+/** The faces. Their file is fetched once, after the people, and a list without faces comes first. */
 interface FaceFacts { ranks: Rank[]; by: Record<string, Partial<Look>>; lore: Record<string, string> }
 let parts: Parts | null = null, facts: FaceFacts | null = null, faces: Faces | null = null;
 async function openFaces(): Promise<void> {
@@ -26,15 +26,15 @@ async function openFaces(): Promise<void> {
   }
   faces = new Faces(people, parts.rules);
 }
-/** Somebody's face in this year, or as they last looked, when they are an adventurer then. */
+/** Somebody's face in this year, or as they last looked. */
 function face(i: number, px: number): HTMLCanvasElement | null {
   if (!parts || !facts || !faces || faces.people !== people) return null;
-  const p = people.all[i], y = Math.min(year, p.died - 1), rank = facts.ranks[rankIn(people, p, y, facts.ranks)], look = rank && faces.look(i, y, rank.id, facts.by[`${people.tables.region}/${i}`]);
+  const p = people.all[i], y = Math.min(year, p.died - 1), rank = facts.ranks[rankIn(people, p, y, facts.ranks)] as Rank | undefined, look = faces.look(i, y, rank?.id ?? '', facts.by[`${people.tables.region}/${i}`]);
   if (!look) return null;
   const c = document.createElement('canvas'), size = parts.size, rgb = paint(look, parts), at = c.getContext('2d')!, image = at.createImageData(c.width = size, c.height = size);
   for (let k = 0; k < size * size; k++) { image.data.set(rgb.subarray(k * 3, k * 3 + 3), k * 4); image.data[k * 4 + 3] = 255; }
   at.putImageData(image, 0, 0); c.className = 'people-face'; c.style.width = c.style.height = `${px}px`;
-  c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Pixel art of ${badge(people, p, y)}, ${rank.name} adventurer`);
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Pixel art of ${badge(people, p, y)}${rank ? `, ${rank.name} adventurer` : ''}`);
   return c;
 }
 
@@ -109,7 +109,8 @@ function list(): void {
 
 const state = (p: Person) => (p.born > year ? `Born in ${p.born}` : p.died <= year ? `Died in ${p.died}, at ${p.died - p.born}` : `${year - p.born}, ${works(p)}`);
 function card(i: number, me = false): HTMLElement {
-  const p = people.all[i], b = el('button', `people-card${me ? ' me' : ''}${alive(p, year) ? '' : ' gone'}`, badge(people, p, Math.min(year, p.died - 1)), el('small', '', state(p))) as HTMLButtonElement;
+  const p = people.all[i], pic = p.born > year ? null : face(i, 48); pic?.setAttribute('aria-hidden', 'true');
+  const b = el('button', `people-card${pic ? ' faced' : ''}${me ? ' me' : ''}${alive(p, year) ? '' : ' gone'}`, ...(pic ? [pic] : []), badge(people, p, Math.min(year, p.died - 1)), el('small', '', state(p))) as HTMLButtonElement;
   b.type = 'button'; if (!me) b.onclick = () => show(i); return b;
 }
 function link(i: number): HTMLElement { const b = el('button', 'people-link', badge(people, people.all[i], year)) as HTMLButtonElement; b.type = 'button'; b.onclick = () => show(i); return b; }

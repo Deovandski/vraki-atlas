@@ -15,6 +15,7 @@ Each person is stored once, with the years that something changed. A year's list
 | `faces.json` | Their faces: colours, and how common each part is. A draft |
 | `faces.vpfc.gz` | The parts of the faces, with those rules, in one file for the games. Made by `npm run faces` |
 | `faces-check.json` | Some finished faces, for a game to check its own reader with |
+| `faces-check-citizens.json` | The same for people who are no adventurers |
 | `made/<region>.vppl.gz` | The people. Never edited by hand |
 
 `npm run people -- sanbi` makes a region's people again. The same rules always give the same people. `npm run people -- --check` says whether the limits below hold, and CI runs it.
@@ -72,10 +73,12 @@ Each person is stored once, with the years that something changed. A year's list
 
 ## The faces
 
-Everybody grown has a face of 48 x 48 pixels, and it is never saved anywhere: it is worked out from who they are, so it is the same in every game. The [People page](https://deovandski.github.io/vraki-atlas/people/?find=adventurer) shows the adventurers'. `src/people/face.ts` is the reader in TypeScript.
+Everybody but the Sorefaries has a face of 48 x 48 pixels, and it is never saved anywhere: it is worked out from who they are, so it is the same in every game. The [People page](https://deovandski.github.io/vraki-atlas/people/) shows them. `src/people/face.ts` is the reader in TypeScript.
 
 - **From the parents:** skin, hair, eyes, nose, build and how the eyes are cut, where the parents are known. The rest is their own, or how people have it where they grew up.
 - **From the year:** lines and grey hair with age, and the armour and the stone at the collar with the rank.
+- **From the trade:** work clothes, a hat, and often a tool. `trades` in `faces.json` says which of the `jobs` a trade is; the guards' (`guard-*`) is the one of where they live. An adventurer has the armour of their rank in its place, and none of this.
+- **Children** have a smaller head up to 0.7 of the age they're grown at (`child`), and no beard, tool or armour.
 - **By hand:** `face` in `adventurers.json` changes some of it for somebody famous. For the ones of the lore it is the whole look, after the illustrations by Mitsukiven and Feiourm.
 - **The mood** is `usual`, unless a trait says otherwise. A game can show `glad` or `cross` when it likes.
 
@@ -95,7 +98,7 @@ Everybody grown has a face of 48 x 48 pixels, and it is never saved anywhere: it
 | `parts` | `head/part` to `[x, y, width, height, where its bytes begin]`. A part that a head doesn't have is left out |
 | `inks` | What a byte stands for. 0 is nothing. `skin>2a1636*0.34` is the colour of the skin, with 34% of `2a1636` mixed in |
 
-To paint somebody, work out their look (`Faces.look`), take the parts it names (`layers`), and colour each pixel by its ink (`paints`). `faces-check.json` has the look of some people, and `sum`, the FNV-1a hash of the finished picture's bytes (red, green and blue of each pixel, by rows).
+To paint somebody, work out their look (`Faces.look`), take the parts it names (`layers`), and colour each pixel by its ink (`paints`). `faces-check.json` has the look of some people, and `sum`, the FNV-1a hash of the finished picture's bytes (red, green and blue of each pixel, by rows). It holds adventurers; `faces-check-citizens.json` is the same for everybody else.
 
 ## Reading the file
 

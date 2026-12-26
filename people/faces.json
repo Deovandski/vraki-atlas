@@ -4,6 +4,8 @@
  "_about": [
   "What faces are put together from: colours, and how common each part is. The parts themselves are drawn in src/people/face-parts.ts, and src/people/face.ts picks them. After an edit run `npm run faces`.",
   "Nobody is added or changed: a face is worked out from who somebody is in made/, so they have the same one in every game. Skin, hair, eyes, nose and build come from the parents where they are known.",
+  "'trades' says which of the 'jobs' a trade is, and a * is where somebody lives. A job changes the clothes, the hat and what is in somebody's hands. 'none' is nothing. Adventurers have their 'gear' in its place.",
+  "'civil' is for everybody but adventurers: 'style' and 'beard' are how often they have one of the hair styles or beards there, 'grounds' are the colours behind them, and up to 'child' of the age they're grown at, they have the head of a child.",
   "A list such as [\"thin\", 25] is a part and how common it is beside the others.",
   "What the World Lore says about races and clothes is in 'lore'. Everything else, the numbers above all, is proposed.",
   "A colour is six hexadecimal digits. The first skin is the lightest."
@@ -16,6 +18,7 @@
   {"says": "Gandew dresses for the cold, on the threatening side of things.", "source": "World Lore › Kingdoms, Gandew"},
   {"says": "Tolerideme is colourful, and a hat shows somebody's work or life.", "source": "World Lore › Kingdoms, Tolerideme"},
   {"says": "Sundeath is Egyptian in style.", "source": "World Lore › City, Sundeath"},
+  {"says": "The guards of each kingdom and of Forway have their own armour and weapons.", "source": "World Lore › Kingdoms and City, Guards, and the illustrations by Mitsukiven and Feiourm. Nothing says what Sundeath's and Flatland's look like: a sash and a spear are proposed."},
   {"says": "In Forway most people change their hair with nari gels.", "source": "World Lore › City, Forway"}
  ],
  "skins": ["f4d3b4", "eab893", "d99f6e", "c08350", "a0663f", "7f4d32", "5f3a2a"],
@@ -63,7 +66,7 @@
  },
  "beards": [["none", 42], ["stubble", 14], ["moustache", 12], ["goatee", 11], ["full", 14], ["sideburns", 7]],
  "old_men": [["thinning", 60], ["bald", 40]],
- "no_hat": ["curly", "wild", "mohawk", "bun", "shaggy"],
+ "no_hat": ["curly", "wild", "mohawk", "bun", "shaggy", "topknot", "crown"],
  "homes": {
   "Sanbi Region": "sanbi", "Tolerideme Region": "tolerideme", "Freeish Region": "freeish", "Gandew Region": "gandew",
   "sundeath": "sundeath", "flatland": "flatland", "forway": "forway"
@@ -128,5 +131,360 @@
   "sapphire": {"strap": "4a3a44", "steel": "c9c8d6", "gem": "3f6fd1", "scar": 0.3, "patch": 0.05, "helmet": 0.18}
  },
  "extras": {"freckles": 0.16, "earrings_f": 0.34, "earrings_m": 0.1, "glasses": 0.03, "glasses_old": 0.12},
- "moods": {"cheerful": "glad", "warm": "glad", "gloomy": "cross", "quick-tempered": "cross", "vengeful": "cross"}
+ "moods": {"cheerful": "glad", "warm": "glad", "gloomy": "cross", "quick-tempered": "cross", "vengeful": "cross"},
+ "trades": {
+  "Accountant": "desk",
+  "Artisan blacksmith": "forge",
+  "Artisan cheesemaker": "dairy",
+  "Artisan tailor": "cloth",
+  "Baker": "kitchen",
+  "Bard": "bard",
+  "Bed maker": "yard",
+  "Blacksmith": "forge",
+  "Boat repairer": "yard",
+  "Boatman": "sea",
+  "Brewer": "dairy",
+  "Butcher": "meat",
+  "Cheesemaker": "dairy",
+  "City guard": "guard-*",
+  "City guard captain": "guard-*",
+  "Classy courtesan": "stage",
+  "Common courtesan": "stage",
+  "Construction manager": "yard",
+  "Construction worker": "yard",
+  "Cook": "kitchen",
+  "Courier": "road-trade",
+  "Diener": "heal",
+  "Egua rider": "stable",
+  "Elevator hand": "yard",
+  "Embassy clerk": "desk",
+  "Farmer": "farm",
+  "Finger cake baker": "kitchen",
+  "Fish dryer": "sea",
+  "Fisherman": "sea",
+  "FoodShare carrier": "inn",
+  "Fruit and herb dryer": "dairy",
+  "Glassmaker": "forge",
+  "Healer": "heal",
+  "Honey gatherer": "hunt",
+  "Hunter": "hunt",
+  "Ink crafter": "cloth",
+  "Innkeeper": "inn",
+  "Large farm owner": "estate",
+  "Laying flat": "idle",
+  "Lighthouse keeper": "lamp",
+  "Local merchant": "shop",
+  "Lumberjack": "wood",
+  "Maid": "house",
+  "Medium farm owner": "estate",
+  "Miller": "dairy",
+  "Moneylender": "rich",
+  "Nari gel maker": "cloth",
+  "On the street": "street",
+  "Ore miner": "mine",
+  "Ore smelter": "forge",
+  "Paper crafter": "cloth",
+  "Perfumer": "cloth",
+  "Quarryman": "mine",
+  "Region merchant": "rich",
+  "Road maintainer": "road",
+  "Salt maker": "sea",
+  "Small farm owner": "farm",
+  "Stable hand": "stable",
+  "Stable hand manager": "stable",
+  "Street cleaner": "house",
+  "Tailor": "cloth",
+  "Tanner": "meat",
+  "Teacher": "desk",
+  "Travelling merchant": "road-trade",
+  "Waste manager": "road",
+  "Winga tamer": "stable",
+  "Wood and stone worker": "yard",
+  "Wooly herder": "herd",
+  "Wooly herder manager": "herd"
+ },
+ "jobs": {
+  "farm": {
+   "hat": 0.6,
+   "hats": [["straw", 74], ["bandana", 14], ["flat", 12]],
+   "hat_colours": [["d9b45f", "3f7d52"], ["cfa552", "b8402f"], ["b8402f", "f0e4cf"], ["e0c078", "3a6ea5"]],
+   "work": [["suspenders", 46], ["none", 42], ["apron", 12]],
+   "strap": ["7a5a3c", "5b4a3a", "4b5a3f"],
+   "tool": [["none", 48], ["fork", 24], ["scythe", 14], ["shovel", 14]],
+   "extras": {"stalk": 0.18}
+  },
+  "estate": {
+   "hat": 0.6,
+   "hats": [["straw", 40], ["wide", 40], ["plume", 20]],
+   "hat_colours": [["e0c078", "7a3a44"], ["5b4a3a", "d08a2e"], ["3f5f3f", "e8c86a"]],
+   "work": [["coat", 60], ["none", 20], ["chain", 20]],
+   "strap": ["5b4a3a", "3f5f3f", "7a3a44", "4a3a5a"],
+   "extras": {"pipe": 0.12}
+  },
+  "sea": {
+   "hat": 0.5,
+   "hats": [["bandana", 56], ["cap", 26], ["straw", 18]],
+   "hat_colours": [["2f5f9e", "f0e4cf"], ["b8402f", "f0e4cf"], ["2f7d86", "e0c98a"], ["3b3346", "8fc1e0"]],
+   "work": [["none", 58], ["suspenders", 24], ["scarf", 18]],
+   "strap": ["4a5a6a", "7a5a3c"],
+   "tool": [["none", 44], ["rod", 22], ["harpoon", 18], ["oar", 16]],
+   "extras": {"pipe": 0.1}
+  },
+  "yard": {
+   "hat": 0.34,
+   "hats": [["bandana", 40], ["flat", 34], ["headband", 26]],
+   "hat_colours": [["d08a2e", "f0e4cf"], ["5b4a3a", "d0a05a"], ["2f4f7a", "e6dcc8"]],
+   "work": [["suspenders", 44], ["apron", 22], ["none", 34]],
+   "strap": ["7a5a3c", "5b4a3a", "6e4a34"],
+   "tool": [["none", 58], ["hammer", 30], ["axe", 12]],
+   "extras": {"quill": 0.05}
+  },
+  "road": {
+   "hat": 0.4,
+   "hats": [["flat", 44], ["straw", 30], ["kerchief", 26]],
+   "hat_colours": [["8a6a3a", "e0c98a"], ["4b5a3f", "d0a05a"]],
+   "work": [["suspenders", 60], ["none", 40]],
+   "strap": ["5b4a3a"],
+   "tool": [["none", 40], ["shovel", 60]],
+   "extras": {"soot": 0.2}
+  },
+  "mine": {
+   "hat": 0.74,
+   "hats": [["miner", 84], ["headband", 16]],
+   "hat_colours": [["8a6a3a", "3b2a33"], ["6b5a4a", "3b2a33"], ["7a4a34", "3b2a33"]],
+   "work": [["suspenders", 60], ["none", 40]],
+   "strap": ["5b4a3a", "4a3a34"],
+   "tool": [["none", 40], ["pick", 60]],
+   "extras": {"soot": 0.5}
+  },
+  "forge": {
+   "hat": 0.26,
+   "hats": [["headband", 50], ["bandana", 50]],
+   "hat_colours": [["b8402f", "3b2a33"], ["3b3346", "d0a05a"]],
+   "work": [["apron", 86], ["none", 14]],
+   "strap": ["6e4a34", "5a4038", "7a5a3c"],
+   "tool": [["none", 50], ["hammer", 50]],
+   "extras": {"soot": 0.45}
+  },
+  "wood": {
+   "hat": 0.4,
+   "hats": [["cap", 60], ["flat", 40]],
+   "hat_colours": [["b8402f", "3b2a33"], ["3f5f3f", "e0c98a"]],
+   "work": [["suspenders", 74], ["none", 26]],
+   "strap": ["3b3346", "7a3a2a"],
+   "tool": [["axe", 64], ["none", 36]]
+  },
+  "hunt": {
+   "hat": 0.34,
+   "hats": [["hood", 50], ["feather", 24], ["headband", 26]],
+   "hat_colours": [["3f5f3f", "e0c98a"], ["5b4a3a", "d08a2e"], ["4b5a3f", "b9a06a"]],
+   "work": [["cloak", 36], ["satchel", 34], ["none", 30]],
+   "strap": ["3f5f3f", "5b4a3a", "4b5a3f"],
+   "tool": [["bow", 34], ["quiver", 26], ["none", 40]]
+  },
+  "herd": {
+   "hat": 0.44,
+   "hats": [["straw", 30], ["hood", 34], ["cap", 36]],
+   "hat_colours": [["d9c9a0", "7a5a3c"], ["8a8078", "e6d3a3"], ["6b4a34", "e6d3a3"]],
+   "work": [["cloak", 42], ["scarf", 24], ["none", 34]],
+   "strap": ["8a8078", "7a6a52", "5a6a5a"],
+   "tool": [["crook", 54], ["none", 46]],
+   "extras": {"stalk": 0.12}
+  },
+  "stable": {
+   "hat": 0.36,
+   "hats": [["flat", 60], ["bandana", 40]],
+   "hat_colours": [["5b4a3a", "d08a2e"], ["2f4f7a", "e6dcc8"], ["7a3a44", "e8c86a"]],
+   "work": [["suspenders", 30], ["scarf", 34], ["none", 36]],
+   "strap": ["7a5a3c", "5b4a3a"],
+   "tool": [["none", 74], ["fork", 26]],
+   "extras": {"stalk": 0.1}
+  },
+  "meat": {
+   "hat": 0.22,
+   "hats": [["kerchief", 40], ["flat", 60]],
+   "hat_colours": [["e8dfd0", "b8402f"], ["5b4a3a", "d0a05a"]],
+   "work": [["apron", 90], ["none", 10]],
+   "strap": ["e2d6c4", "8a5a44", "c9b49a"]
+  },
+  "kitchen": {
+   "hat": 0.72,
+   "hats": [["chef", 70], ["kerchief", 30]],
+   "hat_colours": [["f0ebe0", "c9b89a"], ["ece4d6", "b8402f"]],
+   "work": [["apron", 86], ["none", 14]],
+   "strap": ["efe8dc", "e6dccb"],
+   "extras": {"flour": 0.4}
+  },
+  "dairy": {
+   "hat": 0.44,
+   "hats": [["kerchief", 62], ["cap", 38]],
+   "hat_colours": [["e8dfd0", "3a6ea5"], ["d9b45f", "7a3a2a"], ["c9d6b0", "3f7d52"]],
+   "work": [["apron", 74], ["none", 26]],
+   "strap": ["e6dccb", "c9b49a", "9aa88a"],
+   "extras": {"flour": 0.08}
+  },
+  "house": {
+   "hat": 0.56,
+   "hats": [["kerchief", 100]],
+   "hat_colours": [["e8dfd0", "3b3346"], ["8fb0c9", "f0e4cf"], ["d9a0a8", "f0e4cf"]],
+   "work": [["apron", 68], ["none", 32]],
+   "strap": ["efe8dc", "d8d4dc"],
+   "tool": [["none", 54], ["broom", 46]]
+  },
+  "inn": {
+   "hat": 0.16,
+   "hats": [["flat", 50], ["kerchief", 50]],
+   "hat_colours": [["5b4a3a", "d08a2e"], ["7a3a44", "e8c86a"]],
+   "work": [["apron", 52], ["scarf", 12], ["none", 36]],
+   "strap": ["7a5a3c", "e6dccb", "5a6a4a"],
+   "extras": {"pipe": 0.08}
+  },
+  "cloth": {
+   "hat": 0.26,
+   "hats": [["beret", 62], ["kerchief", 38]],
+   "hat_colours": [["7a3a44", "e8c86a"], ["3a6ea5", "e6dcc8"], ["6b3f6e", "e8c86a"], ["3f7d52", "e0c98a"]],
+   "work": [["apron", 36], ["scarf", 22], ["necklace", 8], ["none", 34]],
+   "strap": ["6a5a7a", "5a6a7a", "7a5a4a"],
+   "extras": {"glasses": 0.14, "quill": 0.1}
+  },
+  "shop": {
+   "hat": 0.3,
+   "hats": [["flat", 40], ["beret", 30], ["wide", 30]],
+   "hat_colours": [["5b4a3a", "d08a2e"], ["2f4f7a", "e6dcc8"], ["6b3f6e", "e8c86a"]],
+   "work": [["coat", 26], ["apron", 24], ["satchel", 12], ["none", 38]],
+   "strap": ["5b4a3a", "4a5a6a", "6a4a5a"],
+   "extras": {"glasses": 0.08}
+  },
+  "road-trade": {
+   "hat": 0.46,
+   "hats": [["wide", 50], ["hood", 26], ["cap", 24]],
+   "hat_colours": [["5b4a3a", "d08a2e"], ["3f5f3f", "e0c98a"], ["2f4f7a", "e6dcc8"]],
+   "work": [["cloak", 36], ["satchel", 44], ["none", 20]],
+   "strap": ["7a5a3c", "5b4a3a", "3f5f6f"]
+  },
+  "rich": {
+   "hat": 0.42,
+   "hats": [["plume", 52], ["beret", 24], ["wide", 24]],
+   "hat_colours": [["4a2a5a", "e8bd4e"], ["7a2430", "f0e0c8"], ["22364a", "e8c86a"]],
+   "work": [["coat", 46], ["chain", 54]],
+   "strap": ["4a2a5a", "7a2430", "22364a", "2f4a3a"],
+   "extras": {"monocle": 0.2}
+  },
+  "desk": {
+   "hat": 0.16,
+   "hats": [["beret", 70], ["cap", 30]],
+   "hat_colours": [["3b3346", "d0a05a"], ["2f4f7a", "e6dcc8"]],
+   "work": [["coat", 40], ["sash", 22], ["scarf", 10], ["none", 28]],
+   "strap": ["3b3346", "4a5a6a", "5b4a3a"],
+   "extras": {"glasses": 0.26, "quill": 0.3, "monocle": 0.05}
+  },
+  "heal": {
+   "hat": 0.4,
+   "hats": [["kerchief", 100]],
+   "hat_colours": [["f0ebe0", "b8402f"], ["e8e4ee", "5a7a8a"]],
+   "work": [["apron", 82], ["none", 18]],
+   "strap": ["f0ebe0", "dfe6e4"],
+   "extras": {"glasses": 0.12}
+  },
+  "stage": {
+   "hat": 0.34,
+   "hats": [["feather", 44], ["beret", 30], ["plume", 26]],
+   "hat_colours": [["6b3f6e", "e8c86a"], ["b8402f", "e8bd4e"], ["2f7d86", "f0e4cf"]],
+   "work": [["scarf", 24], ["necklace", 28], ["cloak", 14], ["none", 34]],
+   "strap": ["6b3f6e", "7a2430", "2f5f6f"],
+   "extras": {"earrings": 0.3}
+  },
+  "bard": {
+   "hat": 0.34,
+   "hats": [["feather", 44], ["beret", 30], ["plume", 26]],
+   "hat_colours": [["6b3f6e", "e8c86a"], ["b8402f", "e8bd4e"], ["2f7d86", "f0e4cf"]],
+   "work": [["scarf", 24], ["necklace", 28], ["cloak", 14], ["none", 34]],
+   "strap": ["6b3f6e", "7a2430", "2f5f6f"],
+   "tool": [["lute", 60], ["none", 40]]
+  },
+  "lamp": {
+   "hat": 0.6,
+   "hats": [["cap", 70], ["hood", 30]],
+   "hat_colours": [["2f4f7a", "e8bd4e"], ["3b3f55", "e6d3a3"]],
+   "work": [["coat", 60], ["scarf", 40]],
+   "strap": ["2f4a6a", "3b3f55"],
+   "extras": {"pipe": 0.3}
+  },
+  "idle": {
+   "work": [["none", 86], ["scarf", 14]],
+   "extras": {"stalk": 0.12}
+  },
+  "street": {
+   "hat": 0.4,
+   "hats": [["hood", 50], ["flat", 26], ["kerchief", 24]],
+   "hat_colours": [["6b6258", "a9998a"], ["5b5048", "a9998a"]],
+   "work": [["rags", 80], ["cloak", 20]],
+   "strap": ["6b6258", "5b5048"],
+   "extras": {"soot": 0.36}
+  },
+  "guard-sanbi": {
+   "clothes": [["leather", 1]],
+   "colours": [["2f55a8", "1f3a78"]],
+   "hat": 0.8,
+   "hats": [["guard-sanbi", 1]],
+   "hat_colours": [["2f4fa8", "e8bd4e"]],
+   "work": [["guard-sanbi", 1]],
+   "tool": [["quiver", 70], ["none", 30]]
+  },
+  "guard-tolerideme": {
+   "clothes": [["stripes", 1]],
+   "colours": [["cf3d38", "2b2028"]],
+   "hat": 0.85,
+   "hats": [["guard-tolerideme", 1]],
+   "hat_colours": [["c93a38", "8a2430"]],
+   "work": [["guard-tolerideme", 1]]
+  },
+  "guard-forway": {
+   "clothes": [["plain", 1]],
+   "colours": [["3b3a42", "e6e2ea"]],
+   "hat": 0.75,
+   "hats": [["guard-forway", 1]],
+   "hat_colours": [["e6e4ec", "3b3346"]],
+   "work": [["guard-forway", 1]],
+   "strap": ["7a4f30"],
+   "steel": "dddbe4",
+   "tool": [["quiver", 60], ["none", 40]]
+  },
+  "guard-gandew": {
+   "clothes": [["plain", 1]],
+   "colours": [["b98a3c", "6b3a28"]],
+   "hat": 0.72,
+   "hats": [["guard-gandew", 1]],
+   "hat_colours": [["a8743f", "5a3a24"]],
+   "work": [["guard-gandew", 1]],
+   "steel": "b27a4a",
+   "tool": [["club", 60], ["none", 40]]
+  },
+  "guard-freeish": {
+   "clothes": [["plain", 1]],
+   "colours": [["e4e0e8", "2f8f4a"]],
+   "hat": 0.75,
+   "hats": [["guard-freeish", 1]],
+   "hat_colours": [["efedf3", "2f8f4a"]],
+   "work": [["guard-freeish", 1]],
+   "steel": "efedf3"
+  },
+  "guard-sundeath": {
+   "hat": 0.6,
+   "work": [["sash", 1]],
+   "tool": [["harpoon", 70], ["none", 30]]
+  },
+  "guard-flatland": {
+   "hat": 0.6,
+   "work": [["sash", 1]],
+   "tool": [["harpoon", 70], ["none", 30]]
+  }
+ },
+ "civil": {
+  "styles": {"m": [["parted", 58], ["topknot", 24], ["bald", 18]], "f": [["pigtails", 34], ["crown", 34], ["parted", 32]]}, "style": 0.34,
+  "beards": [["long", 46], ["handlebar", 54]], "beard": 0.34,
+  "extras": {"mole": 0.09, "flower": 0.09, "pipe": 0.08},
+  "grounds": ["4f6a5a", "5a6a86", "86705a", "7a5a6a", "6a6a52", "55707a", "8a7a5a", "6a5a7e"],
+  "child": 0.7
+ }
 }
