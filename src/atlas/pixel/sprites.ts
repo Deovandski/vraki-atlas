@@ -1,8 +1,8 @@
 // What stands in a pixel city view. Every drawing is given the middle of its foot, and says how tall it is.
-import { dice, type Canvas } from './canvas.ts';
+import { WINDOW, dice, type Canvas } from './canvas.ts';
+import { MOATED, WALLED, nest, sanbiCastle, smartLadies, toleridemeCastle, type Yard } from './landmarks.ts';
 
-/** The one colour every window has, and nothing else: whoever shows the picture lights them at night by it. */
-export const WINDOW = '41587a';
+export { WINDOW };
 export type Roof = [roof: string, shade: string, light: string];
 export const ROOFS: Record<string, Roof> = {
   blue: ['0099db', '124e89', '4fc1ee'], navy: ['3a77b8', '124e89', '5b9bd8'], deep: ['1b6fa8', '0d3a66', '2ba6e0'], teal: ['2f9c95', '1d5c63', '6fd0c0'],
@@ -12,7 +12,7 @@ export const ROOFS: Record<string, Roof> = {
   slate: ['5a6988', '3a4466', '8b9bb4'], ice: ['c0cbdc', '8b9bb4', 'ffffff'], white: ['ffffff', '8b9bb4', 'ffffff'], pink: ['f6757a', 'b55088', 'ffb6b9'], violet: ['8d5fc4', '4d2f7a', 'c49bf0'],
 };
 const DARK = '3f2832', WOOD = 'b86f50', PLANK = '733e39';
-type Draw = (c: Canvas, x: number, y: number, o: Dress) => void;
+export type Draw = (c: Canvas, x: number, y: number, o: Dress) => void;
 export interface Dress { roof: Roof; wall: string; w: number; floors: number; sign?: string; flag?: string; chimney?: boolean; lamps: [number, number][] }
 
 function shadow(c: Canvas, x: number, y: number, w: number): void { for (let i = -(w >> 1); i < (w >> 1) + 3; i++) for (const j of [0, 1]) c.shade(x + i + 1, y + j + 1); }
@@ -166,6 +166,8 @@ const tastyleafTree: Draw = (c, x, y) => {
   for (const [i, j, r] of tufts) c.round(x + i, y + j + 2, r, Math.round(r * 0.75), '3a8fb7'); for (const [i, j, r] of tufts) c.round(x + i, y + j, r, Math.round(r * 0.7), '8fdcf2'); for (const [i, j, r] of tufts) { c.round(x + i - 2, y + j - 2, r - 4, 2, 'd8fbff'); c.dots([[x + i + 3, y + j + 1], [x + i + 1, y + j + 3], [x + i - 4, y + j + 2]], '5cb8dc'); }
 };
 const statue: Draw = (c, x, y) => { c.box(x - 4, y - 3, x + 4, y, '8b9bb4'); c.box(x - 1, y - 9, x + 1, y - 4, 'be4a2f'); for (let j = 0; j < 5; j++) { c.row(x - 7 + j, x - 2, y - 8 - j, 'be4a2f'); c.row(x + 2, x + 7 - j, y - 8 - j, 'be4a2f'); } c.box(x, y - 12, x + 2, y - 10, 'f77622'); };
+/** A village well under a small roof. */
+const well: Draw = (c, x, y, { lamps }) => { shadow(c, x, y, 13); c.round(x, y - 2, 6, 3, '8b9bb4'); c.round(x, y - 3, 6, 3, 'c0cbdc'); c.round(x, y - 3, 4, 1, '124e89'); c.col(x - 5, y - 13, y - 3, PLANK); c.col(x + 5, y - 13, y - 3, PLANK); for (let j = 0; j < 4; j++) c.row(x - 8 + j * 2, x + 8 - j * 2, y - 13 - j, j ? 'b86f50' : DARK); c.col(x, y - 12, y - 6, 'ead4aa'); c.box(x - 1, y - 7, x + 1, y - 5, WOOD); lamps.push([x + 5, y - 8]); };
 const pit: Draw = (c, x, y) => { c.round(x, y - 3, 12, 6, '7d5a3e'); c.round(x, y - 2, 10, 4, '5e4130'); c.round(x, y - 1, 7, 2, DARK); c.col(x + 9, y - 14, y - 4, PLANK); c.row(x + 1, x + 9, y - 14, PLANK); c.col(x + 1, y - 13, y - 5, 'c0cbdc'); };
 const mine: Draw = (c, x, y, { lamps }) => { c.round(x, y, 9, 9, '8b9bb4', true); c.round(x, y, 5, 6, DARK, true); c.col(x - 5, y - 6, y, WOOD); c.col(x + 5, y - 6, y, WOOD); c.row(x - 5, x + 5, y - 7, WOOD); lamps.push([x, y - 2]); };
 const arch: Draw = (c, x, y) => { for (const i of [-7, 5]) c.box(x + i, y - 9, x + i + 2, y, '8b9bb4'); c.box(x - 8, y - 12, x + 8, y - 10, 'c0cbdc'); };
@@ -181,15 +183,18 @@ const farm: Draw = (c, x, y, o) => { for (let j = 0; j < 6; j++) c.row(x + 3, x 
 const pyramid: Draw = (c, x, y) => { shadow(c, x, y, 34); for (let j = 0; j < 20; j++) { c.row(x - 20 + j, x, y - j, j % 4 ? 'f6d79a' : 'd9b070'); c.row(x, x + 20 - j, y - j, j % 4 ? 'c79a6b' : 'a5714c'); } c.box(x - 2, y - 4, x + 1, y, DARK); };
 const hive: Draw = (c, x, y) => { for (const [dx, s] of [[-9, 0], [0, 4], [9, 0]]) { for (let j = 0; j < 9 + s; j++) { const w = j < 6 + s ? 4 : 4 - (j - 5 - s); c.row(x + dx - w, x + dx + w, y - j, j % 3 ? 'e8b84a' : 'a5714c'); } c.box(x + dx - 1, y - 2, x + dx, y - 1, DARK); } };
 
-export const SPRITES: Record<string, { draw: Draw; tall: number; wide: number }> = {
+/** `yard` is the ground a drawing needs to itself: no street, house or other place comes inside. */
+export const SPRITES: Record<string, { draw: Draw; tall: number; wide: number; yard?: Yard }> = {
   house: { draw: house, tall: 12, wide: 12 }, hall: { draw: hall, tall: 18, wide: 16 }, embassy: { draw: hall, tall: 25, wide: 16 }, inn: { draw: hall, tall: 18, wide: 16 }, stilt: { draw: stilt, tall: 14, wide: 11 }, hut: { draw: hut, tall: 13, wide: 16 },
-  castle: { draw: castle, tall: 40, wide: 38 }, palace: { draw: palace, tall: 80, wide: 42 }, fountain: { draw: fountain, tall: 10, wide: 15 }, market: { draw: market, tall: 18, wide: 38 }, stall: { draw: stall, tall: 12, wide: 14 },
+  castle: { draw: castle, tall: 40, wide: 38 }, palace: { draw: palace, tall: 80, wide: 42, yard: MOATED }, fountain: { draw: fountain, tall: 10, wide: 15 }, market: { draw: market, tall: 18, wide: 38 }, stall: { draw: stall, tall: 12, wide: 14 },
   factory: { draw: factory, tall: 18, wide: 22 }, lighthouse: { draw: lighthouse, tall: 43, wide: 17 }, stadium: { draw: stadium, tall: 16, wide: 30 }, bell: { draw: bell, tall: 20, wide: 10 }, ruin: { draw: ruin, tall: 11, wide: 18 }, 'cold-ruin': { draw: coldRuin, tall: 11, wide: 18 }, 'snow-house': { draw: snowHouse, tall: 12, wide: 15 },
   'tastyleaf-tree': { draw: tastyleafTree, tall: 53, wide: 66 }, 'cruro-hut': { draw: cruroHut, tall: 26, wide: 15 }, moody: { draw: moody, tall: 106, wide: 62 }, watchtower: { draw: watchtower, tall: 25, wide: 14 }, gateway: { draw: gateway, tall: 19, wide: 28 }, 'grand-hall': { draw: grandHall, tall: 54, wide: 46 }, tower: { draw: towerHouse, tall: 17, wide: 13 }, 'hifuna-tree': { draw: hifunaTree, tall: 50, wide: 58 },
   'hot-pit': { draw: arena('e8c078', 'a5714c'), tall: 11, wide: 28 }, 'warm-pit': { draw: arena('c99a68', '8f5f45'), tall: 11, wide: 28 }, 'snow-pit': { draw: arena('ffffff', '8b9bb4'), tall: 11, wide: 28 },
   tent: { draw: tent, tall: 8, wide: 15 }, mill: { draw: mill, tall: 12, wide: 20 }, lift: { draw: lift, tall: 18, wide: 16 }, geyser: { draw: geyser, tall: 13, wide: 14 }, tree: { draw: bigTree, tall: 42, wide: 42 }, statue: { draw: statue, tall: 13, wide: 14 },
   pit: { draw: pit, tall: 15, wide: 24 }, mine: { draw: mine, tall: 10, wide: 18 }, arch: { draw: arch, tall: 13, wide: 18 }, farm: { draw: farm, tall: 14, wide: 34 }, pyramid: { draw: pyramid, tall: 20, wide: 40 }, hive: { draw: hive, tall: 14, wide: 28 },
+  'sanbi-castle': { draw: sanbiCastle, tall: 58, wide: 77, yard: WALLED }, 'tolerideme-castle': { draw: toleridemeCastle, tall: 58, wide: 50 }, 'smart-ladies': { draw: smartLadies, tall: 21, wide: 28 }, 'sting-nest': { draw: nest, tall: 32, wide: 22 },
   'stone-door': { draw: stoneDoor, tall: 42, wide: 60 }, doorway: { draw: doorway, tall: 24, wide: 24 },
+  well: { draw: well, tall: 17, wide: 17 },
   none: { draw: () => {}, tall: 4, wide: 10 },
 };
 
