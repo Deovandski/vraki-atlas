@@ -31,15 +31,14 @@ interface Made {
   details: Details;
   whole: Record<string, Record<string, string>>;
 }
-/** The pictures of the Detailed View, for the world map: every place's city view (views/, or drawn here for a village with no name yet) and the
- *  illustrators' city maps. Each fades out at its border and comes twice: small, for the whole map, and full. */
+/** The pictures of the Detailed View, for the world map: every place's city view (views/, or drawn here for a village with no name yet).
+ *  Each fades out at its border and comes twice: small, for the whole map, and full. */
 async function writeDetails(layouts: Layout[], types: (Kind & { filter: string })[]): Promise<Made> {
   const VIEWS = path.join(ROOT, 'views'),
-    out: Details = { pixel: {}, minimal: {} },
+    out: Details = { pixel: {} },
     whole: Made['whole'] = {},
     jobs: (() => Promise<unknown>)[] = [];
-  const pictures = (json(path.join(OUT, 'index.json')) as Index).pictures,
-    { sides } = json(path.join(DRAFTS, 'sides.json')) as { sides: { id: string; of: string; side: string }[] };
+  const { sides } = json(path.join(DRAFTS, 'sides.json')) as { sides: { id: string; of: string; side: string }[] };
   // Nothing they are drawn from changed: the ones from last time stay.
   const stamp = createHash('sha256'),
     done = path.join(OUT, 'details', 'index.json');
@@ -93,18 +92,8 @@ async function writeDetails(layouts: Layout[], types: (Kind & { filter: string }
     });
     return `details/${kind}/${id}`;
   };
-  for (const layout of layouts) {
-    const { id } = layout,
-      file = path.join(VIEWS, `${id}.json`),
-      picture = layout.frame.picture;
-    if (picture && pictures[picture.path])
-      add(
-        'minimal',
-        id,
-        { from: [0, 0], scale: 1, size: picture.size ?? pictures[picture.path].size },
-        sharp(path.join(OUT, pictures[picture.path].file)),
-        false,
-      );
+  for (const { id } of layouts) {
+    const file = path.join(VIEWS, `${id}.json`);
     if (!fs.existsSync(file)) continue;
     const view = json(file) as ViewData & { frame: { from: [number, number]; scale: number } } & Pictured,
       outside = sides.find((s) => s.of === id && s.side === 'outside');

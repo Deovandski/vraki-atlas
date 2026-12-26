@@ -1,4 +1,4 @@
-// How long Winga mail takes, the same in every game (World Lore Q&A › Travel, T13, T15 and T16). The rule is "winga_mail"
+// How long Winga mail takes, the same in every game (World Lore Q&A › Travel, T13, T15, T16, T18 and T19). The rule is "winga_mail"
 // in HusbandOutWorld's content/travel.json, and where a Winga can fly is in its content/paths.json, the one list of paths
 // that travellers use too (T17). tools/data.ts copies both: they're changed there, with their World Lore lines. This is a
 // port of tools/winga_mail.py there, whose first lines say the rule in words: change both. `wrongDays` checks it against
@@ -24,17 +24,26 @@ export interface WingaRule {
   /** Towns with no embassy that get mail all the same, each with the place in it that Wingas fly to. */
   outposts: Record<string, string>;
   rest_stops: RestStop[];
+  /** Ways that only some letters take, such as the castle's mood from Bahyum's village to Tolerideme. */
+  own_lines?: OwnLine[];
   examples: [from: string, to: string, circles: number, days: number][];
   way_examples?: [from: string, to: string, circles: number, days: number][];
   nearest_examples: [place: string, embassy: string][];
 }
-/** Where Wingas rest: a village, an inn, a lighthouse (`of` is its village), a Sunpathing Tower, or a small Winga Rest by a road circle. */
+export interface OwnLine {
+  from: string;
+  to: string;
+  carries: string;
+  for: string;
+}
+/** Where Wingas rest: a village, an inn, a lighthouse (`of` is its village), a Sunpathing Tower, something else that stands there (`name`), or a small Winga Rest by a road circle. */
 export interface RestStop {
   id: string;
-  kind: 'village' | 'inn' | 'lighthouse' | 'tower' | 'winga-rest';
+  kind: 'village' | 'inn' | 'lighthouse' | 'tower' | 'landmark' | 'winga-rest';
   /** The road circles or places of the way that it is for. */
   by: Stop[];
   of?: string;
+  name?: string;
   x?: number;
   y?: number;
   status?: 'proposed';
@@ -77,6 +86,8 @@ export interface Post {
   line(from: string, to: string): Spot[];
   /** Every piece of a way that some letter takes, each once, and whether it goes straight through the air, with no road under it. */
   net(): { from: Spot; to: Spot; air: boolean }[];
+  /** The ways that only some letters take, and how long they are. No other letter for a town without an embassy flies there. */
+  own: (OwnLine & { circles: number; days: number })[];
   /** Where a rest stop is. */
   spot(stop: RestStop): Spot;
   /** Days one way, or undefined where a place gets no mail. */
@@ -96,6 +107,8 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
   const rule = rules.winga_mail,
     places = new Map(world.places.map((p) => [p.id, p])),
     spots = new Map<Stop, Spot>([...world.places, ...world.unnamed, ...world.circles].map((s) => [s.id, [s.x, s.y]]));
+  // A straight flight can go by a rest stop that is nowhere else on the map, such as a tribe's hut in Cruro.
+  for (const s of rule.rest_stops) if (s.x !== undefined && s.y !== undefined) spots.set(s.id, [s.x, s.y]);
   const piece = (a: Spot, b: Spot) => [String(a), String(b)].sort().join(' ');
   type Roads = Map<Stop, Set<Stop>>;
   const near: Roads = new Map(), // for whoever travels
@@ -200,12 +213,17 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
       .filter((e) => trip.has(e))
       .sort((e, f) => trip.get(e)!.circles - trip.get(f)!.circles || away(a, e) - away(a, f))[0]; // by name when both are the same
   };
+  const flight = (n: number) => Math.max(rule.min_days, Math.ceil(n / rule.circles_per_day));
   const days = (a: string, b: string) => {
     if (![a, b].every((x) => posts.includes(town(x)))) return undefined;
     if (town(a) === town(b)) return rule.same_town_days;
     const n = count(a, b);
-    return n === undefined ? undefined : Math.max(rule.min_days, Math.ceil(n / rule.circles_per_day));
+    return n === undefined ? undefined : flight(n);
   };
+  const own = (rule.own_lines ?? []).flatMap((l) => {
+    const n = count(l.from, l.to);
+    return n === undefined ? [] : [{ ...l, circles: n, days: flight(n) }];
+  });
   return {
     towns: [...near.keys()].filter((k): k is string => typeof k === 'string' && places.has(k)).sort(),
     embassies,
@@ -214,16 +232,17 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
     circles: count,
     line,
     net: () => {
-      const pieces = new Map<string, { from: Spot; to: Spot; air: boolean }>();
-      for (const a of posts)
-        for (const b of posts)
-          line(a, b).forEach((q, i, all) => {
-            if (!i || a > b) return;
-            const id = piece(all[i - 1], q);
-            pieces.set(id, { from: all[i - 1], to: q, air: air.has(id) });
-          });
+      const pieces = new Map<string, { from: Spot; to: Spot; air: boolean }>(),
+        pairs = posts.flatMap((a, i) => posts.slice(i + 1).map((b) => [a, b]));
+      for (const [a, b] of [...pairs, ...own.map((l) => [l.from, l.to])])
+        line(a, b).forEach((q, i, all) => {
+          if (!i) return;
+          const id = piece(all[i - 1], q);
+          pieces.set(id, { from: all[i - 1], to: q, air: air.has(id) });
+        });
       return [...pieces.values()];
     },
+    own,
     spot: (s) =>
       s.x === undefined || s.y === undefined ? spots.get(s.kind === 'winga-rest' ? s.by[0] : s.id)! : [s.x, s.y],
     days,
