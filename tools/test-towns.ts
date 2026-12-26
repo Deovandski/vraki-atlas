@@ -55,7 +55,7 @@ test('a picture is solid in the middle and gone at its border', () => {
 });
 test('the places without a picture of a kind are counted', () => {
   const sanbi = { file: '', from: [0, 0] as [number, number], scale: 1, size: [1, 1] as [number, number] };
-  assert.deepEqual(counted(atlas, { minimal: { sanbi } }, 'minimal'), { have: ['sanbi'], of: 3 });
+  assert.deepEqual(counted(atlas, { oil: { sanbi } }, 'oil'), { have: ['sanbi'], of: 3 });
   assert.equal(counted(atlas, {}, 'pixel').have.length, 3);
 });
 test('a kind that goes over the pixel pictures shows those until it has its own', () => {

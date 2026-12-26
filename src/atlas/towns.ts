@@ -14,7 +14,7 @@ export interface Detail {
   /** This kind has none here, so another kind's picture stands in. */
   stand?: true;
 }
-/** By kind of picture (pixel, minimal, …), then by place. */
+/** By kind of picture (pixel, pixel-illustrators, …), then by place. */
 export type Details = Record<string, Record<string, Detail>>;
 
 /** A kind of picture (drafts/pictures/types.json). `over`: its pictures take the place of that kind's, one place at a time. */

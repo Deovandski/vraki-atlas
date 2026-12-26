@@ -179,11 +179,11 @@ export class MapView {
       [x1, y1] = this.stage.toDrawing([width, height]);
     return { x0, y0, x1, y1, k: this.stage.view.k };
   }
-  /** Where the towns' pictures are that people can walk in. The illustrators' city maps are framed in their own way, so nobody walks there. */
+  /** Where the towns' pictures are that people can walk in. */
   private lying(): import('./life.ts').Lying[] {
     const { app } = this,
       { view, detail } = app;
-    if (detail === 'none' || detail === 'minimal' || app.side) return [];
+    if (detail === 'none' || app.side) return [];
     if (view === 'world') return this.towns?.here() ?? [];
     const at = app.details[detail]?.[view];
     if (!at) return [];
@@ -236,10 +236,10 @@ export class MapView {
       if (app.background !== 'none')
         art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size);
     } else if (frame?.space === 'picture' && frame.picture) {
-      const pic = app.official.pictures[frame.picture.path];
-      const size = frame.picture.size ?? pic?.size ?? [2400, 1266];
+      // measured on the city map it was traced from, which isn't shown
+      const size = frame.picture.size ?? [2400, 1266];
       bounds = [0, 0, size[0], size[1]];
-      art.innerHTML = pic && app.detail === 'minimal' ? image(pic.file, size) : blank(bounds);
+      art.innerHTML = blank(bounds);
     } else if (frame) {
       const [x0, y0, x1, y1] = frame.bounds ?? [-300, -300, 300, 300],
         pad = Math.max(x1 - x0, y1 - y0);
@@ -248,8 +248,7 @@ export class MapView {
       art.innerHTML = blank(bounds);
     }
     // A layout under any other kind of picture shows that one, where there is one.
-    const own =
-      app.view !== 'world' && !app.pixel && app.detail !== 'minimal' ? app.details[app.detail]?.[app.view] : undefined;
+    const own = app.view !== 'world' && !app.pixel ? app.details[app.detail]?.[app.view] : undefined;
     if (own)
       art.insertAdjacentHTML(
         'beforeend',

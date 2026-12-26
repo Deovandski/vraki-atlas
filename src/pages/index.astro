@@ -25,7 +25,6 @@ const more = kinds.filter((k) => k.id !== 'pixel' && !k.over && details[k.id]);
 const views = [
   card('pixel', kinds.find((k) => k.id === 'pixel')!.name, 'As the games show it'),
   ...over.map(({ id, name }) => (details[id] ? card(id, name, '') : { id, label: name, detail: 'Not drawn yet', photo: undefined, icon: '✎' })),
-  card('minimal', 'Minimal View', `by ${ILLUSTRATORS}`),
   ...more.map(({ id, name }) => card(id, name, '')),
   card('none', 'None', 'Only the pins'),
 ];

@@ -54,7 +54,7 @@ export interface App {
   /** Everything that moves on the map was stopped (life.ts), and stays so on the next visit. */
   still: boolean;
   background: 'plain' | 'sketch' | 'none';
-  /** The Detailed View: which kind of picture the cities and villages have, on the world map and under a layout ('pixel', 'minimal', …), or 'none'. */
+  /** The Detailed View: which kind of picture the cities and villages have, on the world map and under a layout ('pixel', 'pixel-illustrators', …), or 'none'. */
   detail: string;
   /** Its switch, on the world map: the pictures come into view with the zoom, as in The Lenders of Vraki, or are there at every zoom. */
   zooming: 'dynamic' | 'static';
