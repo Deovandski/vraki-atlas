@@ -22,7 +22,7 @@ Deovandski, 2026-12-26: "a lot of the basic goods and services barely changes in
 - **A steady price holds for `years` years** and then goes up by `rise`. The prices in this file count from the year `since`. A price in any year is `steadyIn()` in [src/trade/trade.ts](../src/trade/trade.ts): `max(1, round(price × (1 + rise) ^ floor((year − since) / years)))`. Always start from the price in this file, never from the last century's rounded one.
 - **What travel costs isn't here.** `priced` says where the number is in HusbandOutWorld's `content/travel.json` (also at www.husbandoutworld.com/data/travel.json): each step is a key, or in a list the `id`.
 - **A game that never leaves one century** only needs to know what is steady: that price is the same every day.
-- **Which goods and services are steady is proposed,** apart from the seats on the Shared Wagon and Boat (his word) and the Winga letter (the World Lore: "Forway holds the price at 1 Pearl"). So are the tenth and what happens in a bad year.
+- **Deovandski made the rules official** on 2026-12-26: which goods and services are steady, the tenth, the update day, the tax money and what happens in a bad year (World Lore Q&A › Prices, Q1 to Q5). Only `at-ceiling` is still proposed.
 
 ## The rest
 

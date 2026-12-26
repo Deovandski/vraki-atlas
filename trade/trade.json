@@ -54,13 +54,13 @@
    {"id": "fares", "says": "What the Shared Wagon and the Shared Boat cost stays the same, and is updated about every 100 years.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
    {"id": "two-halves", "says": "Other prices can be more dynamic, so that Forway isn't seen as too oppressive.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
    {"id": "stability", "says": "Comparative advantage keeps the prices, the economy and the whole system stable.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
-   {"id": "basics", "says": "What is steady is what everybody eats and drinks every day, and the services nobody can do without. What only some people buy moves.", "basis": "proposed", "source": ""},
-   {"id": "one-price", "says": "A good is steady everywhere or moving everywhere. It never has a steady price and a market price side by side, because then people buy it at one to sell it at the other.", "basis": "proposed", "source": ""},
-   {"id": "tenth", "says": "Every 100 years a steady price goes up by a tenth, counted in whole Pearls. That is about 0.1% a year.", "basis": "proposed", "source": ""},
-   {"id": "same-day", "says": "All steady prices are updated together, at the gathering in the Forway Palace in the first Paulin of a century.", "basis": "proposed", "source": ""},
+   {"id": "basics", "says": "What is steady is what everybody eats and drinks every day, and the services nobody can do without. What only some people buy moves.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "one-price", "says": "A good is steady everywhere or moving everywhere. It never has a steady price and a market price side by side, because then people buy it at one to sell it at the other.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "tenth", "says": "Every 100 years a steady price goes up by a tenth, counted in whole Pearls. That is about 0.1% a year.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q1"},
+   {"id": "same-day", "says": "All steady prices are updated together, at the gathering in the Forway Palace in the first Paulin of a century.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q3"},
    {"id": "at-ceiling", "says": "A steady good is sold at the ceiling price of its grant. The quota makes sure there is enough of it.", "basis": "proposed", "source": ""},
-   {"id": "tax-money", "says": "When a steady good costs more to make than it sells for, Forway pays the rest with tax money.", "basis": "proposed", "source": ""},
-   {"id": "short-year", "says": "In a bad year a steady good keeps its price. There is less of it: a smaller portion, or it sells out.", "basis": "proposed", "source": ""}
+   {"id": "tax-money", "says": "When a steady good costs more to make than it sells for, Forway pays the rest with tax money.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q4"},
+   {"id": "short-year", "says": "In a bad year a steady good keeps its price. There is less of it: a smaller portion, or it sells out.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q5"}
   ],
   "since": 1000,
   "years": 100,
@@ -69,12 +69,12 @@
    {"id": "seat-kingdom", "name": "Shared Wagon or Boat, a kingdom route", "unit": "circle", "priced": "fares.main", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore › Economy, Fares by the Circle"},
    {"id": "seat-other", "name": "Shared Wagon or Boat, any other road", "unit": "circle", "priced": "fares.other", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore › Economy, Fares by the Circle"},
    {"id": "winga-letter", "name": "Winga letter to any embassy", "unit": "letter", "price": 1, "basis": "written", "source": "World Lore › Embassies & Guilds, Cross-Kingdom Courier Services"},
-   {"id": "deltacross-person", "name": "Deltacross ferry, a person", "unit": "passage", "priced": "crossings.deltacross_ferry.person", "basis": "proposed", "source": ""},
-   {"id": "deltacross-wagon", "name": "Deltacross ferry, a wagon", "unit": "passage", "priced": "crossings.deltacross_ferry.wagon", "basis": "proposed", "source": ""},
-   {"id": "waterfall-elevator", "name": "Waterfall elevator", "unit": "person", "priced": "crossings.waterfall_elevator.person", "basis": "proposed", "source": ""},
-   {"id": "road-food", "name": "Food on the road", "unit": "day", "priced": "food.per_day", "basis": "proposed", "source": ""},
-   {"id": "pearl-inn", "name": "Pearl-tier inn", "unit": "night", "priced": "nights.tiers.pearl.price", "basis": "proposed", "source": ""},
-   {"id": "nari-stone", "name": "Nari Stone", "unit": "stone", "price": 50, "basis": "proposed", "source": ""}
+   {"id": "deltacross-person", "name": "Deltacross ferry, a person", "unit": "passage", "priced": "crossings.deltacross_ferry.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "deltacross-wagon", "name": "Deltacross ferry, a wagon", "unit": "passage", "priced": "crossings.deltacross_ferry.wagon", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "waterfall-elevator", "name": "Waterfall elevator", "unit": "person", "priced": "crossings.waterfall_elevator.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "road-food", "name": "Food on the road", "unit": "day", "priced": "food.per_day", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "pearl-inn", "name": "Pearl-tier inn", "unit": "night", "priced": "nights.tiers.pearl.price", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "nari-stone", "name": "Nari Stone", "unit": "stone", "price": 50, "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"}
   ]
  },
  "law": [

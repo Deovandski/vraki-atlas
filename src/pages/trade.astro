@@ -23,7 +23,7 @@ const { prices } = trade;
 const centuries = updatesBetween(prices, START, END).filter((y) => y >= START), century = prices.since + Math.floor((NOW - prices.since) / prices.years) * prices.years;
 const steady = [
   ...prices.services.map((s) => ({ ...s, price: priceOf(s, travel) })),
-  ...trade.goods.filter(isSteady).map((g) => ({ ...g, basis: 'proposed' })),
+  ...trade.goods.filter(isSteady).map((g) => ({ ...g, basis: prices.rules.find((r) => r.id === 'basics')!.basis })),
 ];
 const lists: { id: string; title: string; about: string; items: Said[] }[] = [
   { id: 'law', title: 'The law', about: 'Forway decides who may make a good for trade.', items: trade.law },
@@ -57,7 +57,7 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
     <ul class="adv-list">{prices.rules.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}{s.source && <small>{s.source}</small>}</span></li>)}</ul>
 
     <h2 id="steady">Steady prices, century by century</h2>
-    <p>In Pearls. The novels are in the <b>{century}s</b>, and those are the prices the lore gives. The other centuries follow the proposed tenth.</p>
+    <p>In Pearls. The novels are in the <b>{century}s</b>, and those are the prices the lore gives. The other centuries go up or down from there by a tenth each.</p>
     <div class="adv-table">
       <table class="steady">
         <caption>{prices.services.length} services and {trade.goods.filter(isSteady).length} goods, at home</caption>
@@ -79,7 +79,7 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
     </div>
 
     <h2 id="goods">Goods</h2>
-    <p>The usual price in each region, in Pearls. A good marked <b class="steady-mark">steady</b> keeps it (proposed); the others move around it. <b class="home">★</b> marks a region with the comparative advantage. Everywhere else, the price has the way from the nearest one in it.</p>
+    <p>The usual price in each region, in Pearls. A good marked <b class="steady-mark">steady</b> keeps it for about {prices.years} years; the others move around it. <b class="home">★</b> marks a region with the comparative advantage. Everywhere else, the price has the way from the nearest one in it.</p>
     <div class="adv-table">
       <table>
         <caption>{trade.goods.length} goods, from Deovandski’s spreadsheet of prices and the World Lore</caption>
