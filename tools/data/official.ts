@@ -13,10 +13,13 @@ import { OUT, asked, get, json, newest, type Index } from './shared.ts';
 /** Files of HusbandOutWorld's content/ that are copied as they are, A to Z. */
 const COPIED = [
   'habitats.json', // where each creature and plant lives (for the road encounters)
+  'paths.json', // every stretch between two road circles, and who can go along it (for Winga mail)
   'travel.json', // the travel rules (where no Shared Boat goes, what a trip costs, and how long Winga mail takes)
   'world-map.json', // places, landmarks, road circles and routes
   'zones.json', // the 53 zones
 ];
+/** Newer than some copies of the official map: without them the build goes on, and what needs them waits. */
+const MAYBE = new Set(['paths.json']);
 const REPO = 'Deovandski/HusbandOutWorld';
 const SKETCH = 'Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png';
 const TILE = 1000;
@@ -47,14 +50,20 @@ export async function copyOfficial(): Promise<void> {
       return Buffer.from(await res.arrayBuffer());
     };
   }
-  const whole = COPIED.every((name) => fs.existsSync(path.join(OUT, name)));
+  const whole = COPIED.every((name) => MAYBE.has(name) || fs.existsSync(path.join(OUT, name)));
   if (old?.commit === commit && whole && !lore && !process.argv.includes('--force')) {
     console.log(`public/data/ is HusbandOutWorld ${commit.slice(0, 7)} already.`);
     return;
   }
 
   const files = new Map<string, Buffer>();
-  for (const name of COPIED) files.set(name, await read(`content/${name}`));
+  for (const name of COPIED)
+    try {
+      files.set(name, await read(`content/${name}`));
+    } catch (error) {
+      if (!MAYBE.has(name)) throw error;
+      console.warn(`::warning::HusbandOutWorld ${commit.slice(0, 7)} has no content/${name} yet.`);
+    }
   const world = JSON.parse(files.get('world-map.json')!.toString('utf8')) as {
     pictures: Record<string, string>;
     city_maps: { picture: string }[];

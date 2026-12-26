@@ -2,13 +2,17 @@
 // The Mail page: how Winga mail works and how long it takes, the same for every game. The rule is "winga_mail" in
 // HusbandOutWorld's content/travel.json, so it's changed there; src/atlas/winga.ts works out the days.
 import Base from '../layouts/Base.astro';
-import { SIZE, rule, table } from '../lib/mail';
+import { SIZE, STOP_KINDS, network, rule, table } from '../lib/mail';
 import { BANDS } from '../lib/mail-bands';
 import { SERIES_URL, SITE_NAME, url } from '../lib/site';
 import '../styles/adventurers.css';
 import '../styles/mail.css';
+import '../styles/moving.css';
 const { towns } = table();
-const groups = [{ label: 'With an embassy', of: towns.filter((t) => t.at === t.id) }, { label: 'No embassy', of: towns.filter((t) => t.at !== t.id) }];
+const { roads, air, stops } = network();
+const rests = stops.filter((s) => s.kind !== 'embassy' && s.kind !== 'outpost').sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+const waiting = rests.filter((s) => s.proposed).length;
+const groups = [{ label: 'Winga mail flies there', of: towns.filter((t) => t.at === t.id) }, { label: 'No embassy', of: towns.filter((t) => t.at !== t.id) }];
 const picks = [{ id: 'mail-from', label: 'From', first: 'sanbi' }, { id: 'mail-to', label: 'To', first: 'forway' }];
 const decides = ['What people write to each other, and what comes of it.', 'Whether a Winga can get lost or be caught on the way.', 'What a kingdom’s own private Wingas carry and cost.'];
 ---
@@ -34,8 +38,47 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
         <svg id="mail-map" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true"></svg>
       </div>
       <ul class="mail-key" aria-label="What the colours mean">{BANDS.map((b) => <li><i class={`band-${b.id}`}></i>{b.label}</li>)}</ul>
-      <p class="mail-note">A number is a town with an embassy, and how many days a letter takes to get there. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. The dashed line is the way the Winga flies. Press a place on the map to send the letter there.</p>
+      <p class="mail-note">A number is a town that Wingas fly to, and how many days a letter takes to get there. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. The dashed line is the way the Winga flies. Press a place on the map to send the letter there.</p>
       <div class="adv-table" id="mail-table"></div>
+
+      <h2 id="ways">Where they fly, and where they rest</h2>
+      <p>Every way a Winga with mail can take, the Wingas that are on their way, and the weather, all of the same day. Along the roads and the coast there is a stop to sleep at after each day. Press a Winga or a stop to read what it is. Storms don’t hold these Wingas up yet: that waits until Deovandski approves the weather.</p>
+      <div class="wings" id="wings" data-base={url('').replace(/\/$/, '')} data-no-zoom>
+        <div class="wings__view" tabindex="0" role="group" aria-label="Map of the ways of the Wingas">
+          <div class="wings__map">
+            <img src={url('data/pictures/world-map-no-names.webp')} alt="" width={SIZE[0]} height={SIZE[1]} loading="lazy" />
+            <svg viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true">
+              <path class="way way--edge" d={roads + air} />
+              <path class="way" d={roads} />
+              <path class="way way--air" d={air} />
+              {stops.map((s) => (
+                <g class:list={['stop', `stop--${s.kind}`, s.proposed && 'is-proposed']} transform={`translate(${s.x} ${s.y})`} data-id={s.id} data-name={`${s.name}: ${STOP_KINDS[s.kind]}${s.proposed ? ', proposed' : ''}.`}>
+                  <title>{s.name}</title>
+                  {s.kind === 'winga-rest' ? <path d="M0-24 24 0 0 24-24 0Z" /> : <circle r={s.kind === 'embassy' || s.kind === 'outpost' ? 30 : 19} />}
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+        <div class="wings__zoom"><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Zoom in">+</button></div>
+      </div>
+      <div class="wings__under">
+        <label class="wings__check"><input type="checkbox" id="wings-weather" checked /> Weather</label>
+        <p id="wings-says" aria-live="polite"></p>
+      </div>
+      <ul class="mail-key wings-key" aria-label="What the marks mean">
+        <li><i class="stop--embassy"></i>Embassy</li>
+        <li><i class="stop--outpost"></i>One Way Camp, an outpost of Forway</li>
+        <li><i class="stop--village"></i>Rest stop at a place that is there already</li>
+        <li><i class="stop--winga-rest"></i>Winga Rest, a new one only for Wingas</li>
+        {waiting > 0 && <li><i class="is-proposed"></i>Proposed: it waits for Deovandski</li>}
+        <li><i class="key-way"></i>By a road or the coast</li>
+        <li><i class="key-way key-air"></i>Straight through the air</li>
+      </ul>
+      <details class="wings-list">
+        <summary>The {rests.length} rest stops</summary>
+        <ul>{rests.map((s) => <li>{s.name}{s.kind === 'village' && !s.name.includes('village') && ' (village)'}{s.proposed && <> <b class="adv-basis proposed">proposed</b></>}</li>)}</ul>
+      </details>
 
       <h2>What every game keeps</h2>
       <ul class="adv-key" aria-label="Whose word a line is">
@@ -49,9 +92,11 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
       <ul>{decides.map((d) => <li>{d}</li>)}</ul>
 
       <h2>For a game</h2>
-      <p>The days between every two embassies, and the nearest embassy of every other place, are one file on the lore’s website: <a href={`${SERIES_URL}data/winga-mail.json`}><code>/data/winga-mail.json</code></a>. A game looks its days up there. The rule itself is in HusbandOutWorld’s <code>content/travel.json</code>, beside the travel rules, and it is changed there.</p>
+      <p>The days between every two embassies, the nearest embassy of every other place and the rest stops are one file on the lore’s website: <a href={`${SERIES_URL}data/winga-mail.json`}><code>/data/winga-mail.json</code></a>. A game looks its days up there. The rule itself is in HusbandOutWorld’s <code>content/travel.json</code>, beside the travel rules, and it is changed there.</p>
       <ul>
         <li>A Winga follows the roads and the coast. It never flies over the open ocean or the open desert: there the Sunpathing Towers guide it. The way is the one with the fewest road circles, and where two roads share a circle, the letter changes roads. The file lists the circles of every way.</li>
+        <li>A few ways go straight through the air. Such a flight counts as if it had a road circle about every 100 km, and the file gives those spots by their place on the map.</li>
+        <li>Where anybody can go is one list, for travellers and Wingas: <a href={`${SERIES_URL}data/paths.json`}><code>/data/paths.json</code></a>. Each stretch between two road circles says who can go along it, what ground it crosses, and how dangerous that is in 1039 A.G.</li>
         <li>The nearest embassy is the one with the fewest road circles for a traveller, and the nearer one on the map when two have as many. A place on no road counts from its nearest road circle.</li>
         <li>Lands past the edge of the map have no mail, because nobody has counted the way there.</li>
       </ul>

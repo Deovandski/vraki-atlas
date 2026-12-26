@@ -17,7 +17,7 @@ If a trader leaves one town on a certain day, and the road has six circles, and 
 That also ties this chapter to the ones before it:
 
 - **Traders** move along the road circles, a circle a day (chapter 09).
-- **Wingas** fly from embassy to embassy along the roads and the coast, never over the open ocean, and take exactly as long as the mail rule says (chapter 09).
+- **Wingas** fly from embassy to embassy along the roads and the coast, and on a few ways of their own, never over the open ocean, and take exactly as long as the mail rule says (chapter 09).
 - **Flingas** have no route, because the World Lore gives them none. Each one goes from one spot to the next in fourteen days, sometimes circles a city for days, and never lands. In winter they are usually gone.
 - **Clouds and rain** can be drawn over all of it from the same date (chapter 11).
 

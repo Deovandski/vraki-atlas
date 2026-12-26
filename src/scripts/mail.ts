@@ -1,6 +1,6 @@
 // The Mail page: how many days a letter takes, on a map and in a table. It saves nothing and sends nothing.
 import { bandOf } from '../lib/mail-bands';
-import type { MailTable } from '../lib/mail';
+import type { MailTable, MailTown } from '../lib/mail';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, name = '', ...inside: (string | Node)[]) => {
@@ -79,19 +79,19 @@ async function start(): Promise<void> {
           g.append(svg('text', { x: x.x, y: x.y, dy: '.35em', 'text-anchor': 'middle' }, String(n)));
         return g;
       });
-    const line = (
-      name: string,
-      p: { x: number; y: number },
-      q: { x: number; y: number },
-      by: [x: number, y: number][] = [],
-    ) => svg('path', { class: name, d: `M${[[p.x, p.y], ...by, [q.x, q.y]].map((s) => s.join(' ')).join('L')}` });
+    const line = (name: string, way: [x: number, y: number][]) =>
+      svg('path', { class: name, d: `M${way.map((s) => s.join(' ')).join('L')}` });
+    const between = (p: MailTown, q: MailTown): [number, number][] => [
+      [p.x, p.y],
+      [q.x, q.y],
+    ];
     const [first, last] = [Math.min(a, b), Math.max(a, b)],
       way = a === b ? [] : [...t.ways[first][last - first - 1]];
     if (a > b) way.reverse();
     $('mail-map').replaceChildren(
-      ...(A === fromAt ? [] : [line('flight on-foot', A, fromAt)]),
-      ...(a === b ? [] : [line('flight', fromAt, toAt, way)]),
-      ...(B === toAt ? [] : [line('flight on-foot', toAt, B)]),
+      ...(A === fromAt ? [] : [line('flight on-foot', between(A, fromAt))]),
+      ...(a === b ? [] : [line('flight', way)]),
+      ...(B === toAt ? [] : [line('flight on-foot', between(toAt, B))]),
       ...spots,
     );
 
@@ -108,7 +108,7 @@ async function start(): Promise<void> {
       el(
         'table',
         '',
-        el('caption', '', `From ${fromAt.name} to every other embassy`),
+        el('caption', '', `From ${fromAt.name} to every other place with Winga mail`),
         el('thead', '', el('tr', '', ...['To', 'Road circles', 'Days', 'Answer after'].map(head))),
         el(
           'tbody',
@@ -142,6 +142,22 @@ async function start(): Promise<void> {
   });
   show();
 }
+// The map of the ways comes to life once it is on the screen: its script and its data are only for those who look.
+const wings = document.getElementById('wings');
+if (wings)
+  new IntersectionObserver(
+    (seen, watch) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      watch.disconnect();
+      import('./mail-wings')
+        .then(({ fly }) => fly(wings))
+        .catch((error: unknown) => {
+          console.error(error);
+          $('wings-says').textContent = 'The Wingas and the weather didn’t load. Try the page again.';
+        });
+    },
+    { rootMargin: '200px' },
+  ).observe(wings);
 if (from)
   start().catch(() => {
     $('mail-answer').textContent = 'The days didn’t load. Try the page again.';
