@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { adventurers, type Rules } from '../src/people/adventurers.ts';
-import { isGrown, living } from '../src/people/file.ts';
+import { RACES, at, isGrown, living } from '../src/people/file.ts';
 import { Faces, layers, paint, roll, wrongWithLook, type Look } from '../src/people/face.ts';
 import { packed, parts, sum } from './faces.ts';
 import { made } from './people.ts';
@@ -19,8 +19,24 @@ test('a face is the same however it is asked for, and whoever was asked for firs
   const [who, rank] = here[7], id = rules.ranks[rank].id, a = look(who, 1015, id), fresh = new Faces(sanbi, p.rules).look(who, 1015, id);
   assert.deepEqual(a, fresh); assert.equal(sum(paint(a, p)), sum(paint(fresh!, p)));
 });
-test('no child has a face, and everybody grown has one without a hole', () => {
-  living(sanbi, 1015).filter((_, k) => k % 7 === 0).forEach((i) => { const l = faces.look(i, 1015); if (isGrown(sanbi.all[i], 1015)) assert.deepEqual(wrongWithLook(l!, p), []); else assert.equal(l, null); });
+test('everybody but the Sorefaries has a face without a hole, and children have no beard and no tools', () => {
+  living(sanbi, 1015).filter((_, k) => k % 7 === 0).forEach((i) => {
+    const l = faces.look(i, 1015), q = sanbi.all[i];
+    if (RACES[q.race] === 'sorefaries') { assert.equal(l, null); return; }
+    assert.deepEqual(wrongWithLook(l!, p), []);
+    if (!isGrown(q, 1015)) assert.deepEqual([l!.beard, l!.work, l!.tool], [undefined, undefined, undefined]);
+  });
+});
+test('every trade in the rules is one that people have, and leads to a job', () => {
+  const trades = new Set(['freeish', 'gandew', 'sanbi', 'tolerideme'].flatMap((r) => made(r).tables.trades.map((t) => t.name)));
+  for (const [trade, job] of Object.entries(p.rules.trades)) { assert.ok(trades.has(trade), trade); for (const place of Object.values(p.rules.homes)) assert.ok(p.rules.jobs[job.replace('*', place)], `${job} in ${place}`); }
+});
+test('a trade shows: guards wear what the guards of their town wear, and nobody else does', () => {
+  for (const i of living(sanbi, 1015)) { const l = faces.look(i, 1015), job = faces.jobId(i, 1015); if (l) assert.equal(l.work === 'guard-sanbi', job === 'guard-sanbi'); }
+});
+test('in a town of a thousand people, hardly two look the same', () => {
+  const triangle = sanbi.tables.places.findIndex((t) => t.id === 'triangle'), all = living(sanbi, 1015).filter((i) => at(sanbi.all[i].homes, 1015) === triangle).flatMap((i) => { const l = faces.look(i, 1015); return l ? [sum(paint(l, p))] : []; });
+  assert.ok(all.length > 1000 && all.length - new Set(all).size < 3, `${new Set(all).size} of ${all.length}`);
 });
 test('children look like their parents', () => {
   const both = here.map(([i]) => sanbi.all[i]).flatMap((q, k) => (q.mother >= 0 && q.father >= 0 ? [here[k][0]] : [])), eye = (i: number) => look(i, sanbi.all[i].born + sanbi.all[i].grown).eye;

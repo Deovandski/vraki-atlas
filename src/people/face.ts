@@ -5,11 +5,13 @@
 //
 // Nothing is by chance: the same person has the same face in every game. Skin, hair, eyes, nose and build come from the
 // parents where they are known, so a family looks like one.
-import { alive, at, type People } from './file.ts';
+import { alive, at, isGrown, type People } from './file.ts';
 import { RACES } from './file.ts';
 
 type Weights = [string, number][];
 interface Folk { skins: number[]; clothes: Weights; colours: [string, string][]; hats: Weights; hat: number; hat_colours: [string, string][]; paint?: number }
+/** What somebody's trade changes. What it leaves out is as the people have it there. */
+interface Job { clothes?: Weights; colours?: [string, string][]; hat?: number; hats?: Weights; hat_colours?: [string, string][]; work?: Weights; tool?: Weights; strap?: string[]; steel?: string; extras?: Record<string, number> }
 export interface FaceRules {
   format: number; skins: string[]; hair: Record<string, string>; eyes: Record<string, string>; grey: string;
   /** From which age hair turns grey and lines show, and from which age somebody looks old. */
@@ -19,11 +21,14 @@ export interface FaceRules {
   folks: Record<string, Folk>; homes: Record<string, string>;
   gear: Record<string, { strap: string; steel: string; gem: string; scar: number; patch: number; helmet: number }>;
   extras: Record<string, number>; moods: Record<string, string>;
+  /** Which job a trade is; "guard-*" is the guard of where they live. */
+  trades: Record<string, string>; jobs: Record<string, Job>;
+  civil: { styles: { m: Weights; f: Weights }; style: number; beards: Weights; beard: number; extras: Record<string, number>; grounds: string[]; child: number };
 }
 /** What somebody looks like. A line in people/adventurers.json can say any of it by hand. */
 export interface Look {
   head: string; skin: string; hair: string; tips?: string; eye: string; style: string; cut: string; nose: string; beard?: string; ears: string; veins?: boolean; teeth?: boolean;
-  clothes: string; main: string; trim: string; hat?: string; hat_colour?: string; band?: string; gear?: string; steel?: string; strap?: string; gem?: string; extras: string[]; stage: string; grey: number; mood: string; ground?: string;
+  clothes: string; main: string; trim: string; hat?: string; hat_colour?: string; band?: string; gear?: string; steel?: string; strap?: string; gem?: string; work?: string; tool?: string; extras: string[]; stage: string; grey: number; mood: string; ground?: string;
 }
 export interface Parts { rules: FaceRules; size: number; inks: string[]; order: string[]; parts: Record<string, [number, number, number, number, number]>; gems: Record<string, string>; px: Uint8Array }
 
@@ -52,9 +57,10 @@ export class Faces {
   private race(i: number): string { return RACES[this.people.all[i].race]; }
   private sex(i: number): 'm' | 'f' { return this.people.all[i].female ? 'f' : 'm'; }
   /** How people dress and look where somebody grew up. */
-  folk(i: number): Folk {
-    const t = this.people.tables, home = this.people.all[i].homes[0][1], id = home < t.places.length ? t.places[home].id : t.elsewhere[home - t.places.length];
-    return this.rules.folks[this.rules.homes[id] ?? t.region];
+  folk(i: number): Folk { return this.rules.folks[this.where(i, this.people.all[i].homes[0][1])]; }
+  private where(i: number, home: number): string {
+    const t = this.people.tables, id = home < t.places.length ? t.places[home].id : t.elsewhere[home - t.places.length];
+    return this.rules.homes[id] ?? t.region;
   }
   /** 0 is the lightest skin. That of a parent, or between both, or as people have it there when a parent isn't known. */
   private skin(i: number): number {
@@ -72,10 +78,17 @@ export class Faces {
     this.known.set(key, out); return out;
   }
 
+  /** What their trade is that year, as one of the rules' jobs, or '' when it changes nothing about them. */
+  jobId(i: number, year: number): string {
+    const p = this.people.all[i], trade = at(p.trades, year), id = trade < 0 ? undefined : this.rules.trades[this.people.tables.trades[trade].name];
+    return id === undefined ? '' : id.replace('*', this.where(i, at(p.homes, year)));
+  }
+
   /** `rank` is their rank as an adventurer that year, or '' for anybody else. `by` is what somebody wrote by hand. */
   look(i: number, year: number, rank = '', by: Partial<Look> = {}): Look | null {
     const r = this.rules, p = this.people.all[i], race = this.race(i), sex = this.sex(i), kind = r.races[race];
-    if (!kind || !alive(p, year) || p.grown <= 0 || year - p.born < p.grown) return null;
+    if (!kind || !alive(p, year)) return null;
+    if (!rank) return { ...this.citizen(i, year), ...by };
     const folk = this.folk(i), age = year - p.born, [from, to] = r.ages[race], stage = age < from ? 'young' : age < to ? 'grown' : 'old', pick = (about: string, list: Weights) => among(list, this.roll(i, about));
     const skin = this.skin(i), build = this.gene(i, 'build', 0.35, (q) => r.races[this.race(q)]?.builds ?? []), gear = r.gear[rank];
     const colour = this.gene(i, 'hair', 0.42, (q) => r.races[this.race(q)]?.hair[this.sex(q)] ?? []), [main, trim] = folk.colours[Math.floor(this.roll(i, 'colours') * folk.colours.length)], [hat_colour, band] = folk.hat_colours[Math.floor(this.roll(i, 'hat-colour') * folk.hat_colours.length)];
@@ -98,13 +111,48 @@ export class Faces {
     if (!out.extras.includes('patch')) has('glasses', stage === 'old' ? r.extras.glasses_old : r.extras.glasses);
     return { ...out, ...by };
   }
+
+  /** Everybody else: a child, or somebody dressed for their trade. The face itself is the one they'd have as an adventurer. */
+  private citizen(i: number, year: number): Look {
+    const r = this.rules, c = r.civil, p = this.people.all[i], race = this.race(i), sex = this.sex(i), kind = r.races[race], folk = this.folk(i), age = year - p.born, grown = isGrown(p, year), small = age < p.grown * c.child;
+    const [from, to] = r.ages[race], stage = age < from ? 'young' : age < to ? 'grown' : 'old', job: Job = r.jobs[this.jobId(i, year)] ?? {};
+    const pick = (about: string, list: Weights) => among(list, this.roll(i, about)), one = <T>(about: string, list: T[]): T => list[Math.floor(this.roll(i, about) * list.length)], has = (what: string, chance: number) => { if (this.roll(i, what) < chance && !out.extras.includes(what)) out.extras.push(what); };
+    const skin = this.skin(i), build = this.gene(i, 'build', 0.35, (q) => r.races[this.race(q)]?.builds ?? []), colour = this.gene(i, 'hair', 0.42, (q) => r.races[this.race(q)]?.hair[this.sex(q)] ?? []), [main, trim] = job.colours ? one('colours', job.colours) : one('colours', folk.colours);
+    let style = pick('style', r.styles[sex]);
+    if (this.roll(i, 'civil-style') < c.style) style = pick('which-civil-style', c.styles[sex]);
+    if (!grown && style === 'bald') style = 'short';
+    if (sex === 'm' && this.roll(i, 'thinning') < (stage === 'old' ? 0.45 : stage === 'grown' ? 0.12 : 0)) style = pick('old', r.old_men);
+    const out: Look = {
+      head: `${small ? 'child' : build}-${sex}`, skin: r.skins[skin], hair: r.hair[colour], eye: r.eyes[this.gene(i, 'eye', 0.42, (q) => r.races[this.race(q)]?.eyes ?? [])], style, cut: this.gene(i, 'cut', 0.4, () => r.cuts), nose: this.gene(i, 'nose', 0.4, () => r.noses),
+      ears: kind.ears, veins: kind.veins, teeth: kind.teeth, clothes: pick('clothes', job.clothes ?? folk.clothes), main, trim, extras: [], stage, grey: Math.max(0, Math.min(0.75, ((age - from) / (to - from)) * (0.35 + 0.5 * this.roll(i, 'grey')))), mood: 'usual', ground: one('ground', c.grounds),
+    };
+    for (const t of p.traits) out.mood = r.moods[this.people.tables.traits[t]] ?? out.mood;
+    if (sex === 'm' && grown) { const beard = this.roll(i, 'civil-beard') < c.beard ? pick('which-civil-beard', c.beards) : pick('beard', r.beards); if (beard !== 'none') out.beard = beard; }
+    // Under its own helmet a guard's hair is flat.
+    const uniform = job.hats?.[0][0].startsWith('guard-') ?? false, hat = this.roll(i, 'hat') < (job.hat ?? folk.hat * (grown ? 1 : 0.5));
+    if (hat && uniform && r.no_hat.includes(style)) out.style = 'short';
+    if (hat && !r.no_hat.includes(out.style)) { out.hat = pick('which-hat', job.hats ?? folk.hats); if (small && out.hat === 'feather') out.hat = 'cap'; [out.hat_colour, out.band] = one('hat-colour', job.hat_colours ?? folk.hat_colours); }
+    if (job.work) { const work = pick('work', job.work); if (work !== 'none') out.work = work; }
+    if (job.tool) { const tool = pick('tool', job.tool); if (tool !== 'none') out.tool = tool; }
+    if (job.strap) out.strap = one('strap', job.strap);
+    if (job.steel) out.steel = job.steel;
+    if (skin < 3) has('freckles', r.extras.freckles * (small ? 2 : 1));
+    has('mole', c.extras.mole); if (sex === 'f') has('flower', out.hat ? 0 : c.extras.flower);
+    if (grown) {
+      has('earrings', sex === 'f' ? r.extras.earrings_f : r.extras.earrings_m); has('paint', folk.paint ?? 0);
+      for (const [what, chance] of Object.entries(job.extras ?? {})) if (what !== 'pipe') has(what, chance);
+      if (!out.extras.includes('monocle')) has('glasses', stage === 'old' ? r.extras.glasses_old : r.extras.glasses);
+      if (!out.extras.includes('stalk')) has('pipe', (job.extras?.pipe ?? 0) + (sex === 'm' && stage === 'old' ? c.extras.pipe : 0));
+    }
+    return out;
+  }
 }
 
 // ---------------------------------------------------------------- the picture
 /** The parts of a look, from back to front. One that a head doesn't have is left out. */
 export function layers(look: Look, parts: Parts): string[] {
   const pick: Record<string, string[]> = {
-    backdrop: ['backdrop'], 'hair-back': [`hair-back/${look.style}`], 'hat-back': [`hat-back/${look.hat}`], body: [`body/${look.clothes}`], veins: look.veins ? ['veins'] : [], gear: [`gear/${look.gear}`], ears: [`ears/${look.ears}`], head: ['head'], nose: [`nose/${look.nose}`],
+    backdrop: ['backdrop'], 'hair-back': [`hair-back/${look.style}`], 'hat-back': [`hat-back/${look.hat}`], body: [`body/${look.clothes}`], tool: [`tool/${look.tool}`], work: [`work/${look.work}`], veins: look.veins ? ['veins'] : [], gear: [`gear/${look.gear}`], ears: [`ears/${look.ears}`], head: ['head'], nose: [`nose/${look.nose}`],
     age: [`age/${look.stage}`], eyes: [`eyes/${look.cut}/${look.mood}`], beard: [`beard/${look.beard}`], mouth: [`mouth/${look.mood}`], teeth: look.teeth ? ['teeth'] : [], extra: look.extras.map((e) => `extra/${e}`), hair: [`hair/${look.style}`], 'hair-over': [`hair-over/${look.style}`], hat: [`hat/${look.hat}`],
   };
   return parts.order.flatMap((o) => pick[o] ?? []).map((n) => `${look.head}/${n}`).filter((n) => n in parts.parts);
@@ -151,7 +199,7 @@ export function openParts(file: Uint8Array): Parts {
 /** What is wrong with a look, in words: a part that isn't there would leave a hole in somebody's face. */
 export function wrongWithLook(look: Look, parts: Parts): string[] {
   const has = (n: string) => `${look.head}/${n}` in parts.parts, out: string[] = [], hidden = look.hat === 'stinger';
-  const needs = hidden ? [`body/${look.clothes}`, `hat/${look.hat}`] : ['head', `eyes/${look.cut}/${look.mood}`, `nose/${look.nose}`, `mouth/${look.mood}`, `hair/${look.style}`, `body/${look.clothes}`, `ears/${look.ears}`, ...(look.hat ? [`hat/${look.hat}`] : []), ...(look.beard ? [`beard/${look.beard}`] : []), ...(look.gear ? [`gear/${look.gear}`] : []), ...look.extras.map((e) => `extra/${e}`)];
+  const needs = hidden ? [`body/${look.clothes}`, `hat/${look.hat}`] : ['head', `eyes/${look.cut}/${look.mood}`, `nose/${look.nose}`, `mouth/${look.mood}`, `hair/${look.style}`, `body/${look.clothes}`, `ears/${look.ears}`, ...(look.hat ? [`hat/${look.hat}`] : []), ...(look.beard ? [`beard/${look.beard}`] : []), ...(look.gear ? [`gear/${look.gear}`] : []), ...(look.work ? [`work/${look.work}`] : []), ...(look.tool ? [`tool/${look.tool}`] : []), ...look.extras.map((e) => `extra/${e}`)];
   for (const n of needs) if (!has(n)) out.push(`${look.head} has no ${n}`);
   for (const [k, c] of Object.entries({ skin: look.skin, hair: look.hair, eye: look.eye, main: look.main, trim: look.trim, tips: look.tips, hat_colour: look.hat_colour, band: look.band, ground: look.ground, steel: look.steel, strap: look.strap, gem: look.gem })) if (c !== undefined && !/^[0-9a-f]{6}$/.test(c)) out.push(`${k} "${c}" is no colour`);
   return out;

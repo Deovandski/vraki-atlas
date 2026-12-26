@@ -71,5 +71,5 @@
 /* The faces of adventurers */
 .people-face { image-rendering: pixelated; border-radius: 8px; }
 .people-one > .people-face { float: inline-end; margin: 0 0 10px 16px; }
-.people-list .faced { grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; align-content: center; }
-.people-list .faced .people-face { grid-row: 1 / 3; }
+.people-list .faced, .people-card.faced { grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; align-content: center; }
+.faced .people-face { grid-row: 1 / 3; }
