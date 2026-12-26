@@ -17,6 +17,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 |---|---|
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
 | The travel rules: where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`private_only`, `guild_rides`). Copied at every build, and only shown here. |
+| How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
