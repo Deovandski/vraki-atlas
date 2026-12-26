@@ -104,7 +104,7 @@ const ease = (n: number): number => {
   const c = Math.min(1, Math.max(0, n));
   return c * c * (3 - 2 * c);
 };
-/** How much of the night there is with the sun this high: none from 4 degrees up, all of it from 14 below. */
-export const night = (height: number): number => ease((4 - height) / 18);
+/** How much of the night there is with the sun this high: none from 4 degrees up, all of it from 10 below. */
+export const night = (height: number): number => ease((4 - height) / 14);
 /** How much of the red of a sunrise or a sunset there is. */
 export const glow = (height: number): number => ease(1 - Math.abs(height + 1) / 9);

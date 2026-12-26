@@ -25,9 +25,9 @@ A day is a number, `year × 365 + (day of the year − 1) + the time of day`, th
 2. **The season.** `season = (day of the year + time − 139) ÷ 365 × 360`, so it is 0 at midsummer. The sun then stands `asin(sin 23.44 × cos season)` south of the equator.
 3. **The hour.** `hour = (time − 0.5) × 360`, plus how far east of Forway the spot is. With `whole`, that last part is left out and every spot counts as Forway.
 4. **How high it stands.** `asin(sin south × sin sun + cos south × cos sun × cos hour)`, with `south` for the spot and `sun` for step 2. Above 0 it's up.
-5. **How dark it is.** None of the night from 4 degrees up, all of it from 14 below, and smoothly in between. The red of a sunrise is strongest just under 0.
+5. **How dark it is.** None of the night from 4 degrees up, all of it from 10 below, and smoothly in between. The red of a sunrise is strongest just under 0.
 6. **The moon** goes round once in 29.53 days, full on Paulin 72nd, 1039 A.G. It follows the sun by its age: a full moon rises as the sun sets, a new one is up by day. Its light makes the night less dark.
-7. **The colour of the night is the moon's,** `#61f878`, as the World Lore says of the night sky (Deovandski, 2026-12-26: "Make sure night uses the moon color from the [world] lore"). `look.night` and `look.moonlight` say how much of it is left: a dark green without a moon, a brighter one under a full moon.
+7. **The colour of the night is the moon's,** `#61f878`, as the World Lore says of the night sky (Deovandski, 2026-12-26: "Make sure night uses the moon color from the [world] lore"). `look.night` and `look.moonlight` say how much of it is left: a green that is nearly black without a moon, a brighter one under a full moon. `look.dark` and `look.moonlit` say how much of what lies under it the night hides, and that is nearly all of it (Deovandski, 2026-12-26: "Forests needs to be darker so the light on the city feels more realistic").
 
 Nothing is saved, and nothing is left to chance.
 

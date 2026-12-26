@@ -41,6 +41,12 @@ The first version stopped at the edge of a town's picture. Deovandski said yes t
 
 A dark town needs lamps. The pictures already had them along the streets, only nobody had to light them before. Now each one makes a hole in the dark, with a little yellow in it, and a street shows as a string of lights.
 
+For a while that light was hard to see, because the night was too kind. It let half of the day through, and a forest at midnight was as easy to read as one at noon with a cloud over it. "The dark shade for night still feels too day," Deovandski wrote. "Forests needs to be darker so the light on the city feels more realistic" (2026-12-26). A lamp is only as bright as what is around it is dark. So the night hides nearly all of the country now, and leaves a very dark green.
+
+From far away nobody can tell one lamp from the next. There a town is a single light in the dark, and it comes apart into its streets on the way in.
+
+A map that dark has a problem of its own: the names went dark with it. So the names and the marks lie over the night now, and only the picture is under it.
+
 Some places have no night. Sundeath is inside a mountain, so its streets look the same at noon and at midnight. Only the view of the mountain from outside gets dark.
 
 ## The moon

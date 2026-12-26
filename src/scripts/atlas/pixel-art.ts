@@ -97,7 +97,7 @@ export async function drawTown(
   };
 }
 
-export async function showPixelArt(app: App, id: string, art: Element): Promise<void> {
+export async function showPixelArt(app: App, id: string, art: Element, over: Element): Promise<void> {
   const side = app.side;
   await scenery(app);
   if (app.view !== id || app.side !== side || !app.pixel) return; // another town was opened while this was loading
@@ -120,6 +120,7 @@ export async function showPixelArt(app: App, id: string, art: Element): Promise<
     .join('');
   art.insertAdjacentHTML(
     'beforeend',
-    `<image class="pixel-art" href="${own ? `${app.base}/data/${own}.webp` : canvas.toDataURL()}" x="${from[0]}" y="${from[1]}" width="${canvas.width / scale}" height="${canvas.height / scale}"/>${names && `<g class="pixel-art">${names}</g>`}`,
+    `<image class="pixel-art" href="${own ? `${app.base}/data/${own}.webp` : canvas.toDataURL()}" x="${from[0]}" y="${from[1]}" width="${canvas.width / scale}" height="${canvas.height / scale}"/>`,
   );
+  over.innerHTML = names;
 }

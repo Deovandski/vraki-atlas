@@ -12,7 +12,10 @@ const NEVER = 1e-9;
 
 export class MapView {
   private app: App;
+  /** What is pressed and read: the shapes, the pins and their names. */
   private svg: SVGSVGElement;
+  /** The pictures. What moves, the weather and the night lie between the two, so that a name can be read in the dark. */
+  private ground = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   private stage: PanZoom;
   private groups: Record<string, SVGGElement> = {};
   private shown = '';
@@ -44,9 +47,14 @@ export class MapView {
     this.svg = svg;
     this.app = app;
     svg.innerHTML = '<g></g>';
+    this.ground.innerHTML = '<g></g>';
+    this.ground.setAttribute('class', 'atlas__ground');
+    this.ground.setAttribute('aria-hidden', 'true');
+    svg.before(this.ground);
     for (const id of [
       'art',
       'details',
+      'names',
       'zones',
       'factions',
       'danger',
@@ -66,7 +74,7 @@ export class MapView {
     ]) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', `layer layer--${id}`);
-      svg.firstElementChild!.append(g);
+      (id === 'art' || id === 'details' ? this.ground : svg).firstElementChild!.append(g);
       this.groups[id] = g;
     }
     this.stage = new PanZoom(svg, {
@@ -140,12 +148,13 @@ export class MapView {
     this.drawTowns();
     if (id === 'world' || !app.pixel) {
       old?.remove();
+      this.groups.names.innerHTML = '';
       return;
     }
     this.painting = window.setTimeout(
       async () => {
         const { showPixelArt } = await import('./pixel-art.ts');
-        await showPixelArt(app, id, this.groups.art);
+        await showPixelArt(app, id, this.groups.art, this.groups.names);
         this.life?.look();
       },
       old ? 600 : 0,
@@ -165,7 +174,7 @@ export class MapView {
         this.lampsAt = lampsAt;
         this.life = new LifeLayer(
           this.app,
-          this.svg,
+          this.ground,
           () => this.seen(),
           () => this.lying(),
         );
@@ -296,6 +305,7 @@ export class MapView {
     this.shown = viewKey;
     this.tiles.clear();
     art.innerHTML = '';
+    this.groups.names.innerHTML = '';
     let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]],
       home: Box | undefined = frame?.bounds;
     const image = (file: string, [w, h]: Point) =>
@@ -353,7 +363,9 @@ export class MapView {
   }
 
   private zoomed(): void {
-    const k = this.stage.view.k;
+    const { x, y, k } = this.stage.view;
+    this.ground.firstElementChild!.setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
+    this.ground.style.setProperty('--inv', String(1 / k));
     // How close we are, for the labels (editor.css): 0 the whole map … 4 one street.
     const step = this.app.view !== 'world' ? 4 : k < 0.45 ? 0 : k < 0.9 ? 1 : k < 2 ? 2 : k < 4.5 ? 3 : 4;
     this.svg.dataset.close = String(step);

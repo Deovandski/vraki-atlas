@@ -53,6 +53,8 @@ const DOT = 0.8,
   LARGER = 5.5;
 /** A town's people come out once a dot of its picture is this large on the screen, in pixels. */
 const ALIVE = 0.75;
+/** From how far away a town at night is one light, and from how close it is all of its lamps, in the same pixels. */
+const [ONE_LIGHT, ALL_LAMPS] = [0.22, 0.45];
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
 /** The lamps of a picture on the screen: its corner is at a spot there, and each of its pixels is `dot` wide. */
 export const lampsAt = (lamps: Point[], [x0, y0]: Point, dot: number, on: Element): Lamp[] => {
@@ -481,7 +483,16 @@ export class LifeLayer {
       const dot = (size[0] * seen.k) / 640,
         x0 = (at[0] - size[0] / 2 - seen.x0) * seen.k,
         y0 = (at[1] - size[1] / 2 - seen.y0) * seen.k;
-      if (dot >= ALIVE * 0.6) out.push(...lampsAt(this.groundOf(id)?.lamps ?? [], [x0, y0], dot, this.canvas));
+      // Farther away the lamps run together into the light of the whole town, and one turns into the other on the way.
+      const close = Math.min(1, Math.max(0, (dot - ONE_LIGHT) / (ALL_LAMPS - ONE_LIGHT))),
+        lamps = close > 0 ? this.groundOf(id)?.lamps : undefined;
+      for (const lamp of lampsAt(lamps ?? [], [x0, y0], dot, this.canvas)) out.push({ ...lamp, strength: close });
+      if (close < 1)
+        out.push({
+          at: [x0 + (size[0] * seen.k) / 2, y0 + (size[1] * seen.k) / 2],
+          reach: Math.max(5, size[1] * seen.k * 0.55),
+          strength: 1 - close,
+        });
     }
     return out;
   }

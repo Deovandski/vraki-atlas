@@ -19,6 +19,8 @@ const mix = (a: number, b: number, by: number): number => a + (b - a) * by;
 export interface Lamp {
   at: Point;
   reach: number;
+  /** How much of it there is, up to 1, which is also what it is when it isn't said. */
+  strength?: number;
 }
 /** A soft round spot of light, in one colour. */
 function spotOf(colour: string): HTMLCanvasElement {
@@ -38,6 +40,8 @@ function spotOf(colour: string): HTMLCanvasElement {
 
 export class Daylight implements Painter {
   readonly place = 'last';
+  /** How much of the night there is, up to 1. */
+  private most: number;
   private app: SceneHost;
   private lamps: (seen: Seen) => Lamp[];
   private sun: Sun;
@@ -53,11 +57,13 @@ export class Daylight implements Painter {
   /** The moon's colour, which the World Lore gives the night too, as red, green and blue. */
   private green = [1, 3, 5].map((n) => parseInt(rules.moon.colour.slice(n, n + 2), 16));
 
-  /** `lamps` is what shines on the screen right now. */
-  constructor(app: SceneHost, lamps: (seen: Seen) => Lamp[]) {
+  /** `lamps` is what shines on the screen right now. `thin` is for a map with lines and marks to read, which the night
+   *  lies over: it is less dark there. */
+  constructor(app: SceneHost, lamps: (seen: Seen) => Lamp[], thin = false) {
     const { size, places } = app.world,
       home = places.find((p) => p.id === rules.clock.place);
     this.app = app;
+    this.most = thin ? 0.75 : 1;
     this.lamps = lamps;
     this.home = [Number(home?.x ?? size[0] / 2), Number(home?.y ?? size[1] / 2)];
     this.sun = sunOver(app.world);
@@ -109,10 +115,10 @@ export class Daylight implements Painter {
       on.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
     const now = this.sun.sun(day);
-    for (const { at, reach } of this.lamps(seen)) {
+    for (const { at, reach, strength = 1 } of this.lamps(seen)) {
       const [x, y] = at,
         where: Point = scene.world ? [seen.x0 + x / seen.k, seen.y0 + y / seen.k] : scene.spot!,
-        much = night(this.sun.seen(now, rules.mode.is === 'whole' ? this.home : where).height);
+        much = night(this.sun.seen(now, rules.mode.is === 'whole' ? this.home : where).height) * strength;
       if (much < 0.02) continue;
       for (const [light, how, solid] of [
         [this.hole, 'destination-out', 0.85],
@@ -125,6 +131,7 @@ export class Daylight implements Painter {
     }
     on.restore();
     pen.imageSmoothingEnabled = true;
+    pen.globalAlpha = this.most;
     pen.drawImage(dark, 0, 0, w * COARSE, h * COARSE);
   }
 
