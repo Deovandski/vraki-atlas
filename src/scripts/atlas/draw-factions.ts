@@ -10,22 +10,38 @@ export const cityRadius = (world: World, id: string): number => world.danger?.pl
 /** Every ground, zones first and cities on top, with its shape. */
 export function grounds(atlas: Atlas, world: World): { id: string; shape: string }[] {
   return [
-    ...atlas.all('zones').map(([, z]) => ({ id: String(z.id), shape: `<path d="${ringsPath(z.shapes as Point[][])}"` })),
-    ...atlas.all('places').filter(([, p]) => p.kind === 'city').map(([, p]) => ({ id: `place:${p.id}`, shape: `<circle cx="${p.x}" cy="${p.y}" r="${cityRadius(world, String(p.id))}"` })),
+    ...atlas
+      .all('zones')
+      .map(([, z]) => ({ id: String(z.id), shape: `<path d="${ringsPath(z.shapes as Point[][])}"` })),
+    ...atlas
+      .all('places')
+      .filter(([, p]) => p.kind === 'city')
+      .map(([, p]) => ({
+        id: `place:${p.id}`,
+        shape: `<circle cx="${p.x}" cy="${p.y}" r="${cityRadius(world, String(p.id))}"`,
+      })),
   ];
 }
 /** Shared ground gets a stripe for each faction, as wide as it is strong. */
 function stripes(id: string, on: Holder[]): string {
-  const size = on.length * 34, sum = on.reduce((s, h) => s + h.level, 0);
+  const size = on.length * 34,
+    sum = on.reduce((s, h) => s + h.level, 0);
   let x = 0;
-  const bars = on.map((h) => { const w = (h.level / sum) * size, bar = `<rect x="${x}" width="${w + 0.5}" height="${size}" fill="${esc(h.faction.color)}"/>`; x += w; return bar; });
+  const bars = on.map((h) => {
+    const w = (h.level / sum) * size,
+      bar = `<rect x="${x}" width="${w + 0.5}" height="${size}" fill="${esc(h.faction.color)}"/>`;
+    x += w;
+    return bar;
+  });
   return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${size}" height="${size}" patternTransform="rotate(45)">${bars.join('')}</pattern>`;
 }
 export function factions(app: App): string {
-  const { atlas, world, history: h } = app, book = bookOf(atlas);
+  const { atlas, world, history: h } = app,
+    book = bookOf(atlas);
   let defs = '';
   const out = grounds(atlas, world).map(({ id, shape }, n) => {
-    const on = holders(book, id, h.year, h.show, h.faction), chosen = h.ground === id ? ' is-chosen' : '';
+    const on = holders(book, id, h.year, h.show, h.faction),
+      chosen = h.ground === id ? ' is-chosen' : '';
     if (!on.length) return `${shape} class="ground${chosen}" data-ground="${esc(id)}"/>`;
     if (on.length > 1) defs += stripes(`shared-${n}`, on);
     const sure = on.some((o) => o.basis !== 'proposed');
@@ -35,11 +51,22 @@ export function factions(app: App): string {
 }
 /** A flag on every place that is a faction's base in the year. */
 export function flags(app: App): string {
-  const { atlas, history: h } = app, book = bookOf(atlas);
-  return book.bases.map((b) => {
-    const place = atlas.get(keyOf('places', b.place)), f = book.factions.get(b.faction)!;
-    if (!place || (h.faction && h.faction !== f.id) || f.ruling === 'rejected' || (h.show === 'old' && f.new) || (h.show === 'settled' && b.basis === 'proposed')) return '';
-    if ((b.from ?? -Infinity) > h.year || (b.to ?? Infinity) < h.year) return '';
-    return `<g transform="translate(${place.x} ${place.y})"><g class="fix"><path class="flag" d="M0 0V-30L20-23 0-15" fill="${esc(f.color)}"/><title>${esc(`${place.name}, ${f.name}`)}</title></g></g>`;
-  }).join('');
+  const { atlas, history: h } = app,
+    book = bookOf(atlas);
+  return book.bases
+    .map((b) => {
+      const place = atlas.get(keyOf('places', b.place)),
+        f = book.factions.get(b.faction)!;
+      if (
+        !place ||
+        (h.faction && h.faction !== f.id) ||
+        f.ruling === 'rejected' ||
+        (h.show === 'old' && f.new) ||
+        (h.show === 'settled' && b.basis === 'proposed')
+      )
+        return '';
+      if ((b.from ?? -Infinity) > h.year || (b.to ?? Infinity) < h.year) return '';
+      return `<g transform="translate(${place.x} ${place.y})"><g class="fix"><path class="flag" d="M0 0V-30L20-23 0-15" fill="${esc(f.color)}"/><title>${esc(`${place.name}, ${f.name}`)}</title></g></g>`;
+    })
+    .join('');
 }

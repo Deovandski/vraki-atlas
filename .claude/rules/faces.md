@@ -1,0 +1,6 @@
+# The faces
+
+- **The faces** (Deovandski, 2026-12-26: "generate pixel art for the faces of all the adventures"): a face is worked out from who somebody is in `people/made/`, so they have the same one in every game, and a family looks like one. The drawings are `src/people/face-parts.ts`, the colours and how common each part is `people/faces.json`, and what is chosen by hand for somebody famous is `face` in `people/adventurers.json`; the format is in [people/README.md](../../people/README.md). After an edit run `npm run faces`, look at `npm run faces -- --look <file>.png` (adventurers) and `--citizens <file>.png` (everybody else, a row for each job), and commit what it writes.
+  - **Everybody else** (Deovandski, 2026-12-26: "Make enough generic faces that we can use to give a little bit of spice") has a face from the same parts, dressed for their trade by `jobs` and `civil` in `people/faces.json`. An adventurer's face never uses those two, so a change there leaves the adventurers as they are.
+  - **The style is The Lenders of Vraki's portraits of loan sharks** (`tools/shark_portraits.py` there): the same size, light, ages and moods. Never use an image generator.
+  - **Every change shows in every game,** on people that players know. So add parts, but don't rename or reorder what is there, and never change the dice (`roll()` in `src/people/face.ts`).

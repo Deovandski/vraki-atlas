@@ -12,16 +12,37 @@ import type { App } from './app.ts';
 import type { Seen } from './details.ts';
 import { grounds } from './grounds.ts';
 
-interface Sheet { file: string; w: number; h: number; frames: number; image: HTMLImageElement; ready: boolean }
-interface Index { types: Record<string, Record<string, Omit<Sheet, 'image' | 'ready'>>>; goods: { id: string; name: string; holders: string[] }[] }
+interface Sheet {
+  file: string;
+  w: number;
+  h: number;
+  frames: number;
+  image: HTMLImageElement;
+  ready: boolean;
+}
+interface Index {
+  types: Record<string, Record<string, Omit<Sheet, 'image' | 'ready'>>>;
+  goods: { id: string; name: string; holders: string[] }[];
+}
 /** Where a town's picture lies: its middle and its size, in the units of the map that is open. */
-export interface Lying { id: string; at: Point; size: Point }
+export interface Lying {
+  id: string;
+  at: Point;
+  size: Point;
+}
 /** Something else that moves with the same clock, such as the weather. Its canvas is in pixels of the screen. */
-export interface Painter { place: 'under' | 'over'; paint: (pen: CanvasRenderingContext2D, seen: Seen, day: number, to: (at: Point) => Point) => void }
+export interface Painter {
+  place: 'under' | 'over';
+  paint: (pen: CanvasRenderingContext2D, seen: Seen, day: number, to: (at: Point) => Point) => void;
+}
 
-const LAYERS: Record<Kind, string> = { flinga: 'flingas', winga: 'wingas', trader: 'traders' }, PEOPLE = 'people';
+const LAYERS: Record<Kind, string> = { flinga: 'flingas', winga: 'wingas', trader: 'traders' },
+  PEOPLE = 'people';
 /** Below the first zoom everybody is a dot, from the second on a sprite. Then the larger sprites, and those twice as large. */
-const DOT = 0.8, SPRITE = 1, LARGE = 1.7, LARGER = 5.5;
+const DOT = 0.8,
+  SPRITE = 1,
+  LARGE = 1.7,
+  LARGER = 5.5;
 /** A town's people come out once a dot of its picture is this large on the screen, in pixels. */
 const ALIVE = 0.75;
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
@@ -48,7 +69,9 @@ export class LifeLayer {
   private drawn: { at: Point; r: number; says: () => string }[] = [];
 
   constructor(app: App, svg: SVGSVGElement, seen: () => Seen, lying: () => Lying[]) {
-    this.app = app; this.seen = seen; this.lying = lying;
+    this.app = app;
+    this.seen = seen;
+    this.lying = lying;
     // The novels' year, on today's date: in 1039 A.G. the Flingas stayed for the winter.
     const { month, date, time } = dateOf(dayOnEarth(new Date()));
     this.day = dayOf(NOW, month, date) + time;
@@ -66,53 +89,112 @@ export class LifeLayer {
       <label class="field"><span>Year, A.G.</span><input name="year" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       <button class="main">Go to this date</button></form></details>`;
     this.canvas.after(this.box);
-    this.button.addEventListener('click', () => { this.playing = !this.playing; app.still = !this.playing; app.keepLook(); this.tell(); this.look(); });
-    const panel = this.box.querySelector('details')!, form = this.box.querySelector('form')!;
-    panel.addEventListener('toggle', () => { if (panel.open) this.fill(form); });
-    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { panel.open = false; panel.querySelector('summary')!.focus(); e.stopPropagation(); } });
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (this.goTo(form)) panel.open = false; });
+    this.button.addEventListener('click', () => {
+      this.playing = !this.playing;
+      app.still = !this.playing;
+      app.keepLook();
+      this.tell();
+      this.look();
+    });
+    const panel = this.box.querySelector('details')!,
+      form = this.box.querySelector('form')!;
+    panel.addEventListener('toggle', () => {
+      if (panel.open) this.fill(form);
+    });
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        panel.open = false;
+        panel.querySelector('summary')!.focus();
+        e.stopPropagation();
+      }
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (this.goTo(form)) panel.open = false;
+    });
     document.addEventListener('visibilitychange', () => this.look());
     new ResizeObserver(() => this.look()).observe(svg);
     this.tell();
   }
 
-  private get button(): HTMLButtonElement { return this.box.querySelector('.clock__play')!; }
+  private get button(): HTMLButtonElement {
+    return this.box.querySelector('.clock__play')!;
+  }
   private tell(): void {
     this.button.textContent = this.playing ? '❚❚' : '▶';
     this.button.setAttribute('aria-label', this.playing ? 'Stop everything that moves' : 'Let everything move');
     this.button.title = this.playing ? 'Pause' : 'Play';
   }
   private fill(form: HTMLFormElement): void {
-    const { year, month, date } = dateOf(this.day), put = (name: string, v: number) => { (form.elements.namedItem(name) as HTMLInputElement).value = String(v); };
-    put('year', year); put('month', month); put('date', date);
+    const { year, month, date } = dateOf(this.day),
+      put = (name: string, v: number) => {
+        (form.elements.namedItem(name) as HTMLInputElement).value = String(v);
+      };
+    put('year', year);
+    put('month', month);
+    put('date', date);
   }
   private goTo(form: HTMLFormElement): boolean {
-    const read = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value), year = read('year'), month = read('month'), date = read('date');
-    if (!Number.isInteger(year) || year < 1 || year > 9999) { this.app.say('The year is a number from 1 to 9999.'); return false; }
-    if (!Number.isInteger(date) || date < 1 || date > MONTHS[month].days) { this.app.say(`${MONTHS[month].name} has ${MONTHS[month].days} days.`); return false; }
+    const read = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value),
+      year = read('year'),
+      month = read('month'),
+      date = read('date');
+    if (!Number.isInteger(year) || year < 1 || year > 9999) {
+      this.app.say('The year is a number from 1 to 9999.');
+      return false;
+    }
+    if (!Number.isInteger(date) || date < 1 || date > MONTHS[month].days) {
+      this.app.say(`${MONTHS[month].name} has ${MONTHS[month].days} days.`);
+      return false;
+    }
     this.day = dayOf(year, month, date) + 0.5;
     this.app.say(`This is what moves on ${dateWords(this.day)}`);
     this.look();
     return true;
   }
   /** Adds something that is painted with every frame. Call what it returns to take it away again. */
-  add(painter: Painter): () => void { this.painters.add(painter); this.look(); return () => { this.painters.delete(painter); this.look(); }; }
+  add(painter: Painter): () => void {
+    this.painters.add(painter);
+    this.look();
+    return () => {
+      this.painters.delete(painter);
+      this.look();
+    };
+  }
 
   // ---- what there is to show
   private open(): void {
     if (this.index || this.frame < 0) return;
     this.frame = -1; // on its way
-    fetch(`${this.app.base}/data/life/index.json`, { cache: 'no-cache' }).then(async (res) => { if (!res.ok) throw new Error(String(res.status)); return res.json() as Promise<Index>; }).then((index) => {
-      this.index = index; this.frame = 0;
-      this.draw();
-    }, (error: unknown) => { console.error(error); this.app.say('What moves on the map could not be loaded. Check your connection and reload the page.'); });
+    fetch(`${this.app.base}/data/life/index.json`, { cache: 'no-cache' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json() as Promise<Index>;
+      })
+      .then(
+        (index) => {
+          this.index = index;
+          this.frame = 0;
+          this.draw();
+        },
+        (error: unknown) => {
+          console.error(error);
+          this.app.say('What moves on the map could not be loaded. Check your connection and reload the page.');
+        },
+      );
   }
   /** A sheet of the type that the Detailed View shows, or the pixel one where that type has none. */
   private sheet(id: string): Sheet | null {
-    const { types } = this.index!, at = types[this.app.detail]?.[id] ?? types.pixel[id], known = this.sheets.get(at.file);
+    const { types } = this.index!,
+      at = types[this.app.detail]?.[id] ?? types.pixel[id],
+      known = this.sheets.get(at.file);
     if (known) return known.ready ? known : null;
-    const image = new Image(), sheet: Sheet = { ...at, image, ready: false };
-    image.onload = () => { sheet.ready = true; if (!this.playing) this.look(); };
+    const image = new Image(),
+      sheet: Sheet = { ...at, image, ready: false };
+    image.onload = () => {
+      sheet.ready = true;
+      if (!this.playing) this.look();
+    };
     image.src = `${this.app.base}/data/${at.file}`;
     this.sheets.set(at.file, sheet);
     return null;
@@ -123,18 +205,34 @@ export class LifeLayer {
     this.life = null;
     this.box.hidden = !!app.side;
     if (this.index) {
-      const { atlas } = app, zones = atlas.all('zones'), region = new Map<string, string[]>();
-      const spot = (id: string): Point | null => { const p = atlas.get(keyOf('places', id)); return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? [Number(p.x), Number(p.y)] : null; };
-      const places = atlas.all('places').map(([, p]) => p), circles = atlas.all('circles').map(([, c]) => c), rules = (app.travel as Partial<MailRules>).winga_mail;
+      const { atlas } = app,
+        zones = atlas.all('zones'),
+        region = new Map<string, string[]>();
+      const spot = (id: string): Point | null => {
+        const p = atlas.get(keyOf('places', id));
+        return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? [Number(p.x), Number(p.y)] : null;
+      };
+      const places = atlas.all('places').map(([, p]) => p),
+        circles = atlas.all('circles').map(([, c]) => c),
+        rules = (app.travel as Partial<MailRules>).winga_mail;
       this.life = new Life({
-        spot, circles, roads: [...app.world.routes, ...app.world.lanes], size: app.world.size,
+        spot,
+        circles,
+        roads: [...app.world.routes, ...app.world.lanes],
+        size: app.world.size,
         name: (id) => nameOf(atlas, keyOf('places', id)),
         // The mail times of every game. Without the rule (an older copy of the official file) no Winga is on the way.
-        mail: rules ? post({ places, circles, routes: app.world.routes } as unknown as MailWorld, { winga_mail: rules }) : { embassies: [], days: () => undefined },
+        mail: rules
+          ? post({ places, circles, routes: app.world.routes } as unknown as MailWorld, { winga_mail: rules })
+          : { embassies: [], days: () => undefined },
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {
-          const at = spot(id), here = region.get(id) ?? (at && zones.find(([, z]) => covers(z.shapes as Point[][], at))?.[1].economy as string[] | undefined) ?? [];
+          const at = spot(id),
+            here =
+              region.get(id) ??
+              (at && (zones.find(([, z]) => covers(z.shapes as Point[][], at))?.[1].economy as string[] | undefined)) ??
+              [];
           region.set(id, here);
           return this.index!.goods.filter((g) => g.holders.some((h) => here.includes(h)));
         },
@@ -146,15 +244,25 @@ export class LifeLayer {
   // ---- the loop: it runs only while something moves and can be seen
   /** Paints once, and goes on by itself while it plays. */
   look(): void {
-    const { hidden, side } = this.app, on = !side && ([...Object.values(LAYERS), PEOPLE].some((id) => !hidden.has(id)) || this.painters.size > 0);
+    const { hidden, side } = this.app,
+      on = !side && ([...Object.values(LAYERS), PEOPLE].some((id) => !hidden.has(id)) || this.painters.size > 0);
     this.canvas.hidden = !on;
-    if (!this.index) { if (on) this.open(); return; }
-    if (!on || document.hidden) { cancelAnimationFrame(this.frame); this.frame = 0; this.last = 0; return; }
+    if (!this.index) {
+      if (on) this.open();
+      return;
+    }
+    if (!on || document.hidden) {
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.last = 0;
+      return;
+    }
     if (!this.frame) this.frame = requestAnimationFrame((time) => this.run(time));
   }
   private run(time: number): void {
     this.frame = 0;
-    const seen = this.seen(), passed = this.playing && this.last ? Math.min(0.1, (time - this.last) / 1000) : 0;
+    const seen = this.seen(),
+      passed = this.playing && this.last ? Math.min(0.1, (time - this.last) / 1000) : 0;
     this.last = this.playing ? time : 0;
     this.seconds += passed;
     // A day takes three seconds over the whole map. Closer by it takes longer, or everything would race across the screen.
@@ -164,23 +272,38 @@ export class LifeLayer {
   }
 
   private paint(seen: Seen): void {
-    const { canvas, pen, app } = this, dots = Math.min(devicePixelRatio || 1, 2), { clientWidth: w, clientHeight: h } = canvas;
-    if (canvas.width !== Math.round(w * dots) || canvas.height !== Math.round(h * dots)) { canvas.width = Math.round(w * dots); canvas.height = Math.round(h * dots); }
+    const { canvas, pen, app } = this,
+      dots = Math.min(devicePixelRatio || 1, 2),
+      { clientWidth: w, clientHeight: h } = canvas;
+    if (canvas.width !== Math.round(w * dots) || canvas.height !== Math.round(h * dots)) {
+      canvas.width = Math.round(w * dots);
+      canvas.height = Math.round(h * dots);
+    }
     pen.setTransform(dots, 0, 0, dots, 0, 0);
     pen.clearRect(0, 0, w, h);
     pen.imageSmoothingEnabled = false;
     this.drawn = [];
-    const to = ([x, y]: Point): Point => [(x - seen.x0) * seen.k, (y - seen.y0) * seen.k], paint = (place: Painter['place']) => { for (const p of this.painters) if (p.place === place) { pen.save(); p.paint(pen, seen, this.day, to); pen.restore(); } };
+    const to = ([x, y]: Point): Point => [(x - seen.x0) * seen.k, (y - seen.y0) * seen.k],
+      paint = (place: Painter['place']) => {
+        for (const p of this.painters)
+          if (p.place === place) {
+            pen.save();
+            p.paint(pen, seen, this.day, to);
+            pen.restore();
+          }
+      };
     paint('under');
     const towns = this.lying().filter(({ size }) => (size[0] * seen.k) / 640 >= ALIVE);
     if (!app.hidden.has(PEOPLE)) for (const t of towns) this.town(t, seen, to);
     if (app.view === 'world') {
       const kinds = new Set((Object.keys(LAYERS) as Kind[]).filter((k) => !app.hidden.has(LAYERS[k])));
-      for (const m of this.life?.at(this.day, kinds) ?? []) this.mover(m, seen, to, app.hidden.has(PEOPLE) ? [] : towns);
+      for (const m of this.life?.at(this.day, kinds) ?? [])
+        this.mover(m, seen, to, app.hidden.has(PEOPLE) ? [] : towns);
     }
     paint('over');
     pen.globalAlpha = 1;
-    const words = dateWords(this.day), summary = this.box.querySelector('summary')!;
+    const words = dateWords(this.day),
+      summary = this.box.querySelector('summary')!;
     if (summary.textContent !== words) summary.textContent = words;
   }
 
@@ -188,7 +311,12 @@ export class LifeLayer {
   private sprite(id: string, frame: number, [x, y]: Point, by: number, left: boolean, foot: boolean): boolean {
     const s = this.sheet(id);
     if (!s) return false;
-    const { pen } = this, dots = Math.min(devicePixelRatio || 1, 2), even = (n: number) => Math.round(n * dots) / dots, own = this.index!.types.pixel[id], w = own.w * by, h = own.h * by;
+    const { pen } = this,
+      dots = Math.min(devicePixelRatio || 1, 2),
+      even = (n: number) => Math.round(n * dots) / dots,
+      own = this.index!.types.pixel[id],
+      w = own.w * by,
+      h = own.h * by;
     pen.save();
     pen.translate(even(x), even(y));
     if (left) pen.scale(-1, 1);
@@ -200,27 +328,49 @@ export class LifeLayer {
     const { pen } = this;
     pen.globalAlpha = 0.28 * solid;
     pen.fillStyle = '#0b0918';
-    pen.beginPath(); pen.ellipse(x, y, w, w * 0.36, 0, 0, 7); pen.fill();
+    pen.beginPath();
+    pen.ellipse(x, y, w, w * 0.36, 0, 0, 7);
+    pen.fill();
   }
 
   private mover(m: Mover, seen: Seen, to: (at: Point) => Point, towns: Lying[]): void {
-    const { pen, canvas } = this, [x, y] = to(m.at), { k } = seen, edge = 90;
+    const { pen, canvas } = this,
+      [x, y] = to(m.at),
+      { k } = seen,
+      edge = 90;
     if (x < -edge || y < -edge * 2 || x > canvas.clientWidth + edge || y > canvas.clientHeight + edge * 2) return;
     let there = m.there;
     // Inside a town that is close, its own traders and Wingas are out: these would be giants among them.
-    if (m.kind !== 'flinga') for (const { at, size } of towns) there *= clamp((Math.max(Math.abs(m.at[0] - at[0]) / size[0], Math.abs(m.at[1] - at[1]) / size[1]) * 2 - 0.75) * 4);
+    if (m.kind !== 'flinga')
+      for (const { at, size } of towns)
+        there *= clamp(
+          (Math.max(Math.abs(m.at[0] - at[0]) / size[0], Math.abs(m.at[1] - at[1]) / size[1]) * 2 - 0.75) * 4,
+        );
     if (there <= 0.02) return;
-    const near = clamp((k - DOT) / (SPRITE - DOT)), big = m.kind === 'flinga';
+    const near = clamp((k - DOT) / (SPRITE - DOT)),
+      big = m.kind === 'flinga';
     if (near < 1) {
       const r = (big ? 3.2 : 2) * (k < 0.35 ? 0.85 : 1);
       pen.globalAlpha = there * (1 - near);
-      pen.fillStyle = 'rgba(255, 255, 255, .6)'; pen.beginPath(); pen.arc(x, y, r + 1, 0, 7); pen.fill();
-      pen.fillStyle = '#0a0a0f'; pen.beginPath(); pen.arc(x, y, r, 0, 7); pen.fill();
+      pen.fillStyle = 'rgba(255, 255, 255, .6)';
+      pen.beginPath();
+      pen.arc(x, y, r + 1, 0, 7);
+      pen.fill();
+      pen.fillStyle = '#0a0a0f';
+      pen.beginPath();
+      pen.arc(x, y, r, 0, 7);
+      pen.fill();
     }
     let reach = 14;
     if (near > 0) {
-      const large = k >= LARGE, by = k >= LARGER ? 2 : 1, name = m.kind === 'trader' ? (m.boat ? 'boat' : 'wagon') : m.kind, s = this.index!.types.pixel[large ? name : `${name}-small`], left = m.to[0] < 0;
-      const beat = this.seconds + (m.id.length * 7 + m.id.charCodeAt(m.id.length - 1)) * 0.37, frame = Math.floor(beat * (big ? 7 : m.kind === 'winga' ? 11 : 6)), high = m.kind === 'trader' ? 0 : s.h * by * (big ? 0.95 : 0.7);
+      const large = k >= LARGE,
+        by = k >= LARGER ? 2 : 1,
+        name = m.kind === 'trader' ? (m.boat ? 'boat' : 'wagon') : m.kind,
+        s = this.index!.types.pixel[large ? name : `${name}-small`],
+        left = m.to[0] < 0;
+      const beat = this.seconds + (m.id.length * 7 + m.id.charCodeAt(m.id.length - 1)) * 0.37,
+        frame = Math.floor(beat * (big ? 7 : m.kind === 'winga' ? 11 : 6)),
+        high = m.kind === 'trader' ? 0 : s.h * by * (big ? 0.95 : 0.7);
       this.shadow([x, y], s.w * by * (m.kind === 'trader' ? 0.42 : 0.24), there * near);
       pen.globalAlpha = there * near;
       this.sprite(large ? name : `${name}-small`, frame, [x, y - high], by, left, m.kind === 'trader');
@@ -231,50 +381,102 @@ export class LifeLayer {
 
   // ---- the towns
   private townOf(id: string): Town | null {
-    const own = grounds.get(id), known = this.towns.get(id);
+    const own = grounds.get(id),
+      known = this.towns.get(id);
     if (own && (typeof known !== 'object' || known.ground !== own)) return this.settle(id, own);
     if (known) return typeof known === 'object' ? known.town : null;
     this.towns.set(id, 'coming');
-    fetch(`${this.app.base}/data/details/ground/${id}.json`).then(async (res) => (res.ok ? await res.json() as Ground : null)).then((ground) => {
-      if (this.towns.get(id) !== 'coming') return;
-      if (ground) this.settle(id, ground); else this.towns.set(id, 'none');
-      if (!this.playing) this.look();
-    }, () => { this.towns.set(id, 'none'); });
+    fetch(`${this.app.base}/data/details/ground/${id}.json`)
+      .then(async (res) => (res.ok ? ((await res.json()) as Ground) : null))
+      .then(
+        (ground) => {
+          if (this.towns.get(id) !== 'coming') return;
+          if (ground) this.settle(id, ground);
+          else this.towns.set(id, 'none');
+          if (!this.playing) this.look();
+        },
+        () => {
+          this.towns.set(id, 'none');
+        },
+      );
     return null;
   }
   private settle(id: string, ground: Ground): Town {
-    const { year } = dateOf(this.day), counts = (this.app.atlas.get(keyOf(`layout:${id}/head`, id))?.people ?? []) as { year: number | null; count: number }[];
-    const people = counts.reduce<{ year: number | null; count: number } | null>((best, p) => (best && Math.abs((best.year ?? year) - year) <= Math.abs((p.year ?? year) - year) ? best : p), null)?.count ?? 0;
+    const { year } = dateOf(this.day),
+      counts = (this.app.atlas.get(keyOf(`layout:${id}/head`, id))?.people ?? []) as {
+        year: number | null;
+        count: number;
+      }[];
+    const people =
+      counts.reduce<{ year: number | null; count: number } | null>(
+        (best, p) => (best && Math.abs((best.year ?? year) - year) <= Math.abs((p.year ?? year) - year) ? best : p),
+        null,
+      )?.count ?? 0;
     const town = new Town(id, ground, people);
     this.towns.set(id, { ground, town });
     return town;
   }
   private town({ id, at, size }: Lying, seen: Seen, to: (at: Point) => Point): void {
-    const w = size[0] * seen.k, h = size[1] * seen.k, [x0, y0] = to([at[0] - size[0] / 2, at[1] - size[1] / 2]), { clientWidth, clientHeight } = this.canvas;
+    const w = size[0] * seen.k,
+      h = size[1] * seen.k,
+      [x0, y0] = to([at[0] - size[0] / 2, at[1] - size[1] / 2]),
+      { clientWidth, clientHeight } = this.canvas;
     if (x0 > clientWidth || y0 > clientHeight || x0 + w < 0 || y0 + h < 0) return;
-    const dot = w / 640, coming = clamp((dot - ALIVE) / 0.2), name = nameOf(this.app.atlas, keyOf(`layout:${id}/head`, id));
-    for (const s of this.townOf(id)?.at(this.seconds) ?? []) this.stroller(s, [x0 + s.at[0] * dot, y0 + s.at[1] * dot], dot, coming, name);
+    const dot = w / 640,
+      coming = clamp((dot - ALIVE) / 0.2),
+      name = nameOf(this.app.atlas, keyOf(`layout:${id}/head`, id));
+    for (const s of this.townOf(id)?.at(this.seconds) ?? [])
+      this.stroller(s, [x0 + s.at[0] * dot, y0 + s.at[1] * dot], dot, coming, name);
   }
   private stroller(s: Stroller, [x, y]: Point, dot: number, coming: number, town: string): void {
-    const { pen } = this, solid = s.there * coming, people = s.look === 'people', small = people ? 'people' : `${s.look}-small`, size = this.index!.types.pixel[small];
+    const { pen } = this,
+      solid = s.there * coming,
+      people = s.look === 'people',
+      small = people ? 'people' : `${s.look}-small`,
+      size = this.index!.types.pixel[small];
     // From far they are dots here too, before their coats can be told apart.
     if (people && dot < 1.1) {
-      pen.globalAlpha = solid; pen.fillStyle = '#0a0a0f';
+      pen.globalAlpha = solid;
+      pen.fillStyle = '#0a0a0f';
       pen.fillRect(x - 1, y - 2, 2, 3);
       return;
     }
-    const by = people ? Math.max(dot, 1.7) : dot, high = s.high * dot, frame = people ? s.who * 2 + (s.moves ? Math.floor(this.seconds * 5 + s.who) % 2 : 0) : s.moves ? Math.floor(this.seconds * (s.high ? 11 : 6)) : 0, flies = s.high > 0;
+    const by = people ? Math.max(dot, 1.7) : dot,
+      high = s.high * dot,
+      frame = people
+        ? s.who * 2 + (s.moves ? Math.floor(this.seconds * 5 + s.who) % 2 : 0)
+        : s.moves
+          ? Math.floor(this.seconds * (s.high ? 11 : 6))
+          : 0,
+      flies = s.high > 0;
     this.shadow([x, y], (size.w * by) / (flies ? 5 : 2.4), solid);
     pen.globalAlpha = solid;
     this.sprite(small, frame, [x, y - high], by, s.left, !flies);
-    const says = { people: `Somebody in the streets of ${town}.`, wagon: `A trader in ${town}, with a wagon and an Egua.`, boat: `A trader's boat in ${town}.`, winga: `A Winga with mail, at the embassy of ${town}.`, guard: `A guard of Forway on a Big Winga, watching over the embassy of ${town}.` }[s.look];
-    this.drawn.push({ at: [x, y - high - (flies ? 0 : (size.h * by) / 2)], r: Math.max(9, (size.w * by) / 2), says: () => says });
+    const says = {
+      people: `Somebody in the streets of ${town}.`,
+      wagon: `A trader in ${town}, with a wagon and an Egua.`,
+      boat: `A trader's boat in ${town}.`,
+      winga: `A Winga with mail, at the embassy of ${town}.`,
+      guard: `A guard of Forway on a Big Winga, watching over the embassy of ${town}.`,
+    }[s.look];
+    this.drawn.push({
+      at: [x, y - high - (flies ? 0 : (size.h * by) / 2)],
+      r: Math.max(9, (size.w * by) / 2),
+      says: () => says,
+    });
   }
 
   /** Tells what moves at a spot of the screen, if anything does. */
   press([x, y]: Point): boolean {
-    let best: { says: () => string } | null = null, least = 1;
-    for (const d of this.drawn) { const far = Math.hypot(d.at[0] - x, d.at[1] - y) / d.r; if (far < least) { least = far; best = d; } }
+    let best: { says: () => string } | null = null,
+      least = 1;
+    for (const d of this.drawn) {
+      const far = Math.hypot(d.at[0] - x, d.at[1] - y) / d.r;
+      if (far < least) {
+        least = far;
+        best = d;
+      }
+    }
     if (best) this.app.say(best.says());
     return !!best;
   }

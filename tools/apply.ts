@@ -15,33 +15,46 @@ import { applyFile, type Files } from '../src/atlas/apply.ts';
 import { checkFile } from '../src/atlas/model.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const args = process.argv.slice(2), loreAt = args.indexOf('--lore'), write = args.includes('--write'), gameAt = args.indexOf('--game');
+const args = process.argv.slice(2),
+  loreAt = args.indexOf('--lore'),
+  write = args.includes('--write'),
+  gameAt = args.indexOf('--game');
 const lore = loreAt >= 0 ? args[loreAt + 1] : undefined;
 const game = gameAt >= 0 ? args[gameAt + 1] : undefined;
 const from = args.find((a, i) => !a.startsWith('--') && !['--lore', '--game'].includes(args[i - 1]));
 if (!from || !lore) {
-  console.error('usage: node tools/apply.ts <saved file> --lore <HusbandOutWorld clone> [--game <The-Lenders-of-Vraki clone>] [--write]');
+  console.error(
+    'usage: node tools/apply.ts <saved file> --lore <HusbandOutWorld clone> [--game <The-Lenders-of-Vraki clone>] [--write]',
+  );
   process.exit(2);
 }
 /** "lore:content/…" is in the HusbandOutWorld clone, "game:data/…" in the game's, "atlas:drafts/…" in this one, and never outside them. */
 const roots: Record<string, string | undefined> = { lore, game, atlas: ROOT };
 const real = (file: string): string => {
-  const cut = file.indexOf(':'), root = path.resolve(roots[file.slice(0, cut)]!), full = path.resolve(root, file.slice(cut + 1));
+  const cut = file.indexOf(':'),
+    root = path.resolve(roots[file.slice(0, cut)]!),
+    full = path.resolve(root, file.slice(cut + 1));
   if (!full.startsWith(root + path.sep)) throw new Error(`${file} is outside the repository.`);
   return full;
 };
 const files: Files = {
-  read: (file) => (roots[file.slice(0, file.indexOf(':'))] && fs.existsSync(real(file)) ? fs.readFileSync(real(file), 'utf8') : undefined),
+  read: (file) =>
+    roots[file.slice(0, file.indexOf(':'))] && fs.existsSync(real(file))
+      ? fs.readFileSync(real(file), 'utf8')
+      : undefined,
   write: (file, text) => {
     console.log(`${write ? 'wrote' : 'would write'} ${file}${text === null ? ' (deleted)' : ''}`);
     if (!write) return;
-    if (text === null) fs.rmSync(real(file)); else fs.writeFileSync(real(file), text);
+    if (text === null) fs.rmSync(real(file));
+    else fs.writeFileSync(real(file), text);
   },
 };
 const saved: unknown = JSON.parse(fs.readFileSync(from, 'utf8'));
 checkFile(saved);
 const { done, asks, notes } = applyFile(saved, files);
-const list = (title: string, rows: string[]) => { if (rows.length) console.log(`\n${title}\n${rows.map((r) => `  - ${r}`).join('\n')}`); };
+const list = (title: string, rows: string[]) => {
+  if (rows.length) console.log(`\n${title}\n${rows.map((r) => `  - ${r}`).join('\n')}`);
+};
 list(`${done.length} changes, made on HusbandOutWorld ${saved.base.slice(0, 7)}:`, done);
 list('Still to do by hand:', asks);
 list('Notes from Deovandski:', notes);

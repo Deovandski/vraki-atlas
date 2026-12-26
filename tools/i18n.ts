@@ -39,29 +39,63 @@ import { parseHTML } from 'linkedom';
 
 type Doc = ReturnType<typeof parseHTML>['document'];
 type El = Element;
-interface SiteConfig { site: string; base: string; languages: string[] }
-interface Meta { name?: string; html_lang?: string; dir?: 'ltr' | 'rtl'; banner?: string; english?: string }
-interface StoredSegment { en: string; t: string }
-interface Segment { el: El; attr: string | null; en: string }
-interface InventoryItem { en: string; words: number; pages: string[]; shared: boolean }
-interface WorkItem { h: string; page: string; en: string; t: string }
-interface WorkFile { lang: string; items: WorkItem[] }
-interface Language { code: string; meta: Meta; store: Map<string, StoredSegment> }
+interface SiteConfig {
+  site: string;
+  base: string;
+  languages: string[];
+}
+interface Meta {
+  name?: string;
+  html_lang?: string;
+  dir?: 'ltr' | 'rtl';
+  banner?: string;
+  english?: string;
+}
+interface StoredSegment {
+  en: string;
+  t: string;
+}
+interface Segment {
+  el: El;
+  attr: string | null;
+  en: string;
+}
+interface InventoryItem {
+  en: string;
+  words: number;
+  pages: string[];
+  shared: boolean;
+}
+interface WorkItem {
+  h: string;
+  page: string;
+  en: string;
+  t: string;
+}
+interface WorkFile {
+  lang: string;
+  items: WorkItem[];
+}
+interface Language {
+  code: string;
+  meta: Meta;
+  store: Map<string, StoredSegment>;
+}
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CONFIG: SiteConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const DIST = path.join(ROOT, 'dist');
 const OUT = path.join(ROOT, '_site');
 const STORE = path.join(ROOT, 'content', 'i18n');
-const BASE = (CONFIG.base || '').replace(/\/$/, '');            // "/vraki-atlas" or ""
-const SITE_URL = CONFIG.site.replace(/\/$/, '') + BASE;           // "https://deovandski.github.io/vraki-atlas"
+const BASE = (CONFIG.base || '').replace(/\/$/, ''); // "/vraki-atlas" or ""
+const SITE_URL = CONFIG.site.replace(/\/$/, '') + BASE; // "https://deovandski.github.io/vraki-atlas"
 
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'SVG', 'NOSCRIPT', 'TEMPLATE', 'CODE', 'PRE', 'TEXTAREA']);
 // data-alt and data-date-label: a gallery button's caption in the photo viewer (Deovandski/Deovandski#577).
 const ATTRS = ['alt', 'title', 'aria-label', 'placeholder', 'data-alt', 'data-date-label'];
 const SHARED_SELECTOR = 'header, footer, dialog, #ui-strings, .i18n-shared';
 const SHARED_MIN_PAGES = 5;
-export const INDEX_COVERAGE = 0.9;  // a language is offered (auto-select, hreflang) once this much of a page is translated
+export const INDEX_COVERAGE = 0.9; // a language is offered (auto-select, hreflang) once this much of a page is translated
 const LETTER = /\p{L}/u;
 
 // ---------------------------------------------------------------- store
@@ -102,7 +136,8 @@ function shardFiles(code: string): string[] {
   const out = [path.join(base, '_shared.json')];
   const pages = path.join(base, 'pages');
   if (fs.existsSync(pages)) {
-    for (const f of fs.readdirSync(pages, { recursive: true }) as string[]) if (f.endsWith('.json')) out.push(path.join(pages, f));
+    for (const f of fs.readdirSync(pages, { recursive: true }) as string[])
+      if (f.endsWith('.json')) out.push(path.join(pages, f));
   }
   return out.filter((p) => fs.existsSync(p));
 }
@@ -114,7 +149,8 @@ const storedHash = (h: string, v?: StoredSegment): string => (v?.en ? segHash(v.
 function loadStore(code: string): Map<string, StoredSegment> {
   const out = new Map<string, StoredSegment>();
   for (const p of shardFiles(code)) {
-    for (const [h, v] of Object.entries(readJson<Record<string, StoredSegment>>(p, {}))) if (v?.t) out.set(storedHash(h, v), v);
+    for (const [h, v] of Object.entries(readJson<Record<string, StoredSegment>>(p, {})))
+      if (v?.t) out.set(storedHash(h, v), v);
   }
   return out;
 }
@@ -139,7 +175,11 @@ function withStyleIds({ en, t }: StoredSegment, now: string): string {
 
 /** "notes/first-note/index.html" -> "pages/notes/first-note.json"; "index.html" -> "pages/home.json". */
 function pageShard(page: string): string {
-  const slug = page.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '').replace(/\/$/, '') || 'home';
+  const slug =
+    page
+      .replace(/(^|\/)index\.html$/, '')
+      .replace(/\.html$/, '')
+      .replace(/\/$/, '') || 'home';
   return path.join('pages', slug + '.json');
 }
 
@@ -157,7 +197,11 @@ function hasDirectText(el: El): boolean {
 function* segments(document: Doc): Generator<Segment> {
   for (const m of document.querySelectorAll('head meta')) {
     const c = m.getAttribute('content');
-    if (c && (m.getAttribute('name') === 'description' || ['og:title', 'og:description', 'og:image:alt'].includes(m.getAttribute('property') ?? ''))) {
+    if (
+      c &&
+      (m.getAttribute('name') === 'description' ||
+        ['og:title', 'og:description', 'og:image:alt'].includes(m.getAttribute('property') ?? ''))
+    ) {
       yield { el: m, attr: 'content', en: c };
     }
   }
@@ -176,7 +220,11 @@ function* segments(document: Doc): Generator<Segment> {
   yield* walk(document.documentElement);
 }
 
-const textWords = (s: string): number => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const textWords = (s: string): number =>
+  s
+    .replace(/<[^>]+>/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean).length;
 const isShared = (el: El): boolean => !!el.closest?.(SHARED_SELECTOR);
 
 /** Pages Astro built: every index.html under dist/ and the 404 page (src/pages/404.astro says how it's used). */
@@ -208,16 +256,18 @@ function inventory(): Map<string, InventoryItem> {
 
 // ---------------------------------------------------------------- pages
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** "notes/index.html" -> "/notes/" (the path after the base). */
 const pagePath = (page: string): string => '/' + page.replace(/index\.html$/, '');
-const pageUrl = (page: string, code?: string): string => `${SITE_URL}${code && code !== 'en' ? '/' + code : ''}${pagePath(page)}`;
+const pageUrl = (page: string, code?: string): string =>
+  `${SITE_URL}${code && code !== 'en' ? '/' + code : ''}${pagePath(page)}`;
 
 /** A link to another page stays inside the language; links to files (CSS, images, /_astro/...) don't change. */
 function langLink(href: string, code: string): string {
   if (!href.startsWith(BASE + '/') || href.startsWith('//')) return href;
-  const rest = href.slice(BASE.length);                       // "/notes/#top"
+  const rest = href.slice(BASE.length); // "/notes/#top"
   const bare = rest.split(/[?#]/)[0];
   const first = bare.split('/')[1] ?? '';
   const file = /\.[a-z0-9]+$/i.test(bare) && !bare.endsWith('.html');
@@ -261,8 +311,10 @@ function translatePage(src: string, page: string, lang: Language): { document: D
   document.querySelector('meta[property="og:url"]')?.setAttribute('content', pageUrl(page, code)); // link previews
   const top = document.querySelector('header');
   if (top && meta.banner) {
-    top.insertAdjacentHTML('afterend',
-      `<div class="i18n-banner" role="note">${meta.banner} <a href="${BASE}${pagePath(page)}" class="i18n-en" data-lang-switch="en" hreflang="en" lang="en" translate="no">${esc(meta.english || 'English')}</a></div>`);
+    top.insertAdjacentHTML(
+      'afterend',
+      `<div class="i18n-banner" role="note">${meta.banner} <a href="${BASE}${pagePath(page)}" class="i18n-en" data-lang-switch="en" hreflang="en" lang="en" translate="no">${esc(meta.english || 'English')}</a></div>`,
+    );
   }
   return { document, coverage: total ? done / total : 1 };
 }
@@ -273,10 +325,12 @@ function headExtras(document: Doc, page: string, cov: Record<string, number>, th
   const head = document.querySelector('head');
   if (!head) return;
   if (ready.length) {
-    for (const c of ['en', ...ready]) head.insertAdjacentHTML('beforeend', `<link rel="alternate" hreflang="${c}" href="${pageUrl(page, c)}">`);
+    for (const c of ['en', ...ready])
+      head.insertAdjacentHTML('beforeend', `<link rel="alternate" hreflang="${c}" href="${pageUrl(page, c)}">`);
     head.insertAdjacentHTML('beforeend', `<link rel="alternate" hreflang="x-default" href="${pageUrl(page)}">`);
   }
-  if (thisCode && (cov[thisCode] ?? 0) < INDEX_COVERAGE) head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
+  if (thisCode && (cov[thisCode] ?? 0) < INDEX_COVERAGE)
+    head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
   document.documentElement.setAttribute('data-langs', ready.join(' '));
 }
 
@@ -295,7 +349,8 @@ function cmdBuild(): void {
       outs[lang.code] = r.document;
       cov[lang.code] = r.coverage;
       const t = (totals[lang.code] ??= [0, 0]);
-      t[0] += r.coverage; t[1] += 1;
+      t[0] += r.coverage;
+      t[1] += 1;
     }
     const { document: en } = parseHTML(src);
     headExtras(en, page, cov);
@@ -338,9 +393,13 @@ export function languageStats() {
       }
       const indexed = pages.filter((p) => (pageDone.get(p) ?? 0) >= INDEX_COVERAGE * (pageWords.get(p) ?? 0)).length;
       return {
-        code, name: meta.name ?? code, dir: meta.dir ?? 'ltr',
+        code,
+        name: meta.name ?? code,
+        dir: meta.dir ?? 'ltr',
         percent: Math.round((1000 * doneWords) / Math.max(1, words)) / 10,
-        words: doneWords, segments: doneSegs, pagesIndexed: indexed,
+        words: doneWords,
+        segments: doneSegs,
+        pagesIndexed: indexed,
       };
     }),
   };
@@ -354,7 +413,9 @@ function cmdStatus(): void {
     const st = loadStore(code);
     let dw = 0;
     let waiting = 0;
-    for (const [h, s] of segs) if (st.has(h)) dw += s.words; else waiting++;
+    for (const [h, s] of segs)
+      if (st.has(h)) dw += s.words;
+      else waiting++;
     console.log(`${code}: ${Math.round((100 * dw) / Math.max(1, words))}% · ${waiting} segments waiting`);
   }
 }
@@ -376,7 +437,8 @@ function cmdTodo(args: Args): void {
   const work = {
     lang,
     glossary: `content/i18n/${lang}/glossary.json`,
-    rules: 'Translate "en" into "t". Keep every HTML tag and attribute exactly (only translate visible text and alt/title/aria-label text). ' +
+    rules:
+      'Translate "en" into "t". Keep every HTML tag and attribute exactly (only translate visible text and alt/title/aria-label text). ' +
       'Write names as glossary.json says. Leave "t" empty to skip.',
     items,
   };
@@ -384,7 +446,11 @@ function cmdTodo(args: Args): void {
   console.error(`${items.length} segments, ${items.reduce((n, i) => n + textWords(i.en), 0)} words`);
 }
 
-const tagShape = (s: string): string => (s.match(/<\/?[a-z0-9]+/gi) ?? []).map((t) => t.toLowerCase()).sort().join(' ');
+const tagShape = (s: string): string =>
+  (s.match(/<\/?[a-z0-9]+/gi) ?? [])
+    .map((t) => t.toLowerCase())
+    .sort()
+    .join(' ');
 
 function cmdApply(args: Args): void {
   const file = args._[0];
@@ -412,7 +478,9 @@ function cmdApply(args: Args): void {
     saved++;
   }
   for (const [p, data] of shards) writeJson(p, sortKeys(data));
-  console.log(`${work.lang}: saved ${saved} translations into ${shards.size} files` + (warned ? `, ${warned} to check` : ''));
+  console.log(
+    `${work.lang}: saved ${saved} translations into ${shards.size} files` + (warned ? `, ${warned} to check` : ''),
+  );
 }
 
 function cmdPrune(): void {
@@ -424,7 +492,8 @@ function cmdPrune(): void {
       const keep = Object.fromEntries(Object.entries(data).filter(([h, v]) => segs.has(storedHash(h, v))));
       dropped += Object.keys(data).length - Object.keys(keep).length;
       if (Object.keys(keep).length !== Object.keys(data).length) {
-        if (Object.keys(keep).length) writeJson(p, keep); else fs.rmSync(p);
+        if (Object.keys(keep).length) writeJson(p, keep);
+        else fs.rmSync(p);
       }
     }
     console.log(`${code}: dropped ${dropped} translations of English that no longer exists`);
@@ -449,9 +518,19 @@ function cmdRehash(): void {
 }
 
 const TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
-  '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.md': 'text/markdown; charset=utf-8', '.xml': 'application/xml',
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.md': 'text/markdown; charset=utf-8',
+  '.xml': 'application/xml',
   '.webmanifest': 'application/manifest+json',
 };
 
@@ -459,15 +538,25 @@ const TYPES: Record<string, string> = {
 function cmdServe(args: Args): void {
   if (!fs.existsSync(OUT)) die('No _site/ yet: run `npm run build` first.');
   const port = Number(args.port) || 4322;
-  http.createServer((req, res) => {
-    const url = decodeURIComponent((req.url ?? '/').split('?')[0]);
-    if (!url.startsWith(BASE + '/')) { res.writeHead(302, { location: BASE + '/' }); res.end(); return; }
-    let file = path.join(OUT, path.normalize(url.slice(BASE.length)).replace(/^(\.\.[/\\])+/, ''));
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (!fs.existsSync(file)) { res.writeHead(404, { 'content-type': TYPES['.html'] }); res.end(fs.existsSync(path.join(OUT, '404.html')) ? fs.readFileSync(path.join(OUT, '404.html')) : 'Not found'); return; }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
-  }).listen(port, () => console.log(`serving _site/ at http://localhost:${port}${BASE}/`));
+  http
+    .createServer((req, res) => {
+      const url = decodeURIComponent((req.url ?? '/').split('?')[0]);
+      if (!url.startsWith(BASE + '/')) {
+        res.writeHead(302, { location: BASE + '/' });
+        res.end();
+        return;
+      }
+      let file = path.join(OUT, path.normalize(url.slice(BASE.length)).replace(/^(\.\.[/\\])+/, ''));
+      if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+      if (!fs.existsSync(file)) {
+        res.writeHead(404, { 'content-type': TYPES['.html'] });
+        res.end(fs.existsSync(path.join(OUT, '404.html')) ? fs.readFileSync(path.join(OUT, '404.html')) : 'Not found');
+        return;
+      }
+      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
+      fs.createReadStream(file).pipe(res);
+    })
+    .listen(port, () => console.log(`serving _site/ at http://localhost:${port}${BASE}/`));
 }
 
 function die(msg: string): never {
@@ -475,7 +564,10 @@ function die(msg: string): never {
   process.exit(2);
 }
 
-interface Args { _: string[]; [k: string]: string | boolean | string[] }
+interface Args {
+  _: string[];
+  [k: string]: string | boolean | string[];
+}
 function parseArgs(argv: string[]): Args {
   const a: Args = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -488,7 +580,13 @@ function parseArgs(argv: string[]): Args {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, ...rest] = process.argv.slice(2);
   const cmds: Record<string, (a: Args) => void> = {
-    build: cmdBuild, status: cmdStatus, todo: cmdTodo, apply: cmdApply, prune: cmdPrune, rehash: cmdRehash, serve: cmdServe,
+    build: cmdBuild,
+    status: cmdStatus,
+    todo: cmdTodo,
+    apply: cmdApply,
+    prune: cmdPrune,
+    rehash: cmdRehash,
+    serve: cmdServe,
   };
   const run = cmd ? cmds[cmd] : undefined;
   if (!run) die('usage: node tools/i18n.ts build|status|todo|apply|prune|rehash|serve (see the top of tools/i18n.ts)');

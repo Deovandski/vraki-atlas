@@ -28,7 +28,10 @@ const GPS_POINTER = 0x8825;
 const PNG = Buffer.from('\x89PNG\r\n\x1a\n', 'latin1');
 
 /** What stripping a picture did: `found` is true if it held a location, `stuck` says why some of it is still there. */
-interface Result { found: boolean; stuck?: string }
+interface Result {
+  found: boolean;
+  stuck?: string;
+}
 
 // ---------------------------------------------------------------- EXIF
 
@@ -40,7 +43,11 @@ function stripTiff(buf: Buffer, at: number, end: number): Result {
   const u32 = (o: number): number => (o + 4 > t.length ? 0 : le ? t.readUInt32LE(o) : t.readUInt32BE(o));
   const result: Result = { found: false };
   const seen = new Set<number>();
-  for (let ifd = u32(4); ifd >= 8 && ifd + 2 <= t.length && !seen.has(ifd) && seen.size < 16; ifd = u32(ifd + 2 + u16(ifd) * 12)) {
+  for (
+    let ifd = u32(4);
+    ifd >= 8 && ifd + 2 <= t.length && !seen.has(ifd) && seen.size < 16;
+    ifd = u32(ifd + 2 + u16(ifd) * 12)
+  ) {
     seen.add(ifd);
     for (let i = 0; i < u16(ifd); i++) {
       const pointer = ifd + 2 + i * 12;
@@ -52,7 +59,10 @@ function stripTiff(buf: Buffer, at: number, end: number): Result {
       result.found = true;
       for (let j = 0; j < count; j++) {
         const e = gps + 2 + j * 12;
-        if (e + 12 > t.length) { result.stuck = 'its EXIF is cut short'; break; }
+        if (e + 12 > t.length) {
+          result.stuck = 'its EXIF is cut short';
+          break;
+        }
         const bytes = (SIZES[u16(e + 2)] ?? 1) * u32(e + 4);
         const value = u32(e + 8);
         if (bytes > 4 && (value + bytes > t.length || bytes > 4096)) result.stuck = 'its EXIF is damaged';
@@ -72,7 +82,8 @@ function stripExif(buf: Buffer): Result {
   for (const header of ['II*\0', 'MM\0*']) {
     for (let at = buf.indexOf(header, 0, 'latin1'); at >= 0; at = buf.indexOf(header, at + 1, 'latin1')) {
       // In a JPEG, the block ends where its segment does: FF E1, two bytes of length, "Exif\0\0", then the header.
-      const jpeg = at >= 10 && buf.readUInt16BE(at - 10) === 0xffe1 && buf.toString('latin1', at - 6, at) === 'Exif\0\0';
+      const jpeg =
+        at >= 10 && buf.readUInt16BE(at - 10) === 0xffe1 && buf.toString('latin1', at - 6, at) === 'Exif\0\0';
       const end = jpeg ? Math.min(buf.length, at - 8 + buf.readUInt16BE(at - 8)) : buf.length;
       const r = stripTiff(buf, at, end);
       result.found ||= r.found;
@@ -97,7 +108,8 @@ function stripXmp(buf: Buffer): Result {
   if (!XMP_LEFT.test(text)) return { found: false };
   // A JPEG's overflow XMP carries a checksum of itself, so it can't be edited in place.
   const overflow = text.indexOf('http://ns.adobe.com/xmp/extension/\0');
-  if (overflow >= 0 && XMP_LEFT.test(text.slice(overflow))) return { found: true, stuck: 'its XMP is split over several blocks' };
+  if (overflow >= 0 && XMP_LEFT.test(text.slice(overflow)))
+    return { found: true, stuck: 'its XMP is split over several blocks' };
   for (const re of XMP_GPS) {
     text = text.replace(re, (m: string, ...rest: unknown[]) => {
       const start = rest.find((x) => typeof x === 'number') as number; // where the match starts
@@ -105,7 +117,10 @@ function stripXmp(buf: Buffer): Result {
       return ' '.repeat(m.length);
     });
   }
-  return { found: true, stuck: XMP_LEFT.test(text) ? 'its XMP is written in a way this tool does not know' : undefined };
+  return {
+    found: true,
+    stuck: XMP_LEFT.test(text) ? 'its XMP is written in a way this tool does not know' : undefined,
+  };
 }
 
 // ---------------------------------------------------------------- what can only be found, not stripped
@@ -123,10 +138,19 @@ function hiddenInPng(buf: Buffer): boolean {
         body = body.subarray(body.indexOf(0, body.indexOf(0, 2) + 1) + 1); // after the language and the translated keyword
         if (compressed) body = inflateSync(body);
       }
-    } catch { continue; } // not readable by any viewer either
+    } catch {
+      continue;
+    } // not readable by any viewer either
     let copy = Buffer.from(body);
-    if (data.toString('latin1', 0, zero).startsWith('Raw profile type')) { // ImageMagick: name, length, then hex
-      copy = Buffer.from(copy.toString('latin1').replace(/^\s*\S+\s+\d+\s/, '').replace(/\s+/g, ''), 'hex');
+    if (data.toString('latin1', 0, zero).startsWith('Raw profile type')) {
+      // ImageMagick: name, length, then hex
+      copy = Buffer.from(
+        copy
+          .toString('latin1')
+          .replace(/^\s*\S+\s+\d+\s/, '')
+          .replace(/\s+/g, ''),
+        'hex',
+      );
     }
     if (stripExif(copy).found || stripXmp(copy).found) return true;
   }
@@ -136,14 +160,16 @@ function hiddenInPng(buf: Buffer): boolean {
 function hidden(buf: Buffer): string | undefined {
   if (buf.subarray(0, 8).equals(PNG) && hiddenInPng(buf)) return 'its location is in a compressed or hex text block';
   const text = buf.includes('\xa9xyz', 0, 'latin1') || buf.includes('location.ISO6709') ? buf.toString('latin1') : '';
-  if (/\xa9xyz[\s\S]{4}[+-]\d|location\.ISO6709[\s\S]{0,4000}?[+-]\d+\.\d+[+-]\d+\.\d+/.test(text)) return 'the video inside it (a motion photo) has a location';
-  if (/brob(?:Exif|xml )/.test(buf.toString('latin1', 0, Math.min(buf.length, 1 << 20))) && buf.includes('JXL ')) return 'its details are compressed, so they cannot be read';
+  if (/\xa9xyz[\s\S]{4}[+-]\d|location\.ISO6709[\s\S]{0,4000}?[+-]\d+\.\d+[+-]\d+\.\d+/.test(text))
+    return 'the video inside it (a motion photo) has a location';
+  if (/brob(?:Exif|xml )/.test(buf.toString('latin1', 0, Math.min(buf.length, 1 << 20))) && buf.includes('JXL '))
+    return 'its details are compressed, so they cannot be read';
 }
 
 // ---------------------------------------------------------------- PNG checksums
 
 function* pngChunks(buf: Buffer): Generator<{ type: string; data: Buffer; start: number; end: number }> {
-  for (let i = 8; i + 12 <= buf.length; ) {
+  for (let i = 8; i + 12 <= buf.length;) {
     const end = i + 8 + buf.readUInt32BE(i);
     if (end + 4 > buf.length) return;
     yield { type: buf.toString('latin1', i + 4, i + 8), data: buf.subarray(i + 8, end), start: i + 4, end };
@@ -161,7 +187,8 @@ function fixPng(buf: Buffer, before: Buffer): void {
 // ---------------------------------------------------------------- files
 
 function strip(buf: Buffer): Result {
-  if (buf.toString('latin1', 0, 19) === 'version https://git') return { found: true, stuck: 'only its Git LFS pointer is here: run `git lfs pull` first' };
+  if (buf.toString('latin1', 0, 19) === 'version https://git')
+    return { found: true, stuck: 'only its Git LFS pointer is here: run `git lfs pull` first' };
   const before = Buffer.from(buf);
   const exif = stripExif(buf);
   const xmp = stripXmp(buf);
@@ -172,10 +199,22 @@ function strip(buf: Buffer): Result {
 
 function pictures(paths: string[]): string[] {
   const files = paths.length
-    ? paths.flatMap((p) => (fs.statSync(p).isDirectory() ? (fs.readdirSync(p, { recursive: true }) as string[]).map((f) => path.join(p, f)) : [p]))
-    : execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 })
-      .split('\0').filter(Boolean).map((f) => path.join(ROOT, f));
-  return [...new Set(files)].filter((f) => PICTURE.test(f) && fs.lstatSync(f, { throwIfNoEntry: false })?.isFile()).sort();
+    ? paths.flatMap((p) =>
+        fs.statSync(p).isDirectory()
+          ? (fs.readdirSync(p, { recursive: true }) as string[]).map((f) => path.join(p, f))
+          : [p],
+      )
+    : execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        maxBuffer: 1 << 28,
+      })
+        .split('\0')
+        .filter(Boolean)
+        .map((f) => path.join(ROOT, f));
+  return [...new Set(files)]
+    .filter((f) => PICTURE.test(f) && fs.lstatSync(f, { throwIfNoEntry: false })?.isFile())
+    .sort();
 }
 
 const args = process.argv.slice(2);
@@ -198,8 +237,12 @@ for (const file of files) {
     console.error(`${check ? 'has a location' : 'location removed'}: ${name}`);
   }
 }
-if (check && found) console.error(`${found} of ${files.length} pictures carry a location. Run: npm run photos:strip-gps`);
-else if (stuck) console.error(`${stuck} picture(s) still need you: save them again without their location, or leave them out of the repo.`);
+if (check && found)
+  console.error(`${found} of ${files.length} pictures carry a location. Run: npm run photos:strip-gps`);
+else if (stuck)
+  console.error(
+    `${stuck} picture(s) still need you: save them again without their location, or leave them out of the repo.`,
+  );
 else if (found) console.log(`Removed the location from ${found} of ${files.length} pictures.`);
 else console.log(`${files.length} pictures checked: none carries a location.`);
 process.exit(check ? Number(found > 0) : Number(stuck > 0));

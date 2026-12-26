@@ -6,19 +6,28 @@ import Base from '../layouts/Base.astro';
 import PillSwitch from '../components/reusable/PillSwitch.astro';
 import ReelPicker from '../components/reusable/ReelPicker.astro';
 import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
+import { TABS } from '../atlas/layers';
 import type { Kind } from '../atlas/towns';
 import '../styles/editor.css';
 import { SITE_DESCRIPTION, SITE_NAME, url } from '../lib/site';
-const tabs = [['layers', 'Layers', ''], ['factions', 'Factions', ''], ['danger', 'Danger', ''], ['backers', 'Backers', ''], ['add', 'Add', 'n-waiting'], ['selected', 'Selected', ''], ['changes', 'Changes', 'n-changes']];
 // The two rows of picture cards. A kind of picture gets its card once one place has it (drafts/pictures/), and one that goes over the pixel pictures
 // has it from the start; tools/data.ts wrote both files.
 const { details, kinds } = JSON.parse(fs.readFileSync('public/data/drafts.json', 'utf8')) as { details: Record<string, object>; kinds: Kind[] };
 const card = (id: string, label: string, detail: string) => ({ id, label, detail, photo: id === 'none' ? undefined : url(`data/covers/${id}.webp`), icon: id === 'none' ? '∅' : undefined });
-const backgrounds = [card('plain', 'World map', `by ${ILLUSTRATORS}`), card('sketch', 'Tracking map', `by ${AUTHOR}`), card('none', 'None', 'No picture')];
-const over = kinds.filter((k) => k.over), more = kinds.filter((k) => k.id !== 'pixel' && !k.over && details[k.id]);
-const views = [card('pixel', kinds.find((k) => k.id === 'pixel')!.name, 'As the games show it'),
+const backgrounds = [
+  card('plain', 'World map', `by ${ILLUSTRATORS}`),
+  card('sketch', 'Tracking map', `by ${AUTHOR}`),
+  card('none', 'None', 'No picture'),
+];
+const over = kinds.filter((k) => k.over);
+const more = kinds.filter((k) => k.id !== 'pixel' && !k.over && details[k.id]);
+const views = [
+  card('pixel', kinds.find((k) => k.id === 'pixel')!.name, 'As the games show it'),
   ...over.map(({ id, name }) => (details[id] ? card(id, name, '') : { id, label: name, detail: 'Not drawn yet', photo: undefined, icon: '✎' })),
-  card('minimal', 'Minimal View', `by ${ILLUSTRATORS}`), ...more.map(({ id, name }) => card(id, name, '')), card('none', 'None', 'Only the pins')];
+  card('minimal', 'Minimal View', `by ${ILLUSTRATORS}`),
+  ...more.map(({ id, name }) => card(id, name, '')),
+  card('none', 'None', 'Only the pins'),
+];
 ---
 <Base title={SITE_NAME} description={SITE_DESCRIPTION} noindex bodyClass="page-editor">
   <h1 class="visually-hidden">Vraki Atlas</h1>
@@ -56,7 +65,7 @@ const views = [card('pixel', kinds.find((k) => k.id === 'pixel')!.name, 'As the 
     </div>
     <div class="atlas__side">
       <div class="atlas__tabs" role="tablist" aria-label="Panels">
-        {tabs.map(([id, words, count]) => <button type="button" role="tab" id={`tab-${id}`} data-panel={id} aria-controls="panel" aria-selected={id === 'layers' ? 'true' : 'false'}>{words}{count && <span class="count" id={count}></span>}</button>)}
+        {TABS.map(({ id, title, count }) => <button type="button" role="tab" id={`tab-${id}`} data-panel={id} aria-controls="panel" aria-selected={id === 'layers' ? 'true' : 'false'}>{title}{count && <span class="count" id={count}></span>}</button>)}
       </div>
       <div class="atlas__panel" id="panel" role="tabpanel" aria-labelledby="tab-layers"></div>
     </div>

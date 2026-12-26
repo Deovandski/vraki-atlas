@@ -21,7 +21,14 @@
 export type Colors = Record<'hat' | 'hatTrim' | 'skin' | 'beard' | 'robe' | 'pattern' | 'hem' | 'boots', string>;
 // An arm: the hand's end point relative to the shoulder (elbow optional). point: a pointing finger; thumb: a thumb up;
 // front: drawn over the head (a hand on the face, the dab's elbow); palm: an open hand, palm up (the shrug, #618).
-export type Arm = { hand: [number, number]; elbow?: [number, number]; point?: boolean; thumb?: boolean; front?: boolean; palm?: boolean };
+export type Arm = {
+  hand: [number, number];
+  elbow?: [number, number];
+  point?: boolean;
+  thumb?: boolean;
+  front?: boolean;
+  palm?: boolean;
+};
 // A pose: arms, hip shift, head lean, leg spread, whether we see the back (the turn), a bob up or down;
 // kick: which leg (1 right, -1 left) swings out and up; toe: up on the toes (the body rises);
 // look: the eyes glance left (-1) or right (1); grin: a wide, toothy smile;
@@ -110,7 +117,8 @@ export function render(pose: Pose, c: Colors, opts: { survival?: boolean; mitre?
       continue;
     }
     line(cx + side * 2 + hip, legY, fx, fy, 3, c.robe);
-    if (pose.toe && !kicking) rect(fx - 1, fy, 3, 4, c.boots); // on tiptoe: a narrow boot standing up
+    if (pose.toe && !kicking)
+      rect(fx - 1, fy, 3, 4, c.boots); // on tiptoe: a narrow boot standing up
     else rect(fx - 2, fy, 5, 3, c.boots);
   }
   // Robe: a trapezoid from the shoulders to a hem that swings with the hips, blue pattern, striped hem.
@@ -141,7 +149,8 @@ export function render(pose: Pose, c: Colors, opts: { survival?: boolean; mitre?
     const shift = hip * k;
     for (let x = Math.round(cx - half + shift); x <= Math.round(cx + half + shift); x++) {
       let col = c.robe;
-      if (y >= bottom - 2) col = (x + y) % 2 ? c.hem : c.pattern; // striped hem
+      if (y >= bottom - 2)
+        col = (x + y) % 2 ? c.hem : c.pattern; // striped hem
       else if ((x * 7 + y * 3) % 11 === 0 || (y === top + 6 && Math.abs(x - cx - shift) < 3)) col = c.pattern; // dragon and cloud dots
       set(x, y, col);
     }
@@ -178,7 +187,11 @@ export function render(pose: Pose, c: Colors, opts: { survival?: boolean; mitre?
       set(hx, hy - 3, c.skin);
     }
   };
-  for (const [side, arm] of [[1, pose.r], [-1, pose.l]] as [number, Arm][]) if (!arm.front) drawArm(side, arm);
+  for (const [side, arm] of [
+    [1, pose.r],
+    [-1, pose.l],
+  ] as [number, Arm][])
+    if (!arm.front) drawArm(side, arm);
   // Big chibi head with the crown hat.
   const hx = cx + pose.lean + hip * 0.2;
   const hy = 14 + bob;
@@ -220,7 +233,11 @@ export function render(pose: Pose, c: Colors, opts: { survival?: boolean; mitre?
     for (let i = -6; i <= 6; i += 3) set(hx + i, hy - 8, c.hatTrim);
   }
   // Arms marked front go over the face (the dab, a hand on the face).
-  for (const [side, arm] of [[1, pose.r], [-1, pose.l]] as [number, Arm][]) if (arm.front) drawArm(side, arm);
+  for (const [side, arm] of [
+    [1, pose.r],
+    [-1, pose.l],
+  ] as [number, Arm][])
+    if (arm.front) drawArm(side, arm);
   // Outline.
   const out = g.map((row) => row.slice());
   for (let y = 0; y < GH; y++)

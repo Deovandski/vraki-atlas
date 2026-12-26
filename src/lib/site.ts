@@ -8,7 +8,8 @@ export const site = config;
 /** The site's name: header, home page, browser tab and installed app. */
 export const SITE_NAME = 'Vraki Atlas';
 /** One or two sentences: the home page's description for search engines and link previews, and the app's. */
-export const SITE_DESCRIPTION = 'Internal tool: place points, names and city layouts on the world map of #HusbandOutWorld, and save the changes as JSON.';
+export const SITE_DESCRIPTION =
+  'Internal tool: place points, names and city layouts on the world map of #HusbandOutWorld, and save the changes as JSON.';
 /** What a shared link shows (LinkedIn, WhatsApp, Discord…): a 1200 × 630 picture in public/ (the
  *  template's placeholder: this is an internal tool), and its description. */
 export const LINK_PREVIEW = { src: 'link-preview.jpg', alt: SITE_NAME };

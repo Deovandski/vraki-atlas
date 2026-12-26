@@ -3,13 +3,62 @@
 // language.
 import type { Said } from '../people/adventurers.ts';
 
-export interface Region { id: string; name: string; exports: string; basis: string; source: string }
-export interface Good { id: string; name: string; price: number; prices: string; unit: string; tier: number; holders: string[]; season?: string; makers: string[]; basis: string; source: string }
-export interface Route { from: string; to: string; costs: number[]; basis: string; source: string }
+export interface Region {
+  id: string;
+  name: string;
+  exports: string;
+  basis: string;
+  source: string;
+}
+export interface Good {
+  id: string;
+  name: string;
+  price: number;
+  prices: string;
+  unit: string;
+  tier: number;
+  holders: string[];
+  season?: string;
+  makers: string[];
+  basis: string;
+  source: string;
+}
+export interface Route {
+  from: string;
+  to: string;
+  costs: number[];
+  basis: string;
+  source: string;
+}
 /** What barely changes in price. 'priced' is where HusbandOutWorld's travel.json has the number; otherwise 'price' is it. */
-export interface Service { id: string; name: string; unit: string; price?: number; priced?: string; basis: string; source: string }
-export interface Prices { rules: Said[]; since: number; years: number; rise: number; services: Service[] }
-export interface Trade { format: number; status: string; regions: Region[]; goods: Good[]; routes: Route[]; prices: Prices; law: Said[]; moves: Said[]; limits: Said[]; free: { id: string; says: string }[] }
+export interface Service {
+  id: string;
+  name: string;
+  unit: string;
+  price?: number;
+  priced?: string;
+  basis: string;
+  source: string;
+}
+export interface Prices {
+  rules: Said[];
+  since: number;
+  years: number;
+  rise: number;
+  services: Service[];
+}
+export interface Trade {
+  format: number;
+  status: string;
+  regions: Region[];
+  goods: Good[];
+  routes: Route[];
+  prices: Prices;
+  law: Said[];
+  moves: Said[];
+  limits: Said[];
+  free: { id: string; says: string }[];
+}
 
 /** The way between two regions, for one unit of a good. */
 export function carry(trade: Trade, tier: number, from: string, to: string): number {
@@ -19,7 +68,8 @@ export function carry(trade: Trade, tier: number, from: string, to: string): num
 }
 
 /** The usual price of a good in a region: what it costs at home, and the cheapest way from a region that holds it. */
-export const priceIn = (trade: Trade, good: Good, region: string): number => good.price + Math.min(...good.holders.map((h) => carry(trade, good.tier, h, region)));
+export const priceIn = (trade: Trade, good: Good, region: string): number =>
+  good.price + Math.min(...good.holders.map((h) => carry(trade, good.tier, h, region)));
 
 export const isSteady = (good: Good): boolean => good.prices === 'steady';
 
@@ -32,7 +82,12 @@ export function steadyIn(prices: Prices, price: number, year: number): number {
 /** The first year of every century from one year to another, by the updates. */
 export function updatesBetween(prices: Prices, from: number, to: number): number[] {
   const out: number[] = [];
-  for (let y = prices.since - Math.ceil((prices.since - from) / prices.years) * prices.years; y <= to; y += prices.years) out.push(y);
+  for (
+    let y = prices.since - Math.ceil((prices.since - from) / prices.years) * prices.years;
+    y <= to;
+    y += prices.years
+  )
+    out.push(y);
   return out;
 }
 
@@ -40,14 +95,19 @@ export function updatesBetween(prices: Prices, from: number, to: number): number
 export function priceOf(service: Service, travel: unknown): number {
   if (service.priced === undefined) return service.price ?? NaN;
   let at: unknown = travel;
-  for (const step of service.priced.split('.')) at = Array.isArray(at) ? at.find((x: { id?: string }) => x.id === step) : (at as Record<string, unknown> | undefined)?.[step];
-  if (typeof at !== 'number') throw new Error(`trade.json › ${service.id}: the travel rules have no number at "${service.priced}"`);
+  for (const step of service.priced.split('.'))
+    at = Array.isArray(at)
+      ? at.find((x: { id?: string }) => x.id === step)
+      : (at as Record<string, unknown> | undefined)?.[step];
+  if (typeof at !== 'number')
+    throw new Error(`trade.json › ${service.id}: the travel rules have no number at "${service.priced}"`);
   return at;
 }
 
 /** What is wrong with the file, in words. */
 export function wrongWith(trade: Trade, trades: string[], seasons: string[]): string[] {
-  const out: string[] = [], regions = trade.regions.map((r) => r.id);
+  const out: string[] = [],
+    regions = trade.regions.map((r) => r.id);
   for (const g of trade.goods) {
     if (!(g.price > 0)) out.push(`${g.id}: a price is more than 0`);
     if (![1, 2].includes(g.tier)) out.push(`${g.id}: tier ${g.tier} has no costs in the routes`);
@@ -57,19 +117,39 @@ export function wrongWith(trade: Trade, trades: string[], seasons: string[]): st
     for (const m of g.makers) if (!trades.includes(m)) out.push(`${g.id}: there is no trade "${m}"`);
     if (g.season !== undefined && !seasons.includes(g.season)) out.push(`${g.id}: there is no season "${g.season}"`);
   }
-  for (const r of trade.routes) if (r.costs.length !== 2 || r.costs.some((c) => !(c > 0))) out.push(`${r.from} to ${r.to}: a cost for each of two tiers`);
-  for (const a of regions) for (const b of regions) if (a < b && trade.routes.filter((r) => [r.from, r.to].sort().join() === `${a},${b}`).length !== 1) out.push(`${a} and ${b}: one route between them`);
-  for (const a of regions) if (!trade.goods.some((g) => g.holders.includes(a))) out.push(`${a} has the advantage in nothing`);
+  for (const r of trade.routes)
+    if (r.costs.length !== 2 || r.costs.some((c) => !(c > 0)))
+      out.push(`${r.from} to ${r.to}: a cost for each of two tiers`);
+  for (const a of regions)
+    for (const b of regions)
+      if (a < b && trade.routes.filter((r) => [r.from, r.to].sort().join() === `${a},${b}`).length !== 1)
+        out.push(`${a} and ${b}: one route between them`);
+  for (const a of regions)
+    if (!trade.goods.some((g) => g.holders.includes(a))) out.push(`${a} has the advantage in nothing`);
   const { services, rules, years, rise } = trade.prices;
   if (!(years > 0) || !(rise >= 0)) out.push('prices: updated every so many years, and never down');
-  for (const g of trade.goods) if (!['steady', 'moving'].includes(g.prices)) out.push(`${g.id}: "${g.prices}" is neither steady nor moving`);
-  for (const s of services) if ((s.price === undefined) === (s.priced === undefined)) out.push(`${s.id}: one of price and priced`);
-  for (const s of [...trade.regions, ...trade.goods, ...rules, ...services, ...trade.law, ...trade.moves, ...trade.limits]) {
+  for (const g of trade.goods)
+    if (!['steady', 'moving'].includes(g.prices)) out.push(`${g.id}: "${g.prices}" is neither steady nor moving`);
+  for (const s of services)
+    if ((s.price === undefined) === (s.priced === undefined)) out.push(`${s.id}: one of price and priced`);
+  for (const s of [
+    ...trade.regions,
+    ...trade.goods,
+    ...rules,
+    ...services,
+    ...trade.law,
+    ...trade.moves,
+    ...trade.limits,
+  ]) {
     if (!['written', 'ruled', 'proposed'].includes(s.basis)) out.push(`${s.id}: "${s.basis}" is no basis`);
-    if ((s.basis === 'proposed') !== (s.source === '')) out.push(`${s.id}: ${s.basis}, ${s.source ? 'with' : 'without'} a source`);
+    if ((s.basis === 'proposed') !== (s.source === ''))
+      out.push(`${s.id}: ${s.basis}, ${s.source ? 'with' : 'without'} a source`);
   }
   for (const list of [trade.regions, trade.goods, rules, services, trade.law, trade.moves, trade.limits, trade.free]) {
-    const ids = list.map((x) => x.id); ids.forEach((id, i) => { if (ids.indexOf(id) !== i) out.push(`${id} is there twice`); });
+    const ids = list.map((x) => x.id);
+    ids.forEach((id, i) => {
+      if (ids.indexOf(id) !== i) out.push(`${id} is there twice`);
+    });
   }
   return out;
 }

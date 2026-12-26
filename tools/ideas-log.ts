@@ -20,9 +20,18 @@ const NAME = /^\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*\.md$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A table row's cells; `\|` inside a cell isn't a separator. */
-const cells = (row: string) => row.trim().split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+const cells = (row: string) =>
+  row
+    .trim()
+    .split(/(?<!\\)\|/)
+    .slice(1, -1)
+    .map((c) => c.trim());
 const read = (file: string) => fs.readFileSync(file, 'utf8');
-const files = () => fs.readdirSync(FOLDER).filter((f) => f.endsWith('.md') && f !== 'README.md').sort();
+const files = () =>
+  fs
+    .readdirSync(FOLDER)
+    .filter((f) => f.endsWith('.md') && f !== 'README.md')
+    .sort();
 /** Every table line except the header and the rule, so a row with a broken date is still checked. */
 const rowsOf = (text: string) => text.split('\n').filter((l) => l.startsWith('|') && l !== HEADER && l !== RULE);
 
@@ -38,7 +47,8 @@ function check(): string[] {
       const c = cells(row);
       if (c.length !== 6) problems.push(`ideas/${name}: a row has ${c.length} cells, not 6: ${row.slice(0, 60)}…`);
       else if (!DATE.test(c[0])) problems.push(`ideas/${name}: bad date "${c[0]}"`);
-      else if (!STATUSES.includes(c[3])) problems.push(`ideas/${name}: status "${c[3]}" isn't one of ${STATUSES.join(', ')}`);
+      else if (!STATUSES.includes(c[3]))
+        problems.push(`ideas/${name}: status "${c[3]}" isn't one of ${STATUSES.join(', ')}`);
     }
   }
   // Every chapter: "# 01. Title", its status in italics, then what it's about. And a line in the README's table.
@@ -56,7 +66,8 @@ function check(): string[] {
     const text = read(file).replace(/```[\s\S]*?```/g, '');
     for (const [, link] of text.matchAll(/\]\(<?([^)\s>]+)/g)) {
       if (/^(https?:|#)/.test(link)) continue;
-      if (!fs.existsSync(path.resolve(path.dirname(file), link.split('#')[0]))) problems.push(`${rel}: broken link ${link}`);
+      if (!fs.existsSync(path.resolve(path.dirname(file), link.split('#')[0])))
+        problems.push(`${rel}: broken link ${link}`);
     }
   }
   return problems;

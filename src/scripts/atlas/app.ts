@@ -7,9 +7,31 @@ import type { Details, Kind } from '../../atlas/towns.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 import type { Travel } from '../../atlas/travel.ts';
 
-export interface Route { from: string; to: string; ids: number[]; circles: number }
-export interface World { places: Item[]; unnamed: Item[]; circles: Item[]; routes: Route[]; lanes: Route[]; looks: Record<string, string>; danger?: { places?: Record<string, { r: number }> }; zones?: { id: string; table: string }[]; scale: { km_per_px: number }; pictures: { plain: string }; size: Point }
-export interface Official { repo: string; commit: string; pictures: Record<string, { file: string; size: Point }>; sketch: { size: Point; tile: number } }
+export interface Route {
+  from: string;
+  to: string;
+  ids: number[];
+  circles: number;
+}
+export interface World {
+  places: Item[];
+  unnamed: Item[];
+  circles: Item[];
+  routes: Route[];
+  lanes: Route[];
+  looks: Record<string, string>;
+  danger?: { places?: Record<string, { r: number }> };
+  zones?: { id: string; table: string }[];
+  scale: { km_per_px: number };
+  pictures: { plain: string };
+  size: Point;
+}
+export interface Official {
+  repo: string;
+  commit: string;
+  pictures: Record<string, { file: string; size: Point }>;
+  sketch: { size: Point; tile: number };
+}
 
 /** What the next press on the map does. A spot is done at once; a shape takes a corner per press until it's finished. */
 export type Armed =
@@ -50,7 +72,14 @@ export interface App {
   zoneBy: string;
   year: number | null;
   /** The factions: the slider's year, what is shown, and which faction, ground and event are open. */
-  history: { year: number; show: Show; faction: string | null; ground: string | null; event: string | null; world: WorldEvent[] };
+  history: {
+    year: number;
+    show: Show;
+    faction: string | null;
+    ground: string | null;
+    event: string | null;
+    world: WorldEvent[];
+  };
   /** The Danger panel: what the map shows (a kind of danger, a chance, or an event of danger/encounters.json), the season, and the circle, zone or city that is open. */
   danger: { show: string; season: string; ground: string | null };
   /** The Backers panel: the one that is open, and the lane that is shown. */

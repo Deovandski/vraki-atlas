@@ -16,24 +16,24 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 
 | What | Where it lives |
 |---|---|
-| The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
-| The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`fares`, `ways`, `private_only`, `guild_rides`). Copied at every build, and only shown here. |
-| How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page. |
-| The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
-| What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
-| Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
-| What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
+| Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | How dangerous the ground is in any year, and what a traveller meets on the roads, for every game (a draft) | [danger/](danger), shown in the editor's Danger panel. The format is in its README. |
-| What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
+| How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page. |
+| Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
+| The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
+| The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
+| The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | The research behind all of it, and every idea with the reason it was kept or cut | [docs/white-paper/](docs/white-paper/README.md), shown on [husbandoutworld.com](https://www.husbandoutworld.com/white-papers/) too. |
-| What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
+| The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`fares`, `ways`, `private_only`, `guild_rides`). Copied at every build, and only shown here. |
 | The weather of any place on any day, worked out from the date, for every game (a draft) | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md). |
-| Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
-| Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
-| The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
+| What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
+| What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
+| What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
+| What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
+| Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | Zones (approved 2026-12-24) | HusbandOutWorld, `content/zones.json`. Copied at every build, never kept here. |
 
 ## Making a saved file official
@@ -63,20 +63,21 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views several 
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | The site, live, while editing |
-| `npm run data` | Copies the official map from GitHub and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
-| `npm run check` | Type check |
-| `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
+| `node tools/ideas-log.ts` | Prints the white paper's ideas log (`--check` only looks at the paper, and CI runs that) |
 | `node tools/scenery.ts --lore <HusbandOutWorld clone>` | Traces the world map's coasts, rivers, forests and mountains again, for the country around each city view. Only after the map's picture changes; then `npm run views` |
-| `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
+| `npm run build` | The site into `_site/` |
+| `npm run check` | Type check |
+| `npm run data` | Copies the official map from GitHub and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
+| `npm run dev` | The site, live, while editing |
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
+| `npm run format` | Lays the scripts out, one item per line (CI checks it) |
 | `npm run life` | Draws the sprites of what moves again (`-- --check` only looks, and CI runs that; `-- --look out.png` puts them all in one picture) |
 | `npm run people -- sanbi` | Makes the people of a region again from its rules (`-- --check` only looks, and CI runs that) |
-| `node tools/ideas-log.ts` | Prints the white paper's ideas log (`--check` only looks at the paper, and CI runs that) |
-| `npm run build` | The site into `_site/` |
-| `npm run preview` | Serves `_site/` the way GitHub Pages does |
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |
 | `npm run photos:strip-gps` | Takes the location out of every picture (`-- --check` only looks) |
+| `npm run preview` | Serves `_site/` the way GitHub Pages does |
+| `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
+| `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
 
 ## Layout
 
@@ -86,6 +87,7 @@ src/atlas/            the editor without a screen: the map and its changes, what
 src/scripts/atlas/    the editor on the screen: drawing, pressing and dragging, the panels
 src/styles/editor.css the editor's styles
 src/components/       the header's gear, Settings, and the reusable components
+src/atlas/layers.ts   the layers of the map and the tabs of the panel, one line each
 src/atlas/pixel/      draws a layout as a pixel city view
 drafts/               what isn't official yet: layouts, waiting names, factions, and how the city views look
 views/                the city views the games show (written by tools/views.ts)
@@ -96,7 +98,7 @@ src/facts/            the check every engine shares, and the example it draws
 life/                 what moves on the map: its rules and its sprites
 people/               the rules for the people of Vraki, their names, and the people made from them
 src/people/           makes the people, reads their file and checks their limits
-tools/data.ts         copies the official map and the drafts into public/data/ (not committed), with the pictures of the Detailed View
+tools/data.ts         gathers the official map and the drafts into public/data/ (not committed), one kind of data per file in tools/data/steps/
 tools/apply.ts        puts a saved file into the official map and the drafts
 ```
 
