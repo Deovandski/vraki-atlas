@@ -51,7 +51,7 @@ drafts/layouts/  ->  views/  ->  HusbandOutWorld content/city-views/  ->  Sinoi 
 A merge here is enough. HusbandOutWorld looks for new layouts and views several times a day and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there, and The Lenders of Vraki reads the newest ones at each build. A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
 
 - **Move something:** edit the layout (here in the browser, then `tools/apply.ts`), and `npm run views` draws its picture again.
-- **Replace a picture, or add another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
+- **Add a pixel picture by Mitsukiven and Feiourm, or another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
 
 ## Commands
 
