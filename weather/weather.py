@@ -80,8 +80,8 @@ class Weather:
     def climate(self, id, over=None):
         c = {**self.data['climates'][id], **(over or {})}
         warm, humid = c.get('warm'), c['km'] if c['water'] else max(c['km'], 1)
-        c['t'] = self.solve([height(r, c['km']) + (warm[m] if warm else 0) for m, r in enumerate(self.data['temperature'])])
-        c['h'] = self.solve([height(r, humid) + c.get('dry', 0) for r in self.data['humidity']])
+        c['t'] = self.solve(c.get('degrees') or [height(r, c['km']) + (warm[m] if warm else 0) for m, r in enumerate(self.data['temperature'])])
+        c['h'] = self.solve(c.get('percent') or [height(r, humid) + c.get('dry', 0) for r in self.data['humidity']])
         c['o'] = [[r[k] / 100 for r in c['odds']] for k in range(5)]
         return c
 
@@ -126,7 +126,7 @@ class Weather:
             kind = 'storm'
         elif u >= dry:
             kind = 'rain'
-        elif below(self.noise(53, x / 700, y / 700, t / 2)) < fog / dry:
+        elif c.get('always_fog') or below(self.noise(53, x / 700, y / 700, t / 2)) < fog / dry:
             kind = 'fog'
         else:
             kind = 'clear' if u < dry * clear / (clear + cloudy) else 'cloudy'
@@ -135,7 +135,8 @@ class Weather:
             kind = every['weather']
         mood = -0.4 * wet + 0.9165151389911680 * self.noise(71, x / 1600, y / 1600, t / 5)
         snap, cold = self.data['cold_snap'], smooth(min(1, max(0, (-0.5 - mood) * 2)))
-        temp = mix(c['t'], s) + 2.6 * mood + c['swing'] * DAY[hunk] + mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
+        steady = c.get('steady', 1)
+        temp = mix(c['t'], s) + steady * 2.6 * mood + c['swing'] * DAY[hunk] + steady * mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
         if temp <= self.data['snow_at'] and kind in ('rain', 'storm'):
             kind = 'snow'
-        return {'kind': kind, 'temp': temp, 'humidity': max(5, min(100, mix(c['h'], s) + 6 * wet)), 'wet': wet}
+        return {'kind': kind, 'temp': temp, 'humidity': max(5, min(100, mix(c['h'], s) + 6 * wet)), 'wet': wet, 'fog': kind == 'fog' or bool(c.get('always_fog'))}

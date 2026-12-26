@@ -5,7 +5,7 @@
 import rules from '../../../weather/weather.json';
 import { covers } from '../../atlas/actions.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
-import { CELL, LOOK, PAST, STEP, Sky, weatherWords, type Moment } from '../../atlas/sky.ts';
+import { CELL, PAST, STEP, Sky, lookOf, weatherWords, type Moment } from '../../atlas/sky.ts';
 import { makeWeather, type Climate, type Kind, type Weather, type WeatherData } from '../../atlas/weather.ts';
 import type { App } from './app.ts';
 import type { Seen } from './details.ts';
@@ -87,8 +87,8 @@ export class Weathers implements Painter {
   private zone(at: Point): string {
     return String(this.app.atlas.all('zones').find(([, z]) => covers(z.shapes as Point[][], at))?.[1].id ?? '');
   }
-  /** The weather of a place of the map, or nothing for one that isn't on it. */
-  private of(id: string, day: number): Weather | null {
+  /** The weather of a place of the map, and whether its fog never lifts, or nothing for one that isn't on it. */
+  private of(id: string, day: number): { weather: Weather; always: boolean } | null {
     const p = this.app.atlas.get(keyOf('places', id)),
       x = Number(p?.x),
       y = Number(p?.y);
@@ -96,7 +96,7 @@ export class Weathers implements Painter {
     const zone = this.zone([x, y]),
       climate: Climate = data.places[id] || W.zoneClimate[zone] ? W.place(id, zone) : W.climate('coast'),
       whole = Math.floor(day);
-    return W.at(whole, Math.floor((day - whole) * 16), x, y, climate);
+    return { weather: W.at(whole, Math.floor((day - whole) * 16), x, y, climate), always: !!climate.always_fog };
   }
 
   paint(pen: CanvasRenderingContext2D, seen: Seen, day: number, to: (at: Point) => Point): void {
@@ -112,7 +112,7 @@ export class Weathers implements Painter {
     else this.town(pen, view, seen, day, to, wide, high, gone);
     const id = view === 'world' ? (selected?.startsWith('places/') ? selected.slice(7) : '') : view,
       here = id ? this.of(id, day) : null,
-      says = here ? weatherWords(here) : '';
+      says = here ? weatherWords(here.weather) : '';
     if (this.words.textContent !== says) this.words.textContent = says;
     this.words.hidden = !says;
   }
@@ -210,9 +210,10 @@ export class Weathers implements Painter {
     high: number,
     gone: number,
   ): void {
-    const weather = this.of(id, day),
+    const here = this.of(id, day),
       { over, app } = this;
-    if (!weather) return;
+    if (!here) return;
+    const { weather, always } = here;
     // With no picture of the town showing, a place may still lie on the world map.
     const art = app.details[app.detail]?.[id];
     if (!art && app.atlas.frame(id)?.space === 'world') this.keepOn(pen, to([0, 0]), to(app.world.size));
@@ -239,7 +240,7 @@ export class Weathers implements Painter {
       0.62,
       (c) => {
         for (const [kind, part] of over.parts) {
-          const { cloud, covers: much } = LOOK[kind];
+          const { cloud, covers: much } = lookOf({ kind, fog: always });
           c.globalAlpha = part * much;
           c.fillStyle = `rgb(${cloud.join()})`;
           c.fillRect(0, 0, wide, high);

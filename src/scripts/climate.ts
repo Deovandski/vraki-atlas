@@ -34,6 +34,9 @@ const NAMES: Record<Kind, string> = {
   storm: 'Storm',
   snow: 'Snow',
 };
+/** What a weather is called at a place: where the fog never lifts, the rain comes with it. */
+const named = (p: { foggy: boolean }, k: Kind): string =>
+  p.foggy ? (k === 'fog' ? 'Only fog' : `${NAMES[k]} and fog`) : NAMES[k];
 const months = MONTHS.map((m, i) => {
   const from = MONTHS.slice(0, i).reduce((n, q) => n + q.days, 0);
   return { ...m, from, to: from + m.days };
@@ -113,7 +116,7 @@ async function start(): Promise<void> {
     $('cl-about').replaceChildren(
       el('b', '', p.name),
       ` has the climate “${p.climate}”. A usual year averages ${warm(all.mean, 1)}, with rain, a storm or snow on ${Math.round(wetDays(all))} days. ` +
-        `The warmest year was ${when(means, Math.max(...means))} (${warm(Math.max(...means), 1)}) and the coldest ${when(means, Math.min(...means))} (${warm(Math.min(...means), 1)}). The wettest was ${when(wets, Math.max(...wets))} (${many(Math.max(...wets), 'day')}) and the driest ${when(wets, Math.min(...wets))} (${many(Math.min(...wets), 'day')}).`,
+        `The warmest year was ${when(means, Math.max(...means))} (${warm(Math.max(...means), 1)}) and the coldest ${when(means, Math.min(...means))} (${warm(Math.min(...means), 1)}). The wettest was ${when(wets, Math.max(...wets))} (${many(Math.max(...wets), 'day')}) and the driest ${when(wets, Math.min(...wets))} (${many(Math.min(...wets), 'day')}).${p.foggy ? ' The fog never lifts, so the rain falls through it. It also rains every day in the Sonnu, the afternoon, and these graphs count noon.' : ''}`,
     );
     const card = (title: string, number: string, words: string) =>
       el('div', 'cl-card', el('h3', '', title), el('p', 'adv-number', number), el('p', '', words));
@@ -133,11 +136,13 @@ async function start(): Promise<void> {
         many(Math.round(wetDays(all)), 'day'),
         `a year: rain on ${Math.round(of('rain'))}, storms on ${Math.round(of('storm'))}, snow on ${Math.round(of('snow'))}. The wettest season is ${MONTHS[wettest].season.toLowerCase()}.`,
       ),
-      card(
-        'Sky',
-        share(of('clear') / YEAR),
-        `of the days are clear, ${share(of('cloudy') / YEAR)} are cloudy and ${share(of('fog') / YEAR)} foggy.`,
-      ),
+      p.foggy
+        ? card('Sky', 'Always fog', `with rain or a storm at noon on ${share(wetDays(all) / YEAR)} of the days.`)
+        : card(
+            'Sky',
+            share(of('clear') / YEAR),
+            `of the days are clear, ${share(of('cloudy') / YEAR)} are cloudy and ${share(of('fog') / YEAR)} foggy.`,
+          ),
     );
 
     const v = (k: 'low' | 'mean' | 'high' | 'coldest' | 'warmest') => weeks.map((w) => deg(w[k]));
@@ -185,7 +190,7 @@ async function start(): Promise<void> {
       high: 100,
       unit: (n) => `${n}%`,
       below,
-      keys: kinds.map((k) => ({ mark: `k-${k}`, words: NAMES[k] })),
+      keys: kinds.map((k) => ({ mark: `k-${k}`, words: named(p, k) })),
       draw: (s) => [
         ...kinds.map((k, i) => svg('path', { class: `k-${k} stacked`, d: band(s, upTo[i], upTo[i + 1]) })),
         ...walls(s, s.bottom, 5),
@@ -197,7 +202,7 @@ async function start(): Promise<void> {
           .map((k): Told => [
             `k-${k}`,
             `${Math.round(weeks[i].kinds[KINDS.indexOf(k)] * 20)}%`,
-            NAMES[k].toLowerCase(),
+            named(p, k).toLowerCase(),
           ]),
       }),
     });
@@ -214,7 +219,7 @@ async function start(): Promise<void> {
         'Warmest',
         'Clear',
         'Cloudy',
-        'Fog',
+        p.foggy ? 'Only fog' : 'Fog',
         'Rain',
         'Storm',
         'Snow',
@@ -273,7 +278,7 @@ async function start(): Promise<void> {
       keys: [
         { mark: 'c-year', words: `Low to high in ${y}` },
         { mark: 'c-most', words: 'Usual low to usual high' },
-        ...here.map((k) => ({ mark: `k-${k}`, words: NAMES[k] })),
+        ...here.map((k) => ({ mark: `k-${k}`, words: named(p, k) })),
       ],
       draw: (s) => {
         const bars = here.map((k) =>
@@ -298,7 +303,7 @@ async function start(): Promise<void> {
       told: (i) => ({
         title: dateWords(y * YEAR + i),
         lines: [
-          [`k-${days[i].kind}`, NAMES[days[i].kind], ''],
+          [`k-${days[i].kind}`, named(p, days[i].kind), ''],
           ['c-year', warm(days[i].high), 'high'],
           ['c-year', warm(days[i].low), 'low'],
           ['c-most', `${plain(usual('low')[i])} to ${plain(usual('high')[i])} ${unit()}`, 'usual'],

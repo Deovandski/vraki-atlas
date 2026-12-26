@@ -100,8 +100,8 @@ func climate(id: String, over := {}) -> Dictionary:
 	for m in 4:
 		t.append(height(data.temperature[m], km) + (float(c.warm[m]) if c.has("warm") else 0.0))
 		h.append(height(data.humidity[m], humid) + float(c.get("dry", 0)))
-	c.t = solve(t)
-	c.h = solve(h)
+	c.t = solve(c.get("degrees", t))
+	c.h = solve(c.get("percent", h))
 	c.o = []
 	for k in 5:
 		c.o.append(c.odds.map(func(r: Array) -> float: return float(r[k]) / 100.0))
@@ -167,7 +167,7 @@ func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 		kind = "storm"
 	elif u >= dry:
 		kind = "rain"
-	elif below(noise(53, x / 700.0, y / 700.0, t / 2.0)) < fog / dry:
+	elif c.get("always_fog", false) or below(noise(53, x / 700.0, y / 700.0, t / 2.0)) < fog / dry:
 		kind = "fog"
 	else:
 		kind = "clear" if u < dry * clear / (clear + cloudy) else "cloudy"
@@ -178,7 +178,8 @@ func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 	var mood := -0.4 * wet + 0.9165151389911680 * noise(71, x / 1600.0, y / 1600.0, t / 5.0)
 	var snap: Dictionary = data.cold_snap
 	var cold := smooth(clampf((-0.5 - mood) * 2.0, 0.0, 1.0))
-	var temp := mix(c.t, s) + 2.6 * mood + float(c.swing) * DAY[hunk] + mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
+	var steady := float(c.get("steady", 1.0))
+	var temp := mix(c.t, s) + steady * 2.6 * mood + float(c.swing) * DAY[hunk] + steady * mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
 	if temp <= float(data.snow_at) and kind in ["rain", "storm"]:
 		kind = "snow"
-	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet}
+	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet, "fog": kind == "fog" or bool(c.get("always_fog", false))}

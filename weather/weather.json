@@ -6,6 +6,9 @@
     "'temperature' and 'humidity' are the World Lore's own tables (World Map, Name, Vraki Calendar & UOM › Seasons): one row per month, one column per 0, 2, 4, 6 and 8 km.",
     "'climates': km is the height, 'water' false means the lore's rule 'if not close to water, treat like 1 km' (humidity), 'odds' is the chance in 100 of each weather in the middle of each month: clear, cloudy, rain, storm, fog. They start from Sinoi the Fisherman's odds and are proposed.",
     "'warm' and 'dry' move a climate off the lore's tables (degrees, humidity points), 'swing' is half the gap between the coldest and the warmest hour, 'every_day' is weather that comes every day at those half timehunks.",
+    "'degrees' and 'percent' are a climate's own average temperature and humidity of each month, in place of the lore's tables. 'steady' is how much of the ups and downs from day to day it feels (1 is all of them).",
+    "'always_fog' true means that the fog never lifts: a dry day is a foggy one, and rain falls through the fog ('fog' in the answer).",
+    "'boil' and 'island' (Deovandski, 2026-12-26): Endlessboil is constant warmth, \"Like Singapore, but 30% hotter\", and Endlessfog \"is Singapore weather, plus always foggy, and more rainy\". Singapore, 1991 to 2020: 25 to 32 degrees all year, rain on 171 days, 82% humidity. So 30% hotter is 1.3 times the degrees Celsius, and Endlessfog's rain is 1.4 times Singapore's. Its rain every Sonnu is the World Lore's.",
     "'cold_snap' (Deovandski, 2026-12-26: \"Cold snaps\"): in the months marked 1, the coldest spells drop up to 'drop' degrees further and every other day is 'lift' degrees milder, so the month keeps the lore's average.",
     "'warm_spell' (Deovandski, 2026-12-26: \"Slow warm and cool spells\"): over the decades a region runs up to about 1 degree warmer or cooler. 'years' is how long one takes to turn into the next, 'degrees' the usual size, 'span' how far on the map they differ. In the two 'still' years, those of Vols 1 to 3, there is none, and it takes 'ease' years to reach its full size on either side of them.",
     "Rain falls as snow at 'snow_at' degrees or colder, so where it snows follows from the lore's temperatures.",
@@ -26,7 +29,8 @@
     "coast":    {"name": "Coast and delta", "km": 0, "water": true, "swing": 4, "odds": [[30, 24, 30, 6, 10], [50, 24, 14, 8, 4], [28, 30, 18, 14, 10], [32, 36, 20, 6, 6]]},
     "plains":   {"name": "Plains and inland forest", "km": 0, "water": false, "swing": 6, "odds": [[36, 24, 28, 4, 8], [54, 24, 13, 6, 3], [32, 32, 18, 8, 10], [36, 36, 18, 3, 7]]},
     "stormy":   {"name": "Storm coast", "km": 0, "water": true, "swing": 3, "odds": [[26, 22, 28, 18, 6], [40, 20, 14, 23, 3], [20, 24, 20, 31, 5], [26, 32, 20, 17, 5]]},
-    "island":   {"name": "Fog islands", "km": 0, "water": true, "warm": [6, -2, 9, 13], "swing": 3, "every_day": {"weather": "rain", "hunks": [10, 11]}, "odds": [[14, 14, 20, 8, 44], [20, 16, 16, 12, 36], [12, 14, 16, 14, 44], [14, 16, 16, 8, 46]]},
+    "boil":     {"name": "Endlessboil's constant heat", "km": 3.5, "water": true, "degrees": [35.7, 37, 36.4, 35.7], "percent": [82, 82, 82, 82], "steady": 0.25, "swing": 4.5, "odds": [[26, 24, 32, 10, 8], [24, 22, 26, 20, 8], [24, 22, 30, 16, 8], [18, 20, 36, 18, 8]]},
+    "island":   {"name": "Endlessfog's warm fog", "km": 0, "water": true, "degrees": [27.5, 28.5, 28, 27.5], "percent": [92, 92, 92, 92], "steady": 0.25, "swing": 3.5, "always_fog": true, "every_day": {"weather": "rain", "hunks": [10, 11]}, "odds": [[0, 0, 46, 14, 40], [0, 0, 40, 24, 36], [0, 0, 44, 20, 36], [0, 0, 50, 22, 28]]},
     "swamp":    {"name": "Swamps", "km": 0, "water": true, "swing": 4, "odds": [[24, 24, 32, 6, 14], [38, 26, 20, 8, 8], [22, 28, 22, 10, 18], [28, 34, 20, 4, 14]]},
     "falls":    {"name": "Under the waterfalls", "km": 0, "water": true, "swing": 3, "odds": [[10, 20, 56, 6, 8], [20, 27, 42, 7, 4], [10, 24, 48, 9, 9], [12, 28, 48, 5, 7]]},
     "plateau":  {"name": "Buhraies plateau", "km": 2, "water": true, "swing": 5, "odds": [[36, 24, 25, 4, 11], [54, 24, 12, 6, 4], [32, 30, 16, 7, 15], [36, 34, 19, 3, 8]]},
@@ -38,7 +42,8 @@
     "coast": ["sanbi-bay", "aldemeri-reach", "deltamouth", "ganyrami-bay", "midwater-coast", "midwater-deep", "sanbi-forests-west", "sanbi-forests-east", "delta-forests", "shared-delta", "freeish-bay", "blood-lakes", "sweetlake", "freeish-forests-north", "freeish-forests-east", "freeish-forests-south"],
     "plains": ["plains-west", "plains-middle", "plains-east", "forkwaters", "freeish-forests-west", "woodland", "midridge-ponds", "hifuna"],
     "stormy": ["triangle-forests-north", "triangle-forests-south", "stormwater", "whiteland-sea", "otherside-strait", "eastreach", "newland-crossing", "badwater"],
-    "island": ["fogwater-coast", "fogwater-open", "endless-forest", "boiling-lake", "endlessboil"],
+    "island": ["fogwater-coast", "fogwater-open", "endless-forest"],
+    "boil": ["boiling-lake", "endlessboil"],
     "swamp": ["cruro-swamps", "cruro-forests-north", "cruro-forests-east"],
     "plateau": ["buhraies-plains-west", "buhraies-plains-east", "tolerideme-sea", "lukewarm-lake", "fost-run"],
     "hills": ["nari-mountains"],
@@ -49,7 +54,6 @@
     "waterfall": {"climate": "falls"},
     "gandew": {"climate": "desert", "km": 4, "warm": [0, 0, 0, 0]},
     "sundeath": {"climate": "desert", "km": 2},
-    "old-fuhrair": {"climate": "peaks", "km": 5},
-    "endlessboil": {"climate": "island", "km": 3.5}
+    "old-fuhrair": {"climate": "peaks", "km": 5}
   }
 }

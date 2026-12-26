@@ -31,6 +31,8 @@ export interface Town {
   x: number;
   y: number;
   climate: string;
+  /** The fog never lifts there. */
+  foggy: boolean;
 }
 /** A region of the map. Its spots are the middles of its zones. */
 export interface Region {
@@ -52,7 +54,8 @@ export const towns: Town[] = world.places
     const x = p.x!,
       y = p.y!,
       zone = zoneAt([x, y]);
-    return { id: p.id, name: p.name, kingdom: FOUR.includes(p.id), zone, x, y, climate: climateOf(p.id, zone).name };
+    const { name: climate, always_fog: foggy = false } = climateOf(p.id, zone);
+    return { id: p.id, name: p.name, kingdom: FOUR.includes(p.id), zone, x, y, climate, foggy };
   })
   .sort(byName);
 export const regions: Region[] = Object.entries(map.regions)

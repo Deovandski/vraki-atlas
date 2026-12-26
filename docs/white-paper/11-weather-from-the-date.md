@@ -1,6 +1,6 @@
 # 11. Weather from the date
 
-*Status: proposed, 2026-12-26. The cold snaps and the slow warm and cool spells are decided.*
+*Status: proposed, 2026-12-26. The cold snaps, the slow warm and cool spells, and the climates of Endlessboil and Endlessfog are decided.*
 
 It should rain in Triangle on the same day in every game, without anybody storing a word about it. This chapter is about working out the weather of any place, on any day of any year, from nothing but the date.
 
@@ -18,7 +18,7 @@ The website already did this with the mood of Bahyum Castle (chapter 06). Weathe
 
 1. **Smooth noise.** Instead of rolling for each town, one roll is made for points of a wide net over the map and the days, and everything between them is blended. Nearby places and following days come out alike. Three nets lie on top of each other: big fronts, small showers, and slow wet or dry seasons.
 2. **It drifts.** The first two move from the south-east to the north-west, about 500 km a day. A storm that is over one town today is over the next one tomorrow.
-3. **The climate decides what "wet" means.** There are ten climates over the 53 zones. The same wetness is a shower in a forest and a cloud in the desert.
+3. **The climate decides what "wet" means.** There are eleven climates over the 53 zones. The same wetness is a shower in a forest and a cloud in the desert.
 4. **The World Lore sets the temperature,** by month and by height above the sea. Rain at 2 °C or less falls as snow.
 
 A forecast needs nothing new. It's the same question about a later day.
@@ -39,6 +39,22 @@ The steps exist in three programming languages, for websites, for the games' eng
 
 The lore says that Sanbi's winter month, Adrian, averages 10 °C. On average days it would never snow there. Deovandski was asked to choose, and picked **cold snaps**: a few days go much deeper, the others are a little milder, and the month keeps its average. Sanbi gets some snow on about 12 days a year.
 
+## Two islands of heat
+
+The first graphs gave Endlessfog a mild winter, and Endlessboil, on its mountain, a cool year. Deovandski looked at them and corrected both:
+
+> EndlessBoil is constant [warmth]. Like Singapore, but 30% hotter.
+>
+> EndlessFog is Singapore weather, plus always foggy, and more rainy.
+>
+> Deovandski, 2026-12-26
+
+Singapore stays between 25 and 32 °C all year, and it rains there on 171 days. So Endlessfog now has those temperatures in every month. Endlessboil has 1.3 times as many degrees, 32 to 41 °C. Days there hardly differ from one another, and a cold snap barely reaches them.
+
+Always foggy needed something new. A day used to have one kind of weather, so a rainy day couldn't be a foggy one. Now the answer also says whether there is fog, and around Endlessfog there always is: a dry day is only fog, and the rain falls through it. At noon it rains on about 238 days a year, 1.4 times as many as in Singapore, and every afternoon as the lore says. How much "more rainy" is was left open, so the 1.4 is a proposal.
+
+The 17 moments of the books all happen elsewhere, so they still come out right.
+
 ## A climate that changes
 
 Deovandski asked for graphs of the weather, and for the trend of each region over 50 years. The first try showed that there was nothing to see. No part of the sky took longer than a few months to change, so over 50 years the line was flat, apart from the luck of single years.
@@ -49,4 +65,4 @@ The Climate/Weather page of the [Vraki Atlas](https://deovandski.github.io/vraki
 
 ## Who uses it
 
-The Atlas does: clouds, rain and snow drift over its map and its towns. No game does yet. The odds of each climate, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.
+The Atlas does: clouds, rain and snow drift over its map and its towns. No game does yet. The odds of the other climates, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.
