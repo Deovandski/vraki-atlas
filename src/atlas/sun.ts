@@ -9,7 +9,7 @@ export interface SunRules {
   planet: { km_around: number; middle_south: number; tilt: number };
   midsummer: { of: number };
   moon: { days: number; full: { year: number; of: number }; colour: string };
-  look: { dark: number; moonlit: number; night: number[]; moonlight: number[]; glow: number[] };
+  look: { dark: number; moonlit: number; night: number; moonlight: number; glow: number[] };
 }
 export interface Spot {
   /** Degrees above the horizon, and below it with a minus. */ height: number;

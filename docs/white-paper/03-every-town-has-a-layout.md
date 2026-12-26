@@ -36,6 +36,21 @@ The first layouts looked like small towns with a few wide streets. Deovandski co
 
 That changed how a layout is read. It is the skeleton of a town, not the town. The small streets, the yards and the thousands of houses are filled in between the major roads, the way an architect draws a city plan. They are never written in the layout. So a layout stays short enough to edit by hand, and the city still looks full.
 
+## Districts
+
+Three names stood on two old pictures of Sanbi, Sanbi West, Sanbi SouthWest and Sanbi SouthEast, and nothing in the World Lore said what they were. Villages, or parts of the city? Deovandski answered: "these are districts of Sanbi Kingdom", with "Sanbi Central" as a new one "alongside Sanbi East (which also has a village named Sanbi East)" (2026-12-26). So Sanbi has five, and the village keeps its name.
+
+Deovandski asked for districts in the other kingdoms and in Forway too, from the hints in the books and the World Lore. These are proposals:
+
+| Place | Districts | What they come from |
+|---|---|---|
+| Forway | Central, North, NorthEast, SouthEast, South, SouthWest, West | The badge line is the border of Central. The books and the World Lore name a southwest and a south; the Lishin Ruins are in the west |
+| Tolerideme | North, Alcohol District, Harbor, Central, South | A North Tolerideme, the Alcohol District and a harbor area are in the World Lore |
+| Freeish | West, Central, East, Governor State | Deovandski's own drawing circles its villages in three groups, and Governor State is an island |
+| Gandew | Low, Mid and High Gandew | Nothing new: its three levels are its districts already |
+
+The borders follow the major roads and the canals, because that is where a person in the street would say that one part ends. Neighbours share every corner, the way [the zones](02-one-set-of-borders.md) do, so moving one border can't open a gap.
+
 ## Questions the drawing raised
 
 Drawing a place shows what the words left open. Some that came up:

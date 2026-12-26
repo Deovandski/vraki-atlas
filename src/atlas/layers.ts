@@ -30,6 +30,7 @@ export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'cities', title: 'Cities', order: 10, view: 'world' },
   { id: 'danger', title: 'Danger and encounters, by year', order: 90, view: 'world', off: true, byYear: true },
   { id: 'daylight', title: 'Day and night', order: 160, view: 'world' },
+  { id: 'districts', title: 'Districts', order: 55, view: 'both', off: true },
   { id: 'factions', title: 'Factions, by year', order: 80, view: 'world', off: true, byYear: true },
   { id: 'flingas', title: 'Flingas', order: 110, view: 'world' },
   { id: 'landmarks', title: 'Landmarks in cities', order: 50, view: 'world' },

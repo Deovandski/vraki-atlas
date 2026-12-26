@@ -2,7 +2,7 @@
 
 Where the sun and the moon are over any spot of the map, on any day and at any time, worked out from the date. Deovandski asked for it on 2026-12-26: "put up an overlay of the day/night cycle on the world map", with "a proposal to have the sun/moon tracking [correctly] on sunrise/sunset instead of a simple mask layer that changes with the night over the entire screen".
 
-**A draft:** everything but the moon's colour is proposed. The Atlas shows it as the **Day and night** layer, and the reasons are in the [white paper](../docs/white-paper/15-day-and-night.md).
+**Mostly a draft:** Deovandski chose that the sun crosses the map (2026-12-26), and the green of the moon and the night is the lore's. Everything else is proposed. The Atlas shows it as the **Day and night** layer, and the reasons are in the [white paper](../docs/white-paper/15-day-and-night.md).
 
 | File | What it is |
 |---|---|
@@ -14,8 +14,8 @@ Where the sun and the moon are over any spot of the map, on any day and at any t
 
 `mode.is` in daylight.json is one word:
 
-- **`sweep`** (what the Atlas shows, proposed): the sun rises in the east first, and day and night cross the map. The edge of the night leans one way in summer and the other way in winter, because the south has the longer days in summer.
-- **`whole`**: the whole map has Forway's light, and darkens and brightens at once.
+- **`sweep`** (Deovandski's choice of 2026-12-26): the sun rises in the east first, and day and night cross the map. The edge of the night leans one way in summer and the other way in winter, because the south has the longer days in summer.
+- **`whole`**: the whole map has Forway's light, and darkens and brightens at once. The Atlas doesn't use it. It stays for a game that shows one place at a time.
 
 ## The steps
 
@@ -27,6 +27,7 @@ A day is a number, `year × 365 + (day of the year − 1) + the time of day`, th
 4. **How high it stands.** `asin(sin south × sin sun + cos south × cos sun × cos hour)`, with `south` for the spot and `sun` for step 2. Above 0 it's up.
 5. **How dark it is.** None of the night from 4 degrees up, all of it from 14 below, and smoothly in between. The red of a sunrise is strongest just under 0.
 6. **The moon** goes round once in 29.53 days, full on Paulin 72nd, 1039 A.G. It follows the sun by its age: a full moon rises as the sun sets, a new one is up by day. Its light makes the night less dark.
+7. **The colour of the night is the moon's,** `#61f878`, as the World Lore says of the night sky (Deovandski, 2026-12-26: "Make sure night uses the moon color from the [world] lore"). `look.night` and `look.moonlight` say how much of it is left: a dark green without a moon, a brighter one under a full moon.
 
 Nothing is saved, and nothing is left to chance.
 
