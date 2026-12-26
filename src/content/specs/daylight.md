@@ -21,6 +21,8 @@ sheet:
 why:
   - { what: "The sun crosses the map", because: "Deovandski asked for a proposal with the sun and the moon followed “instead of a simple mask layer that changes with the night over the entire screen” (2026-12-26). Shown both ways, Deovandski chose this one over one light for the whole map." }
   - { what: "The night is green", because: "The World Lore gives the night sky the colour of the moon. Deovandski, 2026-12-26: “Make sure night uses the moon color from the [world] lore”." }
+  - { what: "The night is very dark", because: "Deovandski, 2026-12-26: “The dark shade for night still feels too day. Forests needs to be darker so the light on the city feels more realistic”." }
+  - { what: "The names of the map stay bright", because: "In a night this dark they couldn’t be read. So the night lies between the pictures and the names.", guess: true }
   - { what: "No sun or moon is drawn", because: "Deovandski, 2026-12-26: “don't even bother with that because the timekeeper on the bottom left already shows the moon and day cycle”." }
   - { what: "The Bahyum-meter shows only at the Moody Castle", because: "Deovandski, 2026-12-26: “it will only appear when you are on the detailed view of the Moody Castle”." }
   - { what: "All of Vraki keeps Forway’s clock", because: "Every game and the Time Keeper then agree on the time.", guess: true }
@@ -33,12 +35,12 @@ The map is wide enough for the sun to rise in the east while it is still night i
 
 The same sum makes the days longer in summer and shorter in winter, and it leans the edge of the night one way or the other. Nobody draws that.
 
-A town has the light of its own spot, and its lamps are lit when it is dark. Inside a building or a mountain, as in Sundeath, there is no night.
+A town has the light of its own spot, and its lamps are lit when it is dark. From far away they run together into one light. Inside a building or a mountain, as in Sundeath, there is no night.
 
 The Time Keeper stands at the bottom left. The Bahyum-meter hangs over the Moody Castle, and shows once its picture is large enough on the screen.
 
 A day on the map takes 20 seconds, which is Deovandski’s number, and two buttons beside the date make it faster or slower.
 
-The night has the green of the moon. The numbers only say how much of it is left: a dark green without a moon, a brighter one under a full moon.
+The night has the green of the moon. The numbers only say how much of it is left: nearly black without a moon, a brighter green under a full moon.
 
 That the sun crosses the map, the green and the speed of the days are Deovandski’s. The rest is proposed: the size of the planet, the length of the moon’s month, and one clock for all of Vraki.

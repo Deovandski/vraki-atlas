@@ -29,7 +29,7 @@ papers: [one-world-many-games]
 see: { page: "", name: "The map" }
 ---
 
-The map is one SVG drawing, which can be dragged, pinched and zoomed. What moves on it, such as Wingas and clouds, is painted on a canvas over it.
+The map is an SVG drawing, which can be dragged, pinched and zoomed. The pictures lie in a second one under it. What moves, such as Wingas and clouds, is painted on a canvas between the two, and so is the night. That keeps the names readable.
 
 Everything on the map is an item with a list and an id, such as `places/forway`. The editor never changes an official item. It keeps an edit beside it, and shows the edit. An edit that ends up the same as the official item is dropped.
 

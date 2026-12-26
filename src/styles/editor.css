@@ -68,6 +68,7 @@
 .atlas__ask h2 { margin: 0 0 8px; }
 
 /* ---------- Over the map ---------- */
+.atlas__ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
 #map:active { cursor: grabbing; }
 #map.is-armed { cursor: crosshair; }
@@ -90,7 +91,8 @@
 .atlas__line { margin: 0; padding: 5px 12px; display: flex; justify-content: space-between; gap: 16px; background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: .9em; }
 #where { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 
-/* What moves lies over the map (moving.css). Its clock makes room for the banner. */
+/* What moves lies between the pictures and the names (map.ts, moving.css). Its clock is over both, and makes room for the banner. */
+.atlas__map .atlas__clock { z-index: 1; }
 .atlas__map:has(.atlas__banner:not([hidden])) .atlas__clock { display: none; }
 
 /* ---------- What is drawn ---------- */
@@ -250,7 +252,7 @@
 #map[data-close="0"] .peril .fix { transform: scale(calc(var(--inv) * .5)); }
 #map[data-close="1"] .peril .fix { transform: scale(calc(var(--inv) * .75)); }
 #map.has-danger .layer--roads .pin--circle { display: none; } /* the same circles, coloured by the danger */
-#map.has-danger ~ .atlas__life { opacity: .3; } /* what moves would hide the levels and the numbers */
+.atlas__map:has(#map.has-danger) .atlas__life { opacity: .3; } /* what moves would hide the levels and the numbers */
 .key { display: inline-flex; align-items: center; margin-inline-end: 14px; }
 .atlas .list li > .odds { color: var(--ink); font-variant-numeric: tabular-nums; flex: none; }
 .atlas .list li > button[aria-pressed="true"] { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--share-accent); }

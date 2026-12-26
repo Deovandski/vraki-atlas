@@ -55,7 +55,7 @@ export async function fly(box: HTMLElement): Promise<void> {
   const life = new LifeLayer(host, view, seen, () => [], true);
   life.draw();
   const weather = new Weathers(host, box.querySelector<HTMLElement>('.atlas__clock')!);
-  const night = new Daylight(host, (seen) => life.lamps(seen));
+  const night = new Daylight(host, (seen) => life.lamps(seen), true);
   for (const [id, painter, off] of [
     ['wings-weather', weather, () => weather.hide()],
     ['wings-day', night, () => {}],

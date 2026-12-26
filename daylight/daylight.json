@@ -33,12 +33,12 @@
     "note": "The colour is written. A full moon on Paulin 72nd, 1039 A.G., and as many days from one to the next as on Earth."
   },
   "look": {
-    "dark": 0.6,
-    "moonlit": 0.54,
-    "night": 0.2,
-    "moonlight": 0.36,
+    "dark": 0.9,
+    "moonlit": 0.85,
+    "night": 0.08,
+    "moonlight": 0.15,
     "glow": [255, 138, 66],
     "basis": "proposed",
-    "note": "How dark the night is over the map without a moon and under a full one, and the red of a sunrise. The night has the moon's own colour, as the World Lore says of the night sky and Deovandski asked for (2026-12-26): 'night' and 'moonlight' are only how much of that colour is left, without a moon and under a full one."
+    "note": "How dark the night is over the map without a moon and under a full one, and the red of a sunrise. Deovandski asked for a much darker one than the first (2026-12-26: \"The dark shade for night still feels too day. Forests needs to be darker so the light on the city feels more realistic\"); the numbers themselves are proposed. The night has the moon's own colour, as the World Lore says of the night sky and Deovandski asked for (2026-12-26): 'night' and 'moonlight' are only how much of that colour is left, without a moon and under a full one."
   }
 }
