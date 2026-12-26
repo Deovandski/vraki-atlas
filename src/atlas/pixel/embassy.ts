@@ -29,6 +29,34 @@ export const shelf = (c: Canvas, x0: number, x1: number, y: number, h: number, r
 export const lantern = (c: Canvas, x: number, y: number, lamps: Point[]) => { c.col(x, y - 5, y - 3, EDGE); c.box(x - 2, y - 2, x + 2, y + 2, 'f2a65e'); c.box(x - 1, y - 1, x + 1, y + 1, GOLD); c.dot(x, y, 'ffffff'); lamps.push([x, y]); };
 export const mug = (c: Canvas, x: number, y: number) => { c.box(x, y - 1, x + 1, y, 'c0cbdc'); c.dot(x, y - 2, 'ffffff'); };
 
+/** Forway's stairs, in the middle of the building (Deovandski, 2026-12-26: "like a spiral shape. But with hard corners"): four flights
+ *  round a square well for each floor, seen from the front. The front one climbs to the right, the one at the back to the left. */
+export function stairwell(c: Canvas, mid: number, floors: Floor[], street: Mask, lamps: Point[]): void {
+  const levels = [...floors].sort((a, b) => b.y - a.y), last = levels[levels.length - 1], HALF = 30;
+  const step = (x0: number, x1: number, y: number, low: number, k: string) => { c.row(x0, x1, y, k); for (const [i, u] of [[1, PLANK], [2, '4a2a30'], [3, LIT], [4, DARK]] as [number, string][]) if (y + i <= low) c.row(x0, x1, y + i, u); };
+  const side = (x0: number, x1: number, y: number, k: string) => { c.box(x0, y, x1, y, k); c.row(x0, x1, y + 1, PLANK); };
+  levels.slice(0, -1).forEach((f, n) => {
+    const y = f.y, up = levels[n + 1].y, rise = y - up, q = (share: number) => Math.round(y - rise * share);
+    // The well: dark, with a post at each of its corners. Every floor crosses it on a landing.
+    c.box(mid - HALF, up + 5, mid + HALF, y - 2, '1c1a2c'); for (let j = up + 9; j < y - 4; j += 6) for (let x = mid - 26 + (j % 4 ? 0 : 5); x < mid + 22; x += 11) c.row(x, x + 6, j, '24223a');
+    c.box(mid - HALF, up + 5, mid + HALF, up + 6, DARK);
+    // The flight at the back, going left, further away and in the shade.
+    for (let i = 0; i <= 33; i += 3) { const x = mid + 17 - i, h = q(0.45 + (0.22 * i) / 33); step(x - 2, x, h, h + 3, '8f7853'); c.row(x - 2, x, h - 7, '9a7030'); if (i % 9 === 3) c.col(x - 1, h - 6, h - 1, LIT); }
+    // The flights at the sides, one going away from whoever looks and one coming back, seen end on: they narrow with the distance.
+    for (let i = 0; i < 5; i++) side(mid + 21 - i, mid + 29 - i * 2, q(0.24) - 3 - i * 2, i < 2 ? 'cdb083' : i < 4 ? 'b0956a' : '9a825a');
+    for (let i = 0; i < 6; i++) { const h = q(0.67) - 1 - i * 2; if (h > up + 6) side(mid - 21 - i * 2, mid - 15 - i, h, i < 2 ? '9a825a' : 'b0956a'); }
+    // The flight in front, and the square landing at its end.
+    for (let i = 0; i <= 40; i += 4) { const x = mid - 20 + i, h = q((0.24 * i) / 40) - 1; step(x - 2, x + 1, h, y - 2, 'e4c896'); c.row(x - 2, x + 1, h - 9, i % 8 ? 'c98f3a' : GOLD); if (i % 8 === 0) c.col(x, h - 8, h - 1, '8b9bb4'); }
+    step(mid + 22, mid + HALF, q(0.24) - 1, y - 2, 'e4c896');
+    for (const s of [-1, 1]) { c.box(Math.min(mid + s * 31, mid + s * 34), up + 5, Math.max(mid + s * 31, mid + s * 34), y - 1, STONE); c.col(mid + (s < 0 ? -34 : 31), up + 5, y - 1, EDGE); }
+    for (const [x, h] of [[mid + HALF - 2, q(0.24) - 11], [mid - HALF + 2, y - 11]]) { c.box(x - 1, h, x + 1, h + 9, EDGE); c.box(x - 2, h - 3, x + 2, h, GOLD); c.dot(x, h - 2, 'ffffff'); lamps.push([x, h - 2]); }
+    for (let h = up; h <= y; h++) street.dot(mid, h, 3, 1);
+  });
+  // The top: the opening it comes out of, behind a square rail.
+  const y = last.y; c.box(mid - 20, y - 11, mid + 20, y - 10, GOLD); for (let x = mid - 20; x <= mid + 20; x += 5) c.col(x, y - 9, y - 2, EDGE);
+  for (const x of [mid - 21, mid + 21]) { c.box(x - 1, y - 13, x + 1, y - 1, EDGE); c.box(x - 2, y - 15, x + 2, y - 12, GOLD); c.dot(x, y - 14, 'ffffff'); lamps.push([x, y - 14]); }
+}
+
 /** What a building has besides the embassy's seven floors: Forway's palace draws its other ones with this (palace.ts). */
 export type More = (level: (n: number) => Floor, at: (id: string) => Point, lamps: Point[], roll: () => number) => void;
 
@@ -73,19 +101,10 @@ export function insideEmbassy(c: Canvas, points: SidePoint[], _layout: unknown, 
   for (const f of steps) { const [n0, n1] = next(f)!.x; c.box(f.x[0] - 12, f.y - 41, n0 - 9, f.y - 38, LIT); c.box(n1 + 9, f.y - 41, f.x[1] + 12, f.y - 38, LIT); c.row(f.x[0] - 12, n0 - 9, f.y - 42, EDGE); c.row(n1 + 9, f.x[1] + 12, f.y - 42, EDGE); }
 
   // Windows that shine, on the back walls, where nothing stands before them.
-  for (const [x, n] of [[176, 1], [330, 4], [496, 2], [496, 4], [134, 3], [230, 5], [330, 6]]) shine(c, x + ox, level(n).y - 22, 6, 9);
+  for (const [x, n] of [[508, 1], [500, 2], [186, 3], [492, 3], [500, 4], [414, 5], [414, 6], [244, 7]]) shine(c, x + ox, level(n).y - 22, 6, 9);
   more?.(level, at, lamps, roll);
 
-  // The stairs, behind whoever walks there: up the side of a floor, through the next one. A visitor crosses each floor to go on.
-  for (const { at: [x0, y0], to } of points.filter((p) => p.kind === 'stairs')) {
-    const [x1, y1] = to!, n = Math.round((y0 - y1) / 4), s = Math.sign(x1 - x0);
-    c.box(Math.min(x1 - 3, x1 - s * 16), y1 - 1, Math.max(x1 + 3, x1 - s * 16), y1 + 8, DARK);
-    for (let i = 0; i <= n; i++) {
-      const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 - ((y0 - y1) * i) / n), half = Math.ceil(Math.abs(x1 - x0) / n / 2) + 1;
-      c.box(x - half, y, x + half, Math.min(y0, y + 9), STONE); c.box(x - half, y - 2, x + half, y - 1, 'c9a878'); c.row(x - half, x + half, y, PLANK); street.dot(x, y, 3, 3);
-      if (y > y1 + 3) { c.dot(x, y - 12, GOLD); c.dot(x + 1, y - 12, 'c98f3a'); if (i % 3 === 0) c.col(x, y - 11, y - 3, EDGE); }
-    }
-  }
+  stairwell(c, at('stairs')[0], floors, street, lamps);
 
   const y1 = G, y2 = level(2).y, y3 = level(3).y, y4 = level(4).y, y5 = open.y, y6 = rest.y, y7 = level(7).y;
   // 1: the lounge and the quest boards, and the whole Prosperity Treaty on a blackboard.
@@ -94,31 +113,41 @@ export function insideEmbassy(c: Canvas, points: SidePoint[], _layout: unknown, 
   const [tx] = at('treaty'); c.box(tx - 21, y1 - 32, tx + 21, y1 - 7, BOARD); c.box(tx - 19, y1 - 30, tx + 19, y1 - 9, '15131f'); for (let j = 0; j < 7; j++) for (let x = tx - 17; x < tx + 15;) { const n = 1 + ((roll() * 5) | 0); c.row(x, Math.min(tx + 17, x + n), y1 - 28 + j * 3, j ? 'c0cbdc' : 'ffffff'); x += n + 2; }
   const [lx] = at('lounge'); for (const x of [lx - 24, lx + 8]) { c.box(x - 7, y1 - 7, x + 7, y1 - 6, BOARD); c.box(x - 1, y1 - 6, x + 1, y1, PLANK); mug(c, x - 4, y1 - 8); mug(c, x + 3, y1 - 8); for (const i of [-11, 10]) { c.box(x + i, y1 - 4, x + i + 2, y1 - 3, BOARD); c.col(x + i + 1, y1 - 2, y1, PLANK); } }
   person(c, lx - 34, y1 - 1, 'a22633'); person(c, lx - 13, y1 - 1, '3e8948', 'e8b84a'); person(c, lx + 19, y1 - 1, '8d5fc4', 'f6757a'); person(c, qx - 2, y1 + 3, '0099db', '733e39'); person(c, qx + 26, y1 + 3, 'e8b84a'); guard(c, dx + 13, y1 + 2);
-  // 2: the bank with its vault, and the badges.
+  // Between the door and the boards, the desk where what was fished out of the water is handed in: a broom, a bottle and a boot, and a crate for the rest.
+  const [kx] = at('cleanup-desk'); c.col(kx - 14, y1 - 19, y1 - 5, 'c49a62'); c.box(kx - 16, y1 - 4, kx - 12, y1 - 1, 'e8b84a'); c.row(kx - 16, kx - 12, y1 - 5, 'a33c26'); person(c, kx - 2, y1 - 4, '3e8948', 'c0cbdc'); desk(c, kx, y1, 9);
+  c.box(kx + 3, y1 - 12, kx + 4, y1 - 9, '63c74d'); c.dot(kx + 3, y1 - 13, 'c0cbdc'); c.box(kx + 7, y1 - 12, kx + 8, y1 - 9, 'b86f50'); c.dot(kx + 9, y1 - 9, 'b86f50');
+  c.round(kx + 18, y1 - 9, 4, 4, '8b9bb4'); c.round(kx + 18, y1 - 9, 2, 2, DARK); c.box(kx + 14, y1 - 14, kx + 15, y1 - 8, 'c49a62'); c.box(kx + 12, y1 - 8, kx + 23, y1, BOARD); c.row(kx + 12, kx + 23, y1 - 5, PLANK); c.row(kx + 12, kx + 23, y1 - 2, PLANK);
+  // 2: the bank with its vault, the desk where a loan is signed, and the badges.
   const [bx] = at('bank'), [gx] = at('badges'); c.round(bx - 34, y2 - 16, 14, 14, DARK); c.round(bx - 34, y2 - 16, 13, 13, '8b9bb4'); c.round(bx - 34, y2 - 16, 10, 10, 'c0cbdc'); c.round(bx - 34, y2 - 16, 4, 4, EDGE); for (const [i, j] of [[0, -8], [0, 8], [8, 0], [-8, 0]]) c.box(bx - 35 + i, y2 - 17 + j, bx - 34 + i, y2 - 16 + j, EDGE);
   person(c, bx - 6, y2 - 4, '262b44'); person(c, bx + 12, y2 - 4, '262b44', 'e8b84a'); desk(c, bx + 3, y2, 19); for (let x = bx - 15; x <= bx + 21; x += 6) c.col(x, y2 - 21, y2 - 9, GOLD); c.row(bx - 16, bx + 22, y2 - 22, GOLD); for (const [i, k] of [[-10, GOLD], [-8, 'ffffff'], [6, 'b98cf0'], [15, 'ffffff']] as [number, string][]) c.dot(bx + i, y2 - 9, k);
   c.box(gx - 26, y2 - 31, gx + 12, y2 - 12, PLANK); for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const x = gx - 23 + i * 6, y = y2 - 29 + j * 6; c.box(x, y, x + 3, y + 3, ['d9a866', 'b86f50', DARK, 'ead4aa'][(roll() * 4) | 0]); c.dot(x, y, ['c0cbdc', 'ffffff', GOLD, '6fe0d8'][(roll() * 4) | 0]); }
-  person(c, gx - 14, y2 - 4, '262b44', 'b86f50'); desk(c, gx - 6, y2, 16); c.box(gx + 2, y2 - 12, gx + 4, y2 - 9, 'c0cbdc'); c.dot(gx + 3, y2 - 11, 'e43b44'); c.round(gx - 3, y2 - 9, 3, 1, '8b9bb4'); person(c, gx + 17, y2 + 1, 'f77622'); guard(c, level(2).x[1] - 48, y2 + 1);
+  person(c, gx - 14, y2 - 4, '262b44', 'b86f50'); desk(c, gx - 6, y2, 16); c.box(gx + 2, y2 - 12, gx + 4, y2 - 9, 'c0cbdc'); c.dot(gx + 3, y2 - 11, 'e43b44'); c.round(gx - 3, y2 - 9, 3, 1, '8b9bb4'); person(c, gx + 17, y2 + 1, 'f77622'); guard(c, level(2).x[1] - 54, y2 + 1);
+  const [nx] = at('loan-desk'); c.box(nx - 9, y2 - 26, nx + 7, y2 - 14, PLANK); c.box(nx - 8, y2 - 25, nx + 6, y2 - 15, PAPER); for (let j = 0; j < 3; j++) c.row(nx - 6, nx + 4 - j * 2, y2 - 23 + j * 2, '8b9bb4'); c.box(nx + 3, y2 - 18, nx + 4, y2 - 17, 'e43b44');
+  person(c, nx - 12, y2 - 4, '262b44', '733e39'); desk(c, nx - 2, y2, 15); c.box(nx - 5, y2 - 10, nx + 3, y2 - 9, PAPER); c.dot(nx + 2, y2 - 9, 'e43b44'); c.col(nx + 6, y2 - 13, y2 - 10, 'ffffff'); c.box(nx + 9, y2 - 10, nx + 11, y2 - 9, GOLD); c.dot(nx + 10, y2 - 11, 'ffffff'); person(c, nx + 19, y2 + 1, '3e8948', 'e8b84a');
   // 3: administration, the library with its black tomes, and the table where contracts are signed.
   const [ax] = at('administration'), [ix] = at('library'), [cx] = at('contract-room'); person(c, ax, y3 - 4, '262b44', 'e8b84a'); desk(c, ax, y3, 12); papers(c, ax + 6, y3); shelf(c, ix - 28, ix - 2, y3 - 1, 32, roll); shelf(c, ix + 2, ix + 28, y3 - 1, 32, roll); c.col(ix + 9, y3 - 30, y3, 'c49a62'); c.col(ix + 13, y3 - 30, y3, 'c49a62'); for (let j = 3; j < 30; j += 4) c.row(ix + 9, ix + 13, y3 - j, 'c49a62');
   c.box(cx - 20, y3 - 36, cx - 18, y3 - 2, STONE); c.box(cx + 24, y3 - 36, cx + 26, y3 - 2, STONE); c.box(cx - 8, y3 - 30, cx + 13, y3 - 17, PAPER); for (let j = 0; j < 4; j++) c.row(cx - 6, cx + 10 - ((j * 5) % 7), y3 - 28 + j * 3, '8b9bb4'); c.box(cx + 7, y3 - 20, cx + 9, y3 - 18, 'e43b44'); person(c, cx - 13, y3 - 1, 'a22633'); person(c, cx + 18, y3 - 1, '3e8948', '733e39'); desk(c, cx + 2, y3, 11); papers(c, cx + 1, y3); c.dot(cx + 9, y3 - 9, 'e43b44');
   // 4: administration again: desks and the logs.
-  shelf(c, L + 80, L + 116, y4 - 1, 32, roll); shelf(c, R - 62, R - 34, y4 - 1, 32, roll); const [fx] = at('offices'); for (const [i, k] of [[-46, '733e39'], [-12, 'e8b84a'], [30, '3f2832'], [62, 'b86f50']] as [number, string][]) { person(c, fx + i, y4 - 4, '262b44', k); desk(c, fx + i, y4, 10); papers(c, fx + i + 6, y4); }
+  shelf(c, L + 8, L + 42, y4 - 1, 32, roll); shelf(c, R - 74, R - 40, y4 - 1, 32, roll); const [fx] = at('offices'); for (const [i, k] of [[-40, '733e39'], [0, 'e8b84a'], [38, 'c0cbdc'], [150, '3f2832'], [188, 'b86f50']] as [number, string][]) { person(c, fx + i, y4 - 4, '262b44', k); desk(c, fx + i, y4, 10); papers(c, fx + i + 6, y4); }
   // 5: every letter that comes and goes. Guards let the wingas fly from the open part, and take the bags off the ones that land.
-  const [mx] = at('winga-mail'); c.box(mx - 40, y5 - 32, mx + 38, y5 - 11, PLANK); for (let j = 0; j < 3; j++) for (let i = 0; i < 13; i++) { const x = mx - 38 + i * 6, y = y5 - 30 + j * 7; c.box(x, y, x + 4, y + 4, DARK); if (roll() < 0.75) { c.box(x, y + 2, x + 4, y + 4, [PAPER, PAPER, '4fc1ee', '181425', 'f6757a'][(roll() * 5) | 0]); c.dot(x + 2, y + 3, 'e43b44'); } }
-  person(c, mx - 18, y5 - 4, 'ffffff'); person(c, mx + 14, y5 - 4, 'ffffff', 'e8b84a'); desk(c, mx, y5, 34); for (const i of [-26, -8, 2, 24]) { c.box(mx + i, y5 - 10, mx + i + 4, y5 - 9, PAPER); c.dot(mx + i + 2, y5 - 9, 'e43b44'); } winga(c, mx + 29, y5 - 11);
+  const [mx] = at('winga-mail'); c.box(mx - 38, y5 - 32, mx + 34, y5 - 11, PLANK); for (let j = 0; j < 3; j++) for (let i = 0; i < 12; i++) { const x = mx - 37 + i * 6, y = y5 - 30 + j * 7; c.box(x, y, x + 4, y + 4, DARK); if (roll() < 0.75) { c.box(x, y + 2, x + 4, y + 4, [PAPER, PAPER, '4fc1ee', '181425', 'f6757a'][(roll() * 5) | 0]); c.dot(x + 2, y + 3, 'e43b44'); } }
+  person(c, mx - 18, y5 - 4, 'ffffff'); person(c, mx + 14, y5 - 4, 'ffffff', 'e8b84a'); desk(c, mx - 2, y5, 33); for (const i of [-26, -8, 2, 24]) { c.box(mx + i, y5 - 10, mx + i + 4, y5 - 9, PAPER); c.dot(mx + i + 2, y5 - 9, 'e43b44'); } winga(c, mx + 27, y5 - 11);
+  // Across the stairs, the bags that wait to be flown out.
+  for (const [i, h, k] of [[116, 9, 'c49a62'], [128, 12, 'a87846'], [141, 8, 'c49a62']] as [number, number, string][]) { c.round(mx + i, y5 - 1, 6, h, k, true); c.box(mx + i - 2, y5 - h - 2, mx + i + 2, y5 - h - 1, PLANK); c.box(mx + i - 2, y5 - 5, mx + i + 1, y5 - 3, PAPER); } person(c, mx + 154, y5 + 1, 'ffffff', '733e39'); winga(c, mx + 128, y5 - 14, 'f2a65e');
   guard(c, L + 34, y5 + 1); winga(c, L + 29, y5 - 12, '8d5fc4'); person(c, L + 58, y5 + 1, 'be4a2f'); guard(c, R - 40, y5 + 1); winga(c, R - 56, y5 - 26); c.dots([[R - 60, y5 - 31], [R - 59, y5 - 30], [R - 58, y5 - 29]], '3a77b8'); for (const [x, y] of [[60, 128 + oy], [84, 118 + oy], [596 + W - 640, 176 + oy]]) { c.dots([[x - 3, y - 2], [x - 2, y - 1], [x - 1, y], [x, y], [x + 1, y - 1], [x + 2, y - 2], [x + 3, y - 2]], '3a4466'); c.box(x + 1, y + 1, x + 2, y + 2, PAPER); }
   // 6: where the wingas rest: perches, nests of straw, water.
-  const [wx] = at('winga-rest'); for (const [x0, x1, y] of [[wx - 60, wx - 16, y6 - 17], [wx + 16, wx + 44, y6 - 25], [wx - 44, wx - 12, y6 - 28]]) { c.row(x0, x1, y, 'c49a62'); c.row(x0, x1, y + 1, PLANK); for (let x = x0 + 5; x < x1 - 3; x += 11) winga(c, x, y - 1, ['5b9bd8', '8d5fc4', '63c74d', 'f2a65e', 'f6757a'][(roll() * 5) | 0]); }
-  for (const x of [wx - 48, wx - 26, wx + 4, wx + 92]) { c.round(x, y6 - 1, 9, 4, 'a87846', true); c.round(x, y6 - 2, 7, 2, 'e8b84a', true); if (roll() < 0.8) winga(c, x, y6 - 3, ['5b9bd8', 'f2a65e', '8d5fc4'][(roll() * 3) | 0]); } c.box(wx + 22, y6 - 3, wx + 36, y6, EDGE); c.row(wx + 23, wx + 35, y6 - 3, '8fdcf5');
+  const [wx] = at('winga-rest'); for (const [x0, x1, y] of [[wx - 38, wx + 4, y6 - 17], [wx - 12, wx + 34, y6 - 28], [wx + 116, wx + 150, y6 - 15], [wx + 116, wx + 150, y6 - 27]]) { c.row(x0, x1, y, 'c49a62'); c.row(x0, x1, y + 1, PLANK); for (let x = x0 + 5; x < x1 - 3; x += 11) winga(c, x, y - 1, ['5b9bd8', '8d5fc4', '63c74d', 'f2a65e', 'f6757a'][(roll() * 5) | 0]); }
+  for (const x of [wx - 32, wx - 12, wx + 28, wx + 122, wx + 182]) { c.round(x, y6 - 1, 9, 4, 'a87846', true); c.round(x, y6 - 2, 7, 2, 'e8b84a', true); if (roll() < 0.8) winga(c, x, y6 - 3, ['5b9bd8', 'f2a65e', '8d5fc4'][(roll() * 3) | 0]); } c.box(wx + 2, y6 - 3, wx + 15, y6, EDGE); c.row(wx + 3, wx + 14, y6 - 3, '8fdcf5'); c.box(wx + 140, y6 - 3, wx + 158, y6, EDGE); c.row(wx + 141, wx + 157, y6 - 3, '8fdcf5');
   // 7: the general's room, behind a door with a guard at it: a dark table, tea, and the tome of the logs.
-  const [rx] = at('generals-room'); c.box(rx - 33, y7 - 36, rx - 30, y7 - 2, STONE); c.box(rx - 34, y7 - 22, rx - 29, y7, PLANK); c.dot(rx - 30, y7 - 11, GOLD); guard(c, rx - 41, y7 + 2);
-  c.box(rx - 24, y7 - 33, rx - 12, y7 - 12, DARK); QUARTERS.forEach((k, i) => { c.box(rx - 23 + i * 3, y7 - 32, rx - 21 + i * 3, y7 - 15, k); }); shelf(c, rx + 32, rx + 52, y7 - 1, 30, roll); shine(c, rx + 20, y7 - 23, 5, 8);
+  const [rx] = at('generals-room'); c.box(rx - 26, y7 - 36, rx - 24, y7 - 2, STONE); c.box(rx - 27, y7 - 22, rx - 23, y7, PLANK); c.dot(rx - 24, y7 - 11, GOLD); guard(c, rx - 32, y7 + 3);
+  c.box(rx - 21, y7 - 33, rx - 12, y7 - 12, DARK); QUARTERS.forEach((k, i) => { c.box(rx - 20 + i * 2, y7 - 32, rx - 19 + i * 2, y7 - 15, k); }); shelf(c, rx + 22, rx + 34, y7 - 1, 30, roll);
   c.box(rx - 3, y7 - 4, rx + 3, y7, 'c0cbdc'); c.box(rx - 4, y7 - 13, rx + 4, y7 - 5, 'ffffff'); c.row(rx - 4, rx + 4, y7 - 9, 'e8b84a'); c.box(rx - 1, y7 - 17, rx + 2, y7 - 14, 'e4a672'); c.box(rx - 2, y7 - 20, rx + 3, y7 - 18, DARK); c.dots([[rx, y7 - 19], [rx + 1, y7 - 19]], '6fe0d8');
-  c.box(rx - 14, y7 - 6, rx + 24, y7, '1d1a2b'); c.box(rx - 16, y7 - 8, rx + 26, y7 - 7, STONE); c.row(rx - 16, rx + 26, y7 - 8, EDGE); c.box(rx + 8, y7 - 11, rx + 16, y7 - 9, DARK); c.row(rx + 9, rx + 16, y7 - 9, PAPER); mug(c, rx - 11, y7 - 9);
+  c.box(rx - 13, y7 - 6, rx + 18, y7, '1d1a2b'); c.box(rx - 15, y7 - 8, rx + 19, y7 - 7, STONE); c.row(rx - 15, rx + 19, y7 - 8, EDGE); c.box(rx + 7, y7 - 11, rx + 15, y7 - 9, DARK); c.row(rx + 8, rx + 15, y7 - 9, PAPER); mug(c, rx - 10, y7 - 9);
+  // Before the door, across the stairs, whoever was called up waits on a bench.
+  c.box(rx - 148, y7 - 6, rx - 122, y7 - 5, BOARD); for (const i of [-146, -125]) c.box(rx + i, y7 - 4, rx + i + 1, y7, PLANK); person(c, rx - 129, y7 - 3, '0099db', 'b86f50'); shelf(c, rx - 114, rx - 98, y7 - 1, 30, roll);
 
-  for (const [n, xs] of [[1, [205, 352, 404]], [2, [160, 330, 440]], [3, [226, 360, 502]], [4, [262, 362, 424]], [5, [262, 366]], [6, [212, 402]], [7, [282, 334]]] as [number, number[]][]) for (const x of xs) lantern(c, x + ox, level(n).y - 30, lamps);
+  for (const [n, xs] of [[1, [200, 414, 474]], [2, [225, 366, 462]], [3, [140, 370, 466]], [4, [206, 246, 395, 432]], [5, [366, 432]], [6, [214, 432]], [7, [230, 380]]] as [number, number[]][]) for (const x of xs) lantern(c, x + ox, level(n).y - 30, lamps);
   const tall: Record<string, number> = { 'front-door': 30, 'quest-boards': 28, treaty: 32, 'generals-room': 20, library: 33 };
-  for (const p of points) tall[p.id] ??= p.kind === 'stairs' ? 20 : 24;
+  for (const p of points) tall[p.id] ??= p.kind === 'stairs' ? 26 : 24;
   return { street, floor, blocked: new Mask(W, H, new Uint8Array(W * H).fill(1)), lamps, exits: [], tall };
 }

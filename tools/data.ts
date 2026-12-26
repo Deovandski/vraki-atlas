@@ -9,6 +9,7 @@
 //   index.json        the commit, and where each picture went
 //   world-map.json    content/world-map.json, unchanged
 //   zones.json        content/zones.json, unchanged
+//   travel.json       content/travel.json, the travel rules, unchanged (the editor shows where no Shared Boat goes)
 //   pictures/         the map's pictures and the city maps as WebP (the originals in Legacy/ are only read)
 //   sketch/<x>-<y>.webp   the author's own tracking map (World Map Metadata.png, 8000 x 4000) cut into tiles, so a
 //                     phone only opens the ones on the screen
@@ -196,7 +197,7 @@ if (lore) {
     return Buffer.from(await res.arrayBuffer());
   };
 }
-if (old?.commit === commit && !lore && !args.includes('--force')) {
+if (old?.commit === commit && fs.existsSync(path.join(OUT, 'travel.json')) && !lore && !args.includes('--force')) {
   console.log(`public/data/ is HusbandOutWorld ${commit.slice(0, 7)} already.`);
   await writeDrafts();
   process.exit(0);
@@ -204,6 +205,7 @@ if (old?.commit === commit && !lore && !args.includes('--force')) {
 
 const worldFile = await read('content/world-map.json');
 const zonesFile = await read('content/zones.json');
+const travelFile = await read('content/travel.json');
 const world = JSON.parse(worldFile.toString('utf8')) as { pictures: Record<string, string>; city_maps: { picture: string }[] };
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -227,6 +229,7 @@ for (let y = 0; y < height; y += TILE) for (let x = 0; x < width; x += TILE) {
 await Promise.all(tiles);
 fs.writeFileSync(path.join(OUT, 'world-map.json'), worldFile);
 fs.writeFileSync(path.join(OUT, 'zones.json'), zonesFile);
+fs.writeFileSync(path.join(OUT, 'travel.json'), travelFile);
 fs.writeFileSync(indexFile, JSON.stringify(index, null, 1) + '\n'); // last, so a copy that stopped halfway is made again
 console.log(`public/data/: HusbandOutWorld ${commit.slice(0, 7)}, ${Object.keys(index.pictures).length} pictures and ${tiles.length} sketch tiles.`);
 await writeDrafts();

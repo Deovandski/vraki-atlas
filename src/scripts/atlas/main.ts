@@ -5,6 +5,7 @@ import { Atlas, HISTORY, checkFile, keyOf, layoutList, splitKey, type Item, type
 import { AUTHOR } from '../../atlas/credits.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
+import type { Travel } from '../../atlas/travel.ts';
 import { NONE } from '../../atlas/pixel/inside.ts';
 import type { App, Official, World } from './app.ts';
 import { esc } from './draw.ts';
@@ -29,7 +30,7 @@ async function start(): Promise<void> {
     if (!res.ok) throw new Error(`${file}: ${res.status}`);
     return res.json() as Promise<T>;
   };
-  const [official, world, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'),
+  const [official, world, travel, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'), get<Travel>('travel.json'),
     get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; details: App['details']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
   const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
 
@@ -44,7 +45,7 @@ async function start(): Promise<void> {
     return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
   };
   const app: App = {
-    atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
+    atlas, world, travel, official, base, view: 'world', selected: null, corner: null, armed: null,
     hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },
@@ -160,7 +161,7 @@ async function start(): Promise<void> {
     }
     $('#panel').setAttribute('aria-labelledby', `tab-${panel}`);
     $('#n-changes').textContent = String(changeRows(atlas).length || '');
-    $('#n-waiting').textContent = String(atlas.all('unplaced').length || '');
+    $('#n-waiting').textContent = String(atlas.all('unplaced').length + atlas.all('unnamed').length || '');
     const undo = $<HTMLButtonElement>('[data-do="undo"]'), redo = $<HTMLButtonElement>('[data-do="redo"]');
     undo.disabled = !atlas.canUndo; redo.disabled = !atlas.canRedo;
     undo.title = atlas.canUndo ? `Undo: ${atlas.canUndo}` : 'Nothing to undo'; redo.title = atlas.canRedo ? `Redo: ${atlas.canRedo}` : 'Nothing to redo';
@@ -238,6 +239,8 @@ async function start(): Promise<void> {
     year: () => { app.year = null; app.redraw(); },
     place: (key) => panels.placeWaiting(app, key),
     'world-spot': (key) => { app.open('world'); app.select(key, { go: true }); },
+    // The list of unnamed places stays open, to go on to the next one.
+    'show-marker': (key) => { if (app.view !== 'world') app.open('world'); app.hidden.delete('unnamed'); app.select(key, { go: true, panel: false }); },
     corner: () => { map.removeCorner(); },
     back: () => { if (app.selected) atlas.takeBack([app.selected]); },
     remove: () => remove(),
@@ -356,9 +359,19 @@ async function start(): Promise<void> {
       if (input.name === 'find') { const at = input.selectionStart; draw(); $<HTMLInputElement>('#f-find').setSelectionRange(at, at); }
     }
   });
+  // Enter (or Tab) after a new name goes on to the next unnamed place: its own row is gone by then.
+  el.addEventListener('keydown', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.name !== 'marker-name' || !input.value.trim() || e.shiftKey || e.isComposing || (e.key !== 'Enter' && e.key !== 'Tab')) return;
+    e.preventDefault();
+    const all = [...el.querySelectorAll<HTMLInputElement>('[name="marker-name"]')], next = all[all.indexOf(input) + 1] ?? all.at(-2);
+    input.blur(); // names it, and draws the list again
+    if (next) document.getElementById(next.id)?.focus();
+  });
   el.addEventListener('change', (e) => {
     const input = e.target as HTMLInputElement, { name, value } = input;
     if (panel === 'add') {
+      if (name === 'marker-name') return panels.nameUnnamed(app, input);
       if (name in panels.add) panels.add[name as 'name'] = value;
       if (name === 'type') { panels.add.kind = ''; app.redraw(); }
       return;

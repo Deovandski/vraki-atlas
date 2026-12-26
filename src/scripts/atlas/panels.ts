@@ -3,6 +3,7 @@
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
+import { guildRides, noSharedBoat, privateOnly } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Side } from '../../atlas/pixel/sides.ts';
 import { MISSING, counted } from '../../atlas/towns.ts';
@@ -139,7 +140,25 @@ export function addPanel(app: App, el: HTMLElement): void {
     <section><h2>Names waiting for a spot <span class="count">${waiting.length}</span></h2>
       ${waiting.length > 8 ? `<input type="search" name="find" id="f-find" value="${esc(add.find)}" placeholder="Find a name" aria-label="Find a waiting name">` : ''}
       <ul class="list">${rows.map(([key, w]) => `<li><button type="button" data-do="place" value="${esc(key)}"><b>${esc(w.name)}</b><span>${esc([cityName(w.in), w.why].filter(Boolean).join(': '))}</span></button></li>`).join('')}</ul>
-      ${rows.length ? '' : `<p class="quiet">${waiting.length ? 'No waiting name fits here.' : 'Every name has a spot.'}</p>`}</section>`;
+      ${rows.length ? '' : `<p class="quiet">${waiting.length ? 'No waiting name fits here.' : 'Every name has a spot.'}</p>`}</section>
+    ${unnamedPlaces(app)}`;
+}
+/** The other way round (Deovandski, 2026-12-26: "a new section there that says places that are currently unnamed"): every village with a spot and no name, to name them in a row. */
+function unnamedPlaces(app: App): string {
+  const all = act.unnamedVillages(app.atlas);
+  const rows = all.map(({ key, zone, near }) => {
+    const { id } = splitKey(key), name = act.nameOf(app.atlas, key);
+    return `<li class="nameless${app.selected === key ? ' is-shown' : ''}"><label for="name-${esc(id)}"><b>${esc(name)}</b><span>${esc([zone, near && `near ${near}`].filter(Boolean).join(', '))}</span></label><div class="row"><input name="marker-name" id="name-${esc(id)}" data-key="${esc(key)}" placeholder="Give it a name" autocomplete="off"><button type="button" class="small" id="show-${esc(id)}" data-do="show-marker" value="${esc(key)}" aria-label="Show ${esc(name)}">Show</button></div></li>`;
+  });
+  return `<section><h2>Places that are currently unnamed <span class="count">${all.length}</span></h2>
+      <p class="quiet">${all.length ? 'These villages are on the map as a ? with no name. Type a name to give it one, or press Show to see where it is.' : 'Every village has a name.'}</p><ul class="list">${rows.join('')}</ul></section>`;
+}
+/** A name was typed in that list. */
+export function nameUnnamed(app: App, input: HTMLInputElement): void {
+  const key = input.dataset.key!, name = input.value.trim(), was = act.nameOf(app.atlas, key);
+  if (!name || !app.atlas.has(key)) return;
+  app.atlas.commit(`Name ${name}`, act.nameMarker(app.atlas, key, name).edits);
+  app.say(`${was} is now ${name}. Undo takes the name off again.`);
 }
 
 /** Start placing or drawing what the Add form says. */
@@ -189,13 +208,18 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     fields.push(field('Name', text('name', it.name), true), field('Kind', `<select name="kind" id="f-kind">${Object.entries(act.PLACE_KINDS).map(([k, w]) => option(k, w, it.kind)).join('')}</select>`));
     if (it.kind === 'landmark') fields.push(field('Number', text('n', it.n)), field('City', `<select name="in" id="f-in">${option('', 'None', it.in)}${cities(app).map(([c, n]) => option(c, n, it.in)).join('')}</select>`, true));
     if (it.kind === 'city') fields.push(field('People', number('pop', it.pop)), `<label class="check"><input type="checkbox" name="ruins"${it.ruins ? ' checked' : ''}><span>Only ruins now</span></label>`);
+    if (noSharedBoat(app.travel, id)) fields.push('<p class="quiet field--wide">No Shared Boat or Shared Wagon goes here, only private ones. To change that, say so in the note.</p>');
+    for (const ride of guildRides(app.travel, id)) {
+      const stops = [...new Set(ride.roads.flat())].map((p) => act.nameOf(atlas, keyOf('places', p)));
+      fields.push(`<p class="quiet field--wide">${ride.house === id ? 'The house of the guild that runs' : 'A stop of'} the ${esc(ride.name)}, for friends of the guild only. It calls at ${esc(stops.join(', '))}.</p>`);
+    }
   } else if (list === 'unnamed') {
     what = 'Village with no name yet';
     fields.push(field('Give it a name', text('naming', ''), true));
   } else if (list === 'circles') {
     what = 'Road circle';
     fields.push(field('Road colour', `<select name="look" id="f-look">${Object.keys(app.world.looks).map((c) => option(c, c, it.look)).join('')}</select>`, true));
-    const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))} (${r.circles})`);
+    const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))} (${r.circles}${privateOnly(app.travel, r) ? ', private boats only' : ''})`);
     fields.push(`<p class="quiet field--wide">${on.length ? `On ${esc(on.join('; '))}.` : 'On no road yet. Say in the note which road it belongs to.'}</p>`);
   } else if (list === 'zones') {
     what = 'Zone';

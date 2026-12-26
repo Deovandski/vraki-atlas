@@ -104,7 +104,8 @@ test('a second view stays apart from the places, and says which place it is of',
     const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'views/sides', `${s.id}.json`), 'utf8')) as ViewData & { of?: string; shared?: true; side: string; pictures: Record<string, { file: string }> };
     assert.deepEqual([v.format, v.id, v.of, v.shared, v.side, v.size], [1, s.id, s.of, s.shared, s.side, s.size ?? SIZE]);
     const [W, H] = v.size;
-    assert.equal(W * SIZE[1], H * SIZE[0], `${s.id} is in the same shape as the others`);
+    if (s.id === 'forway-palace') assert.ok(H > W && W % CELL === 0 && H % CELL === 0, 'the palace is upright, because it is so tall'); // the games were told: every other view has one shape
+    else assert.equal(W * SIZE[1], H * SIZE[0], `${s.id} is in the same shape as the others`);
     assert.ok(s.shared ? !s.of : s.of, `${s.id} is of one place, or shared`);
     assert.ok(fs.existsSync(path.join(ROOT, 'views', v.pictures.pixel.file)), `${s.id} has no picture`);
     assert.equal(v.walk.length, H / CELL);
@@ -174,14 +175,14 @@ test('every room and door of the castle can be walked to, and it is all for gues
 });
 
 test('in a view cut open, stairs and elevators say which floors they join, and nobody stands between floors', () => {
-  for (const [id, ns] of [['gandew-inside', [3, 2, 1, 0]], ['embassy', [7, 6, 5, 4, 3, 2, 1]], ['forway-palace', [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]]] as [string, number[]][]) {
+  for (const [id, ns] of [['gandew-inside', [3, 2, 1, 0]], ['embassy', [7, 6, 5, 4, 3, 2, 1]], ['forway-palace', Array.from({ length: 23 }, (_, i) => 22 - i)]] as [string, number[]][]) {
     const { points, floors = [] } = viewOf(id);
     assert.deepEqual(floors.map((f) => f.n), ns);
     for (const p of points) {
       const at = floors.find((f) => f.y === p.at[1]);
       assert.ok(at && p.at[0] > at.x[0] && p.at[0] < at.x[1], `${id}: ${p.id} isn't on a floor`);
-      if (p.kind === 'stairs') assert.equal(p.floors?.length, 2, p.id);
-      if (p.kind === 'elevator') assert.equal(p.floors?.length, floors.length);
+      if (p.kind === 'stairs' && id === 'gandew-inside') assert.equal(p.floors?.length, 2, p.id);
+      else if (p.kind === 'elevator' || p.kind === 'stairs') assert.equal(p.floors?.length, floors.length);
     }
     // Every floor can be reached from the lowest one that has a door.
     const reached = new Set([floors.find((f) => (viewOf(id).doors ?? []).some((d) => d.at[1] === f.y))!.id]);
@@ -205,6 +206,42 @@ test("the lowest seven floors of Forway's palace are the embassy's, and its door
   for (const p of embassy.points) assert.ok(palace.points.some((q) => q.id === p.id && q.name === p.name), `the palace has no ${p.id}`);
   assert.equal(palace.parent, 'forway');
   for (const v of [palace, viewOf('forway')]) assert.equal(v.doors!.find((d) => d.arrive)!.access, undefined);
+});
+
+// The games open their own menus at these spots (Deovandski, 2026-12-26: "make sure this is set in stone as to where things are at").
+// A spot may move a little along its floor. A line here only changes once every game that uses the spot has agreed.
+const SET_IN_STONE: Record<string, string[]> = {
+  'floor-1': ['front-door', 'cleanup-desk', 'quest-boards', 'treaty', 'lounge'],
+  'floor-2': ['bank', 'loan-desk', 'badges'],
+  'floor-3': ['administration', 'library', 'contract-room'],
+  'floor-4': ['offices'],
+  'floor-5': ['winga-mail'],
+  'floor-6': ['winga-rest'],
+  'floor-7': ['generals-room']
+};
+
+test('the spots of the embassy that games build on keep their ids, their floors and their order, with room for a finger between them', () => {
+  for (const id of ['embassy', 'forway-palace']) {
+    const { points, floors = [] } = viewOf(id);
+    for (const [floor, ids] of Object.entries(SET_IN_STONE)) {
+      const y = floors.find((f) => f.id === floor)?.y;
+      assert.deepEqual(points.filter((p) => p.at[1] === y && p.kind !== 'stairs').sort((a, b) => a.at[0] - b.at[0]).map((p) => p.id), ids, `${id}: ${floor}`);
+    }
+    for (const a of points) for (const b of points) if (a !== b && a.at[1] === b.at[1]) assert.ok(Math.abs(a.at[0] - b.at[0]) >= 40, `${id}: ${a.id} and ${b.id} are too close`);
+  }
+});
+
+test("Forway's stairs are one square well up the middle, with nothing in front of it, and its palace is three embassies tall", () => {
+  const high: number[] = [];
+  for (const id of ['embassy', 'forway-palace']) {
+    const { points, floors = [], walk: grid } = viewOf(id), stairs = points.filter((p) => p.kind === 'stairs'), ground = floors.find((f) => f.n === 1)!, top = floors[0], [x, y] = stairs[0].at, rows = open(grid);
+    assert.deepEqual([stairs.length, stairs[0].id, y], [1, 'stairs', ground.y]);
+    for (const f of floors) assert.ok(Math.abs((f.x[0] + f.x[1]) / 2 - x) <= 1, `${id}: the stairs aren't in the middle of ${f.id}`);
+    for (const p of points) if (p.kind !== 'stairs') assert.ok(Math.abs(p.at[0] - x) >= 50, `${id}: ${p.id} stands before the stairs`);
+    for (let h = top.y; h <= floors[floors.length - 1].y; h += CELL) assert.equal(rows[Math.floor(h / CELL)][Math.floor(x / CELL)], 's', `${id}: no way up at ${h}`);
+    high.push(ground.y - top.y + 62); // the highest floor's room, the roof and its round top
+  }
+  assert.ok(Math.abs(high[1] / high[0] - 3) < 0.1, `it is ${(high[1] / high[0]).toFixed(2)} times as tall`);
 });
 
 test("a visitor can walk Sundeath's pathways from the main door to their far ends, and reach what is for them", () => {
