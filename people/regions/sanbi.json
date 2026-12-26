@@ -1,0 +1,74 @@
+{
+ "_about": "The people of the Sanbi Region: how many live in each place, of which race, and what they do there. 'people' is how many are alive at any time and adds up to 'alive'. 'races' is out of 100. 'like' is a line of 'kinds': how much more or less common a trade is than in trades.json. 'trades' does the same for one place, on top of its kind. 'has' lets a trade in that needs the thing. 'vices' says how much more or less common a vice is here. What the lore says is marked (Lore) in 'why'; every number is proposed.",
+ "id": "sanbi",
+ "name": "Sanbi Region",
+ "approved": "2026-12-25",
+ "alive": 10000,
+ "names": "sanbi",
+ "habits": {
+  "renamed": 22,
+  "_renamed": "Out of 100 grown people, how many change their name at least once. The lore says Sanbi people may, as often as they like.",
+  "grandparent": 12,
+  "_grandparent": "Out of 100 children, how many get a grandparent's first name.",
+  "badge": 55,
+  "_badge": "Out of 100 families, how many are in a guild at the start. Without a guild, the badge says only NAME PLACE."
+ },
+ "vices": {"Steen": 2.5, "drink": 2, "duels": 0.4, "fine food": 0.5, "Magina": 0.8, "gambling": 1.2},
+ "kinds": {
+  "city": {"Farmer": 0.35, "Small farm owner": 0.4, "Large farm owner": 0.6, "Fisherman": 0.8, "Ore miner": 0.3, "Quarryman": 0.4, "Lumberjack": 0.4, "Hunter": 0.4},
+  "harbour city": {"Fisherman": 2.4, "Boat repairer": 2.5, "Farmer": 0.35, "Small farm owner": 0.4, "Large farm owner": 0.6, "Ore miner": 0.1, "Quarryman": 0.3, "Lumberjack": 0.5, "Hunter": 0.4, "Wooly herder": 0.4, "Wooly herder manager": 0.4, "Fruit and herb dryer": 1.8},
+  "farm town": {"Farmer": 2.4, "Small farm owner": 2.4, "Medium farm owner": 2, "Fisherman": 0.5, "City guard": 0.5, "Region merchant": 0.3, "Maid": 0.3, "Ore miner": 0.3},
+  "fishing village": {"Fisherman": 4, "Boat repairer": 3, "Small farm owner": 1.3, "City guard": 0.15, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Construction manager": 0.3, "Maid": 0.1, "Street cleaner": 0, "Ore miner": 0, "Ore smelter": 0, "Paper crafter": 0.2, "Ink crafter": 0.2, "Common courtesan": 0, "Classy courtesan": 0},
+  "farm village": {"Farmer": 2.6, "Small farm owner": 2.8, "Fisherman": 0.8, "City guard": 0.15, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0.5, "Construction manager": 0.3, "Maid": 0.1, "Street cleaner": 0, "Ore miner": 0.2, "Ore smelter": 0, "Paper crafter": 0.2, "Ink crafter": 0.2, "Common courtesan": 0, "Classy courtesan": 0},
+  "road village": {"Innkeeper": 5, "Stable hand": 3, "Stable hand manager": 3, "Egua rider": 3, "Travelling merchant": 2.5, "Road maintainer": 3, "Farmer": 1.2, "City guard": 0.3, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Street cleaner": 0, "Ore miner": 0.1, "Ore smelter": 0, "Common courtesan": 0, "Classy courtesan": 0}
+ },
+ "places": [
+  {"id": "sanbi", "name": "Sanbi", "badge": "Sanbi", "people": 3032, "races": {"human": 96, "wozefaries": 4}, "like": "harbour city", "trades": {"Maid": 1.6, "Bard": 1.5}, "why": "Mostly humans, with a few Wozefaries, Sorefaries and Cruros (Lore). Its Cruros are known people only."},
+  {"id": "triangle", "name": "Triangle", "badge": "Triangle", "people": 2351, "races": {"human": 100}, "like": "city", "trades": {"Travelling merchant": 2, "Local merchant": 1.5, "Medium farm owner": 1.5, "Construction worker": 1.4}, "why": "Only humans may live in the city (Lore). The bridge for trade between Freeish and Sanbi, and home of Tenderthrough."},
+  {"id": "endlessfog", "name": "Endlessfog", "badge": "Endlessfog", "people": 1110, "races": {"human": 100}, "like": "farm town", "trades": {"Fisherman": 0.6, "Wooly herder": 0.3, "Hunter": 0.4, "Fruit and herb dryer": 1.5}, "why": "Mostly Bruntos (Lore), who aren't counted: these are the humans who farm Lonllow with them."},
+  {"id": "aldemeri", "name": "Aldemeri", "badge": "Aldemeri", "people": 405, "races": {"human": 100}, "like": "farm town", "trades": {"Hunter": 1.4, "Region merchant": 0, "Innkeeper": 0.5}, "why": "Ruins since about 805 B.G., with a few small villages that farm the fertile land (Lore)."},
+  {"id": "tastyleaf", "name": "Tastyleaf", "badge": "Tastyleaf", "people": 200, "races": {"human": 80, "wozefaries": 20}, "like": "city", "trades": {"Fruit and herb dryer": 6, "Pearl adventurer": 2.5, "Amethyst adventurer": 2.5, "Hunter": 2, "Innkeeper": 1.6, "Farmer": 0.3}, "why": "Mostly humans, with a significant number of Wozefaries (Lore). Everything turns around the tree."},
+  {"id": "northpoint", "name": "Northpoint", "badge": "Northpoint", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Innkeeper": 2.5, "Stable hand": 1.5}, "has": ["lighthouse"], "why": "It has a lighthouse, and an inn on the Forway to Sanbi road (Lore)."},
+  {"id": "saltwater", "name": "Saltwater", "badge": "Saltwater", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "has": ["lighthouse"], "why": "It has a lighthouse (Lore)."},
+  {"id": "rich-island", "name": "Rich Island", "badge": "Rich-Island", "people": 2, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Pearl adventurer": 5}, "has": ["lighthouse"], "visitors": [4, 15], "why": "Usually one or two people, who stay long enough to get rich (Lore). So nobody is born there: grown people come from the rest of the region and leave after some years."},
+  {"id": "foggy-point", "name": "Foggy Point", "badge": "Foggy-Point", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Farmer": 1.3}, "has": ["lighthouse"], "why": "On the left edge of Endlessfog Island, with a lighthouse (Lore)."},
+  {"id": "sandwich", "name": "Sandwich", "badge": "Sandwich", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "farm village", "why": "On the skinny part of the island. Nobody knows why the name stuck (Lore)."},
+  {"id": "otherside", "name": "Otherside", "badge": "Otherside", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "farm village", "trades": {"Fisherman": 2}, "why": "Where people fled from the Lishies, long ago (Lore)."},
+  {"id": "fastwater", "name": "Fastwater", "badge": "Fastwater", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "has": ["lighthouse"], "why": "East of Sanbi. It has a lighthouse (Lore)."},
+  {"id": "fostwater", "name": "Fostwater", "badge": "Fostwater", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Innkeeper": 2.5}, "has": ["lighthouse"], "why": "Boats bound for Waterfall stop here for the night. It has a lighthouse (Lore)."},
+  {"id": "long-bridge", "name": "Long Bridge", "badge": "Long-Bridge", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "road village", "why": "It grew around a resting point on the road from Sanbi to Forway (Lore)."},
+  {"id": "depoint", "name": "Depoint", "badge": "Depoint", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Farmer": 1.3}, "why": "South of Green Sea (Lore)."},
+  {"id": "green-sea", "name": "Green Sea", "badge": "Green-Sea", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Farmer": 1.3}, "why": "East of Sanbi, on the river (Lore)."},
+  {"id": "fishing-tree", "name": "Fishing Tree", "badge": "Fishing-Tree", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "why": "East of Sanbi, on the river (Lore)."},
+  {"id": "dead-fish", "name": "Dead Fish", "badge": "Dead-Fish", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "why": "East of Sanbi, on the river (Lore)."},
+  {"id": "sanbi-east", "name": "Sanbi East", "badge": "Sanbi-East", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "fishing village", "trades": {"Blacksmith": 1.5}, "why": "Where Sinoi and Itanema lived. Its blacksmiths, a father and son, suck at their job (Lore)."},
+  {"id": "river-court", "name": "River Court", "badge": "River-Court", "people": 100, "races": {"human": 94, "wozefaries": 6}, "like": "farm village", "trades": {"Fisherman": 2}, "why": "A small village with a famous courtyard (Lore)."},
+  {"id": "forway", "name": "Forway", "badge": "Forway", "people": 1500, "races": {"human": 94, "wozefaries": 6}, "like": "city", "trades": {"Region merchant": 2.5, "Local merchant": 1.4, "Maid": 1.8, "City guard": 1.4, "Teacher": 2, "Paper crafter": 2.5, "Ink crafter": 2.5, "Fisherman": 0.3, "Farmer": 0.6, "Common courtesan": 2, "Classy courtesan": 2, "Waste manager": 1.5}, "has": ["lighthouse"], "why": "The people in Forway who come from this region. Mixed, a big city where people are called by their trade (Lore)."}
+ ],
+ "tradeGuilds": [
+  {"place": "endlessfog", "guilds": ["Asa-Lonllow-Harvest", "Paulin-Lonllow-Harvest", "Moacir-Lonllow-Harvest", "Adrian-Lonllow-Harvest"], "trades": ["Farmer", "Small farm owner", "Medium farm owner", "Large farm owner"], "of100": 60},
+  {"place": "endlessfog", "guilds": ["Fivs"], "trades": ["Egua rider", "Travelling merchant", "Stable hand", "Boat repairer"], "of100": 60},
+  {"place": "tastyleaf", "guilds": ["East-Ground", "South-Ground", "West-Ground", "North-Ground"], "trades": ["Fruit and herb dryer", "Local merchant", "Region merchant", "Farmer", "City guard"], "of100": 60},
+  {"place": "triangle", "guilds": ["Ronaldo-Lazyeye", "Purple-Magina", "Angry-Jin"], "trades": ["Region merchant", "Local merchant", "City guard", "City guard captain", "Teacher"], "of100": 25}
+ ],
+ "familyGuilds": {
+ "_about": "A family's guild is a first and a second word, such as Wet-Chimney. Family names don't exist, so this is what a family shares. Delete a word and its guilds go.",
+ "first": [
+  "Black", "Blue", "Brown", "Green", "Grey", "Pink", "Red", "White", "Yellow", "Big", "Bent", "Bitter", "Broken", "Burnt",
+  "Clean", "Cold", "Cracked", "Crooked", "Damp", "Dirty", "Dry", "Empty", "Fat", "First", "Flat", "Fresh", "Full", "Golden",
+  "Half", "Hard", "Heavy", "Hidden", "Hot", "Last", "Lazy", "Long", "Loose", "Lost", "Loud", "Lucky", "Naked", "New",
+  "Old", "Open", "Proud", "Quick", "Quiet", "Raw", "Round", "Rusty", "Salty", "Sharp", "Short", "Shy", "Slippery", "Slow",
+  "Small", "Smelly", "Smoked", "Soft", "Sour", "Spicy", "Stinky", "Strong", "Stubborn", "Sunny", "Sweet", "Thick", "Thin", "Three",
+  "Tiny", "Tired", "Torn", "Ugly", "Warm", "Wet", "Wild", "Windy"
+ ],
+ "second": [
+  "Anchor", "Apron", "Bait", "Banana", "Barrel", "Basket", "Beard", "Bell", "Belly", "Bench", "Boat", "Bone", "Boot", "Bottle",
+  "Bowl", "Bread", "Broom", "Bucket", "Button", "Candle", "Chair", "Chimney", "Clam", "Coat", "Crab", "Door", "Drum", "Ear",
+  "Egg", "Elbow", "Feather", "Fin", "Finger", "Fish", "Foot", "Gull", "Hammer", "Hammock", "Hat", "Heel", "Hook", "Jar",
+  "Kettle", "Knee", "Knife", "Knot", "Ladder", "Lamp", "Lantern", "Leaf", "Moustache", "Needle", "Net", "Nose", "Oar", "Oyster",
+  "Paddle", "Pearl", "Pillow", "Pocket", "Pot", "Raft", "Ring", "Rope", "Sail", "Salt", "Scale", "Shell", "Shirt", "Shoe",
+  "Shovel", "Shrimp", "Sock", "Spoon", "Squid", "Stone", "Stool", "Tail", "Thumb", "Toe", "Tooth", "Wheel", "Whisker", "Window"
+ ],
+ "never": ["Big-Gyut", "Blue-Glass", "Broken-Tree", "Hard-Banana", "Naked-Banana", "Wet-Clam", "Wet-Banana", "Hard-Bone", "Naked-Oyster", "Half-Cruro"]
+ }
+}

@@ -1,0 +1,46 @@
+---
+// The People page: who lives in a region of Vraki in any year, with their work, character and four generations of
+// family. It reads people/made/<region>.vppl.gz, which tools/people.ts makes from the rules in people/. Nothing on this
+// page changes anything. The working part is src/scripts/people.ts.
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { FROM, TO } from '../people/make';
+import { SITE_NAME, url } from '../lib/site';
+import '../styles/people.css';
+const SPANS = [5, 25, 100];
+const regions = fs.readdirSync('people/regions').sort().map((f) => JSON.parse(fs.readFileSync(`people/regions/${f}`, 'utf8')) as { id: string; name: string; approved?: string }).filter((r) => fs.existsSync(`people/made/${r.id}.vppl.gz`));
+---
+<Base title={SITE_NAME} section="People" description="Who lives in Vraki in any year: names, trades, traits, vices and four generations of family, for every game." noindex>
+  <article class="page people" id="people" data-files={url('data/people/')} data-map={url('data/world-map.json')} data-from={FROM} data-to={TO}>
+    <h1>People</h1>
+    <p class="lede">Who lives where in any year, for every game. A program made them from the rules in <code>people/</code>, so they are not lore. The known people are, and what is written about them comes only from the lore.</p>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+    <div class="people-time">
+      <label>Region <select id="p-region">{regions.map((r) => <option value={r.id}>{r.name}{r.approved ? '' : ' (draft)'}</option>)}</select></label>
+      <label class="people-year">Year <input id="p-year" inputmode="numeric" maxlength="4" autocomplete="off" value="1015"> A.G.</label>
+      <div class="people-tabs" role="group" aria-label="What to show">
+        <button type="button" class="people-btn" id="p-people" aria-pressed="true">People</button>
+        <button type="button" class="people-btn" id="p-moves" aria-pressed="false">Moves</button>
+      </div>
+      <button type="button" class="people-btn" id="p-less" aria-label="Five years earlier">−5</button>
+      <input type="range" id="p-slider" min={FROM} max={TO} step="5" value="1015" aria-label="Year">
+      <button type="button" class="people-btn" id="p-more" aria-label="Five years later">+5</button>
+    </div>
+    <div class="people-two">
+      <section aria-labelledby="p-who">
+        <h2 id="p-who" class="visually-hidden">Everybody in this year</h2>
+        <div class="people-find">
+          <input type="search" id="p-find" placeholder="Name, guild or trade" aria-label="Find a name, guild or trade" autocomplete="off">
+          <select id="p-home" aria-label="Where they live"></select>
+          <select id="p-like" aria-label="Trait, vice or secret"></select>
+        </div>
+        <label class="people-span" id="p-span-row" hidden>Moves in the last <select id="p-span">{SPANS.map((n) => <option value={n}>{n} years</option>)}</select></label>
+        <p id="p-count" role="status">Opening the people…</p>
+        <ul id="p-list" class="people-list"></ul>
+        <button type="button" class="people-btn" id="p-next" hidden>Show more</button>
+      </section>
+      <section id="p-one" class="people-one" aria-live="polite"></section>
+    </div>
+  </article>
+</Base>
+<script>import '../scripts/people.ts';</script>

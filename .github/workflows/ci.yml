@@ -41,6 +41,9 @@ jobs:
       # The games copy facts/. This comes after the build, which brings the official map its points and zones are on.
       - name: The fact sheets are sound, and their examples up to date
         run: npm run facts -- --check
+      # The games copy people/ too: every region keeps its limits.
+      - name: People
+        run: npm run people -- --check
       # What each page costs a visitor (perf-budget.json; CLAUDE.md › Performance). It only reports: over budget warns.
       - name: Performance budget
         run: node tools/perf-budget.ts --markdown >> "$GITHUB_STEP_SUMMARY" || echo "::warning::A page is over its performance budget. See the run summary and perf-budget.json."

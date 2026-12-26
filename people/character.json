@@ -1,0 +1,49 @@
+{
+ "_about": "What somebody is like (proposed). Everybody has two traits from different pairs. A trait can come from a parent or fit a trade: 'fits' names the trades each side of the pair is at home in. Vices and secrets are only for grown people, never for children or Sorefaries. Nothing here is World Lore.",
+ "vice": 30,
+ "secret": 10,
+ "traits": [
+  {"pair":["generous","greedy"],"what":"Gives, or counts every pearl","fits":[["Innkeeper","Teacher"],["Local merchant","Region merchant"]]},
+  {"pair":["honest","sly"],"what":"Says how it is, or leaves things out","fits":[["Teacher","Farmer"],["Travelling merchant","Local merchant"]]},
+  {"pair":["hardworking","lazy"],"what":"Up before the sun, or not","fits":[["Farmer","Ore miner","Blacksmith"],["Bard","Lighthouse keeper"]]},
+  {"pair":["brave","cowardly"],"what":"Steps forward, or finds a back door","fits":[["City guard","Hunter","Pearl adventurer"],["Street cleaner","Tailor"]]},
+  {"pair":["patient","quick-tempered"],"what":"Waits it out, or snaps","fits":[["Fisherman","Lighthouse keeper","Winga tamer"],["City guard","Butcher"]]},
+  {"pair":["careful","reckless"],"what":"Reads the whole contract, or signs it","fits":[["Ink crafter","Teacher","Artisan tailor"],["Pearl adventurer","Egua rider"]]},
+  {"pair":["loyal","fickle"],"what":"Stays, or goes where it's better","fits":[["City guard","Maid"],["Travelling merchant","Bard"]]},
+  {"pair":["proud","humble"],"what":"Would rather starve than ask, or asks","fits":[["Artisan blacksmith","City guard captain"],["Waste manager","Stable hand"]]},
+  {"pair":["warm","cold"],"what":"Knows the whole street, or nobody","fits":[["Innkeeper","Maid","Bard"],["Butcher","Quarryman"]]},
+  {"pair":["discreet","gossip"],"what":"Keeps it, or tells the tavern","fits":[["Maid"],["Innkeeper","Street cleaner"]]},
+  {"pair":["forgiving","vengeful"],"what":"Lets go, or never does","fits":[["Teacher","Wooly herder"],["Hunter","City guard captain"]]},
+  {"pair":["ambitious","content"],"what":"Wants the bigger shop, or has enough","fits":[["Region merchant","Construction manager"],["Fisherman","Wooly herder"]]},
+  {"pair":["clever","gullible"],"what":"Sees the catch, or walks into it","fits":[["Teacher"],["Stable hand","Lumberjack"]]},
+  {"pair":["cheerful","gloomy"],"what":"Sings at work, or sighs","fits":[["Bard","Cheesemaker"],["Ore miner","Tanner"]]},
+  {"pair":["stubborn","easily led"],"what":"Never moves, or always does","fits":[["Quarryman","Blacksmith"],["Stable hand","Fruit and herb dryer"]]},
+  {"pair":["superstitious","down-to-earth"],"what":"Touches the triangle first, or doesn't","fits":[["Fisherman","Pearl adventurer"],["Construction manager","Butcher"]]}
+ ],
+ "vices": [
+  {"vice":"gambling","where":"Old Fuhrair above all"},
+  {"vice":"drink","where":"Everywhere: Bread beer, Black Mead, Lambic"},
+  {"vice":"Steen","where":"Chewed all day, Sanbi and Freeish most"},
+  {"vice":"Magina","where":"Smoked, sold by Black Magina"},
+  {"vice":"the courtesans' houses","where":"Flatland and Forway"},
+  {"vice":"nari gels","where":"A new look every month, Forway"},
+  {"vice":"fine food","where":"Tolerideme, where nobody calls it a vice"},
+  {"vice":"showing off","where":"Clothes and houses they can't pay for"},
+  {"vice":"duels","where":"Gandew's pits, over anything"},
+  {"vice":"get-rich plans","where":"Each one is the last one"},
+  {"vice":"stealing","where":"Small things, and not from need"},
+  {"vice":"borrowing","where":"From one lender to pay another"}
+ ],
+ "secrets": [
+  {"secret":"a child nobody knows about","other":true},
+  {"secret":"a lover","other":true},
+  {"secret":"a second family in another town","other":false},
+  {"secret":"a badge that isn't theirs","other":false},
+  {"secret":"works for a faction","other":false},
+  {"secret":"a debt their family doesn't know of","other":false},
+  {"secret":"signed away their freedom","other":false},
+  {"secret":"cheated their guild","other":false},
+  {"secret":"ran from another town's law","other":false},
+  {"secret":"sells banned gels","other":false}
+ ]
+}

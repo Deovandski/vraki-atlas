@@ -1,0 +1,7 @@
+{
+ "_about": "The races the program may use. Lifespans and when somebody is grown come from the Soul Energy spreadsheet (Lore). 'grown' is never under 18, whatever the race. 'children' is the last age a woman has a child at. 'sorefaries' is how many in 100 children of the race are born Sorefaries. 'wozefaries' is how many in 100 children of two Darfaries are born Wozefaries: the lore says it happens, and the number is proposed.",
+ "human": {"name": "Human", "grown": 18, "children": 44, "life": [70, 140], "sorefaries": 0},
+ "darfaries": {"name": "Darfaries", "grown": 60, "children": 160, "life": [200, 350], "sorefaries": 1, "wozefaries": 4},
+ "wozefaries": {"name": "Wozefaries", "grown": 22, "children": 50, "life": [50, 150], "sorefaries": 20},
+ "sorefaries": {"name": "Sorefaries", "grown": null, "children": null, "life": [30, 60], "sorefaries": 0, "note": "Sterile, with the mind of a 5-year-old (Lore). They count as children all their lives: no partner, vice, secret or trade."}
+}
