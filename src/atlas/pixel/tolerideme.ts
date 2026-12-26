@@ -6,9 +6,11 @@ import type { Point } from '../model.ts';
 import { Mask, dice, type Canvas } from './canvas.ts';
 import { DARK, GOLD, PAPER, lantern, mug, papers, person, shelf } from './embassy.ts';
 import type { Floor } from './inside.ts';
+import { TOLERIDEME as K } from './landmarks.ts';
 import type { SidePoint } from './sides.ts';
 
-const BRICK = '9a3f2a', BRICKS = ['bb5a3e', '6e2a20'], BAND = 'f2e6da', SHADE = 'c4b0a4', SLATE = '4a5468', SLATES = ['76839c', '2f374a'], WOOD = '7a2f22', BOARD = 'a34a2e', SHINE = 'c96a42', BLACK = '1f1a22', CARPET = 'c8202f', FOLD = '8f1523';
+// The outside's colours, so that the two stay alike.
+const BRICK = K.brick, BRICKS = [K.light, K.dark], BAND = K.stone, SHADE = K.shade, SLATE = K.slate, SLATES = [K.slateLight, K.slateDark], WOOD = '7a2f22', BOARD = 'a34a2e', SHINE = 'c96a42', BLACK = '1f1a22', CARPET = 'c8202f', FOLD = '8f1523';
 const ROCK = '6b5540', ROCKS = ['80674c', '937a5a', '5a4634', '75604a'], STRIPES = [['e8c170', 'd99a4e'], ['9cc78a', '78ab6c'], ['a8c8e0', '86aac8'], ['e6b0a0', 'd08c7c']];
 
 export function insideTolerideme(c: Canvas, points: SidePoint[], _layout: unknown, floors: Floor[]): { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: []; tall: Record<string, number> } {
