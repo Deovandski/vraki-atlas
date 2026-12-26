@@ -1,5 +1,6 @@
 // Turns the items into SVG. Everything here is a string of markup; map.ts puts it on the page and listens to it.
 import { CLOSED, nameOf, nameOfLayout, spotOf, type View } from '../../atlas/actions.ts';
+import { allDistricts, heart, isDistrict } from '../../atlas/districts.ts';
 import { allGates, roadLine, smallRoadLine, type Gate } from '../../atlas/gates.ts';
 import {
   PARTS,
@@ -69,9 +70,13 @@ export interface Look {
   selected: Key | null;
   year: number | null;
   zoneBy: string;
+  districts: boolean;
   /** The icons a press goes in at, while the Detailed View is on. */
   ways?: ReadonlyMap<Key, Go>;
 }
+/** Neighbouring districts get colours that are easy to tell apart. */
+const DISTRICT_COLOURS = ['#e8563a', '#4f7be0', '#f0c23c', '#a04fc4', '#35b8b0', '#f28a30', '#ef7ab8', '#6fbf4a'];
+const districtColour = (n: number) => DISTRICT_COLOURS[n % DISTRICT_COLOURS.length];
 
 const at = ([x, y]: Point) => `transform="translate(${x} ${y})"`;
 const chosen = (look: Look, key: Key) => (look.selected === key ? ' is-selected' : '');
@@ -143,6 +148,20 @@ export function roads(atlas: Atlas, world: World, travel: Travel, look: Look, in
     );
   return lines.join('') + dots.join('') + gates.join('');
 }
+/** The districts of every kingdom and city on the world map. They are changed in the town's own layout. */
+export function districts(atlas: Atlas): string {
+  const seen: Record<string, number> = {};
+  return allDistricts(atlas)
+    .map(([key, d]) => {
+      const { list } = splitKey(key),
+        n = (seen[list] = (seen[list] ?? -1) + 1);
+      return (
+        `<g class="district${d.basis === 'proposed' ? ' is-proposed' : ''}"><path d="${linePath(d.points, true)}" fill="${districtColour(n)}"/>` +
+        `<g ${at(heart(d.points))}><g class="fix"><text class="zone__name" text-anchor="middle">${esc(d.name)}</text></g></g></g>`
+      );
+    })
+    .join('');
+}
 /** The small roads to the villages that no road between towns reaches. */
 export const smallRoads = (atlas: Atlas, world: World): string =>
   (world.small_roads ?? [])
@@ -202,10 +221,13 @@ const stands = (item: Item, year: number | null) =>
 export function layout(atlas: Atlas, id: string, look: Look, second: Second): string {
   const out: string[] = [],
     seen = new Set<unknown>();
+  let shown = 0;
   for (const part of PARTS) {
     for (const [key, it] of atlas.all(`layout:${id}/${part}`)) {
       if (it.ref) seen.add(it.ref);
       if (!stands(it, look.year)) continue;
+      if (isDistrict(key, it) && !look.districts) continue;
+      const district = look.districts && part === 'districts' && (it.kind === 'district' || it.kind === 'level');
       if (SPOTS.includes(part)) {
         if (!Array.isArray(it.at)) continue;
         // A gate stands for the way out on the same spot.
@@ -228,14 +250,14 @@ export function layout(atlas: Atlas, id: string, look: Look, second: Second): st
       const points = it.points as Point[],
         closed = typeof it.closed === 'boolean' ? it.closed : CLOSED.includes(part);
       const d = linePath(points, closed),
-        colour = colourOf(part, it.kind);
+        colour = district ? districtColour(shown++) : colourOf(part, it.kind);
       const guess = it.basis === 'proposed' ? ' is-proposed' : '';
       const area = closed && part !== 'ways' && part !== 'walls'; // a ring road or a wall that closes is still a line
       out.push(
-        `<g class="part part--${part}${area ? ' is-area' : ''}${guess}${chosen(look, key)}" data-key="${esc(key)}"><path class="hit" d="${d}"/>` +
+        `<g class="part part--${part}${district ? ' part--district' : ''}${area ? ' is-area' : ''}${guess}${chosen(look, key)}" data-key="${esc(key)}"><path class="hit" d="${d}"/>` +
           `<path class="part__line" d="${d}" ${area ? `fill="${colour}" stroke="${colour}"` : `stroke="${colour}"`}/><title>${esc(nameOf(atlas, key, it))}</title>` +
           (part === 'districts' && it.name
-            ? `<g ${at(middle(points))}><g class="fix"><text class="zone__name" text-anchor="middle">${esc(it.name)}</text></g></g>`
+            ? `<g ${at(district ? heart(points) : middle(points))}><g class="fix"><text class="zone__name" text-anchor="middle">${esc(it.name)}</text></g></g>`
             : '') +
           '</g>',
       );

@@ -13,6 +13,7 @@ import {
   type Layout,
 } from '../../atlas/model.ts';
 import { AUTHOR } from '../../atlas/credits.ts';
+import { isDistrict } from '../../atlas/districts.ts';
 import { PACE, paceOf } from '../../atlas/pace.ts';
 import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
 import { trail, waysIn } from '../../atlas/enter.ts';
@@ -163,6 +164,7 @@ async function start(): Promise<void> {
       if (key !== app.selected) app.corner = null;
       if (key) app.side = null; // it is in the layout, so the layout shows
       app.selected = key;
+      if (key && isDistrict(key, atlas.get(key))) app.hidden.delete('districts');
       if (key && how.panel !== false) openPanel('selected', !narrow());
       app.redraw();
       if (key && how.go) map.goTo(key);

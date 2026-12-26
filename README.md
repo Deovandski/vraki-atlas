@@ -3,7 +3,7 @@
 The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.com). It's an internal tool: Deovandski changes the world map in the browser, saves a JSON file, and hands that file over to be made official.
 
 - **Move and place things:** cities, villages, points of interest, landmarks and road circles.
-- **Draw city and village layouts:** streets, canals, walls, districts and buildings, each with its first and last year.
+- **Draw city and village layouts:** streets, canals, walls, districts and buildings, each with its first and last year. The districts are a layer of the world map too.
 - **Place the names that wait:** every name in the World Lore that no map shows is listed under Add.
 - **See a layout as pixel art**, the way the games show it, and change it live. The Detailed View lays every place's picture on the world map, at every zoom or coming into view as in The Lenders of Vraki.
 - **Watch the world move:** Flingas, Wingas with mail and traders cross the map as dots, and as pixel art closer by. People walk in the towns.

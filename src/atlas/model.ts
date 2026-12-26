@@ -420,7 +420,8 @@ export function mergeChange(official: Item | null, c: Change): { now: Item | nul
 
 const near = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 
-/** Zones share their borders, so moving, adding or removing a border point does it in every zone that has it.
+/** Zones share their borders, and so do the districts of a town: moving, adding or removing a border point does it in
+ *  every one that has it.
  *  `edge` adds a point between two neighbours; `to` null removes the point. */
 export function reshapeZones(
   zones: [Key, Item][],
@@ -429,7 +430,8 @@ export function reshapeZones(
   const out: Record<Key, Item> = {};
   for (const [key, zone] of zones) {
     let touched = false;
-    const shapes = (zone.shapes as Point[][]).map((ring) => {
+    const rings = (zone.shapes ?? [zone.points]) as Point[][];
+    const shapes = rings.map((ring) => {
       const next: Point[] = [];
       ring.forEach((p, i) => {
         if ('point' in what) {
@@ -453,7 +455,7 @@ export function reshapeZones(
     });
     if (!touched) continue;
     if (shapes.some((r) => r.length < 3)) return null; // would leave a zone with no area
-    out[key] = { ...zone, shapes };
+    out[key] = zone.shapes ? { ...zone, shapes } : { ...zone, points: shapes[0] };
   }
   return out;
 }
