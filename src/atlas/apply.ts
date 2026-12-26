@@ -1,5 +1,6 @@
 // Writes a saved file's changes into the JSON files they belong to, touching only the lines that change. Every list in
 // those files has one item per line, which keeps a pull request readable. No disk in here: files come in and go out as text.
+import { levelInNovels, type SetLevel } from '../danger/danger.ts';
 import { loreChanged, type Hold } from './factions.ts';
 import { HISTORY, PARTS, layoutList, mergeChange, type Change, type ChangeFile, type Item } from './model.ts';
 
@@ -7,7 +8,7 @@ import { HISTORY, PARTS, layoutList, mergeChange, type Change, type ChangeFile, 
 export interface Files { read(file: string): string | undefined; write(file: string, text: string | null): void }
 export interface Applied { done: string[]; asks: string[]; notes: string[] }
 
-export const WORLD = 'lore:content/world-map.json', ZONES = 'lore:content/zones.json', UNPLACED = 'atlas:drafts/unplaced.json', FACTIONS = 'atlas:drafts/factions.json', BACKERS = 'game:data/backers.json';
+export const WORLD = 'lore:content/world-map.json', ZONES = 'lore:content/zones.json', UNPLACED = 'atlas:drafts/unplaced.json', FACTIONS = 'atlas:drafts/factions.json', BACKERS = 'game:data/backers.json', DANGER = 'atlas:danger/danger.json';
 export const layoutFile = (id: string) => `atlas:drafts/layouts/${id}.json`;
 
 /** JSON the way these files write it: a space after each comma and colon, and everything on one line. */
@@ -70,7 +71,7 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     if (c.note) out.notes.push(`${what}: ${c.note}`);
     if (c.in === 'notes') { out.notes.push(`Note at ${oneLine(c.now?.at)} on ${c.now?.view}: ${c.now?.text}`); continue; }
     if (l?.part === 'head') { if (c.do === 'add') out.done.push(`add ${what}`); continue; }
-    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [ZONES, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : (HISTORY as readonly string[]).includes(c.in) ? [FACTIONS, c.in] : c.in === 'backers' ? [BACKERS, c.in] : [WORLD, c.in];
+    const [f, list] = l ? [layoutFile(l.place), l.part] : c.in === 'zones' ? [ZONES, 'zones'] : c.in === 'unplaced' ? [UNPLACED, null] : (HISTORY as readonly string[]).includes(c.in) ? [FACTIONS, c.in] : c.in === 'backers' ? [BACKERS, c.in] : c.in === 'bandits' ? [DANGER, 'set'] : [WORLD, c.in];
     if (c.in === 'places' && c.now?.kind === 'water') { out.asks.push(`${c.now.name ?? c.id} is a water, put at x ${c.now.x ?? '?'}, y ${c.now.y ?? '?'}. A water is an area, not a place: give it its zone, then take it off drafts/unplaced.json.`); continue; }
     if (c.in === 'unplaced' && c.do === 'remove' && waters.has(String(c.id))) continue;
     const before = read(f);
@@ -91,6 +92,8 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     ask(c, out);
     askHistory(c, official, now, out);
     askBacker(c, official, now, out);
+    const novels = c.in === 'bandits' ? levelInNovels((now as SetLevel | null)?.years ?? []) : 0;
+    if (novels) out.asks.push(`Bandits in ${c.id} are set to level ${novels} in 1039 too. When the official map says otherwise, change it in HusbandOutWorld (content/zones.json, or "danger" › "places" in content/world-map.json) with its Q&A line.`);
   }
   if (text.has(BACKERS)) out.asks.push('The backers changed: run `node tools/backers.ts` in The-Lenders-of-Vraki, which writes its chapter 04 again, and open a pull request there.');
   // A marker that got its name takes its layout along.

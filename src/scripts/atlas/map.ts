@@ -16,6 +16,8 @@ export class MapView {
   private tiles = new Set<string>();
   /** Draws the factions, once main.ts has loaded that part. */
   ages: Pick<typeof import('./draw-factions.ts'), 'factions' | 'flags'> | null = null;
+  /** Draws the danger and the encounters, once main.ts has loaded that part. */
+  perils: ((app: App) => string) | null = null;
   private painting = 0;
   /** The Detailed View's pictures on the world map, once that part is loaded. */
   private towns: import('./details.ts').DetailLayer | null = null;
@@ -30,7 +32,7 @@ export class MapView {
     this.svg = svg;
     this.app = app;
     svg.innerHTML = '<g></g>';
-    for (const id of ['art', 'details', 'zones', 'factions', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'flags', 'notes', 'handles', 'draft']) {
+    for (const id of ['art', 'details', 'zones', 'factions', 'danger', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'flags', 'notes', 'handles', 'draft']) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', `layer layer--${id}`);
       svg.firstElementChild!.append(g);
@@ -56,6 +58,7 @@ export class MapView {
     const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
     on('factions', () => (world ? this.ages?.factions(app) ?? '' : ''));
+    on('danger', () => (world ? this.perils?.(app) ?? '' : ''));
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? this.ages?.flags(app) ?? '' : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look) : ''));
     const spots = world ? draw.places(app.atlas, look) : {};
@@ -65,9 +68,9 @@ export class MapView {
     this.svg.classList.toggle('in-layout', !world);
     this.svg.classList.toggle('is-armed', !!app.armed);
     this.svg.classList.toggle('has-factions', !app.hidden.has('factions'));
+    this.svg.classList.toggle('has-danger', !app.hidden.has('danger'));
     this.svg.classList.toggle('is-picking', app.picking);
-    const ground = this.groups.factions.querySelector('.is-chosen');
-    ground?.parentElement?.append(ground);
+    for (const layer of [this.groups.factions, this.groups.danger]) { const ground = layer.querySelector('path.is-chosen, circle.is-chosen'), above = layer.querySelector('.peril'); if (ground) layer.insertBefore(ground, above); }
     // The chosen thing is drawn last, on top of its neighbours.
     const chosen = this.svg.querySelector('.is-selected[data-key]');
     chosen?.parentElement?.append(chosen);

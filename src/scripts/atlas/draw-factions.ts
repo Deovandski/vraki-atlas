@@ -8,7 +8,7 @@ import { esc, ringsPath } from './draw.ts';
 export const cityRadius = (world: World, id: string): number => world.danger?.places?.[id]?.r ?? 80;
 
 /** Every ground, zones first and cities on top, with its shape. */
-function grounds(atlas: Atlas, world: World): { id: string; shape: string }[] {
+export function grounds(atlas: Atlas, world: World): { id: string; shape: string }[] {
   return [
     ...atlas.all('zones').map(([, z]) => ({ id: String(z.id), shape: `<path d="${ringsPath(z.shapes as Point[][])}"` })),
     ...atlas.all('places').filter(([, p]) => p.kind === 'city').map(([, p]) => ({ id: `place:${p.id}`, shape: `<circle cx="${p.x}" cy="${p.y}" r="${cityRadius(world, String(p.id))}"` })),

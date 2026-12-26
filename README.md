@@ -25,6 +25,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
+| How dangerous the ground is in any year, and what a traveller meets on the roads, for every game (a draft) | [danger/](danger), shown in the editor's Danger panel. The format is in its README. |
 | What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | The research behind all of it, and every idea with the reason it was kept or cut | [docs/white-paper/](docs/white-paper/README.md), shown on [husbandoutworld.com](https://www.husbandoutworld.com/white-papers/) too. |
@@ -88,6 +89,8 @@ src/components/       the header's gear, Settings, and the reusable components
 src/atlas/pixel/      draws a layout as a pixel city view
 drafts/               what isn't official yet: layouts, waiting names, factions, and how the city views look
 views/                the city views the games show (written by tools/views.ts)
+danger/               how dangerous the ground is in any year, and what happens on the roads
+src/danger/           works out a level and the odds, the same way for every game
 facts/                what is true about places that change, for any game in any engine
 src/facts/            the check every engine shares, and the example it draws
 life/                 what moves on the map: its rules and its sprites

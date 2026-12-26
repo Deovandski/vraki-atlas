@@ -10,6 +10,7 @@
 //   world-map.json    content/world-map.json, unchanged
 //   zones.json        content/zones.json, unchanged
 //   travel.json       content/travel.json, the travel rules, unchanged (where no Shared Boat goes, and how long Winga mail takes)
+//   habitats.json     content/habitats.json, where each creature and plant lives, unchanged (for the road encounters)
 //   pictures/         the map's pictures and the city maps as WebP (the originals in Legacy/ are only read)
 //   sketch/<x>-<y>.webp   the author's own tracking map (World Map Metadata.png, 8000 x 4000) cut into tiles, so a
 //                     phone only opens the ones on the screen
@@ -18,6 +19,9 @@
 //                     drafts/factions.json, drafts/pixel.json (how the city views are drawn) and
 //                     drafts/sides.json (the second views), in one file
 //   scenery.json      drafts/scenery.json, unchanged (the country around every city view)
+// How dangerous the ground is, and what a traveller meets (danger/README.md), worked out by tools/danger.ts:
+//   danger.json       the rules and the ground under every road circle, for the editor
+//   danger-years.json every level year by year, for the games
 // The people (people/README.md) are copied as they are:
 //   people/<region>.vppl, people/known.json
 //   people/faces.vpfc, people/faces.json and people/faces/<id>.png: their faces (tools/faces.ts)
@@ -37,6 +41,7 @@ import { SIZE } from '../src/atlas/pixel/view.ts';
 import { fade, type Detail, type Details, type Kind } from '../src/atlas/towns.ts';
 import { groundOf } from '../src/atlas/strolls.ts';
 import type { ViewData } from '../src/atlas/pixel/view.ts';
+import { dangerData } from './danger.ts';
 import { drawTowns } from './draw-towns.ts';
 import { writeFaces } from './faces.ts';
 import { writeLife } from './life.ts';
@@ -185,12 +190,15 @@ async function writeDrafts(): Promise<void> {
   const layouts = files.map((f) => json(path.join(DRAFTS, 'layouts', f)) as Layout);
   const kinds = (json(path.join(DRAFTS, 'pictures', 'types.json')) as { types: (Kind & { filter: string })[] }).types, { details, whole } = await writeDetails(layouts, kinds);
   await writeCovers(details);
-  const drafts = { zones: { zones }, layouts, details, whole, kinds: kinds.map(({ id, name, over }) => ({ id, name, over })), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), backers: await backers() };
+  const drafts = { zones: { zones }, layouts, details, whole, kinds: kinds.map(({ id, name, over }) => ({ id, name, over })), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), bandits: (json(path.join(ROOT, 'danger', 'danger.json')) as { set: unknown[] }).set, backers: await backers() };
   const ids = new Set(zones.map((z) => z.id)), lost = drafts.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
   if (lost.length) console.warn(`::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`);
   fs.mkdirSync(OUT, { recursive: true });
   fs.copyFileSync(path.join(DRAFTS, 'scenery.json'), path.join(OUT, 'scenery.json'));
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(drafts));
+  const { page, years } = dangerData();
+  fs.writeFileSync(path.join(OUT, 'danger.json'), JSON.stringify(page));
+  fs.writeFileSync(path.join(OUT, 'danger-years.json'), JSON.stringify(years));
   // The people of each region, for the People page. Without ".gz" in the name, no server unpacks them on the way.
   const people = path.join(ROOT, 'people'), made = fs.readdirSync(path.join(people, 'made')).filter((f) => f.endsWith('.vppl.gz'));
   fs.mkdirSync(path.join(OUT, 'people'), { recursive: true });
@@ -225,7 +233,7 @@ if (lore) {
     return Buffer.from(await res.arrayBuffer());
   };
 }
-if (old?.commit === commit && fs.existsSync(path.join(OUT, 'travel.json')) && !lore && !args.includes('--force')) {
+if (old?.commit === commit && fs.existsSync(path.join(OUT, 'habitats.json')) && !lore && !args.includes('--force')) {
   console.log(`public/data/ is HusbandOutWorld ${commit.slice(0, 7)} already.`);
   await writeDrafts();
   process.exit(0);
@@ -234,6 +242,7 @@ if (old?.commit === commit && fs.existsSync(path.join(OUT, 'travel.json')) && !l
 const worldFile = await read('content/world-map.json');
 const zonesFile = await read('content/zones.json');
 const travelFile = await read('content/travel.json');
+const habitatsFile = await read('content/habitats.json');
 const world = JSON.parse(worldFile.toString('utf8')) as { pictures: Record<string, string>; city_maps: { picture: string }[] };
 
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -258,6 +267,7 @@ await Promise.all(tiles);
 fs.writeFileSync(path.join(OUT, 'world-map.json'), worldFile);
 fs.writeFileSync(path.join(OUT, 'zones.json'), zonesFile);
 fs.writeFileSync(path.join(OUT, 'travel.json'), travelFile);
+fs.writeFileSync(path.join(OUT, 'habitats.json'), habitatsFile);
 fs.writeFileSync(indexFile, JSON.stringify(index, null, 1) + '\n'); // last, so a copy that stopped halfway is made again
 console.log(`public/data/: HusbandOutWorld ${commit.slice(0, 7)}, ${Object.keys(index.pictures).length} pictures and ${tiles.length} sketch tiles.`);
 await writeDrafts();

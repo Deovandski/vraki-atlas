@@ -10,6 +10,7 @@
 //   notes/<id>                a note pinned to the map, for Claude to read; never goes into the lore
 //   layout:sanbi/ways/<id>    a part of a city's or village's layout (PARTS below)
 //   factions/red-winga        a faction; holds/, events/ and bases/ are its history (factions.ts)
+//   bandits/plains-west       a bandit level Deovandski set by hand, through the years (src/danger/danger.ts)
 //   backers/red-winga         who backs the player in The Lenders of Vraki (backers.ts); game design, never lore
 //   layout:sanbi/head/sanbi   that layout's own facts: name, kind, frame, people
 // The official item is never touched. An edit sits on top of it, so taking an edit back always works.
@@ -44,6 +45,8 @@ export interface Sources {
   layouts?: Layout[];
   unplaced?: Item[];
   factions?: { factions: Item[]; holds: Item[]; events: Item[]; bases: Item[] };
+  /** Bandit levels set by hand, from danger/danger.json. */
+  bandits?: Item[];
   backers?: Item[];
 }
 
@@ -114,6 +117,7 @@ export function baseItems(src: Sources): Map<Key, Item> {
   put('zones', src.zones?.zones);
   put('unplaced', src.unplaced);
   for (const list of HISTORY) put(list, src.factions?.[list]);
+  put('bandits', src.bandits);
   put('backers', src.backers);
   for (const layout of src.layouts ?? []) {
     const head: Item = { id: layout.id };

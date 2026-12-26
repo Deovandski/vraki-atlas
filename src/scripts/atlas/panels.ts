@@ -13,7 +13,7 @@ import type { MapView } from './map.ts';
 
 const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
   ['cities', 'Cities', 'world'], ['villages', 'Villages', 'world'], ['unnamed', 'Unnamed villages (?)', 'world'], ['pois', 'Points of interest', 'world'],
-  ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['notes', 'Notes', 'both'],
+  ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['danger', 'Danger and encounters, by year', 'world'], ['notes', 'Notes', 'both'],
   ['flingas', 'Flingas', 'world'], ['wingas', 'Wingas', 'world'], ['traders', 'Traders', 'world'], ['people', 'People in the towns', 'both'], ['weather', 'Weather', 'both'],
 ];
 
