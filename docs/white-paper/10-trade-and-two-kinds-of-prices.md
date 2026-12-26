@@ -1,6 +1,6 @@
 # 10. Trade and the two kinds of prices
 
-*Status: the principle is decided, 2026-12-26. The split of the goods and the numbers are proposed.*
+*Status: decided, 2026-12-26.*
 
 Forway keeps the price of bread almost still for a century, and lets the price of a rare gel do what it wants. This chapter collects what the World Lore says about trade, and what real economies with two kinds of prices got right and wrong.
 
@@ -41,7 +41,7 @@ None of the World Lore's prices had to change for this. They are the prices of t
 
 ## Real economies like this one
 
-None of this is lore. It is why the proposals below look the way they do.
+None of this is lore. It is why the rules below look the way they do.
 
 | Where | What happened | What Vraki takes from it |
 |---|---|---|
@@ -56,12 +56,12 @@ None of this is lore. It is why the proposals below look the way they do.
 
 Several of these facts come from encyclopedia pages, not from the works those pages cite.
 
-## What is proposed
+## The five rules
 
-These five wait for Deovandski. They are in the Atlas's trade file, marked as proposed, so that the games can already try them.
+These came out of the research as proposals. Deovandski approved all five on 2026-12-26.
 
 1. **How much:** a steady price goes up by a tenth every hundred years, in whole Pearls.
-2. **Which goods:** steady is what everybody eats and drinks every day (Greenbread, Tenderthrough, Domar Flour, Domar Beer, Lonllow and Purplebread) and the services nobody can do without, such as a wagon seat or a letter. The other twelve goods move.
+2. **Which goods:** steady is what everybody eats and drinks every day (Greenbread, Tenderthrough, Domar Flour, Domar Beer, Lonllow and Purplebread) and the services nobody can do without, such as a wagon seat or a letter. The other twelve goods move. No good is ever both.
 3. **When:** all steady prices change together, at the gathering of the kings in Forway in the first Paulin of a century.
 4. **Who pays:** when a steady good costs more to make than it sells for, Forway pays the rest with tax money.
 5. **In a bad year:** the price stays, and there is less of it. A portion gets smaller, or it sells out.
@@ -71,6 +71,8 @@ These five wait for Deovandski. They are in the Atlas's trade file, marked as pr
 | A seat for one circle, between the kingdoms | 2 | 2 | 3 | **3** | 3 | 4 | 4 |
 | A seat for one circle, on another road | 4 | 4 | 5 | **5** | 6 | 6 | 7 |
 | Waterfall's elevator | 15 | 17 | 18 | **20** | 22 | 24 | 27 |
+
+One detail still waits for Deovandski: that a steady good is always sold at the ceiling price of its grant.
 
 ## What a player can do with it
 
