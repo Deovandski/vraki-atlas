@@ -51,7 +51,7 @@ function flinga(p: Pen, frame: number): void {
   p.oval(60, y - 10, 1.1, 1.1, 'ffd84d');
   wing(0, 0, '47388a', '6450b4', '27808a');
 }
-/** World Lore › Fauna, Winga: a blue parrot with a yellow belly and a white face. It carries the mail in a black bag. */
+/** World Lore › Fauna, Winga: a blue parrot with a yellow belly and a white face. It carries the mail in a black pouch on its back. */
 function winga(p: Pen, frame: number, guard = false): void {
   const u = FLAP[frame % FLAP.length], y = 21 - u * 1.5;
   const wing = (dx: number, dy: number, top: string, mid: string, end: string) => {
@@ -75,7 +75,11 @@ function winga(p: Pen, frame: number, guard = false): void {
     p.line([[21, y - 6], [21.6, y - 11]], 5, 'e6e8ee');
     p.oval(22, y - 14, 2.7, 2.7, 'f6f7fa'); p.line([[22.6, y - 14], [24.6, y - 14]], 1, '39415a');
     p.line([[26, y - 16], [28, y - 12], [26, y - 7]], 1.1, '8a5a2c');
-  } else { p.area([[18, y + 3], [25, y + 3], [25, y + 9], [18, y + 9]], '23202b'); p.line([[18, y + 5], [25, y + 5]], 0.9, '4b465a'); p.dot(21.6, y + 6.4, 'ffd84d'); }
+  } else { // the small pouch on its back, and Forway's round emblem in front, on the same strap
+    p.line([[23, y - 5], [28, y - 2], [27, y + 4]], 1.2, '23202b');
+    p.area([[15, y - 3], [17, y - 10], [24, y - 11], [24, y - 4]], '23202b'); p.line([[16.4, y - 7], [24, y - 8]], 0.9, '4b465a'); p.dot(20.4, y - 6.6, 'ffd84d');
+    p.oval(28.6, y + 0.4, 2.3, 2.3, '23202b'); p.dot(28, y - 0.4, 'd98236'); p.dot(29, y - 0.4, 'd8342c'); p.dot(28, y + 0.6, '2f9a3c'); p.dot(29, y + 0.6, '2f7fd8');
+  }
   wing(0, 0, 'd8342c', 'f2c62e', '2f7fd8');
 }
 /** An Egua, by the drawing in World Lore › Fauna: a shaggy dappled pony with an orange mane. Its feet are on `y`, its chest at `x`. */

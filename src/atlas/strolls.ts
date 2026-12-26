@@ -289,8 +289,9 @@ export class Town {
     }
     return out.sort((a, b) => a.at[1] - b.at[1]).concat(this.wingas(now, hour));
   }
-  /** The Wingas of the embassy: they leave and land at Sunnulow, and one on its way may come to rest for the night. */
-  private wingas(now: number, { day, sun: [up, down] }: Hour): Stroller[] {
+  /** The Wingas of the embassy: they leave and land at Sunnulow. Now and then one lands with letters for elsewhere, by day
+   *  or by night, and a fresh one flies on with them. */
+  private wingas(now: number, { day }: Hour): Stroller[] {
     const home = this.ground.embassy,
       { winga_takes: takes, wingas } = rules.town,
       [early, late] = rules.winga.leaves,
@@ -302,8 +303,10 @@ export class Town {
       for (const comes of [true, false])
         for (let n = Math.floor(wingas[0] + roll() * (wingas[1] - wingas[0] + 1)); n > 0; n--)
           flights.push({ start: d + early + roll() * (late - early) - (comes ? takes : 0), comes });
-      if (roll() < 0.5) flights.push({ start: d + down - takes, comes: true });
-      if (roll() < 0.5) flights.push({ start: d + up, comes: false });
+      if (roll() < 0.5) {
+        const start = d + roll();
+        flights.push({ start, comes: true }, { start: start + takes + rules.winga.swap, comes: false });
+      }
       for (const { start, comes } of flights) {
         const t = (day - start) / takes,
           angle = roll() * 2 * Math.PI;

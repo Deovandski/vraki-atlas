@@ -121,11 +121,7 @@ test('a Winga is on the way for as long as a letter takes, and only between emba
   const seen = over(summer, 60, (now) => life.at(now, new Set<Kind>(['winga'])));
   assert.ok(seen.length > 10);
   assert.ok(
-    seen.every((m) =>
-      /^A Winga with mail from (forway to sanbi|sanbi to forway)(, resting for the night)?: day [12] of 2\.$/.test(
-        m.says(),
-      ),
-    ),
+    seen.every((m) => /^A Winga with mail from (forway to sanbi|sanbi to forway): day [12] of 2\.$/.test(m.says())),
   );
 });
 test('a Winga follows the road circles, leaves at Sunnulow, and meets others without touching', () => {
@@ -163,25 +159,34 @@ test('a trader is at a road circle every night, and a boat keeps its people on d
   for (const m of over(summer + 0.5, 20, (now) => life.at(Math.floor(now) + 0.5, new Set<Kind>(['trader']))))
     assert.ok(!m.rests, `${m.id} rests at noon`);
 });
-test('a Winga rests at a stop on its way, sets off again in the morning, and is not late for it', () => {
-  // The same road, twice as long to fly, with a stop near the middle.
-  const slow = new Life({
-      ...places,
-      mail: { ...mail, days: () => 3, rests: [[400, 100]] },
-    }),
-    wingas = new Set<Kind>(['winga']);
-  let rested = 0;
-  for (let i = 0; i < 40 * 24; i++) {
-    const now = summer + i / 24;
-    for (const m of slow.at(now, wingas)) {
-      if (!m.rests) continue;
-      rested++;
-      assert.deepEqual([m.at, m.up], [[400, 100], 0]);
-      assert.ok(now % 1 >= 0.75 || now % 1 <= 0.25, `${m.id} rests at ${now % 1}`);
-      assert.match(m.says(), /resting for the night: day [123] of 3/);
+test('letters fly on day and night, and a fresh Winga takes them at a stop', () => {
+  // The same road, longer to fly, with a stop near the middle.
+  const slow = new Life({ ...places, mail: { ...mail, days: () => 3, rests: [[400, 100]] } }),
+    was = new Map<string, number>();
+  let dark = 0,
+    swaps = 0,
+    tired = 0;
+  for (let i = 0; i < 40 * 96; i++) {
+    const now = summer + i / 96;
+    for (const m of slow.at(now, new Set<Kind>(['winga']))) {
+      if (m.rests) {
+        assert.deepEqual([m.at, m.up], [[400, 100], 0]);
+        if (/^A Winga at rest\. Another one took its letters, and flew on to (sanbi|forway)\.$/.test(m.says())) tired++;
+        else {
+          swaps++;
+          assert.match(m.says(), /at a stop where a fresh one takes over: day [123] of 3\.$/);
+        }
+        continue;
+      }
+      assert.match(m.says(), /^A Winga with mail from \w+ to \w+(, the 2nd to carry it)?: day [123] of 3\.$/);
+      const last = was.get(m.id);
+      was.set(m.id, m.at[0]);
+      if (last === undefined || (now % 1 > 0.2 && now % 1 < 0.8)) continue;
+      dark++;
+      assert.notEqual(m.at[0], last, `${m.id} stands still at ${now % 1}`);
     }
   }
-  assert.ok(rested > 20);
+  assert.ok(dark > 100 && swaps > 5 && tired > swaps, `${dark} ${swaps} ${tired}`);
 });
 test('every rule says what it is based on, and a written or ruled one says where', () => {
   const all = [rules.flinga, rules.winga, rules.trader, rules.town].flatMap(
