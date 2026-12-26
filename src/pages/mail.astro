@@ -34,7 +34,7 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
         <svg id="mail-map" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true"></svg>
       </div>
       <ul class="mail-key" aria-label="What the colours mean">{BANDS.map((b) => <li><i class={`band-${b.id}`}></i>{b.label}</li>)}</ul>
-      <p class="mail-note">A number is a town with an embassy, and how many days a letter takes to get there. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. Press a place on the map to send the letter there.</p>
+      <p class="mail-note">A number is a town with an embassy, and how many days a letter takes to get there. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. The dashed line is the way the Winga flies. Press a place on the map to send the letter there.</p>
       <div class="adv-table" id="mail-table"></div>
 
       <h2>What every game keeps</h2>
@@ -51,8 +51,8 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
       <h2>For a game</h2>
       <p>The days between every two embassies, and the nearest embassy of every other place, are one file on the lore’s website: <a href={`${SERIES_URL}data/winga-mail.json`}><code>/data/winga-mail.json</code></a>. A game looks its days up there. The rule itself is in HusbandOutWorld’s <code>content/travel.json</code>, beside the travel rules, and it is changed there.</p>
       <ul>
-        <li>The way is the one with the fewest road circles, by land or water alike. Where two roads share a circle, the letter changes roads.</li>
-        <li>The nearest embassy is the one with the fewest road circles on the way, and the nearer one on the map when two have as many. A place on no road counts from its nearest road circle.</li>
+        <li>A Winga follows the roads and the coast. It never flies over the open ocean or the open desert: there the Sunpathing Towers guide it. The way is the one with the fewest road circles, and where two roads share a circle, the letter changes roads. The file lists the circles of every way.</li>
+        <li>The nearest embassy is the one with the fewest road circles for a traveller, and the nearer one on the map when two have as many. A place on no road counts from its nearest road circle.</li>
         <li>Lands past the edge of the map have no mail, because nobody has counted the way there.</li>
       </ul>
     </Fragment>}

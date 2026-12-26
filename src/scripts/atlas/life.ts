@@ -224,7 +224,7 @@ export class LifeLayer {
         // The mail times of every game. Without the rule (an older copy of the official file) no Winga is on the way.
         mail: rules
           ? post({ places, circles, routes: app.world.routes } as unknown as MailWorld, { winga_mail: rules })
-          : { embassies: [], days: () => undefined },
+          : { embassies: [], days: () => undefined, way: () => [] },
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {

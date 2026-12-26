@@ -11,7 +11,7 @@ Flingas over the map, Wingas with mail between the embassies, traders on the roa
 Nothing is saved and nothing is left to chance. Where everybody is on the world map is worked out from the Vraki day, so the same day shows the same thing wherever it is opened. [src/atlas/clock.ts](../src/atlas/clock.ts) turns a date into a day: one number that only goes up, with the time behind the point (0.5 is noon). [src/atlas/life.ts](../src/atlas/life.ts) does the rest, with no screen code:
 
 1. **A trip.** For each way (`trader <road's place in the list> <from> <to>`, `winga <from> <to>`) and each day, `dice("<way> <day>")` is rolled three times: whether one leaves (below the chance in life.json), when it leaves, and what it carries.
-2. **How far it is.** A trader takes as many days as the road has circles. A Winga takes the days of the Winga mail rule ([src/atlas/winga.ts](../src/atlas/winga.ts)), and flies straight.
+2. **How far it is.** A trader takes as many days as the road has circles. A Winga takes the days of the Winga mail rule ([src/atlas/winga.ts](../src/atlas/winga.ts)), along the road circles that rule gives, a little to the right of them, and leaves at Sunnulow.
 3. **A Flinga** has a list of spots without an end, one for every 14 days, from `dice("flinga <which> <spot>")`, and flies through them in one curve.
 
 `dice` is in [src/atlas/pixel/canvas.ts](../src/atlas/pixel/canvas.ts), and [tools/test-life.ts](../tools/test-life.ts) has numbers a port can check itself with. A game that follows this shows the same Winga over the same forest on the same day. It is only for looks: a quest, a fare or a letter in a game goes by that game's own rules.

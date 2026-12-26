@@ -119,6 +119,16 @@ test('a Winga is on the way for as long as a letter takes, and only between emba
     seen.every((m) => /^A Winga with mail from (forway to sanbi|sanbi to forway): day [12] of 2\.$/.test(m.says())),
   );
 });
+test('a Winga follows the road circles, leaves at Sunnulow, and meets others without touching', () => {
+  const seen = over(summer, 60, (now) => life.at(now, new Set<Kind>(['winga'])));
+  // The road runs along y = 100: everybody keeps to the right of it, so the two ways are apart.
+  for (const m of seen) {
+    assert.ok(Math.abs(m.at[1] - 100) <= rules.winga.aside + 0.01, `${m.id} is at ${m.at}`);
+    if (m.there === 1) assert.equal(Math.sign(m.at[1] - 100), Math.sign(m.to[0]), m.id);
+  }
+  const [early, late] = rules.winga.leaves;
+  assert.deepEqual([early * 16, late * 16], [10, 11]); // half timehunk 10 is Sunnulow (src/atlas/weather.ts counts them so)
+});
 test('traders keep to their roads, take a boat on the water, and never go to Hifuna or sell a Winga', () => {
   const seen = over(summer, 60, (now) => life.at(now, new Set<Kind>(['trader'])));
   assert.ok(seen.length > 20);

@@ -32,8 +32,8 @@ export interface Places {
   name: (id: string) => string;
   circles: Item[];
   roads: Road[];
-  /** The towns with an embassy, and the days a letter takes between two of them (winga.ts). */
-  mail: Pick<Mail, 'embassies' | 'days'>;
+  /** The towns with an embassy, and the days and the way of a letter between two of them (winga.ts). */
+  mail: Pick<Mail, 'embassies' | 'days' | 'way'>;
   /** Cities a Flinga may fly around. */
   cities: string[];
   /** The roads with the most travellers (content/travel.json, main_roads). */
@@ -79,9 +79,24 @@ interface Post {
   to: string;
   days: number;
   chance: number;
-  a: Point;
-  b: Point;
+  line: Point[];
+  far: number[];
 }
+/** How far along a line each of its corners is. */
+const along = (line: Point[]): number[] => {
+  const far = [0];
+  for (let i = 1; i < line.length; i++)
+    far.push(far[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+  return far;
+};
+/** The piece of a line that is `at` along it, by the number of the corner it ends in, and the spot. */
+const spotOn = (line: Point[], far: number[], at: number): { i: number; spot: Point } => {
+  let i = 1;
+  while (i < far.length - 1 && far[i] < at) i++;
+  const [a, b] = [line[i - 1], line[i]],
+    t = (at - far[i - 1]) / (far[i] - far[i - 1] || 1);
+  return { i, spot: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] };
+};
 
 export class Life {
   private ways: Way[] = [];
@@ -104,9 +119,6 @@ export class Life {
         chance = ends.includes('cruro') ? trader.cruro : main(road.from, road.to) ? trader.main : trader.other;
       const way = (from: string, to: string, line: Point[], boat: boolean[]) => {
         if (trader.never_to.includes(to) || trader.never_to.includes(from)) return;
-        const far = [0];
-        for (let i = 1; i < line.length; i++)
-          far.push(far[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
         this.ways.push({
           id: `trader ${n} ${from} ${to}`,
           from,
@@ -114,7 +126,7 @@ export class Life {
           days: ids.length,
           chance,
           line,
-          far,
+          far: along(line),
           boat,
           goods: places
             .goods(from)
@@ -133,14 +145,19 @@ export class Life {
         const b = places.spot(to),
           days = places.mail.days(from, to);
         if (from === to || !a || !b || !days) continue;
+        const by = places.mail.way(from, to).flatMap((id): Point[] => {
+          const c = circle.get(id);
+          return c ? [[Number(c.x), Number(c.y)]] : [];
+        });
+        const line = [a, ...by, b];
         this.posts.push({
           id: `winga ${from} ${to}`,
           from,
           to,
           days,
           chance: from === 'forway' || to === 'forway' ? winga.to_forway : winga.between,
-          a,
-          b,
+          line,
+          far: along(line),
         });
       }
     }
@@ -182,18 +199,13 @@ export class Life {
     for (const { way: w, ...trip } of this.trips(Math.floor(now)).traders) {
       const gone = (now - trip.left) / w.days;
       if (gone < 0 || gone >= 1) continue;
-      const far = gone * w.far[w.far.length - 1];
-      let i = 1;
-      while (i < w.far.length - 1 && w.far[i] < far) i++;
-      const a = w.line[i - 1],
-        b = w.line[i],
-        t = (far - w.far[i - 1]) / (w.far[i] - w.far[i - 1] || 1),
+      const { i, spot } = spotOn(w.line, w.far, gone * w.far[w.far.length - 1]),
         load = w.goods[Math.floor(trip.load * w.goods.length)];
       yield {
         id: `${w.id} ${trip.day}`,
         kind: 'trader',
-        at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
-        to: step(a, b),
+        at: spot,
+        to: step(w.line[i - 1], w.line[i]),
         boat: w.boat[i - 1],
         there: 1,
         says: () =>
@@ -207,15 +219,26 @@ export class Life {
     for (const { way: p, ...trip } of this.trips(Math.floor(now)).wingas) {
       const t = (now - trip.left) / p.days;
       if (t < 0 || t >= 1) continue;
-      const [dx, dy] = [p.b[0] - p.a[0], p.b[1] - p.a[1]];
-      // Everyone keeps a little to the right of the straight line, so those who meet pass each other.
-      const off = (u: number) => Math.sin(Math.PI * u) * rules.winga.bend,
-        spot = (u: number): Point => [p.a[0] + dx * u - dy * off(u), p.a[1] + dy * u + dx * off(u)];
+      const { aside, turns } = rules.winga,
+        whole = p.far[p.far.length - 1];
+      // It turns wide, over the middle of the piece of road around it, and keeps a little to the right of the road, so
+      // those who meet pass each other.
+      const spot = (u: number): Point => {
+        const far = u * whole,
+          wide = Math.min(turns, far, whole - far);
+        if (wide <= 0) return spotOn(p.line, p.far, far).spot;
+        const [back, here, on] = [far - wide, far, far + wide].map((f) => spotOn(p.line, p.far, f).spot),
+          off = (aside * Math.min(1, wide / turns)) / (2 * wide);
+        return [
+          (back[0] + 2 * here[0] + on[0]) / 4 - (on[1] - back[1]) * off,
+          (back[1] + 2 * here[1] + on[1]) / 4 + (on[0] - back[0]) * off,
+        ];
+      };
       yield {
         id: `winga ${p.from} ${p.to} ${trip.day}`,
         kind: 'winga',
         at: spot(t),
-        to: step(spot(t), spot(t + 0.01)),
+        to: step(spot(t), spot(Math.min(1, t + 0.01))),
         boat: false,
         there: smooth(Math.min(t, 1 - t) * p.days * 12),
         says: () =>
