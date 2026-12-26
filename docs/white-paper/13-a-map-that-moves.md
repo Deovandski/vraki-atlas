@@ -36,11 +36,15 @@ At first the people in the streets went by real seconds. So did the rain. That w
 Now the hour matters to everybody:
 
 - **Traders** set out at sunrise and are at the next road circle by sunset. That is the travel rule that was there already: a circle a day, and a night at each. A small campfire shows where they sleep, and a boat's crew sleeps on deck.
-- **Wingas** leave at the start of the day and rest at night where there is a stop on the way.
+- **Wingas** fly on in the dark. At every stop a fresh one takes the letters.
 - **Flingas** never land, so they fly on.
 - **People** go home at dusk. Few are left in the streets at midnight.
 
-The Wingas needed the most thought. A letter has a fixed number of days, and a rest must not make it late. So a Winga that sleeps has to fly a little faster by day. For each trip the Atlas weighs every night: is there a stop close to where the Winga would be at dusk, and how much would it have to hurry to use it? On 307 ways, with 6,614 nights, they sleep through about four in five. Most of the others are the first night, because a letter leaves in the morning and the first stop is often too close to stop at.
+At first the Wingas slept at night as well. A letter has a fixed number of days, so they had to hurry by day to make up for it, and for each trip the Atlas weighed which nights they could afford. Deovandski saw it and explained what the rest stops are for: "The idea of the rest stop is that the same letter can be exchanged to another winga and that keeps on flying. That's the whole point of the resting stops, so that people are there to help exchange the letters around to keep it going" (2026-12-26).
+
+So the bird rests and the letter doesn't. A Winga lands, somebody moves the letters to the pouch of a fresh one, and that one is off within the hour. The tired one stays behind for a few hours. It works the way the riders of the Pony Express did, who changed horses at every station. It also made the sum simpler: the letters go at one pace, day and night, and land on the day that the mail rule always said.
+
+One Winga carries several letters in its pouch. How many depends on what is written, and on what else is in there.
 
 The buttons that slow the days down or speed them up count for all of it. There is one limit. At five seconds a day somebody who kept up would shoot through the streets, so walking and rain follow the speed only part of the way.
 

@@ -28,6 +28,6 @@ see: { page: "mail/", name: "The Mail page" }
 
 One road circle is one day for a traveller. A traveller pays by the circle, and the price depends on the road and on whether the wagon or boat is shared or private.
 
-A Winga flies two circles a day. It follows the roads and the coast, never crosses the open ocean or the open desert, and rests on the way. Nobody knows what a letter says before it lands.
+A Winga flies two circles a day. It follows the roads and the coast, never crosses the open ocean or the open desert, and hands its letters to a fresh Winga at every rest stop, so they fly on through the night. Nobody knows what a letter says before it lands.
 
 The Atlas works out the days with the same steps as HusbandOutWorld, written once in Python there and once in TypeScript here. The rule carries its own worked examples. When this side gets one of them wrong, the build stops. Games don’t have to count at all: HusbandOutWorld publishes the days between every two embassies.
