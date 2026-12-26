@@ -3,7 +3,7 @@ import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
 import type { Second } from '../../atlas/pixel/inside.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
-import type { Details } from '../../atlas/towns.ts';
+import type { Details, Kind } from '../../atlas/towns.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 import type { Travel } from '../../atlas/travel.ts';
 
@@ -37,6 +37,11 @@ export interface App {
   /** Its switch, on the world map: the pictures come into view with the zoom, as in The Lenders of Vraki, or are there at every zoom. */
   zooming: 'dynamic' | 'static';
   details: Details;
+  /** The kinds of picture, and whether the one that is shown is pixel art: the drawn pictures, or the illustrators' over them. */
+  kinds: Kind[];
+  readonly pixel: boolean;
+  /** The pictures that go over the drawn ones, whole, by kind and then by view: for a layout and a second view. */
+  whole: Record<string, Record<string, string>>;
   /** The second views (drafts/sides.json), and the one that is shown in place of the layout: only to look at, nothing in it moves. */
   second: Second;
   side: string | null;

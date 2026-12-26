@@ -77,9 +77,9 @@ export class MapView {
   private paint(): void {
     const { app } = this, id = app.view, old = this.groups.art.querySelector('.pixel-art');
     clearTimeout(this.painting);
-    this.svg.classList.toggle('on-pixel-art', id !== 'world' && app.detail === 'pixel');
+    this.svg.classList.toggle('on-pixel-art', id !== 'world' && app.pixel);
     this.drawTowns();
-    if (id === 'world' || app.detail !== 'pixel') { old?.remove(); return; }
+    if (id === 'world' || !app.pixel) { old?.remove(); return; }
     this.painting = window.setTimeout(async () => {
       const { showPixelArt } = await import('./pixel-art.ts');
       await showPixelArt(app, id, this.groups.art);
@@ -148,7 +148,7 @@ export class MapView {
       art.innerHTML = blank(bounds);
     }
     // A layout under any other kind of picture shows that one, where there is one.
-    const own = app.view !== 'world' && !['pixel', 'minimal'].includes(app.detail) ? app.details[app.detail]?.[app.view] : undefined;
+    const own = app.view !== 'world' && !app.pixel && app.detail !== 'minimal' ? app.details[app.detail]?.[app.view] : undefined;
     if (own) art.insertAdjacentHTML('beforeend', `<image href="${draw.esc(`${app.base}/data/${own.file}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`);
     // A door can stand at the very edge of a layout: it stays in sight.
     if (home && !app.side) for (const { view, at } of app.second.doors) if (view === app.view && at) home = [Math.min(home[0], at[0] - 12), Math.min(home[1], at[1] - 12), Math.max(home[2], at[0] + 12), Math.max(home[3], at[1] + 12)];

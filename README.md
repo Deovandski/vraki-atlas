@@ -27,6 +27,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is traded between the regions, who has the comparative advantage, what the way costs, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
+| The weather of any place on any day, worked out from the date, for every game (a draft) | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md). |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
@@ -53,7 +54,7 @@ drafts/layouts/  ->  views/  ->  HusbandOutWorld content/city-views/  ->  Sinoi 
 A merge here is enough. HusbandOutWorld looks for new layouts and views several times a day and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there, and The Lenders of Vraki reads the newest ones at each build. A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
 
 - **Move something:** edit the layout (here in the browser, then `tools/apply.ts`), and `npm run views` draws its picture again.
-- **Replace a picture, or add another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
+- **Add a pixel picture by Mitsukiven and Feiourm, or another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
 
 ## Commands
 

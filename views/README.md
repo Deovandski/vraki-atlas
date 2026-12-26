@@ -4,10 +4,10 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 
 [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) copies this folder and the layouts, and the games take both from there.
 
-- `types.json`: the background types (pixel art, oil painting, …), the default one, and how each is scaled.
+- `types.json`: the background types, the default one, and how each is scaled. `pixel` is Pixel (AI), which every view has. `pixel-illustrators` is Pixel (Mitsukiven & Feiourm), which a view has once they made it: its `over` says that its pictures replace the ones of `pixel`, so where it has none, show `pixel`.
 - `<type>/<id>.png` or `.webp`: the picture of a place in that type. `<id>` is the place's id in HusbandOutWorld's `content/world-map.json`.
 - `<id>.json`: where things are, the same for every type.
-- `sides/<id>.json` and `sides/pixel/<id>.png`: a second view of a place, for whoever wants one (see [Second views](#second-views)).
+- `sides/<id>.json` and `sides/<type>/<id>.png`: a second view of a place, for whoever wants one (see [Second views](#second-views)).
 
 ## `<id>.json`, format 1
 
