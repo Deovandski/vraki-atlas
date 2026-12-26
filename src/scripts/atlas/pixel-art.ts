@@ -4,7 +4,9 @@ import { Scenery } from '../../atlas/pixel/scenery.ts';
 import { sideView, type Side } from '../../atlas/pixel/sides.ts';
 import { pixelView } from '../../atlas/pixel/view.ts';
 import type { App } from './app.ts';
+import { groundOf } from '../../atlas/strolls.ts';
 import { door, name } from './draw.ts';
+import { grounds } from './grounds.ts';
 
 /** A layout as it is now, with the changes made here. */
 function layoutNow(atlas: Atlas, id: string): Layout {
@@ -24,6 +26,7 @@ export async function drawTown(app: App, id: string, second?: Side): Promise<{ c
   const around = await scenery(app), town = layoutNow(app.atlas, id);
   if (second && !around) throw new Error('scenery.json');
   const { picture: { w, h, px }, data } = second ? sideView(second, app.second, town, app.looks, around!) : pixelView(town, app.looks, around, app.second);
+  if (!second) grounds.set(id, groundOf(data));
   const canvas = document.createElement('canvas'), { from, scale } = second ? { from: [0, 0] as Point, scale: 1 } : data.frame;
   canvas.width = w; canvas.height = h;
   const pen = canvas.getContext('2d')!, image = pen.createImageData(w, h);

@@ -2,7 +2,7 @@
 // tools/data.ts copies. Here it is only shown. It is a travel rule, so it's changed there, with its World Lore line.
 // So is "guild_rides", the boats a guild runs for its own friends.
 export interface GuildRide { id: string; name: string; house: string; roads: [string, string][]; stops?: Record<string, string> }
-export interface Travel { private_only?: { places: string[] }; guild_rides?: GuildRide[] }
+export interface Travel { private_only?: { places: string[] }; guild_rides?: GuildRide[]; fares?: { main_roads?: [string, string][] } }
 interface Ends { from: string; to: string }
 
 export const noSharedBoat = (travel: Travel, place: string): boolean => travel.private_only?.places.includes(place) ?? false;

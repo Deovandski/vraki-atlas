@@ -21,6 +21,9 @@
 // The people (people/README.md) are copied as they are:
 //   people/<region>.vppl, people/known.json
 //   people/faces.vpfc, people/faces.json and people/faces/<id>.png: their faces (tools/faces.ts)
+// What moves on the map (life/README.md):
+//   life/index.json   the sheets of each type and what a region sells, and beside it life/<type>/<id>.png
+//   details/ground/<id>.json   where people can walk in a town
 // The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
 //   backers.json      data/backers.json, unchanged (none until that repository has it)
 import { execFileSync } from 'node:child_process';
@@ -32,8 +35,11 @@ import sharp, { type Region, type Sharp } from 'sharp';
 import type { Layout } from '../src/atlas/model.ts';
 import { SIZE } from '../src/atlas/pixel/view.ts';
 import { fade, type Detail, type Details } from '../src/atlas/towns.ts';
+import { groundOf } from '../src/atlas/strolls.ts';
+import type { ViewData } from '../src/atlas/pixel/view.ts';
 import { drawTowns } from './draw-towns.ts';
 import { writeFaces } from './faces.ts';
+import { writeLife } from './life.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, 'public', 'data');
@@ -103,6 +109,8 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
   const made = stamp.digest('hex'), last = json(done) as { made: string; details: Details } | undefined;
   if (last?.made === made) return last.details;
   fs.rmSync(path.join(OUT, 'details'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(OUT, 'details', 'ground'), { recursive: true });
+  const ground = (id: string, walk: object) => fs.writeFileSync(path.join(OUT, 'details', 'ground', `${id}.json`), JSON.stringify(walk));
   const add = (kind: string, id: string, at: Omit<Detail, 'file'>, picture: Sharp, pixels: boolean) => {
     (out[kind] ??= {})[id] = { file: write(kind, id, picture, pixels), ...at };
   };
@@ -121,14 +129,18 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
     const { id } = layout, file = path.join(VIEWS, `${id}.json`), picture = layout.frame.picture;
     if (picture && pictures[picture.path]) add('minimal', id, { from: [0, 0], scale: 1, size: picture.size ?? pictures[picture.path].size }, sharp(path.join(OUT, pictures[picture.path].file)), false);
     if (!fs.existsSync(file)) continue;
-    const view = json(file) as { frame: { from: [number, number]; scale: number }; pictures: Record<string, { file: string }> }, outside = sides.find((s) => s.of === id && s.side === 'outside');
+    const view = json(file) as ViewData & { frame: { from: [number, number]; scale: number }; pictures: Record<string, { file: string }> }, outside = sides.find((s) => s.of === id && s.side === 'outside');
+    ground(id, groundOf(view));
     for (const [kind, { file: from }] of Object.entries(view.pictures)) {
       // A town inside its mountain is seen from outside here, as when it is opened.
       const shown = kind === 'pixel' && outside ? `sides/pixel/${outside.id}.png` : from, inside = shown === from ? {} : { inside: write(kind, `${id}-inside`, sharp(path.join(VIEWS, from)), true) };
       add(kind, id, { from: view.frame.from, scale: view.frame.scale, size: SIZE, ...inside }, sharp(path.join(VIEWS, shown)), kind === 'pixel');
     }
   }
-  for (const { id, w, h, rgb, from, scale } of await drawTowns(layouts.filter((l) => !fs.existsSync(path.join(VIEWS, `${l.id}.json`))))) add('pixel', id, { from, scale, size: SIZE }, sharp(rgb, { raw: { width: w, height: h, channels: 3 } }), true);
+  for (const { id, w, h, rgb, from, scale, ground: walk } of await drawTowns(layouts.filter((l) => !fs.existsSync(path.join(VIEWS, `${l.id}.json`))))) {
+    ground(id, walk);
+    add('pixel', id, { from, scale, size: SIZE }, sharp(rgb, { raw: { width: w, height: h, channels: 3 } }), true);
+  }
   await Promise.all(Array.from({ length: 6 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
   fs.writeFileSync(done, JSON.stringify({ made, details: out }));
   return out;
@@ -171,6 +183,7 @@ async function writeDrafts(): Promise<void> {
   for (const f of made) fs.copyFileSync(path.join(people, 'made', f), path.join(OUT, 'people', f.replace('.gz', '')));
   fs.copyFileSync(path.join(people, 'known.json'), path.join(OUT, 'people', 'known.json'));
   writeFaces(path.join(OUT, 'people'));
+  await writeLife(path.join(OUT, 'life'));
   console.log(`public/data/drafts.json: ${zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
 }
 
