@@ -15,7 +15,8 @@
   {"id": "sapphire", "name": "Sapphire", "tier": 4, "trade": "Sapphire adventurer", "after": 20, "does": "Secret quests and official matters for Forway, after Adventurer School and years of loyal service.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"}
  ],
  "facts": [
-  {"id": "same-people", "says": "The adventurers are the ones already among the 40,000 people of the four regions: about 1,600 in any year.", "basis": "proposed", "source": ""},
+  {"id": "same-people", "says": "The adventurers are the ones already among the 40,000 people of the four regions: about 1,600 in any year.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
+  {"id": "famous", "says": "Some 20 to 30 of them, written by hand across the centuries, are famous, and every game knows them.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
   {"id": "start-as-pearl", "says": "Everybody starts as a Pearl. The trade in the people's file is the highest rank they reach, and 'after' is how many years of service each rank takes.", "basis": "proposed", "source": ""},
   {"id": "feast", "says": "Promotions are held once a year, at the Adventurer feast on Paulin 100th.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"},
   {"id": "in-debt", "says": "Most adventurers owe a guild or a private lender, for their first gear or for a revival.", "basis": "written", "source": "Public › Adventurers & Guilds"},
@@ -26,6 +27,48 @@
   {"id": "stage", "says": "One road circle is a day on the road.", "basis": "ruled", "source": "World Lore Q&A › Travel, T2"},
   {"id": "run-off", "says": "Some adventurers never pay. They disappear with a nari gel, and a quest can be posted to find them. So do some ordinary people who owe money.", "basis": "ruled", "source": "Deovandski, 2026-12-26"}
  ],
+ "famous": {
+  "lore": [
+   {"id": "takeo", "badge": "Takeo Forway Tea-Drinkers", "born": 969, "says": "So polite that they drop out of a party over any small conflict. The clipper is for whoever they suspect.", "lore": "takeo-forway-tea-drinkers", "basis": "written", "source": "Public › Characters"},
+   {"id": "fernan", "badge": "Fernan Blood Blue-Flower-Red-Bone", "born": 994, "rank": "sapphire", "says": "Defended Tastyleaf from a sudden attack of Hifuna beasts, and has a statue there and in Blood.", "lore": "fernan-blood-blue-flower-red-bone", "basis": "written", "source": "Public › Characters"},
+   {"id": "hiromi", "badge": "Hiromi High-Gandew Tough-Hammer", "born": 994, "says": "A prince who is rarely seen in the same place twice, unless there is booze and adventurer gossip.", "lore": "hiromi-high-gandew-tough-hammer", "basis": "written", "source": "Public › Characters"},
+   {"id": "july", "badge": "July Forway Tea-Drinkers", "born": 1013, "says": "The youngest member the Tea-Drinkers ever accepted, and their best at close quarters.", "lore": "july-forway-tea-drinkers", "basis": "written", "source": "Public › Characters"},
+   {"id": "kaiana", "badge": "Kaiana Forway Cliff-Jumper", "born": 1014, "says": "Sewed \"QWWC\" into the uniform, for Quick-Witted White Caster. Another nickname stuck.", "lore": "kaiana-forway-cliff-jumper", "basis": "written", "source": "Public › Characters"},
+   {"id": "magi", "badge": "Magi Blood Blue-Flower-Red-Bone", "born": 1020, "rank": "pearl", "says": "Wanders the kingdoms to find a father, narcolepsy and all.", "lore": "magi-blood-blue-flower-red-bone", "basis": "written", "source": "Public › Characters"},
+   {"id": "posaqui", "badge": "Posaqui Sanbi", "born": 1023, "rank": "amethyst", "says": "Decorated, sparkling weapons that look awfully unused.", "lore": "posaqui-sanbi", "basis": "written", "source": "Public › Characters"},
+   {"id": "stinger", "badge": "The Stinger", "says": "Wanders around bloodied in beast guts. Nobody knows who it is, and quite a few people say it is an urban legend.", "lore": "the-stinger", "basis": "written", "source": "Public › Characters"}
+  ],
+  "made": [
+   {"id": "blood-hunters", "region": "freeish", "who": 20793, "badge": "Gildo Blood Three-Melon", "year": 745, "rank": "aquamarine", "says": "Talked the hunters of Blood into taking Forway's badge, by showing them the pay.", "event": "gut-bucket-745", "basis": "proposed", "source": ""},
+   {"id": "broken-tip-lead", "region": "gandew", "who": 21900, "badge": "Nesamun Sundeath Smoked-Ember", "year": 775, "rank": "aquamarine", "says": "Led the party that flattened Broken Tip, and never spoke of it again.", "event": "broken-tip-775", "basis": "proposed", "source": ""},
+   {"id": "broken-tip-tale", "region": "gandew", "who": 20899, "badge": "Venancio Flatland", "year": 776, "rank": "aquamarine", "says": "Was there when Broken Tip was flattened, and told it in every tavern. The party got bigger each time.", "event": "broken-tip-775", "basis": "proposed", "source": ""},
+   {"id": "new-farms", "region": "tolerideme", "who": 24876, "badge": "Tammie Forway", "year": 800, "rank": "sapphire", "says": "Kept Tolerideme's new farms standing when the Wood People fought back.", "event": "wood-people-760", "basis": "proposed", "source": ""},
+   {"id": "furious-year", "region": "tolerideme", "who": 30684, "badge": "Joanie Broken-Tree Finger-Cake-Maker", "year": 815, "rank": "aquamarine", "says": "Walked into Bahyum Castle in its Furious year, walked back out, and never went near it again.", "event": "dry-throats-815", "basis": "proposed", "source": ""},
+   {"id": "borrowed-revivals", "region": "sanbi", "who": 32373, "badge": "Ibituberaba Triangle Torn-Lamp", "year": 840, "rank": "aquamarine", "says": "Paid for the revivals of strangers with borrowed money, and owed half of Triangle City for it.", "basis": "proposed", "source": ""},
+   {"id": "lighthouse-crews", "region": "sanbi", "who": 33124, "badge": "Tatupora Triangle Smelly-Hat", "year": 860, "rank": "aquamarine", "says": "Guarded the crews who built the lighthouses, and turned down every bribe from the Wet Bottoms.", "event": "wet-bottoms-860", "basis": "proposed", "source": ""},
+   {"id": "last-raid", "region": "sanbi", "who": 34212, "badge": "Tapirapoca Sanbi Moacir-Lonllow-Harvest", "year": 875, "rank": "aquamarine", "says": "Brought the raiders back out of Cruro when their last raid went wrong.", "event": "empty-shells-875", "basis": "proposed", "source": ""},
+   {"id": "desert-road", "region": "gandew", "who": 14955, "badge": "Yi Low-Gandew Broken-Neck", "year": 900, "rank": "aquamarine", "says": "Walked the desert road for almost 200 years, and saw the open hunting of Wozefaries end.", "event": "flatland-guilds-900", "basis": "proposed", "source": ""},
+   {"id": "found-nothing", "region": "freeish", "who": 36485, "badge": "Haide Blood Smelly-Thorn", "year": 901, "rank": "sapphire", "says": "Was paid for two years to look for the Black Sapphires. Found nothing, or so the report says.", "event": "black-sapphires-900", "basis": "proposed", "source": ""},
+   {"id": "flathead", "region": "tolerideme", "who": 31684, "badge": "Sydney Tocame", "year": 935, "rank": "sapphire", "says": "Says there was a Walking Flathead, and that running works. People only believe the running.", "basis": "proposed", "source": ""},
+   {"id": "forty-one", "region": "sanbi", "who": 45926, "badge": "Ubiragiba Tastyleaf South-Ground", "year": 950, "rank": "aquamarine", "says": "Carried 41 bodies back to an embassy in time for a revival, most of them to Tastyleaf.", "basis": "proposed", "source": ""},
+   {"id": "wood-peoples-head", "region": "tolerideme", "who": 46326, "badge": "Rogers Torame Empty-Noodle", "year": 975, "rank": "aquamarine", "says": "Went after the head of the Wood People, and got closer than anybody.", "event": "wood-people-975", "basis": "proposed", "source": ""},
+   {"id": "last-pearl", "region": "tolerideme", "who": 49188, "badge": "Kathleen Tolerideme Bitter-Flour", "year": 975, "rank": "sapphire", "says": "Paid a revival off to the last Pearl in the year Fallen Tree walked out over theirs.", "event": "fallen-tree-975", "basis": "proposed", "source": ""},
+   {"id": "first-den", "region": "sanbi", "who": 52447, "badge": "Pirete Sanbi Angry-Jin", "year": 1000, "rank": "aquamarine", "says": "Helped to burn out the first den of the Blue Wozens, and had to go back before the year was over.", "event": "blue-wozens-1000", "basis": "proposed", "source": ""},
+   {"id": "totame", "region": "freeish", "who": 53247, "badge": "Watson Blood", "year": 1008, "rank": "sapphire", "says": "First through the door when Forway took Totame.", "event": "fallen-tree-1008", "basis": "proposed", "source": ""},
+   {"id": "wrong-rope", "region": "gandew", "who": 47055, "badge": "Sayaka Forway Fat-Wool", "year": 1055, "rank": "sapphire", "says": "Cut down the people the Bagarisa Brothers hanged by mistake, and got some of them to an embassy in time.", "event": "bagarisa-brothers-1055", "basis": "proposed", "source": ""},
+   {"id": "warm-chair", "region": "sanbi", "who": 67051, "badge": "Guarajara Triangle Slow-Coat", "year": 1100, "rank": "sapphire", "says": "Led the second burning of the Blue Wozens' den, and found Kozaku's chair still warm.", "event": "blue-wozens-1100", "basis": "proposed", "source": ""},
+   {"id": "six-lenders", "region": "sanbi", "who": 65650, "badge": "Nakul Triangle Purple-Magina", "year": 1100, "rank": "sapphire", "says": "Borrowed from six lenders for one quest and never came back. All six still have the contract.", "basis": "proposed", "source": ""},
+   {"id": "never-revived", "region": "tolerideme", "who": 65435, "badge": "Luella Tolerideme Stinky-Hiccup", "year": 1160, "rank": "sapphire", "says": "Almost 80 years on the road and never revived once. Forway raised its revival fees that year.", "event": "fallen-tree-1160", "basis": "proposed", "source": ""},
+   {"id": "always-a-pearl", "region": "sanbi", "who": 70553, "badge": "Surumembi Sanbi Fivs", "year": 1170, "rank": "pearl", "says": "Still a Pearl after 66 years. Turned down every promotion, and mended half the roads around Sanbi.", "basis": "proposed", "source": ""},
+   {"id": "magina-fires", "region": "freeish", "who": 68442, "badge": "Clotilde Sweetlake Cracked-Antler", "year": 1174, "rank": "aquamarine", "says": "Burned more Magina farms than anybody. A year later Forway began to grow it.", "event": "black-magina-1175", "basis": "proposed", "source": ""},
+   {"id": "same-table", "region": "freeish", "who": 72365, "badge": "Elisabete Old-Village Sharp-Hill", "year": 1210, "rank": "aquamarine", "says": "Got the women's guilds to sit at one table again. They argued about the name for ten years.", "event": "pps-1210", "basis": "proposed", "source": ""},
+   {"id": "around-the-towers", "region": "gandew", "who": 46234, "badge": "Kun Mid-Gandew Stubborn-Milk", "year": 1230, "rank": "aquamarine", "says": "Never paid the Sand Toll. Walked around every tower, and was three weeks late for everything.", "event": "sand-toll-1230", "basis": "proposed", "source": ""},
+   {"id": "water-carrier", "region": "gandew", "who": 74505, "badge": "Merisu Flatland White-Dust", "year": 1334, "rank": "sapphire", "says": "Carried water into the desert when nobody could cross it, and gave it to both sides.", "event": "sand-toll-1335", "basis": "proposed", "source": ""},
+   {"id": "towers-back", "region": "gandew", "who": 74661, "badge": "Fuyuko Old-Fuhrair", "year": 1335, "rank": "sapphire", "says": "Took the last tower of the Sand Toll back, and lit its fire again.", "event": "sand-toll-1335", "basis": "proposed", "source": ""},
+   {"id": "thousand-pearls", "region": "sanbi", "who": 95756, "badge": "Hema Depoint Salty-Feather", "year": 1360, "rank": "sapphire", "says": "Has taken more Pearls along on a first quest than anybody.", "basis": "proposed", "source": ""},
+   {"id": "reads-it-out", "region": "tolerideme", "who": 95103, "badge": "Prudence Tolerideme Ugly-Dough", "year": 1385, "rank": "sapphire", "says": "Reads the treaty out loud to every new Pearl. Forway keeps asking for it to be done quietly.", "event": "second-signature-1320", "basis": "proposed", "source": ""}
+  ]
+ },
  "quests": [
   {"id": "soul-energy-assist", "name": "Soul Energy Assist", "rank": "pearl", "where": "town"},
   {"id": "fauna-hunting", "name": "Fauna Hunting", "rank": "pearl", "where": "wild"},
@@ -82,7 +125,8 @@
   {"id": "on-foot", "says": "They travel by the roads and boats of the world map, a circle a day.", "basis": "ruled", "source": "World Lore Q&A › Travel, T2"},
   {"id": "no-judge", "says": "An adventurer finds somebody and brings them back. Only Forway's guards or a kingdom's army punish.", "basis": "written", "source": "World Lore › Laws and Treaties, Section #2, Sub 3"},
   {"id": "stays-in-the-game", "says": "A death, a debt or a disappearance in one game never changes the shared people, and isn't lore.", "basis": "proposed", "source": ""},
-  {"id": "known-people", "says": "Somebody of the lore only does what the lore says. None of them dies, runs off or owes money in the shared data.", "basis": "proposed", "source": ""}
+  {"id": "known-people", "says": "Somebody of the lore only does what the lore says. None of them dies, runs off or owes money in the shared data.", "basis": "proposed", "source": ""},
+  {"id": "famous-people", "says": "A famous adventurer is alive and free in the year of what they're known for. What else happens to them is each game's own.", "basis": "proposed", "source": ""}
  ],
  "free": [
   {"id": "who-goes", "says": "Which adventurers are on a quest, and where."},

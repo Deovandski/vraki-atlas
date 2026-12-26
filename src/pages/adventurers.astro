@@ -19,6 +19,7 @@ const total = rules.ranks.map((_, r) => sum(regions.map((x) => x.by[r])));
 const places = JSON.parse(fs.readFileSync('public/data/world-map.json', 'utf8')) as { places: { id: string; name: string }[] };
 const named = (id: string): string => places.places.find((p) => p.id === id)?.name ?? id;
 const WHERE: Record<string, string> = { town: 'in a town', wild: 'out in the wild', road: 'on the road', anywhere: 'anywhere' };
+const rank = (id?: string): string => rules.ranks.find((r) => r.id === id)?.name ?? '';
 const lists: { id: string; title: string; about: string; items: Said[] }[] = [
   { id: 'facts', title: 'What is true', about: '', items: rules.facts },
   { id: 'how', title: 'How somebody disappears', about: 'The same for adventurers and for ordinary people who owe money.', items: rules.vanishing.how },
@@ -54,6 +55,28 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
         <tbody>{regions.map((x) => <tr><th scope="row">{x.name}</th>{x.by.map((n) => <td>{n}</td>)}<td>{sum(x.by)}</td></tr>)}</tbody>
       </table>
     </div>
+
+    <h2 id="adv-famous">Famous ones</h2>
+    <p>Every game knows them. First the ones already in the lore.</p>
+    <ul class="adv-ranks adv-famous">
+      {rules.famous.lore.map((f) => (
+        <li class={`adv-rank ${f.rank ?? 'none'}`}>
+          <h3><a href={`https://www.husbandoutworld.com/lore/characters/#${f.lore}`}>{f.badge}</a></h3>
+          <p>{f.says}</p>
+          <p><small>{[rank(f.rank), f.born && `born ${f.born} A.G.`].filter(Boolean).join(', ')}</small> <b class={`adv-basis ${f.basis}`}>{f.basis}</b></p>
+        </li>
+      ))}
+    </ul>
+    <p>Then the ones from the people of Vraki. A name opens the person, with the family. The years come from the <a href={url('')}>faction history</a> where there is one.</p>
+    <ul class="adv-ranks adv-famous">
+      {rules.famous.made.map((f) => (
+        <li class={`adv-rank ${f.rank}`}>
+          <h3><a href={url(`people/#${f.region}/${f.year}/${f.who}`)}>{f.badge}</a></h3>
+          <p>{f.says}</p>
+          <p><small>{f.year} A.G., {rank(f.rank)}</small> <b class={`adv-basis ${f.basis}`}>{f.basis}</b></p>
+        </li>
+      ))}
+    </ul>
 
     {lists.map((l) => (
       <section aria-labelledby={`adv-${l.id}`}>

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { adventurers, rankIn, wrongWith, type Rules } from '../src/people/adventurers.ts';
+import { adventurers, rankIn, wrongWith, wrongWithFamous, type Rules } from '../src/people/adventurers.ts';
 import { at, type Person } from '../src/people/file.ts';
 import { made } from './people.ts';
 
@@ -27,4 +27,13 @@ test('every year has adventurers of each rank, and none above their trade', () =
     assert.ok(here.length > 250 && n.every((k) => k > 0), `${y}: ${n.join(', ')}`);
     for (const [i, r] of here) assert.ok(rules.ranks[r].tier <= sanbi.tables.trades[at(sanbi.all[i].trades, y)].tier);
   }
+});
+test('the famous ones are who they are said to be, with their rank that year', () => {
+  const events = new Set((JSON.parse(fs.readFileSync(new URL('../drafts/factions.json', import.meta.url), 'utf8')) as { events: { id: string }[] }).events.map((e) => e.id));
+  const regions = ['sanbi', 'tolerideme', 'freeish', 'gandew'];
+  for (const r of regions) assert.deepEqual(wrongWithFamous(rules, made(r), events), []);
+  assert.ok(rules.famous.made.every((f) => regions.includes(f.region)));
+  const n = rules.famous.made.length; assert.ok(n >= 20 && n <= 30, `${n} of them`);
+  const spoilt = structuredClone(rules); const first = spoilt.famous.made.find((f) => f.region === 'sanbi'); assert.ok(first); first.who += 1; first.event = 'nothing';
+  assert.ok(wrongWithFamous(spoilt, made('sanbi'), events).length >= 2);
 });
