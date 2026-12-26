@@ -4,6 +4,7 @@ import { ENOUGH, TESTS, check, distances, type Result } from '../facts/check';
 import { WIDE, deepest } from '../facts/caverns';
 import { COLS, example, examples } from '../facts/example';
 import { edits, newId, problems, type Facts, type List, type Row } from '../facts/model';
+import { FACTS_KEY } from '../lib/kept';
 
 const KNOWN = Object.keys(TESTS);
 /** Every fact sheet there is, by its place. Bahyum Castle was the first, so it is the one shown when none is asked for. */
@@ -13,7 +14,7 @@ const SHEETS = new Map(
   ).map((f) => [f.place, f]),
 );
 const FIRST = 'bahyum',
-  key = (place: string) => (place === FIRST ? 'vraki-atlas-facts' : `vraki-atlas-facts-${place}`);
+  key = (place: string) => (place === FIRST ? FACTS_KEY : `${FACTS_KEY}-${place}`);
 const asked = () => {
   const place = decodeURIComponent(location.hash.slice(1));
   return SHEETS.has(place) ? place : FIRST;
@@ -396,7 +397,9 @@ function told(r: Result, good: string): HTMLElement[] {
 let later = 0;
 function changed(): void {
   try {
-    localStorage.setItem(key(was.place), JSON.stringify(now));
+    const text = JSON.stringify(now);
+    if (text === JSON.stringify(was)) localStorage.removeItem(key(was.place));
+    else localStorage.setItem(key(was.place), text);
   } catch {
     /* storage is off: the file still saves */
   }
