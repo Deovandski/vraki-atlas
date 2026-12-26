@@ -33,8 +33,8 @@
   "aside": 5,
   "turns": 18,
   "rules": [
-   {"id": "winga-embassies", "says": "Wingas fly back and forth between the embassies, and nowhere else.", "basis": "ruled", "source": "World Lore › Embassies & Guilds, Embassies; World Lore Q&A › Travel, Q20"},
-   {"id": "winga-way", "says": "They follow the main roads and the coast. They never fly over the open ocean or the open desert, where the Sunpathing Towers guide them.", "basis": "ruled", "source": "World Lore Q&A › Travel, T15"},
+   {"id": "winga-embassies", "says": "Wingas fly back and forth between the embassies, and between Wingarest and One Way Camp in Hifuna.", "basis": "ruled", "source": "World Lore › Embassies & Guilds, Embassies; World Lore Q&A › Travel, Q20 and T16"},
+   {"id": "winga-way", "says": "They follow the main roads and the coast, and fly straight on a few ways of their own. They never fly over the open ocean or the open desert, where the Sunpathing Towers guide them.", "basis": "ruled", "source": "World Lore Q&A › Travel, T15 and T16"},
    {"id": "winga-leaves", "says": "They leave once a day, at Sunnulow.", "basis": "ruled", "source": "World Lore Q&A › Travel, Q19"},
    {"id": "winga-speed", "says": "A letter takes as many days as Winga mail takes in every game: winga_mail in HusbandOutWorld's content/travel.json, a day for every two road circles.", "basis": "ruled", "source": "World Lore Q&A › Travel, T13"},
    {"id": "winga-guard", "says": "Over every embassy, a guard on a Big Winga keeps watch.", "basis": "written", "source": "World Lore › Embassies & Guilds, Embassies"},

@@ -32,8 +32,8 @@ export interface Places {
   name: (id: string) => string;
   circles: Item[];
   roads: Road[];
-  /** The towns with an embassy, and the days and the way of a letter between two of them (winga.ts). */
-  mail: Pick<Mail, 'embassies' | 'days' | 'way'>;
+  /** The towns that Winga mail flies to, and the days and the way of a letter between two of them (winga.ts). */
+  mail: Pick<Mail, 'posts' | 'days' | 'line'>;
   /** Cities a Flinga may fly around. */
   cities: string[];
   /** The roads with the most travellers (content/travel.json, main_roads). */
@@ -139,17 +139,11 @@ export class Life {
       way(road.from, road.to, [a, ...at, b], by);
       way(road.to, road.from, [b, ...at.slice().reverse(), a], by.slice().reverse());
     }
-    for (const from of places.mail.embassies) {
-      const a = places.spot(from);
-      for (const to of places.mail.embassies) {
-        const b = places.spot(to),
-          days = places.mail.days(from, to);
-        if (from === to || !a || !b || !days) continue;
-        const by = places.mail.way(from, to).flatMap((id): Point[] => {
-          const c = circle.get(id);
-          return c ? [[Number(c.x), Number(c.y)]] : [];
-        });
-        const line = [a, ...by, b];
+    for (const from of places.mail.posts)
+      for (const to of places.mail.posts) {
+        const days = places.mail.days(from, to),
+          line = places.mail.line(from, to);
+        if (from === to || !days || line.length < 2) continue;
         this.posts.push({
           id: `winga ${from} ${to}`,
           from,
@@ -160,7 +154,6 @@ export class Life {
           far: along(line),
         });
       }
-    }
   }
 
   /** The trips that are going on at some time of a day. */
