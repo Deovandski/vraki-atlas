@@ -2,7 +2,7 @@
 
 The weather of any place, on any day of any year, worked out from the date. Deovandski asked for it on 2026-12-26: "I am thinking of using the date itself as a seed value to determine what the weather is... That way the weather is going to be the same for all games on all those days... And we don't have to store so much information".
 
-**A draft:** the odds of each climate, the wind and the desert's warmth are proposed. The Lenders of Vraki has no weather, because its days pass too fast.
+**A draft:** the odds of each climate, the wind, the desert's warmth and how long a warm or cool spell lasts are proposed. The Atlas's Climate/Weather page shows it all in graphs. The Lenders of Vraki has no weather, because its days pass too fast.
 
 | File | What it is |
 |---|---|
@@ -29,6 +29,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 2. The climate turns that into weather, by its odds for the time of year. Those odds are the same on average in every place of that climate.
 3. The World Lore's tables set the average temperature and humidity of each month, by height. Rain at 2 ºC or less falls as snow.
 4. In Adrian there are cold snaps (Deovandski, 2026-12-26): the coldest spells go deeper, the other days are a little milder, and the month keeps the lore's average. Sanbi sees some snow on about 12 days a year.
+5. Over the decades there are slow warm and cool spells (Deovandski, 2026-12-26): a region runs up to about 1 ºC warmer or cooler, and over the centuries they even out. 1038 and 1039, the years of Vols 1 to 3, have none, so the books still match. They only move the temperature; how often it rains stays the same.
 
 ## Where it comes from
 
@@ -37,7 +38,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | Temperature and humidity by month and height | The World Lore, *World Map, Name, Vraki Calendar & UOM* › Seasons |
 | Endlessfog's warmth and its rain every afternoon, the clouds under Waterfall, Triangle's storms | The World Lore |
 | The first odds of each weather | Sinoi the Fisherman |
-| The exact odds, the wind, how warm the desert is, how much the days vary | Proposed |
+| The exact odds, the wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
 
 ## Changing it
 

@@ -7,6 +7,7 @@
     "'climates': km is the height, 'water' false means the lore's rule 'if not close to water, treat like 1 km' (humidity), 'odds' is the chance in 100 of each weather in the middle of each month: clear, cloudy, rain, storm, fog. They start from Sinoi the Fisherman's odds and are proposed.",
     "'warm' and 'dry' move a climate off the lore's tables (degrees, humidity points), 'swing' is half the gap between the coldest and the warmest hour, 'every_day' is weather that comes every day at those half timehunks.",
     "'cold_snap' (Deovandski, 2026-12-26: \"Cold snaps\"): in the months marked 1, the coldest spells drop up to 'drop' degrees further and every other day is 'lift' degrees milder, so the month keeps the lore's average.",
+    "'warm_spell' (Deovandski, 2026-12-26: \"Slow warm and cool spells\"): over the decades a region runs up to about 1 degree warmer or cooler. 'years' is how long one takes to turn into the next, 'degrees' the usual size, 'span' how far on the map they differ. In the two 'still' years, those of Vols 1 to 3, there is none, and it takes 'ease' years to reach its full size on either side of them.",
     "Rain falls as snow at 'snow_at' degrees or colder, so where it snows follows from the lore's temperatures.",
     "'zones' gives every zone of content/zones.json its climate, by id; 'places' the few places that differ from their zone.",
     "Half timehunks are counted from midnight: 0 is Monnolow, 4 Sunnalow, 8 Sunnolow (noon), 12 Monnalow."
@@ -20,6 +21,7 @@
   "spell": 3.5,
   "snow_at": 2,
   "cold_snap": {"months": [0, 0, 0, 1], "drop": 11, "lift": 2.4},
+  "warm_spell": {"years": 30, "degrees": 0.5, "span": 2500, "still": [1038, 1039], "ease": 20},
   "climates": {
     "coast":    {"name": "Coast and delta", "km": 0, "water": true, "swing": 4, "odds": [[30, 24, 30, 6, 10], [50, 24, 14, 8, 4], [28, 30, 18, 14, 10], [32, 36, 20, 6, 6]]},
     "plains":   {"name": "Plains and inland forest", "km": 0, "water": false, "swing": 6, "odds": [[36, 24, 28, 4, 8], [54, 24, 13, 6, 3], [32, 32, 18, 8, 10], [36, 36, 18, 3, 7]]},

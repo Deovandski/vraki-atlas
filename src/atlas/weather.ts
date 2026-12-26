@@ -19,6 +19,7 @@ export interface Climate extends ClimateData { id: string; t: number[]; h: numbe
 export interface WeatherData {
   seed: number; days: number[]; km: number[]; temperature: number[][]; humidity: number[][]; drift: number[]; spell: number; snow_at: number;
   cold_snap: { months: number[]; drop: number; lift: number };
+  warm_spell: { years: number; degrees: number; span: number; still: number[]; ease: number };
   climates: Record<string, ClimateData>; zones: Record<string, string[]>;
   places: Record<string, Partial<ClimateData> & { climate: string }>;
 }
@@ -99,6 +100,11 @@ export function makeWeather(data: WeatherData) {
     const u = x - dx * t, v = y - dy * t;
     return 0.82 * noise(11, u / 1100, v / 1100, t / (2 * S)) + 0.5 * noise(23, u / 420, v / 420, t / S) + 0.2785677655436824 * noise(37, x / 3000, y / 3000, t / 120);
   };
+  // warm and cool spells: degrees above or below the lore's tables, over decades, and none in the years of Vols 1 to 3
+  const spell = (t: number, x: number, y: number): number => {
+    const w = data.warm_spell, gap = Math.max(w.still[0] * length - t, t - (w.still[1] + 1) * length) / (w.ease * length);
+    return gap <= 0 ? 0 : w.degrees * smooth(Math.min(1, gap)) * noise(97, x / w.span, y / w.span, t / (w.years * length));
+  };
   const at = (day: number, hunk: number, x: number, y: number, c: Climate): Weather => {
     const t = day + hunk / 16, doy = ((day % length) + length) % length, s = season(doy + hunk / 16);
     const wet = fronts(t, x, y), u = below(wet);
@@ -112,7 +118,7 @@ export function makeWeather(data: WeatherData) {
     const DAY = [-0.65, -0.75, -0.85, -0.9, -0.7, -0.3, 0.15, 0.55, 0.85, 1, 0.95, 0.75, 0.4, 0.1, -0.2, -0.4];   // coldest before sunrise, warmest at Sunnohigh
     const mood = -0.4 * wet + 0.9165151389911680 * noise(71, x / 1600, y / 1600, t / 5);
     const snap = data.cold_snap, cold = smooth(Math.min(1, Math.max(0, (-0.5 - mood) * 2)));
-    const temp = mix(c.t, s) + 2.6 * mood + c.swing * DAY[hunk] + mix(snap.months, s) * (snap.lift - snap.drop * cold);
+    const temp = mix(c.t, s) + 2.6 * mood + c.swing * DAY[hunk] + mix(snap.months, s) * (snap.lift - snap.drop * cold) + spell(t, x, y);
     if (temp <= data.snow_at && (kind === 'rain' || kind === 'storm')) kind = 'snow';
     const humidity = Math.max(5, Math.min(100, mix(c.h, s) + 6 * wet));
     return { kind, temp, humidity, wet };
@@ -125,5 +131,5 @@ export function makeWeather(data: WeatherData) {
     if (!c) { const p = data.places[id]; byPlace.set(key, c = p ? climate(p.climate, p) : climate(zoneClimate[zone])); }
     return c;
   };
-  return { at, climate, place, zoneClimate, fronts, length };
+  return { at, climate, place, zoneClimate, fronts, spell, length };
 }

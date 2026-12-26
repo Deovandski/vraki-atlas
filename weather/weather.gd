@@ -144,6 +144,14 @@ func fronts(t: float, x: float, y: float) -> float:
 	return 0.82 * noise(11, u / 1100.0, v / 1100.0, t / (2.0 * s)) + 0.5 * noise(23, u / 420.0, v / 420.0, t / s) + 0.2785677655436824 * noise(37, x / 3000.0, y / 3000.0, t / 120.0)
 
 
+func spell(t: float, x: float, y: float) -> float:
+	var w: Dictionary = data.warm_spell
+	var gap := maxf(float(w.still[0]) * length - t, t - (float(w.still[1]) + 1.0) * length) / (float(w.ease) * length)
+	if gap <= 0.0:
+		return 0.0
+	return float(w.degrees) * smooth(minf(1.0, gap)) * noise(97, x / float(w.span), y / float(w.span), t / (float(w.years) * length))
+
+
 func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 	var t := day + hunk / 16.0
 	var s := season(posmod(day, length) + hunk / 16.0)
@@ -170,7 +178,7 @@ func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 	var mood := -0.4 * wet + 0.9165151389911680 * noise(71, x / 1600.0, y / 1600.0, t / 5.0)
 	var snap: Dictionary = data.cold_snap
 	var cold := smooth(clampf((-0.5 - mood) * 2.0, 0.0, 1.0))
-	var temp := mix(c.t, s) + 2.6 * mood + float(c.swing) * DAY[hunk] + mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold)
+	var temp := mix(c.t, s) + 2.6 * mood + float(c.swing) * DAY[hunk] + mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
 	if temp <= float(data.snow_at) and kind in ["rain", "storm"]:
 		kind = "snow"
 	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet}

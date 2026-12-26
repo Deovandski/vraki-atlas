@@ -1,6 +1,6 @@
 # 11. Weather from the date
 
-*Status: proposed, 2026-12-26. The cold snaps are decided.*
+*Status: proposed, 2026-12-26. The cold snaps and the slow warm and cool spells are decided.*
 
 It should rain in Triangle on the same day in every game, without anybody storing a word about it. This chapter is about working out the weather of any place, on any day of any year, from nothing but the date.
 
@@ -39,6 +39,14 @@ The steps exist in three programming languages, for websites, for the games' eng
 
 The lore says that Sanbi's winter month, Adrian, averages 10 °C. On average days it would never snow there. Deovandski was asked to choose, and picked **cold snaps**: a few days go much deeper, the others are a little milder, and the month keeps its average. Sanbi gets some snow on about 12 days a year.
 
+## A climate that changes
+
+Deovandski asked for graphs of the weather, and for the trend of each region over 50 years. The first try showed that there was nothing to see. No part of the sky took longer than a few months to change, so over 50 years the line was flat, apart from the luck of single years.
+
+So Deovandski was asked whether Vraki's climate should change over the centuries, and picked **slow warm and cool spells**. A fourth net was added, with a point every 30 years. Over the decades a region runs up to about 1 °C warmer or cooler than the lore's average, and over the centuries it evens out. In 1038 and 1039, the years of the books, there is no spell, so all 17 moments still come out right. The spells only move the temperature. How often it rains stays the same.
+
+The Climate/Weather page of the [Vraki Atlas](https://deovandski.github.io/vraki-atlas/climate/) shows it: every kingdom and city through the year, and every region over 50 years. A trend is only called one when it is bigger than the ups and downs from year to year could make by themselves.
+
 ## Who uses it
 
-No game does yet. The odds of each climate, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.
+The Atlas does: clouds, rain and snow drift over its map and its towns. No game does yet. The odds of each climate, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.

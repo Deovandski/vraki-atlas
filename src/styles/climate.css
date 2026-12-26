@@ -1,0 +1,68 @@
+/* The Climate/Weather page (src/pages/climate.astro), on top of adventurers.css. */
+.climate {
+  --c-heat: #c4501b; --c-year: #7a3fb0; --c-trend: var(--ink);
+  --k-clear: #f2a600; --k-cloudy: #c3cbcf; --k-fog: #00a884; --k-rain: #257de0; --k-storm: #ec4647; --k-snow: #8a63d8;
+  --switch-accent: var(--share-accent); --switch-surface: var(--paper-2); --switch-text: var(--ink); --switch-text-hover: var(--ink); --switch-on-text: var(--paper);
+}
+@media (prefers-color-scheme: dark) {
+  .climate { --c-heat: #f08a4b; --c-year: #b98be6; --k-clear: #d28e05; --k-cloudy: #56636a; --k-fog: #00a888; --k-rain: #338ced; --k-storm: #eb6263; --k-snow: #9887ef; }
+}
+.cl-switches { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin: 20px 0; }
+.cl-switches .pill-switch { margin: 0; }
+.cl-pick { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin: 12px 0; }
+.cl-pick label { display: grid; gap: 4px; font-weight: 600; }
+.cl-pick :is(select, input, button) { font: inherit; font-weight: 400; color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; max-width: 100%; min-height: 44px; }
+.cl-pick input { width: 7em; }
+.cl-pick button { cursor: pointer; }
+.cl-pick button:hover { border-color: var(--ink-soft); }
+.cl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
+.cl-card { padding: 12px 14px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper-2); }
+.cl-card h3 { margin: 0; font-size: calc(16px * var(--scale)); }
+.cl-card p { margin: 0; }
+
+.cl-chart { margin: 10px 0 0; }
+.cl-plot { position: relative; touch-action: pan-y; }
+.cl-plot.can-press { cursor: pointer; }
+.cl-plot svg { display: block; overflow: visible; }
+.cl-plot text { fill: var(--ink-soft); font: 13px var(--sans); font-variant-numeric: tabular-nums; }
+.climate .grid { stroke: var(--rule); stroke-width: 1; }
+.climate .wall { stroke: var(--ink-soft); stroke-width: 1; opacity: .45; }
+.climate .cross { stroke: var(--ink); stroke-width: 1; }
+.climate .zero { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 3; }
+.climate .line { fill: none !important; background: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.climate .stacked { stroke: var(--paper); stroke-width: 1; }
+.climate .c-mean { fill: var(--c-heat); stroke: var(--c-heat); background: var(--c-heat); }
+.climate .c-usual { --at: 45%; } .climate .c-most { --at: 18%; } .climate .c-year { fill: var(--c-year); background: var(--c-year); }
+.climate :is(.c-usual, .c-most) { fill: color-mix(in srgb, var(--c-heat) var(--at), var(--paper)); background: color-mix(in srgb, var(--c-heat) var(--at), var(--paper)); }
+.climate .c-trend { stroke: var(--c-trend); background: var(--c-trend); }
+.climate path.c-trend { stroke-dasharray: 7 5; }
+.climate .c-warm { fill: var(--c-heat); background: var(--c-heat); }
+.climate .c-cool { fill: var(--k-rain); background: var(--k-rain); }
+.climate .c-span { fill: var(--rule); opacity: .6; }
+.climate .k-clear { fill: var(--k-clear); background: var(--k-clear); }
+.climate .k-cloudy { fill: var(--k-cloudy); background: var(--k-cloudy); }
+.climate .k-fog { fill: var(--k-fog); background: var(--k-fog); }
+.climate .k-rain { fill: var(--k-rain); background: var(--k-rain); }
+.climate .k-rain.line { stroke: var(--k-rain); }
+.climate .k-storm { fill: var(--k-storm); background: var(--k-storm); }
+.climate .k-snow { fill: var(--k-snow); background: var(--k-snow); }
+.cl-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 6px; padding: 0; list-style: none; font-size: calc(15px * var(--scale)); }
+.cl-key li { display: flex; align-items: center; gap: 7px; }
+.cl-key i { width: 14px; height: 14px; border-radius: 3px; }
+.cl-key i.as-line { width: 20px; height: 3px; }
+.cl-tip { position: absolute; top: 4px; z-index: 2; pointer-events: none; padding: 7px 11px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); box-shadow: 0 3px 12px rgb(0 0 0 / .18); font-size: calc(14px * var(--scale)); line-height: 1.45; white-space: nowrap; }
+.climate .cl-tip p { margin: 0; }
+.cl-tip p:first-child { font-weight: 600; }
+.cl-tip i { display: inline-block; width: 12px; height: 4px; margin-inline-end: 7px; vertical-align: middle; }
+.is-busy .cl-chart { opacity: .5; }
+
+.cl-caption { color: var(--ink-soft); }
+.climate .adv-table { margin-top: 6px; }
+.climate .adv-table td { white-space: nowrap; }
+.climate .adv-table :is(th, td) { padding-inline: 6px; }
+.climate .adv-table .chosen { background: var(--paper-2); }
+.cl-name { padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: start; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; }
+.cl-range { display: block; width: 240px; height: 20px; }
+.cl-spark { display: block; width: 120px; height: 28px; }
+@media (max-width: 640px) { .cl-range { width: 130px; } .cl-spark { width: 84px; } }
+#weather, #trend { scroll-margin-top: 16px; }

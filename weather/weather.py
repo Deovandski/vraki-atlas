@@ -110,6 +110,11 @@ class Weather:
         u, v = x - dx * t, y - dy * t
         return 0.82 * self.noise(11, u / 1100, v / 1100, t / (2 * s)) + 0.5 * self.noise(23, u / 420, v / 420, t / s) + 0.2785677655436824 * self.noise(37, x / 3000, y / 3000, t / 120)
 
+    def spell(self, t, x, y):
+        w = self.data['warm_spell']
+        gap = max(w['still'][0] * self.length - t, t - (w['still'][1] + 1) * self.length) / (w['ease'] * self.length)
+        return 0 if gap <= 0 else w['degrees'] * smooth(min(1, gap)) * self.noise(97, x / w['span'], y / w['span'], t / (w['years'] * self.length))
+
     def at(self, day, hunk, x, y, c):
         t = day + hunk / 16
         s = self.season(day % self.length + hunk / 16)
@@ -130,7 +135,7 @@ class Weather:
             kind = every['weather']
         mood = -0.4 * wet + 0.9165151389911680 * self.noise(71, x / 1600, y / 1600, t / 5)
         snap, cold = self.data['cold_snap'], smooth(min(1, max(0, (-0.5 - mood) * 2)))
-        temp = mix(c['t'], s) + 2.6 * mood + c['swing'] * DAY[hunk] + mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold)
+        temp = mix(c['t'], s) + 2.6 * mood + c['swing'] * DAY[hunk] + mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
         if temp <= self.data['snow_at'] and kind in ('rain', 'storm'):
             kind = 'snow'
         return {'kind': kind, 'temp': temp, 'humidity': max(5, min(100, mix(c['h'], s) + 6 * wet)), 'wet': wet}
