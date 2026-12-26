@@ -17,6 +17,7 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 **ground, ways, walls, districts, buildings**: `id`, `kind`, `name`, `points` `[[x, y], …]`, `closed` (true for an area), `from`, `to`, `basis`, `source`, and sometimes `width` (metres, villages only), `leads` (ids of the places a road goes to) or `direction`.
 
 - **The roads are the major roads** (Deovandski, 2026-12-24: "all of them are the major roads. so it's actually much bigger city"). The small streets and houses between them are drawn by the city view, never written here.
+- **Districts** of a kingdom or a city have the kind `district`, and Gandew's three `level`s are its districts. Neighbours share every corner of their border (`npm test` checks it). A name or border Claude worked out says `proposed`; Sanbi's say `stated`, because Deovandski named them. They are never drawn in the city view, so a new one changes no picture.
 - Kinds with a drawing of their own: `level` (a district cut into a mountain like a step, Gandew), `palisade`, `barricade` and `barrier` (walls), and `castle`, `gateway`, `watchtower`, `ruin` (buildings).
 
 **places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `content/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.

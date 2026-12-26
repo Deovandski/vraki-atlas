@@ -1,6 +1,7 @@
 // The map on the page: draws the items, and turns presses and drags into edits.
 import { PanZoom, type Box, type Drag } from '../../components/reusable/pan-zoom.ts';
 import { moveBy, moveTo, nameOf, spotOf } from '../../atlas/actions.ts';
+import { isDistrict } from '../../atlas/districts.ts';
 import { layoutList, reshapeZones, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import type { App } from './app.ts';
 import * as draw from './draw.ts';
@@ -38,6 +39,7 @@ export class MapView {
       'zones',
       'factions',
       'danger',
+      'districts',
       'layout',
       'small-roads',
       'roads',
@@ -71,7 +73,7 @@ export class MapView {
   // ---- drawing
   draw(): void {
     const { app, groups } = this,
-      look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy },
+      look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy, districts: !app.hidden.has('districts') },
       world = app.view === 'world';
     const viewKey = `${app.view}${app.side ? ` ${app.side}` : ''}|${app.background}|${app.view === 'world' ? '' : app.detail}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
     if (viewKey !== this.shown) this.drawArt(viewKey);
@@ -82,6 +84,7 @@ export class MapView {
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
     on('factions', () => (world ? (this.ages?.factions(app) ?? '') : ''));
     on('danger', () => (world ? (this.perils?.(app) ?? '') : ''));
+    on('districts', () => (world ? draw.districts(app.atlas) : ''));
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? (this.ages?.flags(app) ?? '') : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look, app.view) : ''));
     on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
@@ -101,7 +104,10 @@ export class MapView {
     }
     // The chosen thing is drawn last, on top of its neighbours.
     const chosen = this.svg.querySelector('.is-selected[data-key]');
-    chosen?.parentElement?.append(chosen);
+    // A district only goes over the other districts: the places on it stay on top.
+    const districts = chosen?.classList.contains('part--district') && this.svg.querySelectorAll('.part--district');
+    if (districts) districts[districts.length - 1].after(chosen!);
+    else chosen?.parentElement?.append(chosen);
     this.drawHandles();
     this.drawDraft();
     this.drawLife();
@@ -383,9 +389,13 @@ export class MapView {
       .filter((key): key is Key => !!key);
     const far = (key: Key): number => {
       const spot = spotOf(this.app.atlas.get(key)!);
-      return spot && !key.startsWith('zones/') ? Math.hypot(spot[0] - at[0], spot[1] - at[1]) * k : 1000;
+      return spot && !this.isGround(key) ? Math.hypot(spot[0] - at[0], spot[1] - at[1]) * k : 1000;
     };
     return [...new Set(keys)].sort((a, b) => far(a) - far(b));
+  }
+  /** A zone or a district covers the ground: only its border moves, and anything on it comes first. */
+  private isGround(key: Key): boolean {
+    return key.startsWith('zones/') || isDistrict(key, this.app.atlas.get(key));
   }
   private tap(at: Point, target: Element): void {
     const { app } = this,
@@ -426,7 +436,7 @@ export class MapView {
     }
     const key = this.under(at)[0] ?? null;
     // Whatever moves there says what it is, when no pin is under it.
-    if ((!key || key.startsWith('zones/')) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
+    if ((!key || this.isGround(key)) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
     app.select(key);
     this.svg.focus({ preventScroll: true });
   }
@@ -458,7 +468,7 @@ export class MapView {
         cancel: () => app.redraw(),
       };
     }
-    if (key.startsWith('zones/') || !this.under(from).includes(key)) return null;
+    if (this.isGround(key) || !this.under(from).includes(key)) return null;
     const by = (to: Point): Record<Key, Item | null> => moveBy(app.atlas, key, to[0] - from[0], to[1] - from[1]);
     return {
       move: (to) => this.preview(by(to)),
@@ -487,6 +497,15 @@ export class MapView {
     const step = l && this.app.atlas.frame(l.place)?.space !== 'picture' ? 10 : 1;
     return [Math.round(at[0] * step) / step, Math.round(at[1] * step) / step];
   }
+  /** What shares its border with a shape: every zone, or every closed area among a town's districts. Null for the rest. */
+  private neighbours(key: Key, item: Item): [Key, Item][] | null {
+    if (key.startsWith('zones/')) return this.app.atlas.all('zones');
+    const { list } = splitKey(key),
+      area = (d: Item) => Array.isArray(d.points) && d.closed !== false;
+    return layoutList(list)?.part === 'districts' && area(item)
+      ? this.app.atlas.all(list).filter(([, d]) => area(d))
+      : null;
+  }
   /** The items after one corner of the selected shape goes to `to` (or away, with null). */
   private withCorner(id: string, to: Point | null): Record<Key, Item> | null {
     const { atlas, selected } = this.app,
@@ -495,7 +514,8 @@ export class MapView {
     const [r, i] = id.split(',').map(Number),
       shape = draw.ringsOf(selected, item)!,
       next = to && this.place(to);
-    if (selected.startsWith('zones/')) return reshapeZones(atlas.all('zones'), { point: shape.rings[r][i], to: next });
+    const kin = this.neighbours(selected, item);
+    if (kin) return reshapeZones(kin, { point: shape.rings[r][i], to: next });
     const points = shape.rings[0].slice();
     if (next) points[i] = next;
     else points.splice(i, 1);
@@ -512,8 +532,8 @@ export class MapView {
       b = ring[(i + 1) % ring.length];
     const at = this.place(to ?? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
     app.corner = `${r},${i + 1}`;
-    if (selected.startsWith('zones/'))
-      atlas.commit(`Reshape ${selected}`, reshapeZones(atlas.all('zones'), { edge: [a, b], to: at }) ?? {});
+    const kin = this.neighbours(selected, item);
+    if (kin) atlas.commit(`Reshape ${selected}`, reshapeZones(kin, { edge: [a, b], to: at }) ?? {});
     else
       atlas.commit(`Reshape ${selected}`, {
         [selected]: { ...item, points: [...ring.slice(0, i + 1), at, ...ring.slice(i + 1)] },
@@ -544,7 +564,7 @@ export class MapView {
       if (p) app.atlas.commit(`Reshape ${key}`, this.withCorner(app.corner, [p[0] + dx, p[1] + dy]) ?? {});
       return !!p;
     }
-    if (key.startsWith('zones/')) return false;
+    if (this.isGround(key)) return false;
     app.atlas.commit(`Move ${nameOf(app.atlas, key)}`, moveBy(app.atlas, key, dx, dy));
     return true;
   }

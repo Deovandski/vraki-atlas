@@ -28,7 +28,13 @@
   {"id": "street-15", "kind": "street", "name": null, "points": [[2230.9, 294.8], [2240.7, 295.3], [2247.8, 298.2], [2262.8, 299.2], [2270.6, 298.6], [2281.0, 295.9], [2292.7, 291.4], [2302.8, 289.4]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
  ],
  "walls": [],
- "districts": [],
+ "districts": [
+   {"id": "tolerideme-north", "kind": "district", "name": "Tolerideme North", "points": [[2206, 192], [2213, 192], [2216, 199], [2234, 199], [2246, 196], [2264, 195], [2262, 203], [2261, 212], [2266, 219], [2262, 227], [2252, 229], [2236, 230], [2237, 224], [2232, 215], [2218, 205], [2206, 206]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "\"Adrian from North Tolerideme\" (Laws and Treaties). The border is a proposal: the neck of land."},
+   {"id": "tolerideme-alcohol-district", "kind": "district", "name": "Alcohol District", "points": [[2262, 227], [2266, 219], [2280, 222], [2299, 221], [2312, 239], [2321, 246], [2300, 250.6], [2284, 255], [2274, 254.6], [2271, 249], [2262.4, 248.6], [2261.6, 243], [2256.4, 236.6], [2252, 229]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "A large area of small beer, ale and spirit companies (Kingdoms.md, number 5). The border is a proposal."},
+   {"id": "tolerideme-harbor", "kind": "district", "name": "Tolerideme Harbor", "points": [[2236, 230], [2252, 229], [2256.4, 236.6], [2261.6, 243], [2262.4, 248.6], [2260.4, 259], [2260.4, 275], [2260.4, 279], [2232, 283], [2221, 281], [2220, 274], [2216, 268], [2219, 256], [2224, 250], [2231, 240]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "\"On the outer edges (harbor area)\" (Kingdoms.md). The border is a proposal: the dock, the market and the canals."},
+   {"id": "tolerideme-central", "kind": "district", "name": "Tolerideme Central", "points": [[2262.4, 248.6], [2271, 249], [2274, 254.6], [2284, 255], [2300, 250.6], [2321, 246], [2325, 257], [2322, 268], [2313, 272], [2295, 274], [2278, 277], [2260.4, 275], [2260.4, 259]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "The main streets by the castle (Kingdoms.md). Name and border are proposals."},
+   {"id": "tolerideme-south", "kind": "district", "name": "Tolerideme South", "points": [[2260.4, 279], [2260.4, 275], [2278, 277], [2295, 274], [2313, 272], [2322, 270], [2318, 287], [2306, 298], [2303, 290], [2262, 303], [2242, 299], [2226, 292], [2221, 281], [2232, 283]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "Name and border are proposals."}
+ ],
  "buildings": [],
  "places": [
   {"id": "tolerideme-the-tolerideme-castle", "ref": "tolerideme-the-tolerideme-castle", "kind": "landmark", "name": null, "at": [2268, 272], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},

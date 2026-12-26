@@ -105,6 +105,7 @@
 #map[data-close="2"] :is(.pin--unnamed, .pin--circle, .pin--landmark):not(.is-selected) text,
 #map[data-close="3"] .pin--landmark:not(.is-selected) text,
 #map:is([data-close="0"], [data-close="1"]) .pin--landmark:not(.is-selected),
+#map:is([data-close="0"], [data-close="1"]) .district .zone__name,
 #map[data-close="0"] .zone__name { display: none; }
 #map[data-close="0"] :is(.pin--village, .pin--poi, .pin--unnamed) .fix { transform: scale(calc(var(--inv) * .7)); }
 #map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
@@ -115,12 +116,17 @@
 .zone path { fill-opacity: .38; stroke: #fff; stroke-width: 1.2; cursor: pointer; }
 .zone:hover path { fill-opacity: .5; }
 .zone.is-selected path { fill-opacity: .6; stroke: #ff2e88; stroke-width: 3; }
+.district { pointer-events: none; }
+.district path { fill-opacity: .3; stroke: #fff; stroke-width: 1.5; }
+.district.is-proposed path { stroke-dasharray: 7 5; }
 .part { cursor: pointer; }
 #map .part .hit { stroke: transparent; stroke-width: 16; }
 #map .part:not(.is-area) path { fill: none; }
 .part__line { stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px #10181c); }
 .part.is-area .part__line { fill-opacity: .55; stroke-width: 1.5; }
 .part--buildings.is-area .part__line { fill-opacity: .9; }
+#map :is(.district, .part--district) .zone__name { font-size: 14px; letter-spacing: .06em; fill: #ffe9a8; }
+.part--district.is-area .part__line { fill-opacity: .28; stroke: #fff; stroke-width: 2; }
 .part--walls .part__line { stroke-width: 6; }
 .part.is-proposed .part__line { stroke-dasharray: 7 5; }
 .part.is-proposed.is-area .part__line { stroke-dasharray: 3 3; }
@@ -257,7 +263,10 @@
 .on-pixel-art .part .part__line { opacity: 0; fill-opacity: .15; }
 .on-pixel-art .part:hover .part__line { opacity: .7; }
 .on-pixel-art .part.is-selected .part__line { opacity: 1; }
-.on-pixel-art .part:not(:hover, .is-selected) .zone__name { opacity: 0; }
+.on-pixel-art .part:not(:hover, .is-selected, .part--district) .zone__name { opacity: 0; }
+/* A district lies over the picture whenever its layer is on. */
+.on-pixel-art .part.part--district .part__line { opacity: 1; }
+.on-pixel-art .part.part--district:not(.is-selected) .part__line { fill-opacity: .28; }
 @media (max-width: 860px) {
   .picker { --reel-card: 106px; }
   .atlas .atlas__panel .picker { padding: 6px 0; }
