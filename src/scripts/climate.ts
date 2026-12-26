@@ -101,6 +101,7 @@ async function start(): Promise<void> {
   const res = await fetch($('climate').dataset.table!);
   if (!res.ok) throw new Error(String(res.status));
   const t = (await res.json()) as ClimateTable,
+    windy = makeWeather(data, t.ground),
     span = `${t.last - t.span + 1} to ${t.last} A.G.`;
   const below = months.map((m) => ({ from: m.from / 5, to: m.to / 5, words: m.name }));
   const walls = (p: { x: (i: number) => number; top: number }, foot: number, per: number) =>
@@ -318,7 +319,7 @@ async function start(): Promise<void> {
       usual = (k: 'low' | 'high') => days.map((_, i) => deg(p.weeks[Math.floor(i / 5)][k])),
       here = KINDS.filter((k) => count(k)),
       windAt = (day: number): Told => {
-        const w = W.wind(day, 8, p.x, p.y);
+        const w = windy.wind(day, 8, p.x, p.y);
         return ['w-2', blows(w.speed), `wind at noon, from ${sideWords(w)}`];
       };
     chart($('cl-one'), {

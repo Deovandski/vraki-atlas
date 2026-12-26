@@ -23,6 +23,8 @@ const said = [
   { basis: 'ruled', says: 'Endlessboil is constant warmth, like Singapore but 30% hotter. Endlessfog has Singapore’s weather, always with fog, and with more rain.', source: 'Deovandski, 2026-12-26' },
   { basis: 'proposed', says: 'How often it is clear, cloudy or foggy, and how often it rains, storms or snows, in each other climate, and how much more it rains in Endlessfog.', source: 'It started from Sinoi the Fisherman' },
   { basis: 'proposed', says: 'The wind: no direction or speed is written anywhere. It follows the Earth’s trade winds, which blow from the south-east on the half of a globe where the pole is in the south, as on this map. It is stronger in the afternoon and in the rain.', source: 'weather/weather.json' },
+  { basis: 'written', says: 'Gandew Mountain is about 6 km tall, and the Buhraies Plains lie on top of cliffs of about 2 km.', source: 'The World Lore, Kingdoms and Land' },
+  { basis: 'proposed', says: 'How high the other mountains are, and how much all of them slow the wind, turn it, and hurry it through their gaps.', source: 'weather/weather.json, after Deovandski asked for the mountains on 2026-12-26' },
   { basis: 'proposed', says: 'How warm the desert is, how much one day differs from the next, and how long a warm or cool spell lasts.', source: 'weather/weather.json' },
 ];
 ---
@@ -87,6 +89,7 @@ const said = [
     <div id="trend" role="tabpanel" aria-labelledby="tab-climate" hidden>
       <h2 class="cl-first">The usual winds</h2>
       <p>The white lines follow the air, and the arrows show where it goes. The colours are how hard it blows on average, over the 50 years from {years.replace(/\.$/, '')}. Press the map to read a spot.</p>
+      <p>Mountains shape the wind. It bends around them, hurries through their gaps, blows hard on their tops, and is calm behind them.</p>
       <PillSwitch label="Time of the year" class="cl-season" options={[{ id: 'wind-year', label: 'The year' }, ...MONTHS.map((m, i) => ({ id: `wind-${i}`, label: m.season }))]} />
       <div class="wm" id="cl-winds-map" role="img" aria-label="Map of the usual winds" tabindex="0" data-no-zoom>
         <img src={url('data/pictures/world-map-no-names.webp')} alt="" width="4000" height="2000" loading="lazy" />
@@ -128,7 +131,7 @@ const said = [
       <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
     </ul>
     <ul class="adv-list">{said.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}<small>{s.source}</small></span></li>)}</ul>
-    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. The wind is counted at midnight, sunrise, noon and sunset, on every third day (every fifth on the map). A region counts every third day, in the middle of each of its zones.</p>
+    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. The wind is counted at midnight, sunrise, noon and sunset, on every third day (every 13th on the map). A region counts every third day, in the middle of each of its zones.</p>
   </article>
 </Base>
 <script>

@@ -1,12 +1,23 @@
-// The worked examples of weather/examples.json, for checking the weather in another language: `npm run weather` writes them again
-// after a change to weather/weather.json. They are the answers of src/atlas/weather.ts, on days, places and climates that a small
+// `npm run weather`, after a change to weather/weather.json. It writes weather/ground.json, how the mountains shape the wind
+// (src/atlas/ground.ts), and weather/examples.json, worked examples for checking the weather in another language. They are the answers of src/atlas/weather.ts, on days, places and climates that a small
 // whole-number generator picks, so the same rules always write the same file.
 import fs from 'node:fs';
+import { makeGround } from '../src/atlas/ground.ts';
 import { makeWeather, type WeatherData } from '../src/atlas/weather.ts';
 
 const file = (name: string): URL => new URL(`../weather/${name}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(file('weather.json'), 'utf8')) as WeatherData;
-const W = makeWeather(data),
+const ground = makeGround(data.land),
+  rows = (v: number[][]): string => v.map((r) => `    [${r.join(',')}]`).join(',\n');
+fs.writeFileSync(
+  file('ground.json'),
+  `{\n  "_about": [
+    "How the mountains shape the wind, worked out from 'land' in weather.json by src/atlas/ground.ts (npm run weather). Never edit it by hand.",
+    "'step' is how far apart the spots are on the map. Each row is one line of the map, from the top, and starts at its left edge.",
+    "'height' is the ground in tenths of a km. 'bend' has four numbers for each spot, in hundredths of the wind: what an east wind gains to the east and to the south, then what a south wind gains to the east and to the south."
+  ],\n  "step": ${ground.step},\n  "height": [\n${rows(ground.height)}\n  ],\n  "bend": [\n${rows(ground.bend)}\n  ]\n}\n`,
+);
+const W = makeWeather(data, ground),
   climates = Object.keys(data.climates);
 let state = 1;
 const pick = (n: number): number => {

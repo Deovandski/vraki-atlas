@@ -226,27 +226,40 @@ export interface WindMap {
   down: number;
   seasons: { speed: number[]; east: number[]; south: number[] }[];
 }
-export function windMap(W: Maker, last: number, years = SPAN, step = 200): WindMap {
+/** The free air is worked out on every fourth spot and is smooth between them; each spot of the map then gets its own ground. */
+export function windMap(W: Maker, last: number, years = SPAN, step = 50): WindMap {
   const across = 4000 / step + 1,
     down = 2000 / step + 1,
+    wide = Math.ceil((across - 1) / 4) + 1,
+    high = Math.ceil((down - 1) / 4) + 1,
     month = MONTHS.flatMap((m, i) => Array<number>(m.days).fill(i)),
-    seasons = MONTHS.map(() => ({ speed: [] as number[], east: [] as number[], south: [] as number[] }));
-  for (let j = 0; j < down; j++)
-    for (let i = 0; i < across; i++) {
-      const sums = MONTHS.map(() => [0, 0, 0, 0]);
-      for (let day = (last - years + 1) * YEAR, k = 0; day < (last + 1) * YEAR; day += 5, k++) {
-        const w = W.wind(day, WIND_AT[k % 4], i * step, j * step),
-          s = sums[month[day % YEAR]];
-        s[0] += w.speed;
-        s[1] += w.east;
-        s[2] += w.south;
-        s[3]++;
+    sums = MONTHS.map(() => ({ days: 0, of: new Float64Array(across * down * 3) })),
+    free = new Float64Array(wide * high * 2);
+  for (let day = (last - years + 1) * YEAR, k = 0; day < (last + 1) * YEAR; day += 13, k++) {
+    for (let j = 0, o = 0; j < high; j++)
+      for (let i = 0; i < wide; i++, o += 2)
+        [free[o], free[o + 1]] = W.air(day, WIND_AT[k % 4], i * step * 4, j * step * 4);
+    const season = sums[month[day % YEAR]];
+    season.days++;
+    for (let j = 0, o = 0; j < down; j++)
+      for (let i = 0; i < across; i++, o += 3) {
+        const p = Math.min(wide - 2, i >> 2),
+          q = Math.min(high - 2, j >> 2),
+          a = i / 4 - p,
+          b = j / 4 - q,
+          at = (q * wide + p) * 2;
+        const mid = (n: number): number =>
+          (free[at + n] * (1 - a) + free[at + 2 + n] * a) * (1 - b) +
+          (free[at + wide * 2 + n] * (1 - a) + free[at + wide * 2 + 2 + n] * a) * b;
+        const w = W.shaped(i * step, j * step, mid(0), mid(1));
+        season.of[o] += w.speed;
+        season.of[o + 1] += w.east;
+        season.of[o + 2] += w.south;
       }
-      sums.forEach((s, m) => {
-        seasons[m].speed.push(r1(s[0] / s[3]));
-        seasons[m].east.push(r1(s[1] / s[3]));
-        seasons[m].south.push(r1(s[2] / s[3]));
-      });
-    }
+  }
+  const seasons = sums.map(({ days, of }) => {
+    const pick = (n: number): number[] => Array.from({ length: across * down }, (_, i) => r1(of[i * 3 + n] / days));
+    return { speed: pick(0), east: pick(1), south: pick(2) };
+  });
   return { step, across, down, seasons };
 }

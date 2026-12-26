@@ -71,13 +71,30 @@ The Climate/Weather page of the [Vraki Atlas](https://deovandski.github.io/vraki
 
 The books feel the wind, humid and salty in Sanbi, but nothing says where it comes from or how hard it blows. So this part had to be proposed.
 
-It starts from the map. The South Pole lies past the Whiteland Sea, at the bottom, so Vraki is on the southern half of its globe. On the Earth, the steady winds of that half, the trade winds, blow from the south-east. The clouds already came from there. Eighteen points of the map got a usual wind for each season, and everything between them is blended. The strongest one comes off the Whiteland Sea, crosses Midwater and Forway, and squeezes between the Fuhrair Mountains into the desert. Behind forests and mountains it is calmer.
+It starts from the map. The South Pole lies past the Whiteland Sea, at the bottom, so Vraki is on the southern half of its globe. On the Earth, the steady winds of that half, the trade winds, blow from the south-east. The clouds already came from there. Eighteen points of the map got a usual wind for each season, and everything between them is blended. The strongest one comes off the Whiteland Sea and crosses Midwater.
 
 A usual wind alone would blow the same every day. So the air also goes round the rain, clockwise, as it does round a storm on the southern half of the Earth. When a front passes, the wind turns and gets stronger, and then settles again. Afternoons are windier than nights.
 
-The page shows it in two ways. Each kingdom and city has *wind roses*: a bar for every direction the wind comes from, longer when it does so more often, with colours for the speed. The whole map has the usual winds, drawn like a map of the jet stream. Sanbi averages 21 km/h from the south-east, and Flatland, the windiest, 30.
+The page shows it in two ways. Each kingdom and city has *wind roses*: a bar for every direction the wind comes from, longer when it does so more often, with colours for the speed. The whole map has the usual winds, drawn like a map of the jet stream. Sanbi averages 21 km/h from the south-east, and Triangle, the windiest city, 28.
 
 The wind only reads the weather and never changes it, so the 17 moments of the books didn't move.
+
+### The mountains
+
+> I think for the winds you're not taking into account the mountains and how that affects the terrain.
+>
+> Deovandski, 2026-12-26
+
+That was right. The first version blew straight through the Fuhrair Mountains, and only a few numbers set by hand made it calmer inland. So the mountains went in: the two halves of the Fuhrair Mountains, the Nari Mountains, Gandew, Sundeath, Endlessboil, and the cliffs of the Buhraies Plains. The World Lore says how high Gandew's mountain and the cliffs are. The other heights are a proposal.
+
+They do four things to the wind:
+
+- **It goes around.** High ground lets less air through, so the wind that reaches the Fuhrair Mountains from the sea turns north and follows them.
+- **It hurries through the gaps,** such as the Flatland pass and the one between the Fuhrair and the Nari Mountains.
+- **It is calm behind a mountain,** on whichever side that is that day. On the desert side of the Fuhrair Mountains the wind is less than half as strong as on their tops.
+- **It is hard on the heights.** The top of a mountain stands in the free air. Old Fuhrair, up there, averages 26 km/h.
+
+How the air finds its way around is worked out once and kept, because the mountains don't move. The calm behind them is worked out for each day's own wind.
 
 ## Who uses it
 

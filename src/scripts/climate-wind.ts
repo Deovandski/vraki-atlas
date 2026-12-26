@@ -117,7 +117,7 @@ export function rose(host: HTMLElement, w: Winds, title: string, says: string, b
 }
 
 // ---- the map
-export const LEVELS = [18, 21, 24, 27, 30, 33];
+export const LEVELS = [12, 16, 20, 24, 28, 32];
 const COLOURS = ['#0d5c63', '#1f8a93', '#46b8a8', '#8fd07a', '#f2e05a', '#f29b38', '#d93a26'];
 const WIDE = 4000,
   HIGH = 2000;
