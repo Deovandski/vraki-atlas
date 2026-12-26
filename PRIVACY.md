@@ -16,6 +16,8 @@ The Settings menu (the gear, top right) saves your Text size choice in your brow
 
 **Stats for nerds.** The debug page (Settings › DEBUG, `/debug/`) shows what your browser tells the page about itself: browser and device, screen, storage use, connection, page timings. It reads this only to show it to you on that page. Nothing is saved and nothing is sent anywhere; the page only asks this website for its build file (`stats.json`) and times three small requests to it.
 
+**Master reset.** Settings (the gear) › **Master reset** removes everything above from the browser at once: the changes to the map and the facts, the layers, the text size, the welcome and the offline copies. It asks first and offers to save a copy of the changes. Other open tabs of this website start over too. It touches nothing that Deovandski's other websites saved, and nothing is sent anywhere.
+
 Questions: open an [issue](https://github.com/Deovandski/vraki-atlas/issues).
 
 Copyright (c) 2026, Deovandski Skibinski Junior.

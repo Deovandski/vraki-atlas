@@ -1,0 +1,135 @@
+---
+/**
+ * MasterReset: a button that removes everything a website keeps in this browser, so it opens as on a first visit. It
+ * asks first, says what would be lost, and offers to save a copy of work that lives only in the browser.
+ * Made here for Vraki Atlas (Deovandski, 2026-12-26: "Basically purges everything from local storage etc to appear like
+ * it is acessinmg the website for the first time").
+ *
+ * Reusable on purpose: no site CSS needed. Copy it together with master-reset.ts beside it, the part that only loads
+ * when the button is pressed.
+ *
+ *   <MasterReset prefix="my-site-" scope="/my-site/" caches="site/my-site/"
+ *     work={[{ key: 'my-site-drawing', label: 'Save the drawing', file: 'my-drawing' }]}>
+ *     <p>Your text size and the pages saved for offline go too.</p>
+ *   </MasterReset>
+ *
+ * Props:
+ *   prefix  what the site's own names in local and session storage start with. Only those are removed, because several
+ *           sites can share one address (every GitHub Pages site of an account does).
+ *   scope   the site's root, "/my-site/". Its service worker is the one unregistered, and the site opens there afterwards.
+ *   caches  what the names of its saved files in Cache Storage start with. None are removed without it.
+ *   work    [{ key, label, file }]: JSON in local storage that somebody made and would miss. Each one that is there when
+ *           the question opens gets a button that downloads it as <file>-<date>.json. A key also stands for
+ *           "<key>-<something>", whose something is added to the label and the file's name.
+ *   text    replace any of its words (see `T` below).
+ *   class   extra class.
+ *   slot    what else goes, in a line or two, shown in the question.
+ *
+ * What it does, once confirmed: unregisters the worker, deletes its saved files, removes the names in storage and opens
+ * `scope`. Other open tabs of the site start over with it, so none of them writes its old work back; so does a page that
+ * the Back button brings back from before. It needs a connection, because the page can't open again without one. It can't
+ * uninstall an installed app, or empty the browser's own cache. It does not know about IndexedDB or cookies: a site that
+ * uses them has to add them here.
+ *
+ * Accessible: a native modal <dialog>; the focus starts on the button that keeps everything. No <form> in it, so it can
+ * sit inside one (a Settings dialog). Without JavaScript the button does nothing, and there is nothing to remove.
+ * Theming: --reset-bg, --reset-ink, --reset-muted, --reset-line, --reset-hover, --reset-danger, --reset-on-danger,
+ * --reset-focus, --reset-scale (text size, default 1).
+ */
+interface Props {
+  prefix: string;
+  scope: string;
+  caches?: string;
+  work?: { key: string; label: string; file: string }[];
+  text?: Partial<Record<keyof typeof T, string>>;
+  class?: string;
+}
+const T = {
+  button: 'Master reset',
+  title: 'Reset everything?',
+  intro: 'This removes everything this website keeps in this browser. It then opens as if for the first time. It can’t be undone.',
+  work: 'There is work here that only this browser has. Save a copy first to keep it:',
+  saved: 'Saved {file}.',
+  offline: 'There is no connection, and the website can’t open again without one. Nothing was removed.',
+  failed: 'The browser refused, so some things may still be there. Clearing the site’s data in the browser’s own settings removes them.',
+  no: 'Keep everything',
+  yes: 'Reset everything',
+};
+const { prefix, scope, caches = '', work = [], text = {}, class: className } = Astro.props;
+const words = { ...T, ...text };
+const id = `reset-${prefix.replace(/[^\w]+/g, '')}`;
+---
+<div class:list={['master-reset', className]} data-master-reset={prefix} data-scope={scope} data-caches={caches}>
+  <button type="button" class="master-reset__open">{words.button}</button>
+  <dialog class="master-reset__ask" aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`}>{words.title}</h2>
+    <p>{words.intro}</p>
+    <slot />
+    <div class="master-reset__work" hidden>
+      <p>{words.work}</p>
+      {work.map((w) => <button type="button" data-key={w.key} data-file={w.file} hidden>{w.label}</button>)}
+    </div>
+    <p class="master-reset__said" aria-live="polite" data-saved={words.saved} data-offline={words.offline} data-failed={words.failed}></p>
+    <div class="master-reset__actions">
+      <button type="button" class="master-reset__no" autofocus>{words.no}</button>
+      <button type="button" class="master-reset__yes">{words.yes}</button>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-master-reset]')) {
+    const prefix = box.dataset.masterReset!, ask = box.querySelector('dialog')!, said = box.querySelector<HTMLElement>('.master-reset__said')!;
+    const kept = (): string[] => { try { return Object.keys(localStorage).filter((k) => k.startsWith(prefix)); } catch { return []; } };
+    box.querySelector('.master-reset__open')!.addEventListener('click', async () => {
+      said.textContent = '';
+      // Not loaded, so there is no connection: the question opens and says so, and its red button does nothing.
+      try { (await import('./master-reset.ts')).prepare(box); } catch { said.textContent = said.dataset.offline!; }
+      ask.showModal();
+    });
+    box.querySelector('.master-reset__no')!.addEventListener('click', () => ask.close());
+
+    // Reset in another tab: what this page still holds would be saved again at its next change.
+    addEventListener('storage', (e) => { if (e.key === `${prefix}reset` && e.newValue) location.replace(box.dataset.scope!); });
+    // The same for a page that Back brings back as it was left: when something it knew is gone since, it opens afresh.
+    let knew: string[] = [];
+    addEventListener('pagehide', () => { knew = kept(); });
+    addEventListener('pageshow', (e) => { if (e.persisted && knew.some((k) => !kept().includes(k))) location.reload(); });
+  }
+</script>
+
+<style>
+  .master-reset {
+    --_scale: var(--reset-scale, 1);
+    --_danger: var(--reset-danger, #b3261e);
+  }
+  button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--reset-line, #cdd5d6); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 650; cursor: pointer; }
+  button:hover { background: var(--reset-hover, #e6ebeb); }
+  button:focus-visible { outline: 3px solid var(--reset-focus, #2f7df6); outline-offset: 2px; }
+  .master-reset__open { border-color: var(--_danger); color: var(--_danger); }
+  .master-reset__ask {
+    width: min(28rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 22px 24px 24px;
+    border: 1px solid var(--reset-line, #cdd5d6);
+    border-radius: 16px;
+    background: var(--reset-bg, #fff);
+    color: var(--reset-ink, #15191b);
+    font-size: calc(16px * var(--_scale));
+    line-height: 1.5;
+    text-align: start;
+  }
+  .master-reset__ask::backdrop { background: rgba(5, 8, 9, 0.65); }
+  h2 { margin: 0 0 10px; font-size: calc(23px * var(--_scale)); line-height: 1.2; }
+  .master-reset__ask :global(p) { margin: 0 0 12px; }
+  .master-reset__work { display: grid; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--reset-line, #cdd5d6); border-radius: 10px; }
+  .master-reset__work p { margin: 0; }
+  .master-reset__work[hidden], button[hidden] { display: none; }
+  .master-reset__said { color: var(--reset-muted, #4f5a5e); overflow-wrap: anywhere; }
+  .master-reset__said:empty { display: none; }
+  .master-reset__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .master-reset__actions button { flex: 1 1 10rem; }
+  .master-reset__yes { border-color: var(--_danger); background: var(--_danger); color: var(--reset-on-danger, #fff); }
+  .master-reset__yes:hover { background: var(--_danger); filter: brightness(1.1); }
+  .master-reset__yes:disabled { opacity: 0.6; cursor: default; }
+</style>

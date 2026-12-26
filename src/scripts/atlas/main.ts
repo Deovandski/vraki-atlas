@@ -19,6 +19,7 @@ import { isPixel, standIn, type Kind } from '../../atlas/towns.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Travel } from '../../atlas/travel.ts';
 import { NONE } from '../../atlas/pixel/inside.ts';
+import { LOOK_KEY as LOOK, WORK_KEY as WORK } from '../../lib/kept.ts';
 import type { App, Official, World } from './app.ts';
 import { esc } from './draw.ts';
 import * as fac from '../../atlas/factions.ts';
@@ -30,8 +31,6 @@ const root = $('#atlas'),
   svg = $<SVGSVGElement>('#map'),
   said = $('#said'),
   where = $('#where');
-const WORK = 'vraki-atlas-work',
-  LOOK = 'vraki-atlas-look'; // local storage; both are in PRIVACY.md
 const base = document.documentElement.dataset.base ?? '';
 
 start().catch((error: unknown) => {
