@@ -1,0 +1,176 @@
+class_name VrakiWeather
+extends RefCounted
+## Vraki's weather, worked out from the date alone: the same steps, in the same order, as weather.py and src/atlas/weather.ts of vraki-atlas.
+##
+##   var w := VrakiWeather.new(data)                      # data: weather.json, parsed
+##   w.at(day, hunk, x, y, w.climate("coast"))            # {kind, temp, humidity, wet}
+## day = year * 365 + (day of the year - 1); hunk 0 is Monnolow (midnight), 8 is noon.
+
+const U := 0xffffffff
+const ROOT3 := 1.7320508075688772
+const PHI: Array[float] = [0.5, 0.549738, 0.598706, 0.646170, 0.691462, 0.734014, 0.773373, 0.809213, 0.841345, 0.869705, 0.894350, 0.915434, 0.933193,
+	0.947919, 0.959941, 0.969604, 0.977250, 0.983207, 0.987776, 0.991226, 0.993790, 0.995638, 0.996975, 0.997931, 0.998650, 0.999116,
+	0.999423, 0.999630, 0.999767, 0.999856, 0.999912, 0.999947, 1.0]
+const DAY: Array[float] = [-0.65, -0.75, -0.85, -0.9, -0.7, -0.3, 0.15, 0.55, 0.85, 1.0, 0.95, 0.75, 0.4, 0.1, -0.2, -0.4]
+
+var data: Dictionary
+var seed_: int
+var mids: Array[float] = []
+var length := 0
+var zone_climate := {}
+var share: Array = []
+
+
+func _init(from: Dictionary) -> void:
+	data = from
+	seed_ = int(data.seed)
+	for d in data.days:
+		mids.append(length + float(d) / 2.0)
+		length += int(d)
+	for c in data.zones:
+		for z in data.zones[c]:
+			zone_climate[z] = c
+	var d := 0
+	for m in 4:
+		share.append([0.0, 0.0, 0.0, 0.0])
+		var n := int(data.days[m])
+		for i in n:
+			var s := season(d)
+			share[m][s[0]] += (1.0 - s[2]) / n
+			share[m][s[1]] += s[2] / n
+			d += 1
+
+
+static func bias(x: int) -> int:
+	x &= U
+	x ^= x >> 16
+	x = (x * 0x7feb352d) & U
+	x ^= x >> 15
+	x = (x * 0x846ca68b) & U
+	return x ^ (x >> 16)
+
+
+static func smooth(f: float) -> float:
+	return f * f * (3.0 - 2.0 * f)
+
+
+static func below(z: float) -> float:
+	var q := minf(absf(z), 4.0) * 8.0
+	var i := mini(floori(q), 31)
+	var v := PHI[i] + (PHI[i + 1] - PHI[i]) * (q - i)
+	return 1.0 - v if z < 0.0 else v
+
+
+static func height(row: Array, km: float) -> float:
+	var i := maxi(0, mini(3, floori(km / 2.0)))
+	return float(row[i]) + (float(row[i + 1]) - float(row[i])) * (km - 2.0 * i) / 2.0
+
+
+static func mix(v: Array, s: Array) -> float:
+	return v[s[0]] + (v[s[1]] - v[s[0]]) * s[2]
+
+
+func season(doy: float) -> Array:
+	for m in [3, 2, 1, 0]:
+		if doy >= mids[m]:
+			var after: float = mids[0] + length if m == 3 else mids[m + 1]
+			return [m, (m + 1) % 4, smooth((doy - mids[m]) / (after - mids[m]))]
+	return [3, 0, smooth((doy + length - mids[3]) / (mids[0] + length - mids[3]))]
+
+
+func solve(v: Array) -> Array:
+	var a := v.duplicate()
+	for r in 40:
+		for m in 4:
+			var rest: float = v[m]
+			for n in 4:
+				if n != m:
+					rest = rest - share[m][n] * a[n]
+			a[m] = rest / share[m][m]
+	return a
+
+
+func climate(id: String, over := {}) -> Dictionary:
+	var c: Dictionary = data.climates[id].duplicate()
+	c.merge(over, true)
+	var km := float(c.km)
+	var humid := km if c.water else maxf(km, 1.0)
+	var t := []
+	var h := []
+	for m in 4:
+		t.append(height(data.temperature[m], km) + (float(c.warm[m]) if c.has("warm") else 0.0))
+		h.append(height(data.humidity[m], humid) + float(c.get("dry", 0)))
+	c.t = solve(t)
+	c.h = solve(h)
+	c.o = []
+	for k in 5:
+		c.o.append(c.odds.map(func(r: Array) -> float: return float(r[k]) / 100.0))
+	return c
+
+
+func place(id: String, zone := "") -> Dictionary:
+	if data.places.has(id):
+		return climate(data.places[id].climate, data.places[id])
+	return climate(zone_climate[zone])
+
+
+func die(salt: int, i: int, j: int, k: int) -> float:
+	var h := bias(bias(bias(bias(seed_ + salt) + i) + j) + k)
+	var g := bias(h + 0x9e3779b9)
+	return (((h & 65535) + (h >> 16) + (g & 65535) + (g >> 16)) / 65536.0 - 2.0) * ROOT3
+
+
+func noise(salt: int, x: float, y: float, t: float) -> float:
+	var i := floori(x)
+	var j := floori(y)
+	var k := floori(t)
+	var a := smooth(x - i)
+	var b := smooth(y - j)
+	var c := smooth(t - k)
+	var total := 0.0
+	var len := 0.0
+	for p in 8:
+		var w := (a if p & 1 else 1.0 - a) * (b if p & 2 else 1.0 - b) * (c if p & 4 else 1.0 - c)
+		if w > 0.0:
+			total = total + w * die(salt, i + (p & 1), j + (p >> 1 & 1), k + (p >> 2))
+			len = len + w * w
+	return total / sqrt(len)
+
+
+func fronts(t: float, x: float, y: float) -> float:
+	var s := float(data.spell)
+	var u := x - float(data.drift[0]) * t
+	var v := y - float(data.drift[1]) * t
+	return 0.82 * noise(11, u / 1100.0, v / 1100.0, t / (2.0 * s)) + 0.5 * noise(23, u / 420.0, v / 420.0, t / s) + 0.2785677655436824 * noise(37, x / 3000.0, y / 3000.0, t / 120.0)
+
+
+func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
+	var t := day + hunk / 16.0
+	var s := season(posmod(day, length) + hunk / 16.0)
+	var wet := fronts(t, x, y)
+	var u := below(wet)
+	var clear := mix(c.o[0], s)
+	var cloudy := mix(c.o[1], s)
+	var rain := mix(c.o[2], s)
+	var fog := mix(c.o[4], s)
+	var dry := clear + cloudy + fog
+	var kind := ""
+	if u >= dry + rain:
+		kind = "storm"
+	elif u >= dry:
+		kind = "rain"
+	elif below(noise(53, x / 700.0, y / 700.0, t / 2.0)) < fog / dry:
+		kind = "fog"
+	else:
+		kind = "clear" if u < dry * clear / (clear + cloudy) else "cloudy"
+	if c.has("every_day") and kind != "storm":
+		for h in c.every_day.hunks:   # numbers read from JSON are floats here
+			if int(h) == hunk:
+				kind = c.every_day.weather
+	var mood := -0.4 * wet + 0.9165151389911680 * noise(71, x / 1600.0, y / 1600.0, t / 5.0)
+	var snap: Dictionary = data.cold_snap
+	var cold := smooth(clampf((-0.5 - mood) * 2.0, 0.0, 1.0))
+	var temp := mix(c.t, s) + 2.6 * mood + float(c.swing) * DAY[hunk] + mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold)
+	if temp <= float(data.snow_at) and kind in ["rain", "storm"]:
+		kind = "snow"
+	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet}

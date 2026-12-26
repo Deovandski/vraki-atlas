@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 import sharp, { type Region, type Sharp } from 'sharp';
 import type { Layout } from '../src/atlas/model.ts';
 import { SIZE } from '../src/atlas/pixel/view.ts';
-import { fade, type Detail, type Details } from '../src/atlas/towns.ts';
+import { fade, type Detail, type Details, type Kind } from '../src/atlas/towns.ts';
 import { drawTowns } from './draw-towns.ts';
 import { writeFaces } from './faces.ts';
 
@@ -89,10 +89,13 @@ async function backers(): Promise<unknown[]> {
 // ---------------------------------------------------------------- drafts
 const DRAFTS = path.join(ROOT, 'drafts');
 const json = (file: string): unknown => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined);
+interface Pictured { pictures: Record<string, { file: string } | undefined> }
+/** The Detailed View's pictures by kind and then by place; and whole ones by view, for a layout, of a kind that goes over the drawn ones. */
+interface Made { details: Details; whole: Record<string, Record<string, string>> }
 /** The pictures of the Detailed View, for the world map: every place's city view (views/, or drawn here for a village with no name yet) and the
  *  illustrators' city maps. Each fades out at its border and comes twice: small, for the whole map, and full. */
-async function writeDetails(layouts: Layout[]): Promise<Details> {
-  const VIEWS = path.join(ROOT, 'views'), out: Details = { pixel: {}, minimal: {} }, jobs: (() => Promise<unknown>)[] = [];
+async function writeDetails(layouts: Layout[], types: (Kind & { filter: string })[]): Promise<Made> {
+  const VIEWS = path.join(ROOT, 'views'), out: Details = { pixel: {}, minimal: {} }, whole: Made['whole'] = {}, jobs: (() => Promise<unknown>)[] = [];
   const pictures = (json(path.join(OUT, 'index.json')) as Index).pictures, { sides } = json(path.join(DRAFTS, 'sides.json')) as { sides: { id: string; of: string; side: string }[] };
   // Nothing they are drawn from changed: the ones from last time stay.
   const stamp = createHash('sha256'), done = path.join(OUT, 'details', 'index.json');
@@ -100,8 +103,8 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
     const files = fs.statSync(from).isDirectory() ? fs.readdirSync(from, { recursive: true, encoding: 'utf8' }).sort().map((f) => path.join(from, f)) : [from];
     for (const f of files) if (fs.statSync(f).isFile()) stamp.update(f).update(fs.readFileSync(f));
   }
-  const made = stamp.digest('hex'), last = json(done) as { made: string; details: Details } | undefined;
-  if (last?.made === made) return last.details;
+  const made = stamp.digest('hex'), last = json(done) as { made: string } & Made | undefined;
+  if (last?.made === made) return last;
   fs.rmSync(path.join(OUT, 'details'), { recursive: true, force: true });
   const add = (kind: string, id: string, at: Omit<Detail, 'file'>, picture: Sharp, pixels: boolean) => {
     (out[kind] ??= {})[id] = { file: write(kind, id, picture, pixels), ...at };
@@ -121,17 +124,28 @@ async function writeDetails(layouts: Layout[]): Promise<Details> {
     const { id } = layout, file = path.join(VIEWS, `${id}.json`), picture = layout.frame.picture;
     if (picture && pictures[picture.path]) add('minimal', id, { from: [0, 0], scale: 1, size: picture.size ?? pictures[picture.path].size }, sharp(path.join(OUT, pictures[picture.path].file)), false);
     if (!fs.existsSync(file)) continue;
-    const view = json(file) as { frame: { from: [number, number]; scale: number }; pictures: Record<string, { file: string }> }, outside = sides.find((s) => s.of === id && s.side === 'outside');
-    for (const [kind, { file: from }] of Object.entries(view.pictures)) {
-      // A town inside its mountain is seen from outside here, as when it is opened.
-      const shown = kind === 'pixel' && outside ? `sides/pixel/${outside.id}.png` : from, inside = shown === from ? {} : { inside: write(kind, `${id}-inside`, sharp(path.join(VIEWS, from)), true) };
-      add(kind, id, { from: view.frame.from, scale: view.frame.scale, size: SIZE, ...inside }, sharp(path.join(VIEWS, shown)), kind === 'pixel');
+    const view = json(file) as { frame: { from: [number, number]; scale: number } } & Pictured, outside = sides.find((s) => s.of === id && s.side === 'outside');
+    const front = outside && (json(path.join(VIEWS, 'sides', `${outside.id}.json`)) as Pictured).pictures;
+    for (const { id: kind, filter, over } of types) {
+      // A town inside its mountain is seen from outside here, as when it is opened. Of the two pictures, one can be missing: then it's the kind's under it.
+      const main = view.pictures[kind]?.file, shown = front?.[kind]?.file, crisp = filter === 'nearest', under = over ? out[over]?.[id] : undefined, at = { from: view.frame.from, scale: view.frame.scale, size: SIZE };
+      if (!main && !shown) continue;
+      if (!front || (!shown && !under)) { add(kind, id, at, sharp(path.join(VIEWS, main!)), crisp); continue; }
+      const inside = main ? write(kind, `${id}-inside`, sharp(path.join(VIEWS, main)), crisp) : under?.inside;
+      (out[kind] ??= {})[id] = { file: shown ? write(kind, id, sharp(path.join(VIEWS, shown)), crisp) : under!.file, ...at, ...(inside && { inside }) };
     }
+  }
+  for (const sub of ['', 'sides']) for (const f of fs.readdirSync(path.join(VIEWS, sub))) if (f.endsWith('.json') && f !== 'types.json') for (const { id: kind, over } of types) {
+    const id = f.slice(0, -5), from = over && (json(path.join(VIEWS, sub, f)) as Pictured).pictures[kind]?.file, to = `details/${kind}/whole-${id}`;
+    if (!from) continue;
+    fs.mkdirSync(path.join(OUT, 'details', kind), { recursive: true });
+    jobs.push(() => sharp(path.join(VIEWS, from)).webp({ lossless: true, effort: 2 }).toFile(path.join(OUT, `${to}.webp`)));
+    (whole[kind] ??= {})[id] = to;
   }
   for (const { id, w, h, rgb, from, scale } of await drawTowns(layouts.filter((l) => !fs.existsSync(path.join(VIEWS, `${l.id}.json`))))) add('pixel', id, { from, scale, size: SIZE }, sharp(rgb, { raw: { width: w, height: h, channels: 3 } }), true);
   await Promise.all(Array.from({ length: 6 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
-  fs.writeFileSync(done, JSON.stringify({ made, details: out }));
-  return out;
+  fs.writeFileSync(done, JSON.stringify({ made, details: out, whole }));
+  return { details: out, whole };
 }
 /** The small pictures on the cards that choose them: the same corner of the world map, around Forway, and Sanbi. */
 async function writeCovers(details: Details): Promise<void> {
@@ -156,10 +170,10 @@ async function middleOf(file: string): Promise<Region> {
 async function writeDrafts(): Promise<void> {
   const files = fs.readdirSync(path.join(DRAFTS, 'layouts')).filter((f) => f.endsWith('.json')).sort();
   const { zones } = json(path.join(OUT, 'zones.json')) as { zones: { id: string }[] };
-  const layouts = files.map((f) => json(path.join(DRAFTS, 'layouts', f)) as Layout), details = await writeDetails(layouts);
+  const layouts = files.map((f) => json(path.join(DRAFTS, 'layouts', f)) as Layout);
+  const kinds = (json(path.join(DRAFTS, 'pictures', 'types.json')) as { types: (Kind & { filter: string })[] }).types, { details, whole } = await writeDetails(layouts, kinds);
   await writeCovers(details);
-  const kinds = (json(path.join(DRAFTS, 'pictures', 'types.json')) as { types: { id: string; name: string }[] }).types.map(({ id, name }) => [id, name]);
-  const drafts = { zones: { zones }, layouts, details, kinds, unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), backers: await backers() };
+  const drafts = { zones: { zones }, layouts, details, whole, kinds: kinds.map(({ id, name, over }) => ({ id, name, over })), unplaced: json(path.join(DRAFTS, 'unplaced.json')) ?? [], factions: json(path.join(DRAFTS, 'factions.json')) as { holds: { id: string; ground: string }[] }, pixel: json(path.join(DRAFTS, 'pixel.json')), second: json(path.join(DRAFTS, 'sides.json')), backers: await backers() };
   const ids = new Set(zones.map((z) => z.id)), lost = drafts.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
   if (lost.length) console.warn(`::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`);
   fs.mkdirSync(OUT, { recursive: true });

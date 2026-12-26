@@ -56,9 +56,9 @@ export function wordsOf(s: Side): { what: string; open: string; pick: string } {
 const sidesOf = (app: App, view: string) => app.second.sides.filter((s) => (s.shared ? app.second.doors.some((d) => d.view === view && d.to === s.id) : s.of === view));
 /** The view a place opens with: from outside where it has one (Deovandski, 2026-12-24: "Initially, one from the outside in"), or its layout's. */
 export const firstSide = (app: App): string | null => sidesOf(app, app.view).find((s) => s.side === 'outside')?.id ?? null;
-/** The sides of the open place, where it has more than one: only in the Pixel View. */
+/** The sides of the open place, where it has more than one: only in pixel art. */
 function sides(app: App): string {
-  const mine = app.view === 'world' || app.detail !== 'pixel' ? [] : sidesOf(app, app.view).sort((a, b) => Number(a.shared ?? 0) - Number(b.shared ?? 0)), other = mine.find((s) => s.side === 'inside' || s.side === 'outside')?.side;
+  const mine = app.view === 'world' || !app.pixel ? [] : sidesOf(app, app.view).sort((a, b) => Number(a.shared ?? 0) - Number(b.shared ?? 0)), other = mine.find((s) => s.side === 'inside' || s.side === 'outside')?.side;
   if (!mine.length) return '';
   const rows = [['', other === 'inside' ? 'From outside' : other === 'outside' ? 'From inside' : mine.some((s) => s.side === 'embassy') ? 'The town' : 'The village'], ...mine.map((s) => [s.id, wordsOf(s).pick])];
   if (other === 'outside') [rows[0], rows[1]] = [rows[1], rows[0]]; // from the outside in; the embassy, if any, comes last
@@ -82,8 +82,10 @@ export function onPick(told: (which: 'background' | 'detail' | 'zooming', id: st
 /** The warning of a Detailed View that some places have no picture for, or nothing. */
 export function missing(app: App): string {
   const { have, of } = counted(app.atlas, app.details, app.detail), names = have.map((id) => act.nameOfLayout(app.atlas, id));
+  const kind = app.kinds.find((k) => k.id === app.detail), under = app.kinds.find((k) => k.id === kind?.over);
+  if (kind && under && app.view !== 'world') return app.whole[kind.id]?.[app.side ?? app.view] ? '' : `This picture isn’t made yet, so ${under.name} is shown.`;
   if (app.detail === 'none' || have.length === of) return '';
-  return `${MISSING}. ${names.length > 3 ? `${names.length} of ${of} places have one.` : `Only ${names.join(' and ')} ${names.length > 1 ? 'have' : 'has'} one.`}`;
+  return `${MISSING}. ${names.length > 3 ? `${names.length} of ${of} places have one.` : names.length ? `Only ${new Intl.ListFormat('en').format(names)} ${names.length > 1 ? 'have' : 'has'} one.` : `None of the ${of} places has one yet.`}${under ? ` ${names.length ? 'The others' : 'They'} show ${under.name}.` : ''}`;
 }
 function showPickers(app: App, onMap: boolean): void {
   // Under a layout the world map only shows when nothing else covers it.
@@ -106,7 +108,7 @@ export function layersPanel(app: App, el: HTMLElement): void {
       ${((head.notes as string[] | undefined) ?? []).map((n) => `<p class="quiet">${esc(n)}</p>`).join('')}
       <div class="field field--wide"><label for="f-year">Show it in the year (A.G.)</label><div class="row"><input id="f-year" name="year" inputmode="numeric" value="${app.year ?? ''}" placeholder="Every year"><button type="button" data-do="year" value="">Every year</button></div></div>
       <button type="button" data-do="world">Back to the world map</button></section>` : '')
-    + `<div id="pickers-here"></div>${sides(app)}${world || app.detail !== 'pixel' ? '' : `<p class="quiet">${app.side ? 'This picture is only to look at. To move something, choose the other side.' : 'To see the streets and walls as lines, choose None.'}</p>`}`
+    + `<div id="pickers-here"></div>${sides(app)}${world || !app.pixel ? '' : `<p class="quiet">${app.side ? 'This picture is only to look at. To move something, choose the other side.' : 'To see the streets and walls as lines, choose None.'}</p>`}`
     + (app.side ? '' : `<section><h2>Show</h2>${LAYERS.filter(([id, , view]) => (world || view === 'both') && (onMap || id !== 'roads')).map(([id, title]) => {
       const n = id === 'zones' ? app.atlas.all('zones').length : 0;
       return id === 'zones' && !n ? '' : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>`;

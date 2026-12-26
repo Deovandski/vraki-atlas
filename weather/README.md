@@ -1,0 +1,46 @@
+# Vraki's weather
+
+The weather of any place, on any day of any year, worked out from the date. Deovandski asked for it on 2026-12-26: "I am thinking of using the date itself as a seed value to determine what the weather is... That way the weather is going to be the same for all games on all those days... And we don't have to store so much information".
+
+**A draft:** the odds of each climate, the wind and the desert's warmth are proposed. The Lenders of Vraki has no weather, because its days pass too fast.
+
+| File | What it is |
+|---|---|
+| [weather.json](weather.json) | The rules: one fixed number for the whole world, the World Lore's temperature and humidity tables, ten climates, and which zone has which. Its `_about` explains each part |
+| [../src/atlas/weather.ts](../src/atlas/weather.ts) | The steps, for the Atlas and websites |
+| [weather.gd](weather.gd) | The same steps for Godot |
+| [weather.py](weather.py) | The same steps for Python |
+| [examples.json](examples.json) | 400 worked examples, for checking the steps in any other language. `npm run weather` writes them |
+| [story.json](story.json) | The 17 dated moments of Vols 1 to 3 that say what the weather is |
+
+## Asking for the weather
+
+`at(day, hunk, x, y, climate)` gives `kind` (clear, cloudy, rain, storm, fog or snow), `temp` in ºC, `humidity` in % and `wet`.
+
+- `day` is year × 365 + (day of the year − 1), the same count as the Bahyum-meter's.
+- `hunk` is the half timehunk from midnight: 0 is Monnolow, 8 is Sunnolow. A game with one weather a day uses 8.
+- `x` and `y` are on the 4000 × 2000 world map, and the climate comes from `place(id, zone)`.
+- A forecast is the same question about a later day.
+
+## How it works
+
+1. Three layers of smooth noise over the map and the days say how wet a spot is: big fronts, small showers, and slow wet or dry seasons. The first two drift from the south-east to the north-west, about 500 km a day.
+2. The climate turns that into weather, by its odds for the time of year. Those odds are the same on average in every place of that climate.
+3. The World Lore's tables set the average temperature and humidity of each month, by height. Rain at 2 ºC or less falls as snow.
+4. In Adrian there are cold snaps (Deovandski, 2026-12-26): the coldest spells go deeper, the other days are a little milder, and the month keeps the lore's average. Sanbi sees some snow on about 12 days a year.
+
+## Where it comes from
+
+| What | From |
+|---|---|
+| Temperature and humidity by month and height | The World Lore, *World Map, Name, Vraki Calendar & UOM* › Seasons |
+| Endlessfog's warmth and its rain every afternoon, the clouds under Waterfall, Triangle's storms | The World Lore |
+| The first odds of each weather | Sinoi the Fisherman |
+| The exact odds, the wind, how warm the desert is, how much the days vary | Proposed |
+
+## Changing it
+
+- **The fixed number was picked so that the weather is what the books say:** all 17 moments, and more sea storms in 1039 than in 1038 (Vol 2). `npm test` checks it. A change to the odds, the drift or the steps can break that, and then the number has to be picked again.
+- **Once it is official, neither the number nor the odds change,** because every past and future day in every game would change with them.
+- **A change to a step goes in all three versions.** They only use whole-number hashing, + − × ÷ and square roots, so every computer gets the same answer. Keep it so.
+- After an edit run `npm run weather`, then `npm test`.

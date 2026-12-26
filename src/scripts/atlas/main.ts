@@ -4,6 +4,7 @@ import * as act from '../../atlas/actions.ts';
 import { Atlas, HISTORY, checkFile, keyOf, layoutList, splitKey, type Item, type Key, type Layout } from '../../atlas/model.ts';
 import { AUTHOR } from '../../atlas/credits.ts';
 import { changeRows } from '../../atlas/words.ts';
+import { isPixel, standIn, type Kind } from '../../atlas/towns.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Travel } from '../../atlas/travel.ts';
 import { NONE } from '../../atlas/pixel/inside.ts';
@@ -31,7 +32,7 @@ async function start(): Promise<void> {
     return res.json() as Promise<T>;
   };
   const [official, world, travel, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'), get<Travel>('travel.json'),
-    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; details: App['details']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
+    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; details: App['details']; kinds: Kind[]; whole: App['whole']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
   const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
 
   let panel = 'layers';
@@ -46,9 +47,10 @@ async function start(): Promise<void> {
   };
   const app: App = {
     atlas, world, travel, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', zooming: 'static', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', zooming: 'static', details: standIn(drafts.details, drafts.kinds), kinds: drafts.kinds, whole: drafts.whole, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },
+    get pixel() { return isPixel(app.kinds, app.detail); },
     get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
     pick(ground) { ages?.pickGround(app, ground); if (ground && !narrow()) root.classList.add('is-open'); },
     select(key, how = {}) {
@@ -63,7 +65,7 @@ async function start(): Promise<void> {
       if (view !== 'world' && !atlas.frame(view)) view = 'world';
       app.view = view;
       app.selected = null; app.corner = null; app.armed = null; app.year = null;
-      app.side = app.detail === 'pixel' ? panels.firstSide(app) : null;
+      app.side = app.pixel ? panels.firstSide(app) : null;
       const hash = view === 'world' ? '' : `#${view}`;
       if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
       if (panel === 'selected') panel = 'layers';
@@ -73,7 +75,7 @@ async function start(): Promise<void> {
     enter(view, place) {
       if (view === 'back') view = app.view; // out of a building many towns have, to the town it was entered from
       const side = app.second.sides.find((s) => s.id === view);
-      app.detail = 'pixel';
+      if (!app.pixel) app.detail = 'pixel';
       app.open(place ?? side?.of ?? (side ? app.view : view));
       app.side = side?.id ?? null;
       if (narrow()) root.classList.remove('is-open');
@@ -91,7 +93,7 @@ async function start(): Promise<void> {
     if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
     if (look.zooming === 'dynamic') app.zooming = look.zooming;
-    if (look.detail === 'none' || look.detail === 'pixel' || look.detail && drafts.details[look.detail]) app.detail = look.detail;
+    if (look.detail === 'none' || look.detail && app.details[look.detail]) app.detail = look.detail;
     if (look.zoneBy) app.zoneBy = look.zoneBy;
   } catch { /* nothing saved, or a private window */ }
   let trouble = '';
@@ -347,7 +349,7 @@ async function start(): Promise<void> {
     } else {
       app.detail = id;
       if (app.view === 'world') app.say(panels.missing(app) || (id === 'none' ? 'Only the pins.' : 'Zoom in on a place to see its picture up close.'));
-      else { app.side = id === 'pixel' && !app.selected && !app.armed ? panels.firstSide(app) : null; viewSaid(); }
+      else { app.side = app.pixel && !app.selected && !app.armed ? panels.firstSide(app) : null; viewSaid(); }
     }
     keepLook();
     app.redraw();
