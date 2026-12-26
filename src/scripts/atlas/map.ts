@@ -53,7 +53,7 @@ export class MapView {
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
     on('factions', () => (world ? this.ages?.factions(app) ?? '' : ''));
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? this.ages?.flags(app) ?? '' : '';
-    on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, look) : ''));
+    on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look) : ''));
     const spots = world ? draw.places(app.atlas, look) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
     groups.layout.innerHTML = world || app.side ? '' : draw.layout(app.atlas, app.view, look);

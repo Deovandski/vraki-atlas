@@ -5,6 +5,7 @@ import type { Second } from '../../atlas/pixel/inside.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Details } from '../../atlas/towns.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
+import type { Travel } from '../../atlas/travel.ts';
 
 export interface Route { from: string; to: string; ids: number[]; circles: number }
 export interface World { places: Item[]; unnamed: Item[]; circles: Item[]; routes: Route[]; lanes: Route[]; looks: Record<string, string>; danger?: { places?: Record<string, { r: number }> }; scale: { km_per_px: number }; pictures: { plain: string }; size: Point }
@@ -18,6 +19,8 @@ export type Armed =
 export interface App {
   atlas: Atlas;
   world: World;
+  /** The travel rules (HusbandOutWorld's content/travel.json). */
+  travel: Travel;
   official: Official;
   base: string;
   view: View;

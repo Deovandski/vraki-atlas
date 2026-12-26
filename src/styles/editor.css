@@ -102,6 +102,7 @@
 #map[data-close="0"] :is(.pin--village, .pin--poi, .pin--unnamed) .fix { transform: scale(calc(var(--inv) * .7)); }
 #map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
 .road { fill: none; stroke: rgba(16, 24, 28, .6); stroke-width: 2; pointer-events: none; }
+.road--private { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 5; }
 .zone path { fill-opacity: .38; stroke: #fff; stroke-width: 1.2; cursor: pointer; }
 .zone:hover path { fill-opacity: .5; }
 .zone.is-selected path { fill-opacity: .6; stroke: #ff2e88; stroke-width: 3; }
@@ -142,6 +143,14 @@
 /* The list of zone names in Layers. */
 .atlas__panel h3 { font-size: 1em; margin: 14px 0 0; }
 .atlas .list li > input { flex: 1; min-width: 0; margin: 3px 0; }
+
+/* The places with no name yet, in Add. */
+.atlas .list li.nameless { display: block; padding: 8px 0 2px; }
+.atlas .list li.nameless + li { border-top: 1px solid var(--rule); }
+.nameless label { display: grid; gap: 1px; margin-bottom: 5px; }
+.nameless .row { margin-bottom: 6px; }
+.nameless .row input { flex: 1; min-width: 0; }
+.atlas .list li.is-shown { box-shadow: -10px 0 0 var(--paper), -13px 0 0 var(--share-accent); }
 
 /* ---------- Backers: the game's design ---------- */
 .atlas .backers .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }

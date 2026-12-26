@@ -1,6 +1,7 @@
 // Turns the items into SVG. Everything here is a string of markup; map.ts puts it on the page and listens to it.
 import { CLOSED, nameOf, spotOf, type View } from '../../atlas/actions.ts';
 import { PARTS, SPOTS, keyOf, layoutList, splitKey, type Atlas, type Item, type Key, type Point } from '../../atlas/model.ts';
+import { privateOnly, type Travel } from '../../atlas/travel.ts';
 import type { World } from './app.ts';
 
 export const esc = (v: unknown): string => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -46,11 +47,12 @@ export function zones(atlas: Atlas, look: Look): string {
   }).join('');
 }
 
-export function roads(atlas: Atlas, world: World, look: Look): string {
+/** The roads and lanes, dashed where only private boats go. */
+export function roads(atlas: Atlas, world: World, travel: Travel, look: Look): string {
   const spot = (key: Key) => { const it = atlas.get(key); return it ? spotOf(it) : null; };
   const lines = [...world.routes, ...world.lanes].map((r) => {
     const points = [spot(keyOf('places', r.from)), ...r.ids.map((id) => spot(keyOf('circles', id))), spot(keyOf('places', r.to))].filter((p): p is Point => !!p);
-    return `<path class="road" d="${linePath(points, false)}"/>`;
+    return `<path class="road${privateOnly(travel, r) ? ' road--private' : ''}" d="${linePath(points, false)}"/>`;
   });
   const dots = atlas.all('circles').map(([key, c]) => pin(key, c, spotOf(c)!, 'pin--circle', String(c.id), look, `<circle r="4.5" fill="${world.looks[String(c.look)] ?? '#fff'}"/>`));
   return lines.join('') + dots.join('');
