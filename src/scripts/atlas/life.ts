@@ -7,6 +7,7 @@ import { NOW } from '../../atlas/factions.ts';
 import { wayIn } from '../../atlas/gates.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
+import { PACE, PACES, nextPace, paceWords } from '../../atlas/pace.ts';
 import { Town, type Ground, type Stroller } from '../../atlas/strolls.ts';
 import { post, type MailRules, type MailWorld, type Stretch } from '../../atlas/winga.ts';
 import type { App } from './app.ts';
@@ -16,7 +17,7 @@ import { grounds } from './grounds.ts';
 /** What it needs from the page around it: the editor's App has all of it, and the Mail page's map (mail-sky.ts) has only this. */
 export type LifeHost = Pick<
   App,
-  'atlas' | 'world' | 'travel' | 'base' | 'view' | 'detail' | 'hidden' | 'still' | 'side' | 'say' | 'keepLook'
+  'atlas' | 'world' | 'travel' | 'base' | 'view' | 'detail' | 'hidden' | 'still' | 'pace' | 'side' | 'say' | 'keepLook'
 >;
 interface Sheet {
   file: string;
@@ -36,9 +37,10 @@ export interface Lying {
   at: Point;
   size: Point;
 }
-/** Something else that moves with the same clock, such as the weather. Its canvas is in pixels of the screen. */
+/** Something else that moves with the same clock, such as the weather. Its canvas is in pixels of the screen. The night
+ *  comes 'last', over the clouds too. */
 export interface Painter {
-  place: 'under' | 'over';
+  place: 'under' | 'over' | 'last';
   paint: (pen: CanvasRenderingContext2D, seen: Seen, day: number, to: (at: Point) => Point) => void;
 }
 
@@ -100,7 +102,8 @@ export class LifeLayer {
       <label class="field"><span>Day</span><input name="date" inputmode="numeric" maxlength="3" autocomplete="off"></label>
       <label class="field"><span>Month</span><select name="month">${MONTHS.map((m, i) => `<option value="${i}">${m.name}, ${m.season.toLowerCase()}</option>`).join('')}</select></label>
       <label class="field"><span>Year, A.G.</span><input name="year" inputmode="numeric" maxlength="4" autocomplete="off"></label>
-      <button class="main">Go to this date</button></form></details>`;
+      <button class="main">Go to this date</button></form></details>
+      <div class="clock__pace" role="group" aria-label="How fast the days go by"><button type="button" title="Slower" aria-label="Slower">−</button><button type="button" title="Back to ${paceWords(PACE)}"></button><button type="button" title="Faster" aria-label="Faster">+</button></div>`;
     this.canvas.after(this.box);
     this.button.addEventListener('click', () => {
       this.playing = !this.playing;
@@ -109,6 +112,18 @@ export class LifeLayer {
       this.tell();
       this.look();
     });
+    const [slower, usual, faster] = this.paces;
+    for (const [button, to] of [
+      [slower, () => nextPace(app.pace, -1)],
+      [usual, () => PACE],
+      [faster, () => nextPace(app.pace, 1)],
+    ] as const)
+      button.addEventListener('click', () => {
+        app.pace = to();
+        app.keepLook();
+        this.tell();
+        app.say(`${paceWords(app.pace)[0].toUpperCase()}${paceWords(app.pace).slice(1)} on the map.`);
+      });
     const panel = this.box.querySelector('details')!,
       form = this.box.querySelector('form')!;
     panel.addEventListener('toggle', () => {
@@ -137,7 +152,16 @@ export class LifeLayer {
   private get button(): HTMLButtonElement {
     return this.box.querySelector('.clock__play')!;
   }
+  /** Slower, the pace itself, and faster. */
+  private get paces(): HTMLButtonElement[] {
+    return [...this.box.querySelectorAll<HTMLButtonElement>('.clock__pace button')];
+  }
   private tell(): void {
+    const [slower, usual, faster] = this.paces;
+    usual.textContent = paceWords(this.app.pace);
+    // Not `disabled`: that would take the focus away from whoever got here with the keyboard.
+    slower.setAttribute('aria-disabled', String(this.app.pace === PACES[0]));
+    faster.setAttribute('aria-disabled', String(this.app.pace === PACES[PACES.length - 1]));
     this.button.textContent = this.playing ? '❚❚' : '▶';
     this.button.setAttribute('aria-label', this.playing ? 'Stop everything that moves' : 'Let everything move');
     this.button.title = this.playing ? 'Pause' : 'Play';
@@ -298,8 +322,7 @@ export class LifeLayer {
       passed = this.playing && this.last ? Math.min(0.1, (time - this.last) / 1000) : 0;
     this.last = this.playing ? time : 0;
     this.seconds += passed;
-    // A day takes three seconds over the whole map. Closer by it takes longer, or everything would race across the screen.
-    this.day += passed * (this.app.view === 'world' ? 0.3 * Math.min(1, (0.45 / seen.k) ** 0.75) : 0.02);
+    this.day += passed / this.app.pace;
     this.paint(seen);
     if (this.playing) this.look();
   }
@@ -334,6 +357,7 @@ export class LifeLayer {
         this.mover(m, seen, to, app.hidden.has(PEOPLE) ? [] : towns);
     }
     paint('over');
+    paint('last');
     pen.globalAlpha = 1;
     const words = dateWords(this.day),
       summary = this.box.querySelector('summary')!;

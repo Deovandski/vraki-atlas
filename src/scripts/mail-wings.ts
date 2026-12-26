@@ -1,6 +1,7 @@
 // The Mail page's map of the ways: Wingas fly along them, under the weather of the day. It is the editor's own clock,
 // Wingas and weather (atlas/life.ts and atlas/sky.ts), over a map that is part of the page. It saves and sends nothing.
 import { Atlas, type Point, type Sources } from '../atlas/model';
+import { PACE } from '../atlas/pace';
 import type { Travel } from '../atlas/travel';
 import type { World } from './atlas/app';
 import { LifeLayer, type LifeHost } from './atlas/life';
@@ -35,6 +36,7 @@ export async function fly(box: HTMLElement): Promise<void> {
     details: {},
     hidden: new Set(['flingas', 'traders', 'people']),
     still: false,
+    pace: PACE,
     side: null,
     selected: null,
     say: (words) => {
