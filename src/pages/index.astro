@@ -8,7 +8,7 @@ import ReelPicker from '../components/reusable/ReelPicker.astro';
 import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
 import '../styles/editor.css';
 import { SITE_DESCRIPTION, SITE_NAME, url } from '../lib/site';
-const tabs = [['layers', 'Layers', ''], ['factions', 'Factions', ''], ['backers', 'Backers', ''], ['add', 'Add', 'n-waiting'], ['selected', 'Selected', ''], ['changes', 'Changes', 'n-changes']];
+const tabs = [['layers', 'Layers', ''], ['factions', 'Factions', ''], ['danger', 'Danger', ''], ['backers', 'Backers', ''], ['add', 'Add', 'n-waiting'], ['selected', 'Selected', ''], ['changes', 'Changes', 'n-changes']];
 // The two rows of picture cards. A kind of picture gets its card once one place has it (drafts/pictures/); tools/data.ts wrote both files.
 const { details, kinds } = JSON.parse(fs.readFileSync('public/data/drafts.json', 'utf8')) as { details: Record<string, object>; kinds: [id: string, name: string][] };
 const card = (id: string, label: string, detail: string) => ({ id, label, detail, photo: id === 'none' ? undefined : url(`data/covers/${id}.webp`), icon: id === 'none' ? '∅' : undefined });
@@ -41,7 +41,7 @@ const views = [card('pixel', 'Pixel View', 'As the games show it'), card('minima
         <button type="button" data-do="fit" aria-label="Show everything" title="Show everything"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
       </div>
       <div class="atlas__foot">
-      <div class="timeline" id="timeline" role="group" aria-label="The year of the factions" hidden>
+      <div class="timeline" id="timeline" role="group" aria-label="The year of the factions and the danger" hidden>
         <button type="button" class="main" id="play" data-do="play">Play</button>
         <label class="timeline__year"><input id="year" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year, A.G."><span>A.G.</span></label>
         <input type="range" id="slider" min="0" max="1" step="1" aria-label="Year">

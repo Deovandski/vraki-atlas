@@ -29,7 +29,7 @@
 
 /* ---------- The panel ---------- */
 .atlas__tabs { display: flex; overflow-x: auto; flex: none; border-bottom: 1px solid var(--rule); padding: 0 6px; }
-.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 3px; font-size: .92em; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
+.atlas__tabs button { flex: 1 1 auto; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 2px; font-size: .84em; min-height: 48px; color: var(--ink-soft); white-space: nowrap; }
 .atlas__tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--share-accent); font-weight: 650; }
 .atlas__panel { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 16px 24px; }
 .atlas__panel section { padding: 12px 0; }
@@ -175,7 +175,7 @@
 #map.is-picking .ground:hover { stroke: #ffd1e6; stroke-width: 3; }
 #map .ground.is-chosen { stroke: #ff2e88; stroke-width: 4; }
 #map.is-picking :is(.pin, .zone), #map .layer--flags { pointer-events: none; }
-#map.has-factions .zone path { fill-opacity: 0; }
+#map:is(.has-factions, .has-danger) .zone path { fill-opacity: 0; }
 #map .flag { stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
 .swatch { display: inline-block; width: .95em; height: .95em; margin-inline-end: 7px; vertical-align: -.12em; border: 1px solid var(--ink-soft); border-radius: 4px; flex: none; }
 .tag { display: inline-block; font-style: normal; font-weight: 600; font-size: .78em; line-height: 1.5; padding: 0 6px; margin-inline-start: 6px; border: 1px solid currentColor; border-radius: 5px; white-space: nowrap; color: var(--ink-soft); }
@@ -203,6 +203,22 @@
 .base { margin-bottom: 10px; }
 .base .row { align-items: end; margin: 4px 0 0; }
 .atlas input[type="color"] { padding: 3px; height: 40px; }
+/* ---------- Danger: the levels, and the odds on the road circles ---------- */
+.peril { stroke: #10181c; stroke-width: 1.5; pointer-events: none; }
+#map.is-picking .peril { pointer-events: all; cursor: pointer; }
+#map.is-picking .peril:hover { stroke: #ffd1e6; stroke-width: 3; }
+#map .peril.is-chosen { stroke: #ff2e88; stroke-width: 4; }
+#map .peril text { font-size: 10px; stroke-width: 2.5px; }
+#map:is([data-close="0"], [data-close="1"]) .peril text { display: none; }
+#map[data-close="0"] .peril .fix { transform: scale(calc(var(--inv) * .5)); }
+#map[data-close="1"] .peril .fix { transform: scale(calc(var(--inv) * .75)); }
+#map.has-danger .layer--roads .pin--circle { display: none; } /* the same circles, coloured by the danger */
+.key { display: inline-flex; align-items: center; margin-inline-end: 14px; }
+.atlas .list li > .odds { color: var(--ink); font-variant-numeric: tabular-nums; flex: none; }
+.atlas .list li > button[aria-pressed="true"] { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--share-accent); }
+.atlas .list.levels li { gap: 0; padding: 3px 0; }
+.atlas .list.levels span { margin-inline-start: auto; color: var(--ink); }
+.atlas .list li > b { flex: 1; }
 /* ---------- The two rows of picture cards, and the Detailed View on the world map ---------- */
 .picker { --reel-card: 124px; --reel-accent: #ff5ab3; text-align: center; }
 .picker h2 { text-align: start; }
@@ -240,7 +256,7 @@
   .timeline__steps { margin-inline-start: auto; }
   .atlas__tabs { padding: 0 2px; }
   .atlas.is-open #said { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* the panel says it in full */
-  .atlas__tabs button { padding-inline: 2px; font-size: .9em; }
+  .atlas__tabs button { padding-inline: 2px; }
   .atlas__tabs .count { margin-inline-start: 2px; }
-  .atlas__tabs #n-waiting { display: none; } /* six tabs fit a phone without it */
+  .atlas__tabs #n-waiting { display: none; } /* seven tabs fit a phone without it */
 }

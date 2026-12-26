@@ -1,0 +1,33 @@
+{
+ "format": 1,
+ "status": "draft",
+ "_about": [
+  "How dangerous the ground of Vraki is in any year, for every game: bandits, nature and Hash.",
+  "The levels of 1039 A.G., the year of the novels, are the official map's (HusbandOutWorld: content/zones.json, and 'danger' in content/world-map.json). They are never copied here.",
+  "types: 'changes' says whether a level changes with the years. 'since' is the first year it is known to hold.",
+  "brings: the bandit level a faction brings to the ground it is on. The years come from drafts/factions.json.",
+  "set: levels Deovandski sets by hand. 'id' is a zone, or place:<city id>. 'years' are [first year, level] steps, each until the next one. Level 0 goes back to the level that is worked out.",
+  "'basis' says whose word a line is: 'written', 'ruled' or 'proposed'. How a level is worked out is in README.md, and src/danger/danger.ts does it."
+ ],
+ "types": [
+  {"id": "bandits", "name": "Bandits", "levels": ["Low", "Watch out", "High"], "changes": true, "since": 680, "says": "The bandit threat level changes over time, with the factions.", "basis": "ruled", "source": "Deovandski, 2026-12-26: \"Bandit threat level does change over time.\""},
+  {"id": "nature", "name": "Nature", "levels": ["Low", "Watch out", "High"], "changes": false, "since": 0, "says": "Basically the same since 0 A.G.", "basis": "ruled", "source": "Deovandski, 2026-12-26: \"Hash bands, nature is basically constant since A.G of 0.\""},
+  {"id": "hash", "name": "Hash", "levels": ["Most", "Often", "Sometimes", "Rare", "Rarest"], "changes": false, "since": 0, "says": "The bands are basically the same since 0 A.G. Band 1 has the most Hash, and band 5 the least.", "basis": "ruled", "source": "Deovandski, 2026-12-26: \"Hash bands, nature is basically constant since A.G of 0.\""}
+ ],
+ "brings": [
+  {"id": "bagarisa-brothers", "level": 2, "says": "Vigilantes. They don’t rob travellers, but trouble follows them.", "basis": "ruled", "source": "World Lore Q&A › Factions and Danger Types, D1 (Deovandski, 2026-12-19)"},
+  {"id": "beer-balls", "level": 2, "says": "Anybody who wants beer money.", "basis": "ruled", "source": "World Lore Q&A › Factions and Danger Types, D1 (Deovandski, 2026-12-19)"},
+  {"id": "black-magina", "level": 2, "says": "They put people to sleep, and never kill.", "basis": "ruled", "source": "World Lore Q&A › Factions and Danger Types, D1 (Deovandski, 2026-12-19)"},
+  {"id": "blue-wozens", "level": 3, "says": "They rob the road between Forway and Sanbi.", "basis": "ruled", "source": "World Lore Q&A › Factions and Danger Types, D1 (Deovandski, 2026-12-19)"},
+  {"id": "broken-tip", "level": 2, "says": "Old soldiers who rob travellers with broken weapons.", "basis": "proposed", "source": ""},
+  {"id": "empty-shells", "level": 2, "says": "They raid the swamps.", "basis": "proposed", "source": ""},
+  {"id": "fine-print", "level": 2, "says": "They come to collect the person.", "basis": "proposed", "source": ""},
+  {"id": "flatland-guilds", "level": 2, "says": "The bandit guilds of Flatland, before Hidden Soreno buys them.", "basis": "proposed", "source": ""},
+  {"id": "hidden-soreno", "level": 2, "says": "Flatland’s bandit guilds work for them.", "basis": "proposed", "source": ""},
+  {"id": "paid-tusks", "level": 2, "says": "What the Bagarisa Brothers turn into, for a price.", "basis": "proposed", "source": ""},
+  {"id": "pearl-tax", "level": 2, "says": "A toll on the swamp.", "basis": "proposed", "source": ""},
+  {"id": "sand-toll", "level": 2, "says": "A toll on the desert, then an uprising.", "basis": "proposed", "source": ""},
+  {"id": "wood-people", "level": 2, "says": "Once an honest guild, then bandits.", "basis": "proposed", "source": ""}
+ ],
+ "set": []
+}

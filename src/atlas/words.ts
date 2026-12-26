@@ -1,6 +1,7 @@
 // Changes in plain words, for the Changes list and tools/apply.ts.
 import { PART_WORDS, nameOf, nameOfLayout, partners } from './actions.ts';
-import { RULINGS, stepsChanged } from './factions.ts';
+import type { SetLevel } from '../danger/danger.ts';
+import { groundName, RULINGS, stepsChanged } from './factions.ts';
 import { layoutList, splitKey, type Atlas, type Item, type Key, type ListedChange } from './model.ts';
 
 const LIST_WORDS: Record<string, string> = { places: 'place', unnamed: 'unnamed village', circles: 'road circle', zones: 'zone', unplaced: 'waiting name', notes: 'note', factions: 'the faction', events: 'what happened to', bases: 'a base of', backers: 'the backer' };
@@ -15,6 +16,7 @@ export function describe(atlas: Atlas, c: ListedChange): string {
   const { list } = splitKey(c.key), l = layoutList(list);
   const what = l ? (PART_WORDS[l.part] ?? 'layout').toLowerCase() : LIST_WORDS[list] ?? list;
   const name = nameOf(atlas, c.key, c.now ?? c.was), where = l && l.part !== 'head' ? ` in ${nameOfLayout(atlas, l.place)}` : '';
+  if (list === 'bandits') { const years = (c.now as SetLevel | null)?.years; return `Bandits in ${groundName(atlas, splitKey(c.key).id)}: ${years ? setInWords(years) : 'as worked out again'}`; }
   if (list === 'holds') return `${name}: ${stepsChanged(c.was, c.now) || (c.was?.proposed && !c.now?.proposed ? 'approved' : 'a note')}`;
   if (c.do === 'add') {
     if (l?.part === 'head') return `Started the layout of ${nameOfLayout(atlas, l.place)}`;
@@ -38,6 +40,9 @@ export function describe(atlas: Atlas, c: ListedChange): string {
   return `${name}${where}: ${did.join(', ') || 'a note'}`;
 }
 const short = (v: unknown) => (v === undefined || v === null || v === '' ? 'none' : typeof v === 'object' ? 'a list' : String(v));
+
+/** What a zone or a city was set to, in words: "High from 900, worked out from 950". */
+const setInWords = (years: [number, number][]) => years.map(([y, l]) => `${['worked out', 'Low', 'Watch out', 'High'][l]} from ${y}`).join(', ');
 
 export interface ChangeRow { key: Key; keys: Key[]; words: string; note: string; clash: string[] }
 /** The changes a person made, one row for each thing: its other views fold into it. */

@@ -38,6 +38,9 @@ jobs:
         run: npm run views -- --check
       - name: Copy the official map and build the site
         run: npm run build
+      # The games copy danger/ too: its zones, towns, factions and animals have to be on the official map.
+      - name: Danger and encounters fit the official map
+        run: npm run danger
       # The games copy facts/. This comes after the build, which brings the official map its points and zones are on.
       - name: The fact sheets are sound, and their examples up to date
         run: npm run facts -- --check

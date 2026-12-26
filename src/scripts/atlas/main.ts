@@ -31,26 +31,27 @@ async function start(): Promise<void> {
     return res.json() as Promise<T>;
   };
   const [official, world, travel, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'), get<Travel>('travel.json'),
-    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; details: App['details']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
-  const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
+    get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; bandits: Item[]; backers: Item[]; details: App['details']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
+  const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, bandits: drafts.bandits, backers: drafts.backers }, official.commit);
 
   let panel = 'layers';
   // Redrawing the panel replaces its fields and buttons, so it waits until the key or the press that changed something
   // is over: Tab has moved to the next field, and a button pressed right after typing still gets its press.
   let due = false, pressing = false;
   const flush = (): void => { if (due && !pressing) { due = false; draw(); } };
-  let ages: typeof import('./history.ts') | undefined, game: typeof import('./backers.ts') | undefined;
+  let ages: typeof import('./history.ts') | undefined, game: typeof import('./backers.ts') | undefined, perils: typeof import('./danger.ts') | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
     return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
   };
   const app: App = {
     atlas, world, travel, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', zooming: 'static', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions', 'danger']), background: 'plain', detail: 'pixel', zooming: 'static', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
+    danger: { show: 'bandits', season: 'spring', ground: null },
     game: { backer: null, lane: '' },
-    get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
-    pick(ground) { ages?.pickGround(app, ground); if (ground && !narrow()) root.classList.add('is-open'); },
+    get picking() { return (panel === 'factions' || panel === 'danger') && app.view === 'world' && !app.hidden.has(panel) && !app.armed; },
+    pick(ground) { if (panel === 'danger') perils?.pickSpot(app, ground); else ages?.pickGround(app, ground); if (ground && !narrow()) root.classList.add('is-open'); },
     select(key, how = {}) {
       if (key !== app.selected) app.corner = null;
       if (key) app.side = null; // it is in the layout, so the layout shows
@@ -86,9 +87,10 @@ async function start(): Promise<void> {
 
   // ---- what this browser remembers
   try {
-    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: string; detail?: string; zooming?: string; zoneBy?: string };
+    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; danger?: boolean; background?: string; detail?: string; zooming?: string; zoneBy?: string };
     if (Array.isArray(look.hidden)) app.hidden = new Set(look.hidden);
     if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
+    if (!look.danger) app.hidden.add('danger');
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
     if (look.zooming === 'dynamic') app.zooming = look.zooming;
     if (look.detail === 'none' || look.detail === 'pixel' || look.detail && drafts.details[look.detail]) app.detail = look.detail;
@@ -102,7 +104,7 @@ async function start(): Promise<void> {
 
   const map = new MapView(svg, app);
   const keepLook = (): void => {
-    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, detail: app.detail, zooming: app.zooming, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
+    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), danger: !app.hidden.has('danger'), background: app.background, detail: app.detail, zooming: app.zooming, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
   };
   let saving = 0;
   const keep = (): void => {
@@ -135,16 +137,18 @@ async function start(): Promise<void> {
 
   // ---- panels
   const narrow = (): boolean => matchMedia('(max-width: 860px)').matches;
-  const views: Record<string, (app: App, el: HTMLElement) => void> = { layers: panels.layersPanel, add: panels.addPanel, selected: panels.selectedPanel, factions: (_, el) => { if (ages) ages.historyPanel(app, el); else el.innerHTML = '<section><p>Loading the factions…</p></section>'; }, backers: (_, el) => { if (game) game.backersPanel(app, el); else el.innerHTML = '<section><p>Loading the backers…</p></section>'; }, changes: panels.changesPanel };
+  const views: Record<string, (app: App, el: HTMLElement) => void> = { layers: panels.layersPanel, add: panels.addPanel, selected: panels.selectedPanel, factions: (_, el) => { if (ages) ages.historyPanel(app, el); else el.innerHTML = '<section><p>Loading the factions…</p></section>'; }, danger: (_, el) => { if (perils) perils.dangerPanel(app, el); else el.innerHTML = '<section><p>Loading the danger…</p></section>'; }, backers: (_, el) => { if (game) game.backersPanel(app, el); else el.innerHTML = '<section><p>Loading the backers…</p></section>'; }, changes: panels.changesPanel };
   function openPanel(id: string, open = true): void {
     // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
     if (id === 'factions') withAges(() => {});
+    if (id === 'danger') withPerils(() => {});
     if (id === 'backers' && !game) import('./backers.ts').then((loaded) => {
       if (!game) Object.assign(actions, loaded.backerActions(app, go));
       game = loaded;
       app.redraw();
     }, () => app.say('The backers could not be loaded. Check your connection and open them again.'));
-    if (id === 'factions' && panel !== id) { app.selected = null; app.corner = null; app.hidden.delete('factions'); keepLook(); if (app.view === 'world') app.say('Press a zone or a city to see who is there.'); }
+    // Each of the two colours the whole map, so opening one puts the other away.
+    if ((id === 'factions' || id === 'danger') && panel !== id) { app.selected = null; app.corner = null; app.hidden.delete(id); app.hidden.add(id === 'danger' ? 'factions' : 'danger'); keepLook(); if (app.view === 'world') app.say(id === 'danger' ? 'Press a road circle, a zone or a city.' : 'Press a zone or a city to see who is there.'); }
     panel = id;
     if (open) root.classList.add('is-open');
     draw();
@@ -195,7 +199,7 @@ async function start(): Promise<void> {
   const stop = (): void => { clearInterval(playing); playing = 0; };
   const setYear = (y: number): void => {
     app.history.year = y;
-    if (app.picking && app.history.ground && !playing) ages?.pickGround(app, app.history.ground); else app.redraw();
+    if (app.picking && panel === 'factions' && app.history.ground && !playing) ages?.pickGround(app, app.history.ground); else app.redraw();
   };
   /** The slider's stop before or after the year. */
   const step = (by: number): void => {
@@ -209,7 +213,7 @@ async function start(): Promise<void> {
     app.redraw();
   }
   function drawTimeline(): void {
-    const { year } = app.history, on = app.view === 'world' && !app.hidden.has('factions'), at = fac.YEARS.findLastIndex((y) => y <= year);
+    const { year } = app.history, on = app.view === 'world' && !(app.hidden.has('factions') && app.hidden.has('danger')), at = fac.YEARS.findLastIndex((y) => y <= year);
     timeline.hidden = !on;
     root.classList.toggle('has-timeline', on);
     if (!on) { stop(); return; }
@@ -262,6 +266,15 @@ async function start(): Promise<void> {
       app.redraw();
     }, () => app.say('The factions could not be loaded. Check your connection and open them again.'));
   }
+  /** The same for the danger and the encounters, with their data. */
+  function withPerils(then: () => void): void {
+    if (perils) { then(); return; }
+    Promise.all([import('./danger.ts'), get<import('./danger.ts').Data>('danger.json')]).then(([loaded, data]) => {
+      if (!perils) { loaded.loadDanger(data); perils = loaded; map.perils = loaded.perils; Object.assign(actions, loaded.dangerActions(app, setYear)); }
+      then();
+      app.redraw();
+    }, () => app.say('The danger could not be loaded. Check your connection and open it again.'));
+  }
   root.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLButtonElement>('[data-do]');
     if (el) { actions[el.dataset.do!]?.(el.value); return; }
@@ -297,6 +310,12 @@ async function start(): Promise<void> {
       openPanel('factions');
       stop();
       withAges(() => ages!.showHistory(app, key, setYear));
+      return;
+    }
+    if (list === 'bandits') {
+      if (app.view !== 'world') app.open('world');
+      openPanel('danger');
+      withPerils(() => { app.danger.show = 'bandits'; perils!.pickSpot(app, splitKey(key).id); map.goTo(perils!.spotKey(splitKey(key).id)); });
       return;
     }
     const view = l ? l.place : key.startsWith('notes/') ? String(item?.view ?? 'world') : 'world';
@@ -384,10 +403,11 @@ async function start(): Promise<void> {
       return;
     }
     if (panel === 'factions') return ages?.editHistory(app, input);
+    if (panel === 'danger') return perils?.editDanger(app, input);
     if (panel === 'backers') return game?.editBacker(app, input);
     if (panel === 'selected') return panels.editField(app, map, name, input);
     if (name === 'zone-name') return panels.renameZone(app, input);
-    if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); if (value === 'factions') withAges(() => {}); }
+    if (name === 'layer') { if (input.checked) app.hidden.delete(value); else app.hidden.add(value); if (value === 'factions') withAges(() => {}); if (value === 'danger') withPerils(() => {}); }
     else if (name === 'side') { app.side = value || null; app.selected = null; app.corner = null; app.armed = null; viewSaid(); }
     else if (name === 'zoneBy') app.zoneBy = value;
     else if (name === 'year') { const y = parseInt(value, 10); app.year = Number.isFinite(y) ? y : null; }
@@ -435,7 +455,7 @@ async function start(): Promise<void> {
     const typing = (e.target as Element).closest?.('input, textarea, select, dialog');
     if (e.key === 'Escape' && !(e.target as Element).closest?.('dialog')) {
       if (!found.hidden) { found.hidden = true; return; }
-      if (app.armed) app.arm(null); else if (typing) return; else if (app.picking) { if (app.history.ground) app.pick(null); else { app.history.faction = null; app.redraw(); } } else app.select(null);
+      if (app.armed) app.arm(null); else if (typing) return; else if (app.picking) { if (panel === 'danger') app.pick(null); else if (app.history.ground) app.pick(null); else { app.history.faction = null; app.redraw(); } } else app.select(null);
     }
     if (typing || !(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
@@ -449,6 +469,7 @@ async function start(): Promise<void> {
     where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
   };
   if (!app.hidden.has('factions')) withAges(() => {});
+  if (!app.hidden.has('danger')) withPerils(() => {});
   if (narrow()) root.classList.remove('is-open');
   root.classList.add('is-ready');
   const asked = decodeURIComponent(location.hash.slice(1));
