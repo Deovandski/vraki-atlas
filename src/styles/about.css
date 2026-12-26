@@ -1,0 +1,29 @@
+/* The About page (src/pages/about.astro): a card for each website of the project. A whole card is one link. */
+.about h2 { font-size: calc(26px * var(--scale)); margin: 40px 0 12px; }
+.about > p { max-width: 46rem; }
+.about-chart { --fc-line: var(--share-accent); --fc-node: var(--paper-2); --fc-ink: var(--ink); --fc-muted: var(--ink-soft); --fc-accent: var(--share-accent); margin: 26px 0 0; }
+.about-cards { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.about-cards > li { display: flex; }
+.about-card { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-2); color: var(--ink); text-decoration: none; }
+.about-card:hover { border-color: var(--share-accent); }
+.about-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.about-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--rule); }
+.about-words { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; font-size: calc(16px * var(--scale)); line-height: 1.5; }
+.about-words small { font-size: calc(13px * var(--scale)); color: var(--ink-soft); }
+.about-words b { font-size: calc(20px * var(--scale)); line-height: 1.25; }
+.about-atlas { font-size: calc(15px * var(--scale)); color: var(--ink-soft); }
+.about-card--plain { justify-content: center; }
+/* The series and The Writers' Room: the picture beside the words where there is room. */
+.about-card--wide { margin-top: 16px; }
+@media (min-width: 761px) {
+  .about-card--wide { flex-direction: row; align-items: stretch; }
+  .about-card--wide img { width: 46%; flex: none; border-bottom: 0; }
+  .about-card--wide .about-words { justify-content: center; padding: 20px 26px; }
+}
+/* The Writers' Room keeps the dark violet and pink it has on HusbandOutWorld (site/css/writers-room.css there), in both themes. */
+.about-card--room { background: #15111f; color: #efeaf8; border-color: #45395f; }
+.about-card--room:hover { border-color: #ffb3cb; }
+.about-card--room .about-words b { color: #ffb3cb; }
+.about-card--room .about-words small, .about-card--room .about-atlas { color: #b9aed3; }
+.about-more { max-width: 46rem; padding-inline-start: 1.2rem; }
+.about-more li { margin: 6px 0; }
