@@ -6,6 +6,6 @@
 | 2026-12-26 | Hash and nature stay as they are, and the bandits' level changes with the years | Deovandski | Decided | "Hash bands, nature is basically constant since A.G of 0. Bandit threat level does change over time." | [12](../12-danger-on-the-road.md) |
 | 2026-12-26 | The bandits' level of any year follows the faction history, starting from the official map of 1039 A.G. | Claude | Proposed | Nobody has to write 53 zones by hand for seven centuries *(inferred)* | [12](../12-danger-on-the-road.md) |
 | 2026-12-26 | The levels of 1039 A.G. are never copied into the Atlas | Claude | Proposed | One source: they are the official map's *(inferred)* | [12](../12-danger-on-the-road.md) |
-| 2026-12-26 | Flingas, Wingas and traders move on the map | Deovandski | Decided | **Why: ask Deo** | [13](../13-a-map-that-moves.md) |
+| 2026-12-26 | Flingas, Wingas and traders move on the map | Deovandski | Decided | "to make the world feel alive" | [13](../13-a-map-that-moves.md) |
 | 2026-12-26 | Where they are is worked out from the date | Claude | Proposed | Nothing has to be stored or kept in step *(inferred)* | [13](../13-a-map-that-moves.md) |
 | 2026-12-26 | The people in the streets go by real seconds, not by the date | Claude | Proposed | They are only there to look at, so no game has to agree on them *(inferred)* | [13](../13-a-map-that-moves.md) |

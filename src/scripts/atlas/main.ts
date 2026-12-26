@@ -47,7 +47,7 @@ async function start(): Promise<void> {
   };
   const app: App = {
     atlas, world, travel, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', zooming: 'static', details: standIn(drafts.details, drafts.kinds), kinds: drafts.kinds, whole: drafts.whole, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions']), still: false, background: 'plain', detail: 'pixel', zooming: 'static', details: standIn(drafts.details, drafts.kinds), kinds: drafts.kinds, whole: drafts.whole, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },
     get pixel() { return isPixel(app.kinds, app.detail); },
@@ -84,11 +84,13 @@ async function start(): Promise<void> {
     arm(armed) { app.armed = armed; app.corner = null; if (armed) app.side = null; if (armed && narrow()) root.classList.remove('is-open'); app.redraw(); if (armed) svg.focus({ preventScroll: true }); },
     say(words) { said.textContent = words; },
     redraw() { due = true; if (!pressing) setTimeout(flush); },
+    keepLook: () => keepLook(),
   };
 
   // ---- what this browser remembers
   try {
-    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: string; detail?: string; zooming?: string; zoneBy?: string };
+    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: string; detail?: string; zooming?: string; zoneBy?: string; still?: boolean };
+    app.still = !!look.still;
     if (Array.isArray(look.hidden)) app.hidden = new Set(look.hidden);
     if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
@@ -104,7 +106,7 @@ async function start(): Promise<void> {
 
   const map = new MapView(svg, app);
   const keepLook = (): void => {
-    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, detail: app.detail, zooming: app.zooming, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
+    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, detail: app.detail, zooming: app.zooming, zoneBy: app.zoneBy, still: app.still })); } catch { /* only a convenience */ }
   };
   let saving = 0;
   const keep = (): void => {

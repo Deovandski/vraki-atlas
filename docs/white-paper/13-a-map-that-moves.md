@@ -6,7 +6,7 @@ The world map stood still. This chapter is about putting life on it: animals in 
 
 ## What was asked
 
-Deovandski asked for moving Flingas, Wingas and traders on the map (2026-12-26): dots from far away, and something with more detail when you come closer.
+Deovandski asked for "more dynamic elements to the map to make the world feel alive" (2026-12-26): Flingas, Wingas and traders. "Since the world is so vast, we could start with simple black dots representing movement, which then zoom in to reveal detailed animations at different levels."
 
 ## Nothing is remembered
 

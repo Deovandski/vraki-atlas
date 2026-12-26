@@ -114,7 +114,7 @@ export function addWaiting(atlas: Atlas, name: string, inside?: string): Edits {
 }
 
 /** Is a spot inside a shape? A ring inside another one is a hole. */
-function covers(rings: Point[][], [x, y]: Point): boolean {
+export function covers(rings: Point[][], [x, y]: Point): boolean {
   let inside = false;
   for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [ax, ay] = ring[i], [bx, by] = ring[j];

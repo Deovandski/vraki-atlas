@@ -19,6 +19,8 @@ export class MapView {
   private painting = 0;
   /** The Detailed View's pictures on the world map, once that part is loaded. */
   private towns: import('./details.ts').DetailLayer | null = null;
+  /** Everything that moves, once that part is loaded. */
+  private life: import('./life.ts').LifeLayer | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -69,6 +71,7 @@ export class MapView {
     chosen?.parentElement?.append(chosen);
     this.drawHandles();
     this.drawDraft();
+    this.drawLife();
   }
   /** The pixel picture under a layout, drawn again a moment after the layout changes. */
   private paint(): void {
@@ -82,15 +85,36 @@ export class MapView {
       await showPixelArt(app, id, this.groups.art);
     }, old ? 600 : 0);
   }
+  /** Flingas, Wingas, traders and the people in the towns: they come after the map itself. */
+  private drawLife(): void {
+    if (this.life) { this.life.draw(); return; }
+    import('./life.ts').then(({ LifeLayer }) => {
+      if (this.life) return;
+      this.life = new LifeLayer(this.app, this.svg, () => this.seen(), () => this.lying());
+      this.life.draw();
+    }, () => { /* the map works without them */ });
+  }
+  /** The part of the map on the screen. */
+  private seen(): import('./details.ts').Seen {
+    const { width, height } = this.svg.getBoundingClientRect(), [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
+    return { x0, y0, x1, y1, k: this.stage.view.k };
+  }
+  /** Where the towns' pictures are that people can walk in. The illustrators' city maps are framed in their own way, so nobody walks there. */
+  private lying(): import('./life.ts').Lying[] {
+    const { app } = this, { view, detail } = app;
+    if (detail === 'none' || detail === 'minimal' || app.side) return [];
+    if (view === 'world') return this.towns?.here() ?? [];
+    const at = app.details[detail]?.[view];
+    if (!at) return [];
+    const size: Point = [at.size[0] / at.scale, at.size[1] / at.scale];
+    return [{ id: view, at: [at.from[0] + size[0] / 2, at.from[1] + size[1] / 2], size }];
+  }
   private drawTowns(): void {
     const { app } = this;
     if (app.view !== 'world' || app.detail === 'none') { this.towns?.clear(); return; }
     if (this.towns) { this.towns.draw(); this.stage.settle(); return; }
     import('./details.ts').then(({ DetailLayer }) => {
-      this.towns ??= new DetailLayer(app, this.groups.details, () => {
-        const { width, height } = this.svg.getBoundingClientRect(), [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
-        return { x0, y0, x1, y1, k: this.stage.view.k };
-      });
+      this.towns ??= new DetailLayer(app, this.groups.details, () => this.seen());
       this.drawTowns();
     }, () => app.say('The pictures of the cities could not be loaded. Check your connection and reload the page.'));
   }
@@ -142,6 +166,7 @@ export class MapView {
     this.svg.dataset.close = String(step);
     if (this.app.background === 'sketch' && this.onWorldMap()) this.drawTiles();
     if (this.app.view === 'world' && this.app.detail !== 'none') this.towns?.look();
+    this.life?.look();
     this.drawHandles();
   }
   /** The author's tracking map comes in tiles; only the ones on the screen are opened. */
@@ -228,7 +253,10 @@ export class MapView {
     const { left, top } = this.svg.getBoundingClientRect(), { x, y, k } = this.stage.view; // a door is under the layout's own drawing
     const door = document.elementsFromPoint(left + at[0] * k + x, top + at[1] * k + y).map((el) => el.closest<SVGGElement>('#map [data-door]')).find(Boolean);
     if (door) { app.enter(door.dataset.door!); return; }
-    app.select(this.under(at)[0] ?? null);
+    const key = this.under(at)[0] ?? null;
+    // Whatever moves there says what it is, when no pin is under it.
+    if ((!key || key.startsWith('zones/')) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
+    app.select(key);
     this.svg.focus({ preventScroll: true });
   }
 
