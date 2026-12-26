@@ -35,6 +35,13 @@ Each person is stored once, with the years that something changed. A year's list
 
 `moves.json` counts moves between points on the map. Villages that share a point move between each other as often again, on top of that.
 
+## Changes to people who are approved
+
+`changes.json` says what is changed in the people of an approved region, and `npm run people -- --change <region>` does it, once. Everybody keeps their number, name, family and home. Only somebody's work and vice change:
+
+- **Laying flat and On the street** are in the list of trades with tier 0, because they aren't trades. Most people go back to work after some years.
+- **A new trade** takes over some of the people of a trade that is close to it, and their children usually follow.
+
 ## Limits every game keeps
 
 - Nobody works, marries, or has a vice or a secret before they are grown, and never before 18.
@@ -44,6 +51,7 @@ Each person is stored once, with the years that something changed. A year's list
 - Nobody marries a first cousin or anyone closer.
 - Known people have only what the lore says. A game may decide more for itself, but it isn't lore. The made-up people aren't lore either.
 
+- Nobody takes a child to the street: only grown people of 21 or more, without a living partner or a child at home, lose their home.
 - A baby thrown off the Goodbye Cliff has its parents in the list, but nobody around it knows them (Lore). A game treats that as a secret.
 
 ## Reading the file

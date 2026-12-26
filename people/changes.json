@@ -1,0 +1,50 @@
+{
+ "_about": [
+  "Changes made to the people after Deovandski approved them, by `npm run people -- --change <region>`. Nobody is added, removed, renamed or moved: only somebody's work and vice change.",
+  "Nothing here is World Lore. (Lore) in a 'why' says what an entry is built on."
+ ],
+ "flat": {
+  "_about": "Out of 100 grown people, how many lay flat (they have a home and do as little as they can) and how many live on the street, at any time. 'kinds' go by a place's 'like' in its region's rules, and 'places' win over them.",
+  "laying": "Laying flat",
+  "street": "On the street",
+  "kinds": {
+   "city": [4, 2],
+   "harbour city": [4, 2],
+   "desert town": [4, 2],
+   "mining town": [3, 1.5],
+   "mountain town": [1, 0.5],
+   "farm town": [4, 0.5],
+   "hunting town": [3, 1],
+   "road village": [3, 1],
+   "farm village": [3, 0.5],
+   "fishing village": [3, 0.5],
+   "wood village": [3, 0.5]
+  },
+  "places": {
+   "forway": [4, 4],
+   "sanbi": [4, 2.5],
+   "tolerideme": [6, 1],
+   "wingarest": [15, 0.5],
+   "ganyrami": [5, 3],
+   "rich-island": [0, 0],
+   "governor-state": [0, 0]
+  },
+  "vice": "laziness"
+ },
+ "trades": [
+  {"trade": "Healer", "tier": 4, "from": {"Teacher": 12, "Maid": 10, "Fruit and herb dryer": 8}, "places": {"sundeath": 4}, "why": "Guards help medics, and Sundeath is known for its healers (Lore)"},
+  {"trade": "Accountant", "tier": 4, "from": {"Local merchant": 6, "Region merchant": 10}, "villages": 0, "why": "There is an Accounting School, and Eiri fell for an accountant (Lore)"},
+  {"trade": "Moneylender", "tier": 4, "from": {"Local merchant": 5}, "villages": 0, "why": "Private lenders are found wherever there is a market (Lore)"},
+  {"trade": "Embassy clerk", "tier": 3, "from": {"Paper crafter": 15, "Ink crafter": 15, "Local merchant": 3}, "villages": 0, "places": {"forway": 4}, "why": "Towns have embassies, and Forway is known for its bureaucracy (Lore)"},
+  {"trade": "Nari gel maker", "tier": 3, "from": {"Fruit and herb dryer": 12, "Ink crafter": 15}, "villages": 0, "why": "Every kingdom and Forway have Nari Gel shops, and making a gel is the shop's craft (Lore)"},
+  {"trade": "Perfumer", "tier": 3, "from": {"Fruit and herb dryer": 45}, "only": ["sundeath"], "why": "Sundeath is drenched in perfume, and sells it (Lore)"},
+  {"trade": "Bed maker", "tier": 3, "from": {"Wood and stone worker": 60}, "only": ["wingarest"], "why": "Sleepy Jona makes the most comfortable beds in the kingdoms (Lore)"},
+  {"trade": "Cook", "tier": 2, "from": {"Maid": 15, "Innkeeper": 20}, "villages": 0.3, "why": "Yosuke's restaurant in Forway, and the inns everywhere (Lore)"},
+  {"trade": "Baker", "tier": 2, "from": {"Butcher": 12, "Local merchant": 6}, "villages": 0.5, "why": "There is a bakery near Emelia's flower shop, and bread everywhere (Lore)"},
+  {"trade": "Courier", "tier": 2, "from": {"Egua rider": 35, "Winga tamer": 20}, "why": "The Sanbi Kingdom's own courier, and the Winga mail of every embassy (Lore)"},
+  {"trade": "Glassmaker", "tier": 2, "from": {"Ore smelter": 20}, "why": "Spent nari stones are sold in bulk and melted into glass (Lore)"},
+  {"trade": "Boatman", "tier": 1, "from": {"Fisherman": 10, "Boat repairer": 10}, "villages": 0, "places": {"sweetlake": 6}, "why": "Sweetlake has no bridges, and lots of boats go back and forth (Lore)"},
+  {"trade": "Salt maker", "tier": 1, "from": {"Fisherman": 6}, "regions": ["sanbi"], "why": "The Sanbi Kingdom makes salt (Lore)"},
+  {"trade": "Fish dryer", "tier": 1, "from": {"Fisherman": 8}, "regions": ["sanbi"], "why": "The Sanbi Kingdom exports dried fish, fish oil and fish meal (Lore)"}
+ ]
+}

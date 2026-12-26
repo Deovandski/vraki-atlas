@@ -1,6 +1,7 @@
 // The people of Vraki: makes a region's people from the rules in people/, and checks them.
 //
 //   npm run people -- sanbi            makes people/made/sanbi.vppl.gz again (not for a region that is approved)
+//   npm run people -- --change sanbi   makes the changes of people/changes.json to an approved region, once
 //   npm run people -- --check          CI: the rules fit together, and every region's file keeps the limits
 //
 // The format and the limits are in people/README.md.
@@ -10,6 +11,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { RACES, pack, unpack, type People, type Race } from '../src/people/file.ts';
 import { make, type Moves, type NameList, type Rules, type Region, type Trade } from '../src/people/make.ts';
+import { change, type Changes } from '../src/people/change.ts';
 import { problems, summary } from '../src/people/check.ts';
 
 const DIR = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'people');
@@ -28,10 +30,11 @@ export function rulesFor(id: string): Rules {
 export const made = (id: string): People => unpack(new Uint8Array(zlib.gunzipSync(fs.readFileSync(path.join(DIR, 'made', `${id}.vppl.gz`)))));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), ids = fs.readdirSync(path.join(DIR, 'regions')).map((f) => f.replace('.json', '')).sort();
+  const args = process.argv.slice(2).filter((a) => a !== '--change'), changing = process.argv.includes('--change'), ids = fs.readdirSync(path.join(DIR, 'regions')).map((f) => f.replace('.json', '')).sort();
   let bad = 0;
   if (!args.includes('--check')) for (const id of args) {
     const region = read<Region & { approved?: string }>(`regions/${id}.json`);
+    if (changing) { fs.writeFileSync(path.join(DIR, 'made', `${id}.vppl.gz`), zlib.gzipSync(pack(change(made(id), region, read<Changes>('changes.json'))), { level: 9 })); continue; }
     if (region.approved) { console.error(`${region.name} was approved on ${region.approved}, so its people stay as they are.`); process.exit(1); }
     const t = performance.now(), people = make(rulesFor(id)), file = zlib.gzipSync(pack(people), { level: 9 });
     fs.mkdirSync(path.join(DIR, 'made'), { recursive: true }); fs.writeFileSync(path.join(DIR, 'made', `${id}.vppl.gz`), file);

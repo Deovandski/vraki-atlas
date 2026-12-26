@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { alive, at, badge, isGrown, living, movesOf, pack, unpack, RACES, type People } from '../src/people/file.ts';
+import { alive, at, badge, isGrown, living, movesOf, pack, unpack, RACES, type People, childrenOf } from '../src/people/file.ts';
+import { change, type Changes } from '../src/people/change.ts';
 import { join, make, namesOf } from '../src/people/make.ts';
 import { problems } from '../src/people/check.ts';
 import { made, rulesFor } from './people.ts';
@@ -102,4 +103,15 @@ test('known people have a home that is on a list, and parents who are known', ()
 test('Gandew moves least and Freeish leaves most, and no region empties', () => {
   const { within, between } = rules.moves, ids = Object.keys(within), out = (r: string) => Object.values(between[r]).reduce((a, b) => a + b, 0), come = (r: string) => ids.reduce((a, o) => a + (between[o][r] ?? 0), 0);
   for (const r of ids) { if (r !== 'gandew') assert.ok(within[r] > 4 * within.gandew && out(r) >= 3 * out('gandew')); if (r !== 'freeish') assert.ok(out(r) < out('freeish') && within[r] < within.freeish); assert.ok(Math.abs(out(r) - come(r)) <= 4); }
+});
+
+test('laying flat changes work and vice, and nothing else', () => {
+  const region = rulesFor('gandew'), was = made('gandew'), rules = JSON.parse(fs.readFileSync('people/changes.json', 'utf8')) as Changes;
+  if (was.tables.vices.includes(rules.flat.vice)) return; // made already
+  const now = change(was, region.region, rules), street = now.tables.trades.findIndex((t) => t.name === rules.flat.street), laying = now.tables.trades.findIndex((t) => t.name === rules.flat.laying);
+  assert.deepEqual(problems(now, region), []);
+  was.all.forEach((p, i) => { const q = now.all[i]; assert.deepEqual({ ...q, trades: 0, vice: 0 }, { ...p, trades: 0, vice: 0 }); if (p.vice >= 0) assert.equal(q.vice, p.vice); assert.equal(q.trades.length > 0, p.trades.length > 0); });
+  const kids = childrenOf(now.all);
+  now.all.forEach((p, i) => p.trades.forEach(([y, j]) => { if (j === street) assert.ok(y - p.born >= 21 && !kids[i].some((k) => alive(now.all[k], y) && !isGrown(now.all[k], y) && now.all[k].born < y), `${i} took a child to the street`); }));
+  for (const y of [680, 1015, 1390]) { const grown = living(now, y).filter((i) => isGrown(now.all[i], y)), n = (j: number) => (100 * grown.filter((i) => at(now.all[i].trades, y) === j).length) / grown.length; assert.ok(n(laying) > 2 && n(laying) < 4 && n(street) > 1 && n(street) < 3); }
 });

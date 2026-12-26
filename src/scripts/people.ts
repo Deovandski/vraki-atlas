@@ -94,7 +94,7 @@ function person(i: number): Node[] {
   out.push(el('h2', '', badge(people, p, Math.min(year, p.died - 1))));
   if (t.meanings[name]) out.push(el('p', 'people-what', `The name means “${t.meanings[name]}”.`));
   const trade = t.trades[at(p.trades, year)];
-  out.push(el('p', 'people-what', `${state(p)}${alive(p, year) && trade ? ` (tier ${trade.tier})` : ''}. ${kind(p.female, grown)}, ${RACES[p.race]}. ${alive(p, year) ? 'Lives' : 'Lived'} in ${lives(p)}.`));
+  out.push(el('p', 'people-what', `${state(p)}${alive(p, year) && trade?.tier ? ` (tier ${trade.tier})` : ''}. ${kind(p.female, grown)}, ${RACES[p.race]}. ${alive(p, year) ? 'Lives' : 'Lived'} in ${lives(p)}.`));
   const tags = el('ul', 'people-tags', ...p.traits.map((x) => el('li', '', first(t.traits[x]))));
   if (grown && p.vice >= 0) tags.append(el('li', 'vice', `Vice: ${t.vices[p.vice]}`));
   if (grown && p.secret >= 0) tags.append(el('li', 'secret', `Secret: ${t.secrets[p.secret].name}`, ...(p.other >= 0 ? [' with ', link(p.other)] : [])));
@@ -106,7 +106,8 @@ function person(i: number): Node[] {
   const cradle = p.mother >= 0 ? at(people.all[p.mother].homes, p.born) : p.homes[0][1];
   const life: [number, string][] = [[p.born, cradle === p.homes[0][1] ? `Born in ${lives(p, p.born)}` : `Born in ${placeName(cradle)}, thrown off the Goodbye Cliff, and brought up in ${lives(p, p.born)}`]];
   p.homes.slice(1).forEach(([y, h]) => life.push([y, `Moved to ${placeName(h)}`]));
-  p.trades.forEach(([y, j], k) => life.push([y, `${k ? 'Became' : 'Started as'} ${/^[aeiou]/i.test(t.trades[j].name) ? 'an' : 'a'} ${t.trades[j].name.toLowerCase()}`]));
+  const idle = (j: number) => (t.trades[j].tier ? '' : /street/.test(t.trades[j].name) ? 'Lost their home, and lived on the street' : 'Began laying flat'); // tier 0 isn't a trade
+  p.trades.forEach(([y, j], k) => life.push([y, idle(j) || `${!k ? 'Started as' : t.trades[p.trades[k - 1][1]].tier ? 'Became' : 'Went back to work as'} ${/^[aeiou]/i.test(t.trades[j].name) ? 'an' : 'a'} ${t.trades[j].name.toLowerCase()}`]));
   p.names.slice(1).forEach(([y, k]) => life.push([y, `Changed their name to ${t.names[k]}`]));
   p.guilds.forEach(([y, g], k) => { if (y > p.born || k) life.push([y, `Joined ${t.guilds[g]}`]); });
   p.partners.forEach(([y, q]) => life.push([y, `Settled down with ${t.names[at(people.all[q].names, y)]}`]));
