@@ -1,0 +1,93 @@
+{
+ "format": 1,
+ "status": "draft",
+ "_about": [
+  "The adventurers of Vraki, for every game: who they are, what they do, and what every version keeps. Each game makes its own quests and journeys inside this.",
+  "Nobody is added or changed. The adventurers are the people of made/ whose trade is one of 'ranks'.",
+  "'basis' says whose word it is: 'written' is in the lore, with its source; 'ruled' is Deovandski's word, with the day; 'proposed' waits for him.",
+  "Money is in Pearls. An Amethyst is 50, an Aquamarine 500 and a Sapphire 5,000 (Lore).",
+  "How it's used, and what 'after' means, is in README.md."
+ ],
+ "ranks": [
+  {"id": "pearl", "name": "Pearl", "tier": 1, "trade": "Pearl adventurer", "after": 0, "does": "Menial tasks in and around the towns, lighthouses, roads and watch duty, from town to town.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"},
+  {"id": "amethyst", "name": "Amethyst", "tier": 2, "trade": "Amethyst adventurer", "after": 3, "does": "Carriage protection, beasts and bounties out in the wild. Often takes a Pearl along.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"},
+  {"id": "aquamarine", "name": "Aquamarine", "tier": 3, "trade": "Aquamarine adventurer", "after": 10, "does": "Bandit camps, dangerous beasts, and rescue parties for the presumed dead.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"},
+  {"id": "sapphire", "name": "Sapphire", "tier": 4, "trade": "Sapphire adventurer", "after": 20, "does": "Secret quests and official matters for Forway, after Adventurer School and years of loyal service.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"}
+ ],
+ "facts": [
+  {"id": "same-people", "says": "The adventurers are the ones already among the 40,000 people of the four regions: about 1,600 in any year.", "basis": "proposed", "source": ""},
+  {"id": "start-as-pearl", "says": "Everybody starts as a Pearl. The trade in the people's file is the highest rank they reach, and 'after' is how many years of service each rank takes.", "basis": "proposed", "source": ""},
+  {"id": "feast", "says": "Promotions are held once a year, at the Adventurer feast on Paulin 100th.", "basis": "written", "source": "World Lore › Embassies & Guilds, Adventurer"},
+  {"id": "in-debt", "says": "Most adventurers owe a guild or a private lender, for their first gear or for a revival.", "basis": "written", "source": "Public › Adventurers & Guilds"},
+  {"id": "guild-cut", "says": "A guild that pays for gear takes a cut of every quest. Binaata's takes 30%.", "basis": "written", "source": "World Lore › Characters, Binaata"},
+  {"id": "deadline", "says": "Whoever takes a quest accepts a deadline. After it, a search party goes out for the body and tries to finish the quest.", "basis": "written", "source": "World Lore › Embassies & Guilds, Revival Services"},
+  {"id": "revival-debt", "says": "A revival at an embassy is a debt: Forway takes 50% of every quest until it is paid. Whoever dies again before that becomes a Forway guard, and whoever flees is a wanted criminal.", "basis": "written", "source": "World Lore › Embassies & Guilds, Revival Services"},
+  {"id": "soul-dead", "says": "When the body isn't found in time, Forway lists the adventurer as Presumed Soul Dead, keeps the badge, and tells their guilds.", "basis": "written", "source": "World Lore › Embassies & Guilds, Revival Services"},
+  {"id": "stage", "says": "One road circle is a day on the road.", "basis": "ruled", "source": "World Lore Q&A › Travel, T2"},
+  {"id": "run-off", "says": "Some adventurers never pay. They disappear with a nari gel, and a quest can be posted to find them. So do some ordinary people who owe money.", "basis": "ruled", "source": "Deovandski, 2026-12-26"}
+ ],
+ "quests": [
+  {"id": "soul-energy-assist", "name": "Soul Energy Assist", "rank": "pearl", "where": "town"},
+  {"id": "fauna-hunting", "name": "Fauna Hunting", "rank": "pearl", "where": "wild"},
+  {"id": "construction", "name": "Construction Assistance", "rank": "pearl", "where": "wild"},
+  {"id": "lighthouse", "name": "Lighthouse Assistance", "rank": "pearl", "where": "town"},
+  {"id": "surveillance", "name": "Area Surveillance", "rank": "pearl", "where": "town"},
+  {"id": "message-spreader", "name": "Message Spreader", "rank": "pearl", "where": "town"},
+  {"id": "road-maintenance", "name": "Road Maintenance Assistance", "rank": "pearl", "where": "road"},
+  {"id": "cargo-protection", "name": "Cargo Protection", "rank": "amethyst", "where": "road"},
+  {"id": "beast-hunt", "name": "Beast Hunt", "rank": "amethyst", "where": "wild"},
+  {"id": "bounty-hunting", "name": "Bounty Hunting", "rank": "amethyst", "where": "wild"},
+  {"id": "bandit-traps", "name": "Bandit Traps", "rank": "amethyst", "where": "road"},
+  {"id": "training", "name": "Training", "rank": "amethyst", "where": "town"},
+  {"id": "village-checker", "name": "Village Checker", "rank": "amethyst", "where": "town"},
+  {"id": "missing-person", "name": "Missing Person", "rank": "amethyst", "where": "anywhere"},
+  {"id": "bandit-extermination", "name": "Bandit Extermination", "rank": "aquamarine", "where": "road"},
+  {"id": "personal-protection", "name": "Personal Protection", "rank": "aquamarine", "where": "road"},
+  {"id": "rescue", "name": "Adventurer Hunter/Rescuer", "rank": "aquamarine", "where": "anywhere"},
+  {"id": "archeologist", "name": "Archeologist Assistance", "rank": "aquamarine", "where": "wild"},
+  {"id": "law-compliance", "name": "Law Compliance", "rank": "sapphire", "where": "town"}
+ ],
+ "quests_source": "World Lore › Embassies & Guilds, Quests. 'where' is proposed.",
+ "local": [
+  {"at": "blood", "quests": ["Sweetlake Assistance", "Woodland Exploration", "Nari Caves Assistance"], "source": "World Lore › City, Blood"},
+  {"at": "freeish", "quests": ["Ganyrami Bounty Hunter", "Nari Stone Transport Team"], "source": "World Lore › Kingdoms, Freeish"},
+  {"at": "gandew", "quests": ["Desert Protection", "Mining Holes Maintenance", "Desert Exploration"], "source": "World Lore › Kingdoms, Gandew"},
+  {"at": "sanbi", "quests": ["Crocus Control", "Cruro Reconnaissance", "Aldemeri Bounties", "Newland Exploration"], "source": "World Lore › Kingdoms, Sanbi"},
+  {"at": "tolerideme", "quests": ["Wood People Control", "Bahyum Control", "Elevator Maintenance Assistance", "Hifuna Reconnaissance", "Fost Stone Haul"], "source": "World Lore › Kingdoms, Tolerideme"}
+ ],
+ "notices": [
+  {"id": "general", "name": "General", "costs": 1, "does": "On the general board and in the weekly news. A Pearl may see it.", "basis": "written", "source": "World Lore › Embassies & Guilds, News"},
+  {"id": "local-warning", "name": "Local Warning", "costs": 50, "does": "On the quest board, and called out every Monnalow. This is what most quests are, missing people included.", "basis": "written", "source": "World Lore › Embassies & Guilds, News"},
+  {"id": "kingdom-alert", "name": "Kingdom Alert", "costs": 500, "does": "Shouted across the kingdom's towns to gather every adventurer who is free. It can't be taken back quietly.", "basis": "written", "source": "World Lore › Embassies & Guilds, News"},
+  {"id": "emergency", "name": "Emergency", "costs": 5000, "does": "A hundred adventurers within three days. Nobody has ever paid for one.", "basis": "written", "source": "World Lore › Embassies & Guilds, News"}
+ ],
+ "vanishing": {
+  "how": [
+   {"id": "fake-skin", "says": "Fake Skin, also called Fake Body, is the nari gel that makes somebody look like somebody else. It costs 25 to 350 Pearls or more.", "basis": "written", "source": "World Lore › Science - Nari Gels, Fake Skin"},
+   {"id": "keeps-coming-back", "says": "The liver works a gel out in time, so whoever hides has to keep buying it.", "basis": "written", "source": "Public › Science - Nari Gels"},
+   {"id": "grown-only", "says": "Only somebody grown runs from a debt. A family can go with them.", "basis": "proposed", "source": ""}
+  ],
+  "gives_away": [
+   {"id": "fresh-skin", "says": "Freshly changed skin looks like a baby's, as if they had just spent a week at a spa.", "basis": "written", "source": "World Lore › Science - Nari Gels, Fake Skin"},
+   {"id": "badge", "says": "The badge and the blood stay the same. An embassy keeps copies of every badge, and a contract lights up for the right blood.", "basis": "written", "source": "World Lore › Embassies & Guilds, Badges and Contract Services"},
+   {"id": "body-restore", "says": "Body Restore, cast on a scrap of their flesh, shows their real body.", "basis": "written", "source": "World Lore › Science - Darfaries Interface, Restore"},
+   {"id": "smell", "says": "The Wozen Smell gel tells people apart by their smell.", "basis": "written", "source": "World Lore › Science - Nari Gels, Wozen Smell"},
+   {"id": "family", "says": "They write home, or come back for a birth or a death.", "basis": "proposed", "source": ""}
+  ]
+ },
+ "limits": [
+  {"id": "grown", "says": "No child and no Sorefaries is ever an adventurer, or goes on a quest.", "basis": "proposed", "source": ""},
+  {"id": "rank-enough", "says": "Nobody takes a quest above their rank, except beside somebody who has it.", "basis": "written", "source": "World Lore › Embassies & Guilds, Quests"},
+  {"id": "never-above", "says": "Nobody made by the program gets past the rank in the people's file.", "basis": "proposed", "source": ""},
+  {"id": "on-foot", "says": "They travel by the roads and boats of the world map, a circle a day.", "basis": "ruled", "source": "World Lore Q&A › Travel, T2"},
+  {"id": "no-judge", "says": "An adventurer finds somebody and brings them back. Only Forway's guards or a kingdom's army punish.", "basis": "written", "source": "World Lore › Laws and Treaties, Section #2, Sub 3"},
+  {"id": "stays-in-the-game", "says": "A death, a debt or a disappearance in one game never changes the shared people, and isn't lore.", "basis": "proposed", "source": ""},
+  {"id": "known-people", "says": "Somebody of the lore only does what the lore says. None of them dies, runs off or owes money in the shared data.", "basis": "proposed", "source": ""}
+ ],
+ "free": [
+  {"id": "who-goes", "says": "Which adventurers are on a quest, and where."},
+  {"id": "pay", "says": "What a quest pays, what a revival costs and how dangerous a road is."},
+  {"id": "looks", "says": "How they are shown: walking on a map, in a list, or face to face."},
+  {"id": "how-many-vanish", "says": "How many run off, how hard they are to find, and what happens then."}
+ ]
+}

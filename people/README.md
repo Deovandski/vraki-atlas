@@ -11,6 +11,7 @@ Each person is stored once, with the years that something changed. A year's list
 | `trades.json`, `races.json`, `character.json` | What every region shares |
 | `moves.json` | How many people move in a year, inside each region and from one to another, with the history behind it |
 | `known.json` | People of the lore, written by hand, and every name the program may not use |
+| `adventurers.json` | The adventurers among them: ranks, quests, how one disappears, and what every game keeps. A draft |
 | `made/<region>.vppl.gz` | The people. Never edited by hand |
 
 `npm run people -- sanbi` makes a region's people again. The same rules always give the same people. `npm run people -- --check` says whether the limits below hold, and CI runs it.
@@ -53,6 +54,17 @@ Each person is stored once, with the years that something changed. A year's list
 - Known people have only what the lore says. A game may decide more for itself, but it isn't lore. The made-up people aren't lore either.
 - Nobody takes a child to the street: only grown people of 21 or more, without a living partner or a child at home, lose their home.
 - A baby thrown off the Goodbye Cliff has its parents in the list, but nobody around it knows them (Lore). A game treats that as a secret.
+
+## The adventurers
+
+`adventurers.json` holds what is true about adventurers for every game, and the [Adventurers page](https://deovandski.github.io/vraki-atlas/adventurers/) shows it. It adds nobody: an adventurer is somebody whose trade that year is one of its `ranks`.
+
+- **`written`, `ruled` and `proposed`** mean the same as in the [fact sheets](../facts/README.md): the lore says it, Deovandski said it, or it waits for him.
+- **The rank somebody has in a year** isn't in the people's file, which only says how far they get. Everybody starts as a Pearl. Count the years since they took up the work, and they have the highest rank whose `after` they have reached, but never one above their trade. `rankIn()` in `src/people/adventurers.ts` does it. The years are proposed.
+- **`quests`** are the kinds of the lore, with the lowest rank that may take one, and `where` it is: in a `town`, on a `road`, in the `wild`, or `anywhere`. `local` are the ones only one embassy has.
+- **`notices`** say what it costs to post a quest, before the reward.
+- **`vanishing`** is how somebody who owes money disappears with a nari gel, and what gives them away. It goes for ordinary people too.
+- **Quests, journeys, debts, deaths and disappearances are each game's own.** They are never written here, and never change the people.
 
 ## Reading the file
 
