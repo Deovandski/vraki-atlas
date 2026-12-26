@@ -8,13 +8,16 @@ import { Life, type Kind, type Places } from '../src/atlas/life.ts';
 import { creatures } from '../src/atlas/pixel/creatures.ts';
 import { dice } from '../src/atlas/pixel/canvas.ts';
 import { Town, groundOf, type Ground } from '../src/atlas/strolls.ts';
+import { post, type MailRules, type MailWorld } from '../src/atlas/winga.ts';
 
 // A small world: two embassies joined by a road that ends on the water, and Hifuna at the end of another.
 const spots: Record<string, [number, number]> = { forway: [100, 100], sanbi: [600, 100], hifuna: [100, 600] };
 const circles = [[1, 200, 'white'], [2, 300, 'white'], [3, 400, 'deep blue'], [4, 500, 'deep blue'], [5, 250, 'white']].map(([id, at, look]) => (id === 5 ? { id, x: 100, y: at, look } : { id, x: at, y: 100, look }));
+const roads = [{ from: 'forway', to: 'sanbi', ids: [1, 2, 3, 4] }, { from: 'forway', to: 'hifuna', ids: [5] }];
+const mail = post({ circles, routes: roads, places: [...Object.entries(spots).map(([id, [x, y]]) => ({ id, name: id, kind: 'city', x, y })), { id: 'sanbi-embassy', name: '', kind: 'landmark', x: 600, y: 100, in: 'sanbi' }] } as MailWorld, { winga_mail: { circles_per_day: 2, min_days: 1 } } as MailRules);
 const places: Places = {
-  spot: (id) => spots[id] ?? null, name: (id) => id, circles, embassies: ['forway', 'sanbi'], cities: ['forway', 'sanbi'], main: [['sanbi', 'forway']], size: [1000, 1000],
-  roads: [{ from: 'forway', to: 'sanbi', ids: [1, 2, 3, 4] }, { from: 'forway', to: 'hifuna', ids: [5] }],
+  spot: (id) => spots[id] ?? null, name: (id) => id, circles, mail, cities: ['forway', 'sanbi'], main: [['sanbi', 'forway']], size: [1000, 1000],
+  roads,
   goods: () => [{ id: 'winga', name: 'Winga' }, { id: 'fost', name: 'Fost Stone' }],
 };
 const all = new Set<Kind>(['flinga', 'winga', 'trader']), life = new Life(places), summer = dayOf(1015, 1, 20);
@@ -52,10 +55,8 @@ test('Flingas are gone in the winter, but not in 1039 A.G.', () => {
   const sky = (day: number) => life.at(day, new Set<Kind>(['flinga'])).length;
   assert.equal(sky(summer), rules.flinga.count); assert.equal(sky(dayOf(1015, 3, 40)), 0); assert.equal(sky(dayOf(1039, 3, 40)), rules.flinga.count); assert.equal(life.at(dayOf(1040, 0, 1), new Set<Kind>(['flinga']))[0].there, 1);
 });
-test('a letter takes a day for two road circles, and a circle that two roads share joins them', () => {
-  assert.equal(life.mailDays('forway', 'sanbi'), 2);
-  const two = new Life({ ...places, embassies: ['forway', 'sanbi', 'hifuna'], roads: [{ from: 'forway', to: 'sanbi', ids: [1, 2, 3, 4] }, { from: 'sanbi', to: 'hifuna', ids: [4, 3, 5] }] });
-  assert.equal(two.mailDays('forway', 'hifuna'), 2);
+test('a Winga is on the way for as long as a letter takes, and only between embassies', () => {
+  assert.equal(mail.days('forway', 'sanbi'), 2);
   const seen = over(summer, 60, (now) => life.at(now, new Set<Kind>(['winga'])));
   assert.ok(seen.length > 10); assert.ok(seen.every((m) => /^A Winga with mail from (forway to sanbi|sanbi to forway): day [12] of 2\.$/.test(m.says())));
 });

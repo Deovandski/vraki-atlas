@@ -7,6 +7,7 @@ import { NOW } from '../../atlas/factions.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
 import { Town, type Ground, type Stroller } from '../../atlas/strolls.ts';
+import { post, type MailRules, type MailWorld } from '../../atlas/winga.ts';
 import type { App } from './app.ts';
 import type { Seen } from './details.ts';
 import { grounds } from './grounds.ts';
@@ -124,11 +125,12 @@ export class LifeLayer {
     if (this.index) {
       const { atlas } = app, zones = atlas.all('zones'), region = new Map<string, string[]>();
       const spot = (id: string): Point | null => { const p = atlas.get(keyOf('places', id)); return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? [Number(p.x), Number(p.y)] : null; };
-      const places = atlas.all('places').map(([, p]) => p);
+      const places = atlas.all('places').map(([, p]) => p), circles = atlas.all('circles').map(([, c]) => c), rules = (app.travel as Partial<MailRules>).winga_mail;
       this.life = new Life({
-        spot, circles: atlas.all('circles').map(([, c]) => c), roads: [...app.world.routes, ...app.world.lanes], size: app.world.size,
+        spot, circles, roads: [...app.world.routes, ...app.world.lanes], size: app.world.size,
         name: (id) => nameOf(atlas, keyOf('places', id)),
-        embassies: [...new Set(['forway', ...places.filter((p) => String(p.id).endsWith('-embassy') && p.in).map((p) => String(p.in))])],
+        // The mail times of every game. Without the rule (an older copy of the official file) no Winga is on the way.
+        mail: rules ? post({ places, circles, routes: app.world.routes } as unknown as MailWorld, { winga_mail: rules }) : { embassies: [], days: () => undefined },
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {

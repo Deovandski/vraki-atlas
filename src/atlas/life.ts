@@ -5,6 +5,7 @@ import rules from '../../life/life.json' with { type: 'json' };
 import { MONTHS, YEAR, dateOf } from './clock.ts';
 import type { Item, Point } from './model.ts';
 import { dice } from './pixel/canvas.ts';
+import type { Post as Mail } from './winga.ts';
 
 export type Kind = 'flinga' | 'winga' | 'trader';
 export interface Mover {
@@ -27,8 +28,8 @@ export interface Places {
   name: (id: string) => string;
   circles: Item[];
   roads: Road[];
-  /** Towns with an embassy. */
-  embassies: string[];
+  /** The towns with an embassy, and the days a letter takes between two of them (winga.ts). */
+  mail: Pick<Mail, 'embassies' | 'days'>;
   /** Cities a Flinga may fly around. */
   cities: string[];
   /** The roads with the most travellers (content/travel.json, main_roads). */
@@ -55,14 +56,12 @@ export class Life {
   private posts: Post[] = [];
   private today: { whole: number; traders: (Trip & { way: Way })[]; wingas: (Trip & { way: Post })[] } | null = null;
   private places: Places;
-  private links = new Map<string, [string, number][]>();
   constructor(places: Places) {
     this.places = places;
     const circle = new Map(places.circles.map((c) => [Number(c.id), c])), { trader, winga } = rules;
     const main = (a: string, b: string) => places.main.some(([p, q]) => (p === a && q === b) || (p === b && q === a));
     for (const [n, road] of places.roads.entries()) {
       const ids = road.ids.filter((id) => circle.has(id));
-      this.join(road.from, ids, road.to);
       const a = places.spot(road.from), b = places.spot(road.to);
       if (!a || !b || !ids.length) continue; // it leaves the map
       const at = ids.map((id): Point => [Number(circle.get(id)!.x), Number(circle.get(id)!.y)]), wet = ids.map((id) => WATER.has(String(circle.get(id)!.look)));
@@ -78,33 +77,15 @@ export class Life {
       way(road.from, road.to, [a, ...at, b], by);
       way(road.to, road.from, [b, ...at.slice().reverse(), a], by.slice().reverse());
     }
-    for (const from of places.embassies) {
-      const far = this.shortest(from), a = places.spot(from);
-      for (const to of places.embassies) {
-        const b = places.spot(to), circles = far.get(to);
-        if (from === to || !a || !b || !circles) continue;
-        this.posts.push({ id: `winga ${from} ${to}`, from, to, days: Math.max(1, Math.ceil(circles / winga.circles_a_day)), chance: from === 'forway' || to === 'forway' ? winga.to_forway : winga.between, a, b });
+    for (const from of places.mail.embassies) {
+      const a = places.spot(from);
+      for (const to of places.mail.embassies) {
+        const b = places.spot(to), days = places.mail.days(from, to);
+        if (from === to || !a || !b || !days) continue;
+        this.posts.push({ id: `winga ${from} ${to}`, from, to, days, chance: from === 'forway' || to === 'forway' ? winga.to_forway : winga.between, a, b });
       }
     }
   }
-
-  // ---- how long a letter takes: the shortest way over the road circles. A circle two roads share joins them.
-  // Until the mail times have a file of their own for every game, they are counted here.
-  private join(from: string, ids: number[], to: string): void {
-    const stops = [from, ...ids.map(String), to], cost = (s: string) => (/^\d+$/.test(s) ? 1 : 0);
-    const link = (a: string, b: string) => { const all = this.links.get(a) ?? []; all.push([b, cost(b)]); this.links.set(a, all); };
-    for (let i = 1; i < stops.length; i++) { link(stops[i - 1], stops[i]); link(stops[i], stops[i - 1]); }
-  }
-  private shortest(from: string): Map<string, number> {
-    const far = new Map([[from, 0]]), rows: string[][] = [[from]];
-    for (let d = 0; d < rows.length; d++) for (const at of rows[d] ?? []) { // the row grows while it is read: a town costs nothing
-      if (far.get(at) !== d) continue;
-      for (const [to, cost] of this.links.get(at) ?? []) if (d + cost < (far.get(to) ?? Infinity)) { far.set(to, d + cost); (rows[d + cost] ??= []).push(to); }
-    }
-    return far;
-  }
-  /** The days a letter takes between two embassies, or nothing when no road joins them. */
-  mailDays(from: string, to: string): number | null { return this.posts.find((p) => p.from === from && p.to === to)?.days ?? null; }
 
   /** The trips that are going on at some time of a day. */
   private trips(whole: number): NonNullable<Life['today']> {

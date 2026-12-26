@@ -30,12 +30,11 @@
   "to_forway": 0.3,
   "between": 0.01,
   "leaves": [0.3, 0.7],
-  "circles_a_day": 2,
   "bend": 0.06,
   "rules": [
-   {"id": "winga-embassies", "says": "Wingas fly back and forth between the embassies.", "basis": "written", "source": "World Lore › Embassies & Guilds, Embassies"},
+   {"id": "winga-embassies", "says": "Wingas fly back and forth between the embassies, and nowhere else.", "basis": "ruled", "source": "World Lore › Embassies & Guilds, Embassies; World Lore Q&A › Travel, Q20"},
    {"id": "winga-straight", "says": "They fly straight there, whatever is below.", "basis": "proposed"},
-   {"id": "winga-speed", "says": "A letter takes a day for every two road circles of the shortest way, and never less than a day.", "basis": "written", "source": "World Lore › Fauna, Winga; World Lore Q&A › Sinoi the Fisherman, Q15"},
+   {"id": "winga-speed", "says": "A letter takes as many days as Winga mail takes in every game: winga_mail in HusbandOutWorld's content/travel.json, a day for every two road circles.", "basis": "ruled", "source": "World Lore Q&A › Travel, T13"},
    {"id": "winga-guard", "says": "Over every embassy, a guard on a Big Winga keeps watch.", "basis": "written", "source": "World Lore › Embassies & Guilds, Embassies"},
    {"id": "winga-how-often", "says": "On three days out of ten, one leaves each embassy for Forway, and one comes back. Between two other embassies it is one day in a hundred.", "basis": "proposed"}
   ]
