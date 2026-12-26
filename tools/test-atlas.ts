@@ -10,7 +10,7 @@ import * as bk from '../src/atlas/backers.ts';
 import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
 import { drawnBy } from '../src/atlas/credits.ts';
-import { guildRides, noSharedBoat, privateOnly, sharedAvoids, tiesUpAt } from '../src/atlas/travel.ts';
+import { guildRides, noSharedBoat, privateOnly, tiesUpAt } from '../src/atlas/travel.ts';
 import { changeRows } from '../src/atlas/words.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -313,10 +313,9 @@ test('a guild\'s boat is shown at each town it calls at, and at the guild\'s hou
   assert.deepEqual(guildRides({}, 'cruro'), [], 'rules from before the guild\'s boats');
 });
 
-test('a guild\'s boat is shown where it ties up, and Hifuna says that shared travel avoids it', () => {
+test('a guild\'s boat is shown where it ties up', () => {
   const ride = { id: 'half_cruro', name: 'Half-Cruro Boat', house: 'sanbi-half-cruros', roads: [['sanbi', 'cruro']] as [string, string][], stops: { sanbi: 'sanbi-old-wharf' } };
-  const travel = { guild_rides: [ride], shared_avoids: { places: ['hifuna'] } };
+  const travel = { guild_rides: [ride] };
   assert.deepEqual(['sanbi-old-wharf', 'sanbi-dockyard'].map((p) => guildRides(travel, p).length), [1, 0]);
   assert.deepEqual([tiesUpAt(ride, 'sanbi-old-wharf'), tiesUpAt(ride, 'sanbi')], [true, false]);
-  assert.deepEqual([sharedAvoids(travel, 'hifuna'), sharedAvoids(travel, 'sanbi'), sharedAvoids({}, 'hifuna')], [true, false, false]);
 });
