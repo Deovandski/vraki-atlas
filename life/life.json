@@ -23,6 +23,7 @@
    {"id": "flinga-circles", "says": "Sometimes one flies over a city for days.", "basis": "written", "source": "World Lore › Beasts, Flinga"},
    {"id": "flinga-never-lands", "says": "Nobody has ever seen one land, so it never does here either.", "basis": "written", "source": "World Lore › Beasts, Flinga"},
    {"id": "flinga-winter", "says": "They are gone during Adrian, the winter, in most years. In 1039 A.G. they stayed.", "basis": "written", "source": "World Lore › Beasts, Flinga; World Timeline, 1039 A.G."},
+   {"id": "flinga-night", "says": "They fly by day and by night.", "basis": "proposed"},
    {"id": "flinga-how-many", "says": "Seven of them are in the sky over the map at a time, and one flies from one spot to the next in fourteen days.", "basis": "proposed"}
   ]
  },
@@ -39,6 +40,7 @@
    {"id": "winga-mood", "says": "The castle's mood has a way of its own, from Bahyum's village straight to Tolerideme.", "basis": "ruled", "source": "World Lore Q&A › Travel, T19"},
    {"id": "winga-leaves", "says": "They leave once a day, at Sunnulow.", "basis": "ruled", "source": "World Lore Q&A › Travel, Q19"},
    {"id": "winga-speed", "says": "A letter takes as many days as Winga mail takes in every game: winga_mail in HusbandOutWorld's content/travel.json, a day for every two road circles.", "basis": "ruled", "source": "World Lore Q&A › Travel, T13"},
+   {"id": "winga-night", "says": "They rest at night, at a rest stop or an embassy on their way. They fly on in the dark on the first night, because they have only just left, and where there is no stop near enough, as on the ways through Cruro. The day they arrive stays the same.", "basis": "proposed"},
    {"id": "winga-guard", "says": "Over every embassy, a guard on a Big Winga keeps watch.", "basis": "written", "source": "World Lore › Embassies & Guilds, Embassies"},
    {"id": "winga-how-often", "says": "On three days out of ten, one leaves each embassy for Forway, and one comes back. Between two other embassies it is one day in a hundred. With the castle's mood one leaves every day, because Bahyum's tracker is updated daily.", "basis": "proposed"}
   ]
@@ -47,11 +49,13 @@
   "main": 0.3,
   "other": 0.09,
   "cruro": 0.04,
-  "leaves": [0.25, 0.45],
+  "leaves": [0, 0.08],
   "never_to": ["hifuna"],
   "leaves_out": ["winga", "wood-people"],
   "rules": [
    {"id": "trader-pace", "says": "A trader covers one road circle a day.", "basis": "ruled", "source": "World Lore › Economy, Travel; World Lore Q&A › Travel, T2"},
+   {"id": "trader-night", "says": "They sleep at a road circle every night: by a campfire on land, on deck on the water.", "basis": "ruled", "source": "World Lore › Economy, Nights on the Road; World Lore Q&A › Travel, T2 and T5"},
+   {"id": "trader-day", "says": "They leave as the sun comes up, and reach the next circle as it goes down there.", "basis": "proposed"},
    {"id": "trader-boat", "says": "On the circles of water they go by boat, and on land with an Egua and a wagon.", "basis": "written", "source": "World Lore › Economy, Travel"},
    {"id": "trader-hifuna", "says": "No trader goes to Hifuna: only adventurers, people getting banned and Forway guards do.", "basis": "ruled", "source": "World Lore › Economy, Travel; World Lore Q&A › Travel, T12"},
    {"id": "trader-load", "says": "A trader carries something their region has the comparative advantage in, from trade/trade.json, but no Winga and no Wood People.", "basis": "proposed"},
@@ -62,10 +66,14 @@
   "walkers": [4, 70],
   "a_walker_per": 600,
   "speed": 9,
+  "home_at_night": 0.85,
+  "winga_takes": 0.2,
+  "wingas": [1, 2],
   "rules": [
    {"id": "town-walkers", "says": "People walk the streets and stop here and there. A larger town has more of them.", "basis": "proposed"},
    {"id": "town-traders", "says": "Traders come in by the ways out of town that the city view has, and leave by another. By a way of water, they come by boat.", "basis": "proposed"},
-   {"id": "town-wingas", "says": "In a town with an embassy, Wingas land at it and leave from it.", "basis": "proposed"}
+   {"id": "town-wingas", "says": "In a town with an embassy, a Winga or two land at it and leave from it every day, at Sunnulow. On some days another one comes to rest for the night.", "basis": "proposed"},
+   {"id": "town-night", "says": "As it gets dark most people go home, and only a few stay out. No trader sets out before the morning.", "basis": "proposed"}
   ]
  }
 }

@@ -5,19 +5,29 @@ import rules from '../../life/life.json' with { type: 'json' };
 import type { Point } from './model.ts';
 import type { ViewData } from './pixel/view.ts';
 import { dice } from './pixel/canvas.ts';
+import { PACE } from './pace.ts';
 
 /** What strollers need of a city view, in its own pixels (640 x 400). */
 export interface Ground {
   walk: string[];
   exits: { kind: string; at: Point }[];
   embassy?: Point;
+  /** Where light comes from at night. */
+  lamps?: Point[];
 }
-export function groundOf(view: Pick<ViewData, 'walk' | 'exits' | 'doors'>): Ground {
+/** The day in a town: the moment, when the sun comes up and goes down there (in days past midnight), and how dark it is, 0 to 1. */
+export interface Hour {
+  day: number;
+  sun: [number, number];
+  dark: number;
+}
+export function groundOf(view: Pick<ViewData, 'walk' | 'exits' | 'doors' | 'lamps'>): Ground {
   const door = view.doors?.find((d) => d.to === 'embassy' || d.to === 'forway-palace');
   return {
     walk: view.walk,
     exits: view.exits.map(({ kind, at }) => ({ kind, at })),
     ...(door && { embassy: door.at }),
+    lamps: view.lamps,
   };
 }
 
@@ -175,12 +185,17 @@ export class Town {
     return null;
   }
   /** Where somebody goes next. False when there was no way, and they wait a little. */
-  private next(w: Walker, now: number): void {
+  private next(w: Walker, now: number, dark: number): void {
     const people = w.look === 'people',
       boat = w.look === 'boat',
       ground = boat ? KEEL : FOOT;
     let cells: number[] | null,
       wait = people ? 1 + w.roll() * 7 : 8 + w.roll() * 10;
+    // No trader sets out in the dark: they stay where they are until the morning.
+    if (!people && dark > 0.4) {
+      Object.assign(w, { start: now, end: now + 1 + w.roll() * 4, path: [w.stop], far: [0] });
+      return;
+    }
     if (people) {
       // Somewhere not too far, so nobody crosses the whole town each time.
       let goal = this.street(w.roll);
@@ -194,7 +209,7 @@ export class Town {
       // in: a boat to the nearest pier or the shore, a wagon to a street in the middle
       const goal = boat ? -1 : this.streets.reduce((a, b) => (this.central(b, w.who) < this.central(a, w.who) ? b : a));
       cells = this.way(w.cell, boat ? (c) => this.moored(c) : (c) => c === goal, ground);
-      w.stage = 1;
+      if (cells) w.stage = 1;
     } else {
       // and out again, by any way there is
       const gates = this.gates.filter((g) => g.boat === boat),
@@ -234,12 +249,16 @@ export class Town {
     return [c - 1, c + 1, c - W, c + W].some((n) => 'ps'.includes(this.cells[n] ?? 'x'));
   }
 
-  /** Everybody at `now`, in seconds. The way to go is looked up for one of them at a time, so no frame waits long. */
-  at(now: number): Stroller[] {
+  /** Everybody at `now`, in seconds of the usual pace: a day has PACE of them, however fast the days go by. The way to go
+   *  is looked up for one of them at a time, whoever has waited longest, so no frame waits long. */
+  at(now: number, hour: Hour = { day: now / PACE, sun: [0.25, 0.75], dark: 0 }): Stroller[] {
     const out: Stroller[] = [],
-      idle = this.walkers.find((w) => now >= w.end);
-    if (idle) this.next(idle, now);
-    for (const w of this.walkers) {
+      idle = this.walkers.reduce<Walker | null>((a, w) => (now >= w.end && w.end < (a?.end ?? Infinity) ? w : a), null);
+    if (idle) this.next(idle, now, hour.dark);
+    // As it gets dark they go home one after the other, and only a few stay out.
+    const people = this.walkers.filter((w) => w.look === 'people').length,
+      awake = people * (1 - rules.town.home_at_night * hour.dark);
+    for (const [n, w] of this.walkers.entries()) {
       const gone = (now - w.start) * w.pace,
         whole = w.far[w.far.length - 1],
         moves = gone < whole;
@@ -251,7 +270,12 @@ export class Town {
       if (Math.abs(b[0] - a[0]) > 0.5) w.left = b[0] < a[0];
       // A trader who has left town is out of sight until the next one comes.
       const left = Math.min(1, gone / 14),
-        stays = w.look === 'people' ? 1 : w.stage === 1 ? left : Math.min(1, Math.max(0, (whole - gone) / 14));
+        stays =
+          w.look === 'people'
+            ? Math.min(1, Math.max(0, awake - n))
+            : w.stage === 1
+              ? left
+              : Math.min(1, Math.max(0, (whole - gone) / 14));
       if (stays > 0)
         out.push({
           look: w.look,
@@ -260,35 +284,43 @@ export class Town {
           left: w.left,
           moves,
           high: 0,
-          there: w.far.length > 1 ? stays : w.look === 'people' ? 1 : 0,
+          there: w.far.length > 1 || w.look === 'people' ? stays : w.stage,
         });
     }
-    return out.sort((a, b) => a.at[1] - b.at[1]).concat(this.wingas(now));
+    return out.sort((a, b) => a.at[1] - b.at[1]).concat(this.wingas(now, hour));
   }
-  private wingas(now: number): Stroller[] {
+  /** The Wingas of the embassy: they leave and land at Sunnulow, and one on its way may come to rest for the night. */
+  private wingas(now: number, { day, sun: [up, down] }: Hour): Stroller[] {
     const home = this.ground.embassy,
-      every = 9,
-      long = 11,
+      { winga_takes: takes, wingas } = rules.town,
+      [early, late] = rules.winga.leaves,
       out: Stroller[] = [];
     if (!home) return out;
-    for (let n = Math.floor(now / every) - 1; n <= now / every; n++) {
-      const t = (now - n * every) / long;
-      if (t < 0 || t > 1) continue;
-      const roll = dice(`mail ${n}`),
-        angle = roll() * 2 * Math.PI,
-        comes = roll() < 0.5,
-        u = comes ? 1 - t : t,
-        far = 420 * u * u,
-        away = Math.cos(angle) < 0;
-      out.push({
-        look: 'winga',
-        who: 0,
-        at: [home[0] + Math.cos(angle) * far, home[1] + Math.sin(angle) * far * 0.7],
-        left: comes ? !away : away,
-        moves: true,
-        high: 60 * Math.min(1, u * 2.2),
-        there: Math.min(1, (1 - u) * 4, u * 14),
-      });
+    for (const d of [Math.floor(day) - 1, Math.floor(day)]) {
+      const roll = dice(`mail ${d}`),
+        flights: { start: number; comes: boolean }[] = [];
+      for (const comes of [true, false])
+        for (let n = Math.floor(wingas[0] + roll() * (wingas[1] - wingas[0] + 1)); n > 0; n--)
+          flights.push({ start: d + early + roll() * (late - early) - (comes ? takes : 0), comes });
+      if (roll() < 0.5) flights.push({ start: d + down - takes, comes: true });
+      if (roll() < 0.5) flights.push({ start: d + up, comes: false });
+      for (const { start, comes } of flights) {
+        const t = (day - start) / takes,
+          angle = roll() * 2 * Math.PI;
+        if (t < 0 || t > 1) continue;
+        const u = comes ? 1 - t : t,
+          far = 420 * u * u,
+          away = Math.cos(angle) < 0;
+        out.push({
+          look: 'winga',
+          who: 0,
+          at: [home[0] + Math.cos(angle) * far, home[1] + Math.sin(angle) * far * 0.7],
+          left: comes ? !away : away,
+          moves: true,
+          high: 60 * Math.min(1, u * 2.2),
+          there: Math.min(1, (1 - u) * 4, u * 14),
+        });
+      }
     }
     const turn = now * 0.45;
     out.push({

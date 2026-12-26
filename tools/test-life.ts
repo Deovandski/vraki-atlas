@@ -121,7 +121,11 @@ test('a Winga is on the way for as long as a letter takes, and only between emba
   const seen = over(summer, 60, (now) => life.at(now, new Set<Kind>(['winga'])));
   assert.ok(seen.length > 10);
   assert.ok(
-    seen.every((m) => /^A Winga with mail from (forway to sanbi|sanbi to forway): day [12] of 2\.$/.test(m.says())),
+    seen.every((m) =>
+      /^A Winga with mail from (forway to sanbi|sanbi to forway)(, resting for the night)?: day [12] of 2\.$/.test(
+        m.says(),
+      ),
+    ),
   );
 });
 test('a Winga follows the road circles, leaves at Sunnulow, and meets others without touching', () => {
@@ -140,9 +144,44 @@ test('traders keep to their roads, take a boat on the water, and never go to Hif
   for (const m of seen) {
     assert.equal(m.at[1], 100);
     assert.ok(m.at[0] >= 100 && m.at[0] <= 600);
-    assert.equal(m.boat, m.at[0] > 300);
+    if (m.at[0] !== 300 || m.rests) assert.equal(m.boat, m.at[0] > 300); // there they board as they set off
     assert.match(m.says(), /^A trader carrying Fost Stone from (forway|sanbi) to (forway|sanbi)/);
   }
+});
+test('a trader is at a road circle every night, and a boat keeps its people on deck', () => {
+  let nights = 0;
+  for (let d = 0; d < 60; d++)
+    for (const m of life.at(summer + d, new Set<Kind>(['trader']))) {
+      nights++;
+      assert.ok(m.rests && [200, 300, 400, 500].includes(m.at[0]), `${m.id} is at ${m.at} at midnight`);
+      assert.match(
+        m.says(),
+        m.at[0] > 300 ? /asleep on deck: day \d of 4/ : /at a campfire for the night: day \d of 4/,
+      );
+    }
+  assert.ok(nights > 10);
+  for (const m of over(summer + 0.5, 20, (now) => life.at(Math.floor(now) + 0.5, new Set<Kind>(['trader']))))
+    assert.ok(!m.rests, `${m.id} rests at noon`);
+});
+test('a Winga rests at a stop on its way, sets off again in the morning, and is not late for it', () => {
+  // The same road, twice as long to fly, with a stop near the middle.
+  const slow = new Life({
+      ...places,
+      mail: { ...mail, days: () => 3, rests: [[400, 100]] },
+    }),
+    wingas = new Set<Kind>(['winga']);
+  let rested = 0;
+  for (let i = 0; i < 40 * 24; i++) {
+    const now = summer + i / 24;
+    for (const m of slow.at(now, wingas)) {
+      if (!m.rests) continue;
+      rested++;
+      assert.deepEqual([m.at, m.up], [[400, 100], 0]);
+      assert.ok(now % 1 >= 0.75 || now % 1 <= 0.25, `${m.id} rests at ${now % 1}`);
+      assert.match(m.says(), /resting for the night: day [123] of 3/);
+    }
+  }
+  assert.ok(rested > 20);
 });
 test('every rule says what it is based on, and a written or ruled one says where', () => {
   const all = [rules.flinga, rules.winga, rules.trader, rules.town].flatMap(
@@ -197,7 +236,32 @@ test('people keep to the ground of their town, and boats to the water', () => {
 });
 test('Wingas come and go only where there is an embassy', () => {
   const [, sanbi] = views[0],
-    flying = (g: Ground) => new Town('x', g, 100).at(30).filter((w) => w.high).length;
-  assert.ok(sanbi.embassy && flying(sanbi) > 0);
+    sunnulow = { day: summer + 0.6, sun: [0.25, 0.75] as [number, number], dark: 0 },
+    flying = (g: Ground) => new Town('x', g, 100).at(30, sunnulow).filter((w) => w.high).length;
+  assert.ok(sanbi.embassy && flying(sanbi) > 1);
   assert.equal(flying({ ...sanbi, embassy: undefined }), 0);
+});
+
+test('at night fewer people are out, and no trader sets out', () => {
+  const [id, ground] = views[0],
+    out = (dark: number) => {
+      const town = new Town(id, ground, 40000);
+      let people = 0,
+        set = 0;
+      for (let s = 0; s < 40; s += 0.1)
+        for (const w of town.at(s, { day: s / 20, sun: [0.25, 0.75], dark })) {
+          if (w.look === 'people') people += w.there;
+          if ((w.look === 'wagon' || w.look === 'boat') && w.moves) set++;
+        }
+      return { people, set };
+    };
+  const noon = out(0),
+    midnight = out(1);
+  assert.ok(noon.set > 0 && midnight.set === 0);
+  assert.ok(Math.abs(midnight.people / noon.people - (1 - rules.town.home_at_night)) < 0.02);
+});
+test('the ground of a town says where its lamps are', () => {
+  for (const [id, ground] of views)
+    for (const [x, y] of ground.lamps!) assert.ok(x >= 0 && y >= 0 && x <= 640 && y <= 400, `${id}: ${x}, ${y}`);
+  assert.ok(views[0][1].lamps!.length > 5);
 });

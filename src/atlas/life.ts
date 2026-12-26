@@ -17,6 +17,10 @@ export interface Mover {
   to: Point;
   /** A trader on the water is in a boat. */
   boat: boolean;
+  /** It stands still for the night: a trader at a road circle, a Winga at a rest stop. */
+  rests: boolean;
+  /** 0 to 1: how high it flies. A Winga that rests is on the ground. */
+  up: number;
   /** 0 to 1: a Flinga comes into view and leaves it, and mail starts and ends at a door. */
   there: number;
   /** One line about it. */
@@ -36,7 +40,9 @@ export interface Places {
   circles: Item[];
   roads: Road[];
   /** The towns that Winga mail flies to, and the days and the way of a letter between two of them (winga.ts). */
-  mail: Pick<Mail, 'posts' | 'days' | 'line' | 'own'>;
+  mail: Pick<Mail, 'posts' | 'days' | 'line' | 'own' | 'rests'>;
+  /** When the sun comes up and goes down at a spot on a day, in days past midnight (sun.ts). Without it: at six and at six. */
+  sun?: (day: number, at: Point) => [number, number] | null;
   /** Cities a Flinga may fly around. */
   cities: string[];
   /** The roads with the most travellers (content/travel.json, main_roads). */
@@ -58,11 +64,39 @@ const step = (a: Point, b: Point): Point => {
   return [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
 };
 /** A trip: the day it left, the moment, and a roll of its own for what it carries. */
-interface Trip {
+interface Trip extends Times {
   day: number;
   left: number;
   load: number;
 }
+/** When it is how far along its way. Between two moments it goes on evenly, and when they are equally far it rests. */
+interface Times {
+  when: number[];
+  far: number[];
+}
+const progress = (t: Times, now: number): { far: number; rests: boolean; up: number; nights: number } => {
+  const { when, far } = t;
+  let i = 1,
+    nights = 0;
+  while (i < when.length - 1 && when[i] <= now) {
+    if (far[i] === far[i - 1]) nights++;
+    i++;
+  }
+  const rests = far[i] === far[i - 1],
+    part = Math.min(1, Math.max(0, (now - when[i - 1]) / (when[i] - when[i - 1] || 1)));
+  // It comes down to where it rests, and goes up again.
+  let up = 1;
+  if (rests) up = 0;
+  else {
+    if (i > 1) up = Math.min(up, (now - when[i - 1]) / LANDS);
+    if (i < when.length - 1) up = Math.min(up, (when[i] - now) / LANDS);
+  }
+  return { far: far[i - 1] + (far[i] - far[i - 1]) * part, rests, up: smooth(up), nights };
+};
+/** How long a Winga takes to come down, in days. */
+const LANDS = 0.03;
+/** What flying through a night weighs against an uneven pace, in days of flying. */
+const FLY_ON = 1.5;
 
 /** One way along a road: its corners, how far along each is, and whether a boat is needed from there on. */
 interface Way {
@@ -75,6 +109,10 @@ interface Way {
   far: number[];
   boat: boolean[];
   goods: string[];
+  /** The corners of the line that are road circles: a trader sleeps at each. */
+  camps: number[];
+  /** Those of them that are on the water. */
+  afloat: number[];
 }
 interface Post {
   id: string;
@@ -85,6 +123,8 @@ interface Post {
   line: Point[];
   far: number[];
   carries?: string;
+  /** The corners of the line where a Winga can rest. */
+  rests: number[];
 }
 /** How far along a line each of its corners is. */
 const along = (line: Point[]): number[] => {
@@ -96,7 +136,7 @@ const along = (line: Point[]): number[] => {
 /** The piece of a line that is `at` along it, by the number of the corner it ends in, and the spot. */
 const spotOn = (line: Point[], far: number[], at: number): { i: number; spot: Point } => {
   let i = 1;
-  while (i < far.length - 1 && far[i] < at) i++;
+  while (i < far.length - 1 && far[i] <= at) i++;
   const [a, b] = [line[i - 1], line[i]],
     t = (at - far[i - 1]) / (far[i] - far[i - 1] || 1);
   return { i, spot: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] };
@@ -106,6 +146,7 @@ export class Life {
   private ways: Way[] = [];
   private posts: Post[] = [];
   private today: { whole: number; traders: (Trip & { way: Way })[]; wingas: (Trip & { way: Post })[] } | null = null;
+  private times = new Map<string, Times>();
   private places: Places;
   constructor(places: Places) {
     this.places = places;
@@ -121,7 +162,7 @@ export class Life {
         wet = ids.map((id) => WATER.has(String(circle.get(id)!.look)));
       const ends = [road.from, road.to],
         chance = ends.includes('cruro') ? trader.cruro : main(road.from, road.to) ? trader.main : trader.other;
-      const way = (from: string, to: string, line: Point[], boat: boolean[]) => {
+      const way = (from: string, to: string, line: Point[], boat: boolean[], camps: number[], wetHere: boolean[]) => {
         if (trader.never_to.includes(to) || trader.never_to.includes(from)) return;
         this.ways.push({
           id: `trader ${n} ${from} ${to}`,
@@ -132,6 +173,8 @@ export class Life {
           line,
           far: along(line),
           boat,
+          camps,
+          afloat: camps.filter((_, i) => wetHere[i]),
           goods: places
             .goods(from)
             .filter((g) => !trader.leaves_out.includes(g.id))
@@ -149,9 +192,20 @@ export class Life {
         last = end(road.to, b, ids.length - 1);
       const line = [...first.line.slice().reverse(), ...at, ...last.line],
         by = [...first.by, ...wet.slice(1).map((w, i) => w || wet[i]), ...last.by];
-      way(road.from, road.to, line, by);
-      way(road.to, road.from, line.slice().reverse(), by.slice().reverse());
+      const camps = at.map((_, i) => first.line.length + i);
+      way(road.from, road.to, line, by, camps, wet);
+      way(
+        road.to,
+        road.from,
+        line.slice().reverse(),
+        by.slice().reverse(),
+        camps.map((i) => line.length - 1 - i).reverse(),
+        wet.slice().reverse(),
+      );
     }
+    const stops = new Set(places.mail.rests.map(String)),
+      restsOn = (line: Point[]) =>
+        line.flatMap((p, i) => (i && i < line.length - 1 && stops.has(String(p)) ? [i] : []));
     for (const from of places.mail.posts)
       for (const to of places.mail.posts) {
         const days = places.mail.days(from, to),
@@ -165,6 +219,7 @@ export class Life {
           chance: from === 'forway' || to === 'forway' ? winga.to_forway : winga.between,
           line,
           far: along(line),
+          rests: restsOn(line),
         });
       }
     // A way with letters of its own: the castle's mood, from Bahyum's village to Tolerideme.
@@ -178,6 +233,7 @@ export class Life {
         chance: winga.own_line,
         line,
         far: along(line),
+        rests: restsOn(line),
         carries,
       });
     }
@@ -186,23 +242,109 @@ export class Life {
   /** The trips that are going on at some time of a day. */
   private trips(whole: number): NonNullable<Life['today']> {
     if (this.today?.whole === whole) return this.today;
+    const keep = new Map<string, Times>();
     const on = <W extends { id: string; days: number; chance: number }>(
       ways: W[],
-      [early, late]: number[],
+      times: (way: W, day: number, roll: number) => Times,
     ): (Trip & { way: W })[] =>
       ways.flatMap((way) => {
         const out = [];
         for (let d = whole - way.days - 1; d <= whole; d++) {
-          const roll = dice(`${way.id} ${d}`);
-          if (roll() < way.chance) out.push({ way, day: d, left: d + early + roll() * (late - early), load: roll() });
+          const id = `${way.id} ${d}`,
+            roll = dice(id);
+          if (roll() >= way.chance) continue;
+          const hour = roll(),
+            // The nights of a trip that is still going on are worked out already.
+            t = this.times.get(id) ?? times(way, d, hour);
+          keep.set(id, t);
+          out.push({ way, day: d, left: t.when[0], load: roll(), ...t });
         }
         return out;
       });
-    return (this.today = {
+    this.today = {
       whole,
-      traders: on(this.ways, rules.trader.leaves),
-      wingas: on(this.posts, rules.winga.leaves),
+      traders: on(this.ways, (w, d, roll) => this.traderTimes(w, d, roll)),
+      wingas: on(this.posts, (p, d, roll) => this.wingaTimes(p, d, roll)),
+    };
+    this.times = keep;
+    return this.today;
+  }
+  private light(day: number, at: Point): [number, number] {
+    return this.places.sun?.(day, at) ?? [0.25, 0.75];
+  }
+  /** A trader leaves in the morning, reaches the next road circle as the sun goes down there, and goes on when it is up
+   *  again. After the last night comes the rest of the road, at the same pace. */
+  private traderTimes({ line, far, camps }: Way, day: number, roll: number): Times {
+    const { leaves } = rules.trader,
+      when = [day + this.light(day, line[0])[0] + leaves[0] + roll * (leaves[1] - leaves[0])],
+      out = [0];
+    camps.forEach((i, n) => {
+      when.push(day + n + this.light(day + n, line[i])[1], day + n + 1 + this.light(day + n + 1, line[i])[0]);
+      out.push(far[i], far[i]);
     });
+    const whole = far[far.length - 1],
+      last = out[out.length - 1];
+    let walked = 0;
+    for (let i = 1; i < when.length; i += 2) walked += when[i] - when[i - 1];
+    const dusk = this.light(day + camps.length, line[line.length - 1])[1] + day + camps.length;
+    when.push(Math.min(when[when.length - 1] + ((whole - last) * walked) / (last || 1), dusk));
+    out.push(whole);
+    return { when, far: out };
+  }
+  /** A Winga leaves at Sunnulow and lands as many days later at the same hour. It rests at a stop every night, and
+   *  where there is none in reach it flies on. */
+  private wingaTimes({ line, far, rests, days }: Post, day: number, roll: number): Times {
+    const [early, late] = rules.winga.leaves,
+      left = day + early + roll * (late - early),
+      end = left + days,
+      whole = far[far.length - 1],
+      when = [left],
+      out = [0];
+    const sunsets = (at: Point) =>
+        Array.from({ length: days }, (_, n) => [
+          day + n + this.light(day + n, at)[1],
+          day + n + 1 + this.light(day + n + 1, at)[0],
+        ]),
+      home = sunsets(line[0]),
+      // Its pace when it rests every night.
+      pace = whole / (days - home.reduce((sum, [down, up]) => sum + up - down, 0));
+    // The nights are chosen together: as even a pace as the stops allow, and a night is flown through only when resting
+    // would mean racing before it or after it.
+    interface Rest {
+      far: number;
+      down: number;
+      up: number;
+      night: number;
+      cost: number;
+      from: Rest | null;
+    }
+    const start: Rest = { far: 0, down: left, up: left, night: -1, cost: 0, from: null },
+      known: Rest[] = [start];
+    const join = (far: number, down: number, night: number): { cost: number; from: Rest } | null => {
+      let best: { cost: number; from: Rest } | null = null;
+      for (const r of known) {
+        const time = down - r.up;
+        if (r.night >= night || r.far >= far || time <= 0) continue;
+        const race = (far - r.far) / time / pace,
+          cost = r.cost + time * race ** 3 + (night - r.night - 1) * FLY_ON + (race > 2 ? (race - 2) * 10 : 0);
+        if (!best || cost < best.cost) best = { cost, from: r };
+      }
+      return best;
+    };
+    const nights = rests.map((i) => ({ far: far[i], suns: sunsets(line[i]) }));
+    for (let n = 0; n < days; n++)
+      known.push(
+        ...nights.flatMap(({ far, suns: { [n]: sun } }) => {
+          const [down, up] = sun,
+            on = up < end && join(far, down, n);
+          return on ? [{ far, down, up, night: n, ...on }] : [];
+        }),
+      );
+    for (let r = join(whole, end, days)?.from; r?.from; r = r.from) {
+      when.splice(1, 0, r.down, r.up);
+      out.splice(1, 0, r.far, r.far);
+    }
+    return { when: [...when, end], far: [...out, whole] };
   }
 
   /** Everybody who is on the way at this moment. */
@@ -217,19 +359,23 @@ export class Life {
   private *traders(now: number): Generator<Mover> {
     const { name } = this.places;
     for (const { way: w, ...trip } of this.trips(Math.floor(now)).traders) {
-      const gone = (now - trip.left) / w.days;
-      if (gone < 0 || gone >= 1) continue;
-      const { i, spot } = spotOn(w.line, w.far, gone * w.far[w.far.length - 1]),
-        load = w.goods[Math.floor(trip.load * w.goods.length)];
+      if (now < trip.left || now >= trip.when[trip.when.length - 1]) continue;
+      const { far, rests, nights } = progress(trip, now),
+        { i, spot } = spotOn(w.line, w.far, far),
+        boat = rests ? w.afloat.includes(i - 1) : w.boat[i - 1],
+        load = w.goods[Math.floor(trip.load * w.goods.length)],
+        how = rests ? (boat ? ', asleep on deck' : ', at a campfire for the night') : boat ? ', by boat' : '';
       yield {
         id: `${w.id} ${trip.day}`,
         kind: 'trader',
         at: spot,
         to: step(w.line[i - 1], w.line[i]),
-        boat: w.boat[i - 1],
+        boat,
+        rests,
+        up: 1,
         there: 1,
         says: () =>
-          `A trader ${load ? `carrying ${load} ` : ''}from ${name(w.from)} to ${name(w.to)}${w.boat[i - 1] ? ', by boat' : ''}: ${day(Math.floor(now - trip.left) + 1)} of ${w.days}.`,
+          `A trader ${load ? `carrying ${load} ` : ''}from ${name(w.from)} to ${name(w.to)}${how}: ${nights < w.days ? `${day(nights + 1)} of ${w.days}` : 'the last stretch'}.`,
       };
     }
   }
@@ -240,12 +386,13 @@ export class Life {
       const t = (now - trip.left) / p.days;
       if (t < 0 || t >= 1) continue;
       const { aside, turns } = rules.winga,
-        whole = p.far[p.far.length - 1];
+        whole = p.far[p.far.length - 1],
+        { far: gone, rests, up } = progress(trip, now),
+        rested = trip.far.slice(1, -1);
       // It turns wide, over the middle of the piece of road around it, and keeps a little to the right of the road, so
-      // those who meet pass each other.
-      const spot = (u: number): Point => {
-        const far = u * whole,
-          wide = Math.min(turns, far, whole - far);
+      // those who meet pass each other. Where it rests it comes right to the spot.
+      const spot = (far: number): Point => {
+        const wide = Math.min(turns, far, whole - far, ...rested.map((r) => Math.abs(r - far)));
         if (wide <= 0) return spotOn(p.line, p.far, far).spot;
         const [back, here, on] = [far - wide, far, far + wide].map((f) => spotOn(p.line, p.far, f).spot),
           off = (aside * Math.min(1, wide / turns)) / (2 * wide);
@@ -257,12 +404,14 @@ export class Life {
       yield {
         id: `winga ${p.from} ${p.to} ${trip.day}`,
         kind: 'winga',
-        at: spot(t),
-        to: step(spot(t), spot(Math.min(1, t + 0.01))),
+        at: spot(gone),
+        to: step(spot(gone), spot(Math.min(whole, gone + 2))),
         boat: false,
+        rests,
+        up,
         there: smooth(Math.min(t, 1 - t) * p.days * 12),
         says: () =>
-          `A Winga with ${p.carries ?? 'mail'} from ${name(p.from)} to ${name(p.to)}: ${day(Math.floor(now - trip.left) + 1)} of ${p.days}.`,
+          `A Winga with ${p.carries ?? 'mail'} from ${name(p.from)} to ${name(p.to)}${rests ? ', resting for the night' : ''}: ${day(Math.floor(now - trip.left) + 1)} of ${p.days}.`,
       };
     }
   }
@@ -332,6 +481,8 @@ export class Life {
         at,
         to: step(at, then),
         boat: false,
+        rests: false,
+        up: 1,
         there,
         says: () =>
           stays

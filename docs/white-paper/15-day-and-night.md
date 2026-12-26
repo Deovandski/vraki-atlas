@@ -33,6 +33,16 @@ A few things then happen without anybody drawing them:
 
 In spring and autumn it rises over Forway at six and sets at six. That is where the Time Keeper has the start of Sunnalow and of Monnalow.
 
+The sun and the moon were drawn too at first, as two small discs that crossed the map. Deovandski took them away: "don't even bother with that because the timekeeper on the bottom left already shows the moon and day cycle" (2026-12-26). What is left is their light.
+
+## A town at night
+
+The first version stopped at the edge of a town's picture. Deovandski said yes to the towns as well, so now each one gets the light of its own spot. When it gets dark in Tastyleaf, Gandew is still in the sun.
+
+A dark town needs lamps. The pictures already had them along the streets, only nobody had to light them before. Now each one makes a hole in the dark, with a little yellow in it, and a street shows as a string of lights.
+
+Some places have no night. Sundeath is inside a mountain, so its streets look the same at noon and at midnight. Only the view of the mountain from outside gets dark.
+
 ## The moon
 
 The moon of Vraki is green, and otherwise much like ours. It rises as the sun sets when it's full, and later every night after that. A night with a full moon is less dark than one without.
@@ -54,6 +64,10 @@ There is something to think about, though. A Time Keeper works by the light that
 At 20 seconds a day, which is what Deovandski asked for, the night crosses the map in under four seconds. Two buttons beside the date make a day last between five seconds and five minutes. Slowed down to a minute or more, the edge of the night can be followed from town to town.
 
 It costs little. The light is worked out for a coarse grid over the map and smoothed, because a sunrise has no sharp corners.
+
+## The meter of the Moody Castle
+
+The Bahyum-meter shows how bad the castle's mood is that day. It first stood beside the Time Keeper. But a mood belongs to somebody, so it moved: "it will only appear when you are on the detailed view of the Moody Castle" (Deovandski, 2026-12-26). It hangs over the castle, and shows once the map is close enough to see the tower.
 
 ## What is still open
 

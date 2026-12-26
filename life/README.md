@@ -12,11 +12,12 @@ Nothing is saved and nothing is left to chance. Where everybody is on the world 
 
 1. **A trip.** For each way (`trader <road's place in the list> <from> <to>`, `winga <from> <to>`) and each day, `dice("<way> <day>")` is rolled three times: whether one leaves (below the chance in life.json), when it leaves, and what it carries.
 2. **How far it is.** A trader takes as many days as the road has circles. A Winga takes the days of the Winga mail rule ([src/atlas/winga.ts](../src/atlas/winga.ts)), along the way that rule gives, a little to the right of it, and leaves at Sunnulow.
+   - **Nights.** A trader leaves at sunrise, walks by day, and is at the next road circle by sunset: by a campfire, or asleep on deck. A Winga sleeps where it can on the way. It still arrives on the day that the mail rule says, so with a night at a stop it flies a little faster by day, and where no stop fits it flies through the night. Sunrise and sunset are those of the spot ([daylight/](../daylight/README.md)).
 3. **A Flinga** has a list of spots without an end, one for every 14 days, from `dice("flinga <which> <spot>")`, and flies through them in one curve.
 
 `dice` is in [src/atlas/pixel/canvas.ts](../src/atlas/pixel/canvas.ts), and [tools/test-life.ts](../tools/test-life.ts) has numbers a port can check itself with. A game that follows this shows the same Winga over the same forest on the same day. It is only for looks: a quest, a fare or a letter in a game goes by that game's own rules.
 
-The people in a town ([src/atlas/strolls.ts](../src/atlas/strolls.ts)) go by real seconds and not by the date. They keep to the ground that `walk` in the city view says ([views/README.md](../views/README.md)), and mean nothing more.
+The people in a town ([src/atlas/strolls.ts](../src/atlas/strolls.ts)) follow the map's clock too (Deovandski, 2026-12-26: "synch up all elements on screen like winga, flinga, merchants to the time"). By day the streets are full, most people go home at dusk, and the Wingas of an embassy leave at Sunnulow. Who walks where isn't worked out from the date, so two maps of the same day can show other people. They keep to the ground that `walk` in the city view says ([views/README.md](../views/README.md)), and mean nothing more.
 
 ## Sprites made by hand
 

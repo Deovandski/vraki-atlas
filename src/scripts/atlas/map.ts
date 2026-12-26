@@ -6,6 +6,7 @@ import { layoutList, reshapeZones, splitKey, type Item, type Key, type Point } f
 import { townOf } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import * as draw from './draw.ts';
+import { lampsOf } from './grounds.ts';
 
 const NEVER = 1e-9;
 
@@ -25,6 +26,7 @@ export class MapView {
   private towns: import('./details.ts').DetailLayer | null = null;
   /** Everything that moves, once that part is loaded. */
   private life: import('./life.ts').LifeLayer | null = null;
+  private lampsAt: typeof import('./life.ts').lampsAt | null = null;
   private weathers: import('./sky.ts').Weathers | null = null;
   private clearUp: (() => void) | null = null;
   /** Where the reader was on the world map before going into a place, to come back to. */
@@ -144,6 +146,7 @@ export class MapView {
       async () => {
         const { showPixelArt } = await import('./pixel-art.ts');
         await showPixelArt(app, id, this.groups.art);
+        this.life?.look();
       },
       old ? 600 : 0,
     );
@@ -157,8 +160,9 @@ export class MapView {
       return;
     }
     import('./life.ts').then(
-      ({ LifeLayer }) => {
+      ({ LifeLayer, lampsAt }) => {
         if (this.life) return;
+        this.lampsAt = lampsAt;
         this.life = new LifeLayer(
           this.app,
           this.svg,
@@ -198,12 +202,11 @@ export class MapView {
       },
     );
   }
-  /** Day and night over the world map, and the Time Keeper and the Bahyum-meter at its foot. */
+  /** Day and night over whatever lies under the sky, the Time Keeper at the foot, and the meter over the Moody Castle. */
   private drawDay(): void {
     const { app } = this,
       life = this.life!,
-      world = app.view === 'world',
-      on = (...ids: string[]) => world && ids.some((id) => !app.hidden.has(id));
+      on = (...ids: string[]) => ids.some((id) => !app.hidden.has(id));
     const shift = (its: { painter: import('./life.ts').Painter; stop: (() => void) | null }, show: boolean) => {
       if (show) its.stop ??= life.add(its.painter);
       else {
@@ -211,27 +214,34 @@ export class MapView {
         its.stop = null;
       }
     };
-    const night = on('daylight'),
-      below = on('bahyum-meter', 'time-keeper'),
-      missing = () => {
-        /* the map works without them */
-      };
-    if (this.daylight) shift(this.daylight, night);
-    else if (night)
+    const missing = () => {
+      /* the map works without them */
+    };
+    if (this.daylight) shift(this.daylight, on('daylight'));
+    else if (on('daylight'))
       import('./daylight.ts').then(({ Daylight }) => {
-        this.daylight ??= { painter: new Daylight(app), stop: null };
-        shift(this.daylight, app.view === 'world' && !app.hidden.has('daylight'));
+        this.daylight ??= { painter: new Daylight(app, (seen) => this.lamps(seen)), stop: null };
+        shift(this.daylight, on('daylight'));
       }, missing);
     if (this.widgets) {
-      shift(this.widgets, below);
-      this.widgets.painter.draw();
+      const { painter } = this.widgets;
+      shift(this.widgets, on('bahyum-meter', 'time-keeper'));
+      painter.draw(on('bahyum-meter', 'time-keeper'));
       life.look();
-    } else if (below)
+    } else if (on('bahyum-meter', 'time-keeper'))
       import('./widgets.ts').then(({ Widgets }) => {
         if (this.widgets) return;
-        this.widgets = { painter: new Widgets(app, document.querySelector('.atlas__foot')!), stop: null };
+        const painter = new Widgets(app, document.querySelector('.atlas__foot')!, () => this.lying());
+        painter.onready = () => life.look();
+        this.widgets = { painter, stop: null };
         this.drawDay();
       }, missing);
+  }
+  /** What shines at night on the screen: the lamps of the towns that are close, or those of a second view. */
+  private lamps(seen: import('./details.ts').Seen): import('./daylight.ts').Lamp[] {
+    const { side } = this.app;
+    if (!side) return this.life!.lamps(seen);
+    return this.lampsAt?.(lampsOf.get(side) ?? [], [-seen.x0 * seen.k, -seen.y0 * seen.k], seen.k, this.svg) ?? [];
   }
   /** The part of the map on the screen. */
   private seen(): import('./details.ts').Seen {

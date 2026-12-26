@@ -3,8 +3,10 @@
 import { Atlas, type Point, type Sources } from '../atlas/model';
 import { PACE } from '../atlas/pace';
 import type { Travel } from '../atlas/travel';
+import { NONE } from '../atlas/pixel/inside';
 import type { World } from './atlas/app';
-import { LifeLayer, type LifeHost } from './atlas/life';
+import { Daylight } from './atlas/daylight';
+import { LifeLayer, type LifeHost, type Painter } from './atlas/life';
 import type { Seen } from './atlas/details';
 import { Weathers, type SkyHost } from './atlas/sky';
 
@@ -38,6 +40,7 @@ export async function fly(box: HTMLElement): Promise<void> {
     still: false,
     pace: PACE,
     side: null,
+    second: NONE,
     selected: null,
     say: (words) => {
       says.textContent = words;
@@ -52,15 +55,21 @@ export async function fly(box: HTMLElement): Promise<void> {
   const life = new LifeLayer(host, view, seen, () => [], true);
   life.draw();
   const weather = new Weathers(host, box.querySelector<HTMLElement>('.atlas__clock')!);
-  let clear = () => {};
-  const sky = document.getElementById('wings-weather') as HTMLInputElement,
-    shown = () => {
+  const night = new Daylight(host, (seen) => life.lamps(seen));
+  for (const [id, painter, off] of [
+    ['wings-weather', weather, () => weather.hide()],
+    ['wings-day', night, () => {}],
+  ] as [string, Painter, () => void][]) {
+    const box = document.getElementById(id) as HTMLInputElement;
+    let clear = () => {};
+    const shown = () => {
       clear();
-      clear = sky.checked ? life.add(weather) : () => {};
-      if (!sky.checked) weather.hide();
+      clear = box.checked ? life.add(painter) : off;
+      if (!box.checked) off();
     };
-  sky.addEventListener('change', shown);
-  shown();
+    box.addEventListener('change', shown);
+    shown();
+  }
 
   // Closer and farther, around the middle of what is on the screen.
   const [less, more] = box.querySelectorAll<HTMLButtonElement>('.wings__zoom button');
