@@ -7,24 +7,37 @@ import { Atlas, type Item, type Layout } from '../src/atlas/model.ts';
 import { counted, fade, isPixel, standIn, townOf, type Kind } from '../src/atlas/towns.ts';
 import { closest, crowded, gameUnit, openAt, seenAt, stepTo, type Lies } from '../src/atlas/zoom.ts';
 
-const drafts = path.resolve(import.meta.dirname, '..', 'drafts', 'layouts'), read = (id: string) => JSON.parse(fs.readFileSync(path.join(drafts, `${id}.json`), 'utf8')) as Layout;
-const places: Item[] = [{ id: 'sanbi', name: 'Sanbi', kind: 'city', x: 2401, y: 1012 }, { id: 'forway', name: 'Forway', kind: 'city', x: 1760, y: 820 }, { id: 'lakeeye', name: 'Lakeeye', kind: 'village', x: 1300, y: 900 }];
-const atlas = new Atlas({ world: { places, unnamed: [], circles: [] }, layouts: ['sanbi', 'forway', 'lakeeye'].map(read) }, 'abc');
+const drafts = path.resolve(import.meta.dirname, '..', 'drafts', 'layouts'),
+  read = (id: string) => JSON.parse(fs.readFileSync(path.join(drafts, `${id}.json`), 'utf8')) as Layout;
+const places: Item[] = [
+  { id: 'sanbi', name: 'Sanbi', kind: 'city', x: 2401, y: 1012 },
+  { id: 'forway', name: 'Forway', kind: 'city', x: 1760, y: 820 },
+  { id: 'lakeeye', name: 'Lakeeye', kind: 'village', x: 1300, y: 900 },
+];
+const atlas = new Atlas(
+  { world: { places, unnamed: [], circles: [] }, layouts: ['sanbi', 'forway', 'lakeeye'].map(read) },
+  'abc',
+);
 const near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`);
 
-test('a city\'s picture lies on the city, at its size on the map', () => {
-  const view = JSON.parse(fs.readFileSync(path.resolve(drafts, '../../views/forway.json'), 'utf8')) as { frame: { from: [number, number]; scale: number } };
+test("a city's picture lies on the city, at its size on the map", () => {
+  const view = JSON.parse(fs.readFileSync(path.resolve(drafts, '../../views/forway.json'), 'utf8')) as {
+    frame: { from: [number, number]; scale: number };
+  };
   const town = townOf(atlas, 'forway', { ...view.frame, size: [640, 400] })!;
-  near(town.at[0], 1760, 40); near(town.at[1], 820, 40);
+  near(town.at[0], 1760, 40);
+  near(town.at[1], 820, 40);
   near(town.size[0], 640 / view.frame.scale, 0.01);
 });
-test('Sanbi\'s picture, measured on its own city map, lands on Sanbi', () => {
+test("Sanbi's picture, measured on its own city map, lands on Sanbi", () => {
   const town = townOf(atlas, 'sanbi', { from: [0, 0], scale: 1, size: [2400, 1266] })!;
-  near(town.at[0], 2401, 100); near(town.at[1], 1012, 100);
+  near(town.at[0], 2401, 100);
+  near(town.at[1], 1012, 100);
   assert.ok(town.size[0] > 100 && town.size[0] < 400, String(town.size));
 });
-test('a village\'s picture is on its spot, large enough to see, and follows it', () => {
-  const at = { from: [0, 0] as [number, number], scale: 1, size: [640, 400] as [number, number] }, before = townOf(atlas, 'lakeeye', at)!;
+test("a village's picture is on its spot, large enough to see, and follows it", () => {
+  const at = { from: [0, 0] as [number, number], scale: 1, size: [640, 400] as [number, number] },
+    before = townOf(atlas, 'lakeeye', at)!;
   assert.deepEqual(before.at, [1300, 900]);
   assert.ok(before.size[0] > 20 && before.least > 20);
   atlas.commit('Move Lakeeye', { 'places/lakeeye': { ...places[2], x: 1310 } });
@@ -32,7 +45,13 @@ test('a village\'s picture is on its spot, large enough to see, and follows it',
 });
 test('a picture is solid in the middle and gone at its border', () => {
   assert.equal(fade(320, 200, 640, 400), 1);
-  for (const [x, y] of [[0, 0], [639, 200], [320, 0], [0, 399]]) assert.ok(fade(x, y, 640, 400) < 0.01, `${x},${y}`);
+  for (const [x, y] of [
+    [0, 0],
+    [639, 200],
+    [320, 0],
+    [0, 399],
+  ])
+    assert.ok(fade(x, y, 640, 400) < 0.01, `${x},${y}`);
 });
 test('the places without a picture of a kind are counted', () => {
   const sanbi = { file: '', from: [0, 0] as [number, number], scale: 1, size: [1, 1] as [number, number] };
@@ -40,28 +59,82 @@ test('the places without a picture of a kind are counted', () => {
   assert.equal(counted(atlas, {}, 'pixel').have.length, 3);
 });
 test('a kind that goes over the pixel pictures shows those until it has its own', () => {
-  const kinds: Kind[] = [{ id: 'pixel', name: 'Drawn' }, { id: 'by-hand', name: 'By hand', over: 'pixel' }, { id: 'oil', name: 'Oil' }];
-  const picture = (file: string) => ({ file, from: [0, 0] as [number, number], scale: 1, size: [1, 1] as [number, number] }), details = { pixel: { sanbi: picture('a'), forway: picture('b') }, 'by-hand': { sanbi: picture('c') } };
+  const kinds: Kind[] = [
+    { id: 'pixel', name: 'Drawn' },
+    { id: 'by-hand', name: 'By hand', over: 'pixel' },
+    { id: 'oil', name: 'Oil' },
+  ];
+  const picture = (file: string) => ({
+      file,
+      from: [0, 0] as [number, number],
+      scale: 1,
+      size: [1, 1] as [number, number],
+    }),
+    details = { pixel: { sanbi: picture('a'), forway: picture('b') }, 'by-hand': { sanbi: picture('c') } };
   const all = standIn(details, kinds);
   assert.deepEqual([all['by-hand'].sanbi.file, all['by-hand'].forway.file, all.pixel.sanbi.file], ['c', 'b', 'a']);
   assert.deepEqual(counted(atlas, all, 'by-hand'), { have: ['sanbi'], of: 3 });
   assert.deepEqual(standIn({ pixel: details.pixel }, kinds)['by-hand'].sanbi.stand, true);
-  assert.deepEqual(['pixel', 'by-hand', 'oil', 'none'].map((k) => isPixel(kinds, k)), [true, true, false, false]);
+  assert.deepEqual(
+    ['pixel', 'by-hand', 'oil', 'none'].map((k) => isPixel(kinds, k)),
+    [true, true, false, false],
+  );
 });
 
 // ---- Dynamic: the zoom of The Lenders of Vraki
-const city: Lies = { id: 'forway', spot: [1000, 500], at: [1005, 505], size: [160, 100] }, village: Lies = { id: 'lakeeye', spot: [1300, 900], at: [1300, 900], size: [44, 27.5] };
-const towns = [city, village], view: [number, number] = [800, 600];
+const city: Lies = { id: 'forway', spot: [1000, 500], at: [1005, 505], size: [160, 100] },
+  village: Lies = { id: 'lakeeye', spot: [1300, 900], at: [1300, 900], size: [44, 27.5] };
+const towns = [city, village],
+  view: [number, number] = [800, 600];
 
 test('the pins are alone from afar, then come the cities, then the villages, and a mountain opens last', () => {
-  assert.deepEqual([0.5, 1.1].map((k) => seenAt(false, k)), [0, 1]);
-  assert.deepEqual([1.1, 2].map((k) => seenAt(true, k)), [0, 1]);
-  assert.deepEqual([2.6, 3.8].map((k) => openAt(160, k)), [0, 1]);
+  assert.deepEqual(
+    [0.5, 1.1].map((k) => seenAt(false, k)),
+    [0, 1],
+  );
+  assert.deepEqual(
+    [1.1, 2].map((k) => seenAt(true, k)),
+    [0, 1],
+  );
+  assert.deepEqual(
+    [2.6, 3.8].map((k) => openAt(160, k)),
+    [0, 1],
+  );
 });
 test('a village beside another one is drawn smaller, but not too small', () => {
-  assert.deepEqual(crowded([0, 0], [[0, 0], [100, 0]], [640, 400]), [44, 27.5]);
-  assert.deepEqual(crowded([0, 0], [[0, 0], [20, 0]], [640, 400]), [32, 20]);
-  assert.deepEqual(crowded([0, 0], [[0, 0], [5, 0]], [640, 400]), [20, 12.5]);
+  assert.deepEqual(
+    crowded(
+      [0, 0],
+      [
+        [0, 0],
+        [100, 0],
+      ],
+      [640, 400],
+    ),
+    [44, 27.5],
+  );
+  assert.deepEqual(
+    crowded(
+      [0, 0],
+      [
+        [0, 0],
+        [20, 0],
+      ],
+      [640, 400],
+    ),
+    [32, 20],
+  );
+  assert.deepEqual(
+    crowded(
+      [0, 0],
+      [
+        [0, 0],
+        [5, 0],
+      ],
+      [640, 400],
+    ),
+    [20, 12.5],
+  );
 });
 test('the map goes closer where a town is on the screen', () => {
   assert.equal(closest(towns, [0, 0, 100, 100]), 1.6);
@@ -77,7 +150,8 @@ test('a step closer goes into the town that is near, and one further away halves
   assert.deepEqual(stepTo(towns, null, view, { at: [3000, 500], k: 1.5 }, true), { at: [3000, 500], k: 1.6 });
   assert.deepEqual(stepTo(towns, null, view, { at: [1000, 500], k: 8 }, false), { at: [1000, 500], k: 4 });
 });
-test('the game\'s zoom is in its own units, larger on a large screen', () => {
+test("the game's zoom is in its own units, larger on a large screen", () => {
   assert.equal(gameUnit(360, 640), 1);
-  near(gameUnit(1920, 1080), 1.5, 1e-9); near(gameUnit(412, 915), 412 / 360, 1e-9);
+  near(gameUnit(1920, 1080), 1.5, 1e-9);
+  near(gameUnit(412, 915), 412 / 360, 1e-9);
 });

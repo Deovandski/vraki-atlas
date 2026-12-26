@@ -1,0 +1,3 @@
+# Drawings: rows of coordinates that read as a picture, so they keep the shape they were written in.
+src/atlas/pixel/
+src/people/face-parts.ts

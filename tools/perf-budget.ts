@@ -16,13 +16,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-interface Cost { html: number; css: number; js: number; eager: number }
+interface Cost {
+  html: number;
+  css: number;
+  js: number;
+  eager: number;
+}
 type Limit = Partial<Cost>;
-interface Budget { default: Limit; pages: Record<string, Limit> }
+interface Budget {
+  default: Limit;
+  pages: Record<string, Limit>;
+}
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const DIST = path.join(ROOT, 'dist');
-const CONFIG: { base: string; languages: string[] } = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
+const CONFIG: { base: string; languages: string[] } = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'),
+);
 const BASE = (CONFIG.base || '').replace(/\/$/, '');
 const budget: Budget = JSON.parse(fs.readFileSync(path.join(ROOT, 'perf-budget.json'), 'utf8'));
 const md = process.argv.includes('--markdown');
@@ -57,7 +67,8 @@ function measure(page: string): Cost {
   const html = fs.readFileSync(path.join(DIST, page), 'utf8');
   const head = html.slice(0, html.indexOf('</head>') + 1 || undefined);
   let css = 0;
-  for (const m of head.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)) if (fs.existsSync(file(m[1]))) css += gz(fs.readFileSync(file(m[1])));
+  for (const m of head.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g))
+    if (fs.existsSync(file(m[1]))) css += gz(fs.readFileSync(file(m[1])));
   for (const m of head.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) css += gz(Buffer.from(m[1]));
   // Scripts: each <script src> plus everything it statically imports; inline scripts too.
   const seen = new Set<string>();
@@ -67,12 +78,18 @@ function measure(page: string): Cost {
     if (seen.has(f) || !fs.existsSync(f)) continue;
     seen.add(f);
     const src = fs.readFileSync(f, 'utf8');
-    for (const m of src.matchAll(/(?:\bfrom|\bimport)\s*["'](\.{1,2}\/[^"']+)["']/g)) stack.push(path.join(path.dirname(f), m[1]));
+    for (const m of src.matchAll(/(?:\bfrom|\bimport)\s*["'](\.{1,2}\/[^"']+)["']/g))
+      stack.push(path.join(path.dirname(f), m[1]));
   }
   let js = [...seen].reduce((n, f) => n + gz(fs.readFileSync(f)), 0);
-  for (const m of html.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g)) js += gz(Buffer.from(m[1]));
+  for (const m of html.matchAll(
+    /<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>([\s\S]*?)<\/script>/g,
+  ))
+    js += gz(Buffer.from(m[1]));
   // An <img> with a real src (not data-src, not a data: URL) and no lazy loading downloads at load.
-  const eager = [...html.matchAll(/<img\b[^>]*>/g)].filter((m) => !/\bloading="lazy"/.test(m[0]) && /(?<![-\w])src="(?!data:)/.test(m[0])).length;
+  const eager = [...html.matchAll(/<img\b[^>]*>/g)].filter(
+    (m) => !/\bloading="lazy"/.test(m[0]) && /(?<![-\w])src="(?!data:)/.test(m[0]),
+  ).length;
   return { html: gz(Buffer.from(html)), css, js, eager };
 }
 
@@ -92,16 +109,23 @@ const cell = (r: (typeof rows)[number], k: keyof Cost): string => {
 };
 
 if (md) {
-  console.log(`### Performance budget${over ? `: ${over} page${over === 1 ? '' : 's'} over` : ': all pages within budget'}\n`);
+  console.log(
+    `### Performance budget${over ? `: ${over} page${over === 1 ? '' : 's'} over` : ': all pages within budget'}\n`,
+  );
   console.log('| Page | HTML (gzip) | Blocking CSS (gzip) | JS at load (gzip) | Eager images |');
   console.log('| --- | --- | --- | --- | --- |');
-  for (const r of rows) console.log(`| ${r.bad.length ? '⚠️ ' : ''}\`${name(r.page)}\` | ${cell(r, 'html')} | ${cell(r, 'css')} | ${cell(r, 'js')} | ${cell(r, 'eager')} |`);
+  for (const r of rows)
+    console.log(
+      `| ${r.bad.length ? '⚠️ ' : ''}\`${name(r.page)}\` | ${cell(r, 'html')} | ${cell(r, 'css')} | ${cell(r, 'js')} | ${cell(r, 'eager')} |`,
+    );
   console.log('\nBudgets live in `perf-budget.json`; see CLAUDE.md › Performance.');
 } else {
   for (const r of rows)
     console.log(
       `${r.bad.length ? 'OVER ' : 'ok   '} ${name(r.page).padEnd(20)} html ${kb(r.got.html).padStart(6)}  css ${kb(r.got.css).padStart(6)}  js ${kb(r.got.js).padStart(6)}  eager ${String(r.got.eager).padStart(2)}${r.bad.length ? `   over: ${r.bad.join(', ')}` : ''}`,
     );
-  console.log(over ? `perf-budget: ${over} page(s) over budget (perf-budget.json)` : 'perf-budget: every page within budget');
+  console.log(
+    over ? `perf-budget: ${over} page(s) over budget (perf-budget.json)` : 'perf-budget: every page within budget',
+  );
 }
 process.exit(over ? 1 : 0);

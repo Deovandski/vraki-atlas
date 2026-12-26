@@ -9,25 +9,63 @@ import { Scenery } from '../src/atlas/pixel/scenery.ts';
 import { groundOf, type Ground } from '../src/atlas/strolls.ts';
 import { pixelView, type Looks } from '../src/atlas/pixel/view.ts';
 
-export interface Drawn { id: string; w: number; h: number; rgb: Uint8Array; from: Point; scale: number; ground: Ground }
+export interface Drawn {
+  id: string;
+  w: number;
+  h: number;
+  rgb: Uint8Array;
+  from: Point;
+  scale: number;
+  ground: Ground;
+}
 
 export async function drawTowns(layouts: Layout[]): Promise<Drawn[]> {
   const threads = Math.min(os.availableParallelism(), layouts.length);
-  const parts = await Promise.all(Array.from({ length: threads }, (_, t) => new Promise<Drawn[]>((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: layouts.filter((_, i) => i % threads === t) });
-    worker.once('message', resolve);
-    worker.once('error', reject);
-    worker.once('exit', (code) => { if (code) reject(new Error(`Drawing the towns stopped (${code})`)); });
-  })));
+  const parts = await Promise.all(
+    Array.from(
+      { length: threads },
+      (_, t) =>
+        new Promise<Drawn[]>((resolve, reject) => {
+          const worker = new Worker(new URL(import.meta.url), {
+            workerData: layouts.filter((_, i) => i % threads === t),
+          });
+          worker.once('message', resolve);
+          worker.once('error', reject);
+          worker.once('exit', (code) => {
+            if (code) reject(new Error(`Drawing the towns stopped (${code})`));
+          });
+        }),
+    ),
+  );
   return parts.flat();
 }
 
 if (!isMainThread) {
-  const drafts = path.resolve(import.meta.dirname, '..', 'drafts'), read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(drafts, file), 'utf8'));
-  const looks = read('pixel.json') as Looks, scenery = new Scenery(read('scenery.json') as { rows: string[] });
-  parentPort!.postMessage((workerData as Layout[]).map((layout): Drawn => {
-    const { picture: { w, h, px }, data } = pixelView(layout, looks, scenery), rgb = new Uint8Array(w * h * 3);
-    px.forEach((c, i) => { rgb[i * 3] = c >> 16; rgb[i * 3 + 1] = (c >> 8) & 255; rgb[i * 3 + 2] = c & 255; });
-    return { id: layout.id, w, h, rgb, from: data.frame.from as Point, scale: data.frame.scale, ground: groundOf(data) };
-  }));
+  const drafts = path.resolve(import.meta.dirname, '..', 'drafts'),
+    read = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(drafts, file), 'utf8'));
+  const looks = read('pixel.json') as Looks,
+    scenery = new Scenery(read('scenery.json') as { rows: string[] });
+  parentPort!.postMessage(
+    (workerData as Layout[]).map((layout): Drawn => {
+      const {
+          picture: { w, h, px },
+          data,
+        } = pixelView(layout, looks, scenery),
+        rgb = new Uint8Array(w * h * 3);
+      px.forEach((c, i) => {
+        rgb[i * 3] = c >> 16;
+        rgb[i * 3 + 1] = (c >> 8) & 255;
+        rgb[i * 3 + 2] = c & 255;
+      });
+      return {
+        id: layout.id,
+        w,
+        h,
+        rgb,
+        from: data.frame.from as Point,
+        scale: data.frame.scale,
+        ground: groundOf(data),
+      };
+    }),
+  );
 }

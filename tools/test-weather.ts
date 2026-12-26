@@ -7,16 +7,24 @@ import { makeWeather, type Kind, type WeatherData } from '../src/atlas/weather.t
 
 const at = (file: string): URL => new URL(`../${file}`, import.meta.url);
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(at(file), 'utf8')) as T;
-const data = read<WeatherData>('weather/weather.json'), W = makeWeather(data);
+const data = read<WeatherData>('weather/weather.json'),
+  W = makeWeather(data);
 type Example = [number, number, number, number, string, Kind, number, number, number];
 const { examples } = read<{ examples: Example[] }>('weather/examples.json');
-const story = read<{ days: { paulin: number; hunk: number; x: number; y: number; is: Kind[]; line: string }[]; years: { more_storms: number; than: number; until_paulin: number; x: number; y: number }[] }>('weather/story.json');
+const story = read<{
+  days: { paulin: number; hunk: number; x: number; y: number; is: Kind[]; line: string }[];
+  years: { more_storms: number; than: number; until_paulin: number; x: number; y: number }[];
+}>('weather/story.json');
 const PAULIN = 85;
 
 test('the worked examples still come out the same', () => {
   for (const [day, hunk, x, y, climate, kind, ...numbers] of examples) {
     const w = W.at(day, hunk, x, y, W.climate(climate));
-    assert.deepEqual([w.kind, +w.temp.toFixed(6), +w.humidity.toFixed(6), +w.wet.toFixed(6)], [kind, ...numbers], `day ${day}, ${climate}`);
+    assert.deepEqual(
+      [w.kind, +w.temp.toFixed(6), +w.humidity.toFixed(6), +w.wet.toFixed(6)],
+      [kind, ...numbers],
+      `day ${day}, ${climate}`,
+    );
   }
 });
 test('the Python version gives the same weather', (t) => {
@@ -32,33 +40,50 @@ for q in json.load(open('weather/examples.json', encoding='utf-8'))['examples']:
   assert.equal(run.status, 0, run.stderr);
 });
 test('the weather is what Vols 1 to 3 say it is', () => {
-  const coast = W.climate('coast'), stormy = W.climate('stormy');
+  const coast = W.climate('coast'),
+    stormy = W.climate('stormy');
   for (const d of story.days) {
     const { kind } = W.at(1039 * 365 + PAULIN + d.paulin - 1, d.hunk, d.x, d.y, coast);
     assert.ok(d.is.includes(kind), `Paulin ${d.paulin}: ${kind}, and the book says "${d.line}"`);
   }
   for (const y of story.years) {
-    const storms = (year: number): number => { let n = 0; for (let d = 0; d < PAULIN + y.until_paulin; d++) n += +(W.at(year * 365 + d, 8, y.x, y.y, stormy).kind === 'storm'); return n; };
+    const storms = (year: number): number => {
+      let n = 0;
+      for (let d = 0; d < PAULIN + y.until_paulin; d++)
+        n += +(W.at(year * 365 + d, 8, y.x, y.y, stormy).kind === 'storm');
+      return n;
+    };
     assert.ok(storms(y.more_storms) > storms(y.than));
   }
 });
 test('each month keeps the World Lore’s average temperature', () => {
   const starts = [0, 85, 195, 280];
-  for (const [id, column] of [['coast', 0], ['plateau', 1]] as const) {
-    const c = W.climate(id), sum = [0, 0, 0, 0];
-    for (let year = 1000; year < 1040; year++) for (let d = 0; d < 365; d++) {
-      const m = starts.findLastIndex((s) => d >= s);
-      for (const h of [1, 5, 9, 13]) sum[m] += W.at(year * 365 + d, h, 2300, 900, c).temp / (40 * data.days[m] * 4);
-    }
-    sum.forEach((v, m) => assert.ok(Math.abs(v - data.temperature[m][column]) < 1, `${id}, month ${m}: ${v.toFixed(1)}`));
+  for (const [id, column] of [
+    ['coast', 0],
+    ['plateau', 1],
+  ] as const) {
+    const c = W.climate(id),
+      sum = [0, 0, 0, 0];
+    for (let year = 1000; year < 1040; year++)
+      for (let d = 0; d < 365; d++) {
+        const m = starts.findLastIndex((s) => d >= s);
+        for (const h of [1, 5, 9, 13]) sum[m] += W.at(year * 365 + d, h, 2300, 900, c).temp / (40 * data.days[m] * 4);
+      }
+    sum.forEach((v, m) =>
+      assert.ok(Math.abs(v - data.temperature[m][column]) < 1, `${id}, month ${m}: ${v.toFixed(1)}`),
+    );
   }
 });
 test('warm and cool spells last decades, even out over the centuries, and leave the years of the books alone', () => {
-  let sum = 0, most = 0, turns = 0, last = 0;
+  let sum = 0,
+    most = 0,
+    turns = 0,
+    last = 0;
   for (let year = 0; year < 3000; year++) {
     const s = W.spell(year * 365 + 180, 2300, 900);
     if (data.warm_spell.still.includes(year)) assert.equal(s, 0, `${year}`);
-    sum += s; most = Math.max(most, Math.abs(s));
+    sum += s;
+    most = Math.max(most, Math.abs(s));
     if (s * last < 0) turns++;
     if (s) last = s;
   }
@@ -69,8 +94,21 @@ test('warm and cool spells last decades, even out over the centuries, and leave 
 test('every zone has one climate, and every climate exists', () => {
   const zones = Object.values(data.zones).flat();
   assert.equal(new Set(zones).size, zones.length);
-  for (const c of [...Object.keys(data.zones), ...Object.values(data.places).map((p) => p.climate)]) assert.ok(data.climates[c], c);
-  for (const c of Object.values(data.climates)) for (const odds of c.odds) assert.equal(odds.reduce((a, b) => a + b, 0), 100, c.name);
+  for (const c of [...Object.keys(data.zones), ...Object.values(data.places).map((p) => p.climate)])
+    assert.ok(data.climates[c], c);
+  for (const c of Object.values(data.climates))
+    for (const odds of c.odds)
+      assert.equal(
+        odds.reduce((a, b) => a + b, 0),
+        100,
+        c.name,
+      );
   const official = 'public/data/zones.json';
-  if (fs.existsSync(at(official))) assert.deepEqual(read<{ zones: { id: string }[] }>(official).zones.map((z) => z.id).sort(), zones.sort());
+  if (fs.existsSync(at(official)))
+    assert.deepEqual(
+      read<{ zones: { id: string }[] }>(official)
+        .zones.map((z) => z.id)
+        .sort(),
+      zones.sort(),
+    );
 });

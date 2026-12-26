@@ -1,0 +1,3 @@
+# The faction history
+
+- **`drafts/factions.json` is the working copy of the faction history** (Deovandski, 2026-12-24: "I love the faction slider. Can you also add this to the new Atlas repo? And basically allow me to edit."). Its `_about` explains the fields. He approved it on 2026-12-24, all but the Quest Makers. Keep three things apart: `written` (the lore already said it, with its source), `ruled` (Deovandski set or approved it) and `proposed` (it waits for him; mark every new date or event this way). Never mark something written without a source, and never mark something ruled without his word. Only what he approved goes into HusbandOutWorld's Factions.md and the World Lore Q&A. One he turned down keeps its line, so nobody proposes it again.
