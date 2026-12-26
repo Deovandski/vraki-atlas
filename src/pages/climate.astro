@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
 import PillSwitch from '../components/reusable/PillSwitch.astro';
 import { SPAN } from '../atlas/climate';
+import { MONTHS } from '../atlas/clock';
 import { LAST, regions, towns } from '../lib/climate';
 import type { WeatherData } from '../atlas/weather';
 import { SITE_NAME, url } from '../lib/site';
@@ -19,11 +20,13 @@ const said = [
   { basis: 'written', says: 'The average temperature and humidity of each month, by height.', source: 'The World Lore, World Map, Name, Vraki Calendar & UOM › Seasons' },
   { basis: 'ruled', says: 'Cold snaps in Adrian: the coldest days go deeper, and the month keeps its average.', source: 'Deovandski, 2026-12-26' },
   { basis: 'ruled', says: `Slow warm and cool spells: over the decades a region runs up to about 1 ºC warmer or cooler. ${spell.still.join(' and ')}, the years of Vols 1 to 3, have none.`, source: 'Deovandski, 2026-12-26' },
-  { basis: 'proposed', says: 'How often it is clear, cloudy or foggy, and how often it rains, storms or snows, in each climate.', source: 'It started from Sinoi the Fisherman' },
-  { basis: 'proposed', says: 'The wind, how warm the desert is, how much one day differs from the next, and how long a warm or cool spell lasts.', source: 'weather/weather.json' },
+  { basis: 'ruled', says: 'Endlessboil is constant warmth, like Singapore but 30% hotter. Endlessfog has Singapore’s weather, always with fog, and with more rain.', source: 'Deovandski, 2026-12-26' },
+  { basis: 'proposed', says: 'How often it is clear, cloudy or foggy, and how often it rains, storms or snows, in each other climate, and how much more it rains in Endlessfog.', source: 'It started from Sinoi the Fisherman' },
+  { basis: 'proposed', says: 'The wind: no direction or speed is written anywhere. It follows the Earth’s trade winds, which blow from the south-east on the half of a globe where the pole is in the south, as on this map. It is stronger in the afternoon and in the rain.', source: 'weather/weather.json' },
+  { basis: 'proposed', says: 'How warm the desert is, how much one day differs from the next, and how long a warm or cool spell lasts.', source: 'weather/weather.json' },
 ];
 ---
-<Base title={SITE_NAME} section="Climate/Weather" description="Vraki's weather and climate in graphs: what every kingdom and city is like through the year, and how each region changes over 50 years." noindex>
+<Base title={SITE_NAME} section="Climate/Weather" description="Vraki's weather and climate in graphs: what every kingdom and city is like through the year, the wind, and how each region changes over 50 years." noindex>
   <article class="page adventurers climate" id="climate" data-table={url('climate.json')}>
     <h1>Climate and weather</h1>
     <p class="lede">Vraki’s weather is worked out from the date, so every game has the same weather on the same day. These graphs put many years of it together. It is a draft until Deovandski approves it.</p>
@@ -32,7 +35,7 @@ const said = [
         { id: 'tab-weather', controls: 'weather', label: 'Weather', hash: '#weather' },
         { id: 'tab-climate', controls: 'trend', label: 'Climate', hash: '#climate' },
       ]} />
-      <PillSwitch label="Degrees in" class="cl-units" options={[{ id: 'unit-c', label: 'ºC' }, { id: 'unit-f', label: 'ºF' }]} />
+      <PillSwitch label="Measured in" class="cl-units" options={[{ id: 'unit-c', label: 'ºC, km/h' }, { id: 'unit-f', label: 'ºF, mph' }]} />
     </div>
     <noscript><p>The graphs need JavaScript.</p></noscript>
     <p id="cl-problem" role="status" hidden></p>
@@ -54,6 +57,16 @@ const said = [
       <p>Out of 100 days in the same week, how many have each weather at noon.</p>
       <div class="cl-chart" id="cl-sky"></div>
 
+      <h2>The wind through the year</h2>
+      <p>The bars point to where the wind comes from. The longer a bar, the more often it blows from there, and its colours say how hard.</p>
+      <p id="cl-wind-says" aria-live="polite"></p>
+      <ul class="cl-key" id="cl-wind-key" aria-label="The speed of the wind"></ul>
+      <div class="wr-all">
+        <div class="wr wr-year" id="cl-rose-year"></div>
+        {MONTHS.map((m, i) => <div class="wr" id={`cl-rose-${i}`} style={`grid-area: m${i}`}></div>)}
+      </div>
+      <details class="cl-more"><summary>The same in a table</summary><div id="cl-winds"></div></details>
+
       <h2>One year, day by day</h2>
       <div class="cl-pick">
         <label>Year (A.G.) <input type="number" id="cl-year" min="0" max="9999" step="1" value={LAST} inputmode="numeric" /></label>
@@ -72,6 +85,19 @@ const said = [
     </div>
 
     <div id="trend" role="tabpanel" aria-labelledby="tab-climate" hidden>
+      <h2 class="cl-first">The usual winds</h2>
+      <p>The white lines follow the air, and the arrows show where it goes. The colours are how hard it blows on average, over the 50 years from {years.replace(/\.$/, '')}. Press the map to read a spot.</p>
+      <PillSwitch label="Time of the year" class="cl-season" options={[{ id: 'wind-year', label: 'The year' }, ...MONTHS.map((m, i) => ({ id: `wind-${i}`, label: m.season }))]} />
+      <div class="wm" id="cl-winds-map" role="img" aria-label="Map of the usual winds" tabindex="0" data-no-zoom>
+        <img src={url('data/pictures/world-map-no-names.webp')} alt="" width="4000" height="2000" loading="lazy" />
+        <canvas width="800" height="400" aria-hidden="true"></canvas>
+        <svg viewBox="0 0 4000 2000" aria-hidden="true"></svg>
+        <div class="cl-tip" role="status" hidden></div>
+      </div>
+      <div class="wm-key" id="cl-winds-key"></div>
+      <p class="cl-about" id="cl-winds-say" aria-live="polite"></p>
+
+      <h2>50 years of a region</h2>
       <div class="cl-pick">
         <label>Region
           <select id="cl-region">{grounds.map((g) => <optgroup label={g.label}>{g.of.map((r) => <option value={r.id} selected={r.id === 'triangle-forests'}>{r.name}</option>)}</optgroup>)}</select>
@@ -102,7 +128,7 @@ const said = [
       <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
     </ul>
     <ul class="adv-list">{said.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}<small>{s.source}</small></span></li>)}</ul>
-    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. A region counts every third day, in the middle of each of its zones.</p>
+    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. The wind is counted at midnight, sunrise, noon and sunset, on every third day (every fifth on the map). A region counts every third day, in the middle of each of its zones.</p>
   </article>
 </Base>
 <script>

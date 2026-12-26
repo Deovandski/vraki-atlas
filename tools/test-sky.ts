@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import rules from '../weather/weather.json' with { type: 'json' };
-import { CELL, LOOK, PAST, STEP, Sky, weatherWords } from '../src/atlas/sky.ts';
+import { CELL, LOOK, PAST, STEP, Sky, lookOf, weatherWords } from '../src/atlas/sky.ts';
 import { makeWeather, type WeatherData } from '../src/atlas/weather.ts';
 
 const W = makeWeather(rules as unknown as WeatherData),
@@ -51,8 +51,17 @@ test('no cloud is thicker than its weather, and a clear sky has none', () => {
   assert.equal(LOOK.clear.covers, 0);
 });
 test('the weather in words', () => {
-  const at = (kind: 'rain' | 'snow', temp: number) => weatherWords({ kind, temp, humidity: 50, wet: 0.5 });
+  const at = (kind: 'rain' | 'snow' | 'fog', temp: number, fog = false) =>
+    weatherWords({ kind, temp, humidity: 50, wet: 0.5, fog });
   assert.equal(at('rain', 7.6), 'Rain, 8 ºC');
   assert.equal(at('snow', -3.2), 'Snow, −3 ºC');
   assert.equal(at('snow', -0.2), 'Snow, 0 ºC');
+  assert.equal(at('rain', 27, true), 'Rain and fog, 27 ºC');
+  assert.equal(at('fog', 27, true), 'Fog, 27 ºC');
+});
+test('rain in the fog is a thicker cloud than either', () => {
+  const both = lookOf({ kind: 'rain', fog: true });
+  assert.ok(both.covers > LOOK.rain.covers && both.covers > LOOK.fog.covers && both.covers < 1);
+  assert.equal(lookOf({ kind: 'rain', fog: false }), LOOK.rain);
+  assert.equal(lookOf({ kind: 'fog', fog: true }), LOOK.fog);
 });

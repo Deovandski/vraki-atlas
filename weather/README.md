@@ -2,11 +2,11 @@
 
 The weather of any place, on any day of any year, worked out from the date. Deovandski asked for it on 2026-12-26: "I am thinking of using the date itself as a seed value to determine what the weather is... That way the weather is going to be the same for all games on all those days... And we don't have to store so much information".
 
-**A draft:** the odds of each climate, the wind, the desert's warmth and how long a warm or cool spell lasts are proposed. The Atlas's Climate/Weather page shows it all in graphs. The Lenders of Vraki has no weather, because its days pass too fast.
+**A draft:** the odds of each climate but Endlessboil's and Endlessfog's, the wind, the desert's warmth and how long a warm or cool spell lasts are proposed. The Atlas's Climate/Weather page shows it all in graphs. The Lenders of Vraki has no weather, because its days pass too fast.
 
 | File | What it is |
 |---|---|
-| [weather.json](weather.json) | The rules: one fixed number for the whole world, the World Lore's temperature and humidity tables, ten climates, and which zone has which. Its `_about` explains each part |
+| [weather.json](weather.json) | The rules: one fixed number for the whole world, the World Lore's temperature and humidity tables, eleven climates, and which zone has which. Its `_about` explains each part |
 | [../src/atlas/weather.ts](../src/atlas/weather.ts) | The steps, for the Atlas and websites |
 | [weather.gd](weather.gd) | The same steps for Godot |
 | [weather.py](weather.py) | The same steps for Python |
@@ -16,12 +16,14 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 
 ## Asking for the weather
 
-`at(day, hunk, x, y, climate)` gives `kind` (clear, cloudy, rain, storm, fog or snow), `temp` in ºC, `humidity` in % and `wet`.
+`at(day, hunk, x, y, climate)` gives `kind` (clear, cloudy, rain, storm, fog or snow), `temp` in ºC, `humidity` in %, `wet`, and `fog`: true when there is fog, on its own or with the rain. Around Endlessfog it is always true.
 
 - `day` is year × 365 + (day of the year − 1), the same count as the Bahyum-meter's.
 - `hunk` is the half timehunk from midnight: 0 is Monnolow, 8 is Sunnolow. A game with one weather a day uses 8.
 - `x` and `y` are on the 4000 × 2000 world map, and the climate comes from `place(id, zone)`.
 - A forecast is the same question about a later day.
+
+`wind(day, hunk, x, y)` gives the wind at one moment: `east` and `south` are the km/h it blows towards (minus is west and north), and `speed` is how hard. A wind with a minus in both comes from the south-east. It never changes which weather it is.
 
 ## How it works
 
@@ -30,15 +32,21 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 3. The World Lore's tables set the average temperature and humidity of each month, by height. Rain at 2 ºC or less falls as snow.
 4. In Adrian there are cold snaps (Deovandski, 2026-12-26): the coldest spells go deeper, the other days are a little milder, and the month keeps the lore's average. Sanbi sees some snow on about 12 days a year.
 5. Over the decades there are slow warm and cool spells (Deovandski, 2026-12-26): a region runs up to about 1 ºC warmer or cooler, and over the centuries they even out. 1038 and 1039, the years of Vols 1 to 3, have none, so the books still match. They only move the temperature; how often it rains stays the same.
+6. Two places have a climate of their own, from Deovandski (2026-12-26), measured against Singapore from 1991 to 2020 (25 to 32 ºC all year, rain on 171 days, 82% humidity):
+   - **Endlessboil** "is constant warmth. Like Singapore, but 30% hotter": 32 to 41 ºC all year, and as much rain as Singapore.
+   - **Endlessfog**, its island and the waters around it, "is Singapore weather, plus always foggy, and more rainy": 25 to 32 ºC, fog that never lifts, and rain at noon on about 238 days. It rains every day in the Sonnu, as the World Lore says.
+7. The wind (Deovandski, 2026-12-26: "add wind direction average and speed for weather") is the usual wind of the place and the season, blended from 18 points in `wind.usual`, plus the air that goes round the rain. It is strongest in the afternoon and in the rain. The numbers are proposed.
 
 ## Where it comes from
 
 | What | From |
 |---|---|
 | Temperature and humidity by month and height | The World Lore, *World Map, Name, Vraki Calendar & UOM* › Seasons |
-| Endlessfog's warmth and its rain every afternoon, the clouds under Waterfall, Triangle's storms | The World Lore |
+| Endlessfog's rain every afternoon, the clouds under Waterfall, Triangle's storms | The World Lore |
+| Endlessboil's and Endlessfog's warmth, rain and fog | Deovandski, and [Singapore's averages](https://currentresults.com/Weather/Singapore/weather-averages.php) |
 | The first odds of each weather | Sinoi the Fisherman |
-| The exact odds, the wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
+| The wind's usual direction | Proposed, after the Earth's trade winds. The World Lore names no wind, only that the South Pole lies past the Whiteland Sea (Land.md), and on that half of a globe they blow from the south-east |
+| The exact odds, how much more it rains in Endlessfog than in Singapore, the wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
 
 ## Changing it
 

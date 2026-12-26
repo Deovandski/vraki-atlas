@@ -1,7 +1,17 @@
 // What the Climate page needs from the official map, and its graphs' numbers, worked out once at the build from weather/weather.json.
 import fs from 'node:fs';
 import { covers } from '../atlas/actions';
-import { SPAN, placeClimate, regionYear, type PlaceClimate, type Spot } from '../atlas/climate';
+import {
+  SPAN,
+  placeClimate,
+  placeWinds,
+  regionYear,
+  windMap,
+  type PlaceClimate,
+  type Spot,
+  type WindMap,
+  type Winds,
+} from '../atlas/climate';
 import { END, NOW, START } from '../atlas/factions';
 import { makeWeather, type WeatherData } from '../atlas/weather';
 
@@ -31,6 +41,8 @@ export interface Town {
   x: number;
   y: number;
   climate: string;
+  /** The fog never lifts there. */
+  foggy: boolean;
 }
 /** A region of the map. Its spots are the middles of its zones. */
 export interface Region {
@@ -52,7 +64,8 @@ export const towns: Town[] = world.places
     const x = p.x!,
       y = p.y!,
       zone = zoneAt([x, y]);
-    return { id: p.id, name: p.name, kingdom: FOUR.includes(p.id), zone, x, y, climate: climateOf(p.id, zone).name };
+    const { name: climate, always_fog: foggy = false } = climateOf(p.id, zone);
+    return { id: p.id, name: p.name, kingdom: FOUR.includes(p.id), zone, x, y, climate, foggy };
   })
   .sort(byName);
 export const regions: Region[] = Object.entries(map.regions)
@@ -73,8 +86,10 @@ export interface ClimateTable {
   last: number;
   span: number;
   ages: [number, number];
-  towns: (Town & PlaceClimate)[];
+  /** `winds` are those of the four seasons. */
+  towns: (Town & PlaceClimate & { winds: Winds[] })[];
   regions: (Region & { years: { mean: number; wet: number }[] })[];
+  wind: WindMap;
 }
 let made: ClimateTable | undefined;
 export function table(): ClimateTable {
@@ -82,10 +97,15 @@ export function table(): ClimateTable {
     last: LAST,
     span: SPAN,
     ages: [START, END],
-    towns: towns.map((t) => ({ ...t, ...placeClimate(W, { x: t.x, y: t.y, climate: climateOf(t.id, t.zone) }, LAST) })),
+    towns: towns.map((t) => ({
+      ...t,
+      ...placeClimate(W, { x: t.x, y: t.y, climate: climateOf(t.id, t.zone) }, LAST),
+      winds: placeWinds(W, t.x, t.y, LAST),
+    })),
     regions: regions.map((r) => {
       const spots: Spot[] = r.spots.map((s) => ({ ...s, climate: climateOf('', s.zone) }));
       return { ...r, years: Array.from({ length: SPAN }, (_, i) => regionYear(W, spots, LAST - SPAN + 1 + i)) };
     }),
+    wind: windMap(W, LAST),
   });
 }

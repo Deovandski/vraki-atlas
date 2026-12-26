@@ -156,3 +156,97 @@ export function trend(v: number[]): Trend {
 }
 /** Does the line say more than the ups and downs from year to year? */
 export const clear = (t: Trend): boolean => Math.abs(t.change) > t.give;
+
+/** The wind is counted at four times of the day: midnight, Sunnalow, noon and Monnalow. */
+const WIND_AT = [0, 4, 8, 12];
+/** The directions of a wind rose, from north by east, and the speeds (km/h) that part its colours: 10, 20 and 30 mph. */
+export const ROSE = 24,
+  SPEEDS = [16, 32, 48];
+/** The wind of one season, or of the year. `east` and `south` are where it blows to on average, km/h; `rose` is how often it comes from each direction at each speed, out of 1000. */
+export interface Winds {
+  speed: number;
+  strongest: number;
+  east: number;
+  south: number;
+  rose: number[][];
+}
+/** Where a wind comes from, in degrees from north by east. */
+export const fromWhere = (east: number, south: number): number =>
+  ((Math.atan2(-east, south) * 180) / Math.PI + 360) % 360;
+
+const stillAir = (): Winds => ({
+  speed: 0,
+  strongest: 0,
+  east: 0,
+  south: 0,
+  rose: Array.from({ length: ROSE }, () => [0, 0, 0, 0]),
+});
+/** The wind of each season at a place, from every third day of `years` years ending with `last`. */
+export function placeWinds(W: Maker, x: number, y: number, last: number, years = SPAN): Winds[] {
+  const out = MONTHS.map(stillAir),
+    n = MONTHS.map(() => 0),
+    month = MONTHS.flatMap((m, i) => Array<number>(m.days).fill(i));
+  for (let day = (last - years + 1) * YEAR; day < (last + 1) * YEAR; day += 3)
+    for (const hunk of WIND_AT) {
+      const w = W.wind(day, hunk, x, y),
+        m = month[day % YEAR],
+        o = out[m];
+      n[m]++;
+      o.speed += w.speed;
+      o.strongest = Math.max(o.strongest, w.speed);
+      o.east += w.east;
+      o.south += w.south;
+      const way = Math.round((fromWhere(w.east, w.south) / 360) * ROSE) % ROSE;
+      o.rose[way][SPEEDS.filter((s) => w.speed > s).length]++;
+    }
+  return out.map((o, m) => ({
+    speed: r1(o.speed / n[m]),
+    strongest: Math.round(o.strongest),
+    east: r1(o.east / n[m]),
+    south: r1(o.south / n[m]),
+    rose: o.rose.map((v) => v.map((q) => Math.round((q / n[m]) * 10000) / 10)),
+  }));
+}
+/** The four seasons put together into a year, each by its days. */
+export function wholeYear(seasons: Winds[]): Winds {
+  const sum = (of: (w: Winds) => number) => seasons.reduce((n, w, m) => n + (of(w) * MONTHS[m].days) / YEAR, 0);
+  return {
+    speed: sum((w) => w.speed),
+    strongest: Math.max(...seasons.map((w) => w.strongest)),
+    east: sum((w) => w.east),
+    south: sum((w) => w.south),
+    rose: seasons[0].rose.map((v, d) => v.map((_, b) => sum((w) => w.rose[d][b]))),
+  };
+}
+
+/** The usual wind over the whole map, on a grid of points `step` apart: for each season, the speed and where it blows to. */
+export interface WindMap {
+  step: number;
+  across: number;
+  down: number;
+  seasons: { speed: number[]; east: number[]; south: number[] }[];
+}
+export function windMap(W: Maker, last: number, years = SPAN, step = 200): WindMap {
+  const across = 4000 / step + 1,
+    down = 2000 / step + 1,
+    month = MONTHS.flatMap((m, i) => Array<number>(m.days).fill(i)),
+    seasons = MONTHS.map(() => ({ speed: [] as number[], east: [] as number[], south: [] as number[] }));
+  for (let j = 0; j < down; j++)
+    for (let i = 0; i < across; i++) {
+      const sums = MONTHS.map(() => [0, 0, 0, 0]);
+      for (let day = (last - years + 1) * YEAR, k = 0; day < (last + 1) * YEAR; day += 5, k++) {
+        const w = W.wind(day, WIND_AT[k % 4], i * step, j * step),
+          s = sums[month[day % YEAR]];
+        s[0] += w.speed;
+        s[1] += w.east;
+        s[2] += w.south;
+        s[3]++;
+      }
+      sums.forEach((s, m) => {
+        seasons[m].speed.push(r1(s[0] / s[3]));
+        seasons[m].east.push(r1(s[1] / s[3]));
+        seasons[m].south.push(r1(s[2] / s[3]));
+      });
+    }
+  return { step, across, down, seasons };
+}

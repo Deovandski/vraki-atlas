@@ -4,12 +4,14 @@ import rules from '../../weather/weather.json';
 import {
   KINDS,
   SPAN,
+  SPEEDS,
   WEEKS,
   WET,
   clear,
   dayAt,
   regionYear,
   trend,
+  wholeYear,
   type Day,
   type Spot,
   type Usual,
@@ -18,6 +20,7 @@ import { MONTHS, YEAR, dateWords } from '../atlas/clock';
 import { makeWeather, type Kind, type WeatherData } from '../atlas/weather';
 import type { ClimateTable } from '../lib/climate';
 import { band, chart, el, line, svg, type Told } from './climate-charts';
+import { eight, longest, rose, side, sideWords, windKey, winds } from './climate-wind';
 
 const data = rules as unknown as WeatherData,
   W = makeWeather(data);
@@ -34,6 +37,9 @@ const NAMES: Record<Kind, string> = {
   storm: 'Storm',
   snow: 'Snow',
 };
+/** What a weather is called at a place: where the fog never lifts, the rain comes with it. */
+const named = (p: { foggy: boolean }, k: Kind): string =>
+  p.foggy ? (k === 'fog' ? 'Only fog' : `${NAMES[k]} and fog`) : NAMES[k];
 const months = MONTHS.map((m, i) => {
   const from = MONTHS.slice(0, i).reduce((n, q) => n + q.days, 0);
   return { ...m, from, to: from + m.days };
@@ -45,6 +51,8 @@ const spotOf = (p: { id?: string; zone: string; x: number; y: number }): Spot =>
 });
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
+/** The places named on the map of the winds: enough to find the way, few enough to read. */
+const MARKED = ['sanbi', 'tolerideme', 'gandew', 'freeish', 'forway', 'fuhrair', 'endlessfog'];
 let fahrenheit = false;
 /** Degrees as they are shown, and a difference between two of them. */
 const deg = (c: number): number => (fahrenheit ? c * 1.8 + 32 : c),
@@ -55,6 +63,10 @@ const plain = (n: number, digits = 0): string => {
   return (n < 0 && Number(s) ? '−' : '') + s;
 };
 const warm = (c: number, digits = 0): string => `${plain(deg(c), digits)} ${unit()}`;
+/** A speed as it is shown. The colours of a wind rose part at 10, 20 and 30 miles an hour, which are round numbers only there. */
+const fast = (kmh: number): number => Math.round(fahrenheit ? kmh / 1.609 : kmh),
+  mph = (): string => (fahrenheit ? 'mph' : 'km/h'),
+  blows = (kmh: number): string => `${fast(kmh)} ${mph()}`;
 const share = (n: number): string => `${Math.round(n * 100)}%`;
 const wetDays = (u: Usual): number => WET.reduce((n, k) => n + u.kinds[KINDS.indexOf(k)], 0);
 const yearOf = (box: HTMLInputElement, least: number): number | null => {
@@ -113,10 +125,11 @@ async function start(): Promise<void> {
     $('cl-about').replaceChildren(
       el('b', '', p.name),
       ` has the climate “${p.climate}”. A usual year averages ${warm(all.mean, 1)}, with rain, a storm or snow on ${Math.round(wetDays(all))} days. ` +
-        `The warmest year was ${when(means, Math.max(...means))} (${warm(Math.max(...means), 1)}) and the coldest ${when(means, Math.min(...means))} (${warm(Math.min(...means), 1)}). The wettest was ${when(wets, Math.max(...wets))} (${many(Math.max(...wets), 'day')}) and the driest ${when(wets, Math.min(...wets))} (${many(Math.min(...wets), 'day')}).`,
+        `The warmest year was ${when(means, Math.max(...means))} (${warm(Math.max(...means), 1)}) and the coldest ${when(means, Math.min(...means))} (${warm(Math.min(...means), 1)}). The wettest was ${when(wets, Math.max(...wets))} (${many(Math.max(...wets), 'day')}) and the driest ${when(wets, Math.min(...wets))} (${many(Math.min(...wets), 'day')}).${p.foggy ? ' The fog never lifts, so the rain falls through it. It also rains every day in the Sonnu, the afternoon, and these graphs count noon.' : ''}`,
     );
     const card = (title: string, number: string, words: string) =>
       el('div', 'cl-card', el('h3', '', title), el('p', 'adv-number', number), el('p', '', words));
+    const wind = wholeYear(p.winds);
     $('cl-cards').replaceChildren(
       card(
         'Summer (Paulin)',
@@ -133,10 +146,17 @@ async function start(): Promise<void> {
         many(Math.round(wetDays(all)), 'day'),
         `a year: rain on ${Math.round(of('rain'))}, storms on ${Math.round(of('storm'))}, snow on ${Math.round(of('snow'))}. The wettest season is ${MONTHS[wettest].season.toLowerCase()}.`,
       ),
+      p.foggy
+        ? card('Sky', 'Always fog', `with rain or a storm at noon on ${share(wetDays(all) / YEAR)} of the days.`)
+        : card(
+            'Sky',
+            share(of('clear') / YEAR),
+            `of the days are clear, ${share(of('cloudy') / YEAR)} are cloudy and ${share(of('fog') / YEAR)} foggy.`,
+          ),
       card(
-        'Sky',
-        share(of('clear') / YEAR),
-        `of the days are clear, ${share(of('cloudy') / YEAR)} are cloudy and ${share(of('fog') / YEAR)} foggy.`,
+        'Wind',
+        blows(wind.speed),
+        `on average, usually from ${sideWords(wind)}. The strongest counted was ${blows(wind.strongest)}.`,
       ),
     );
 
@@ -185,7 +205,7 @@ async function start(): Promise<void> {
       high: 100,
       unit: (n) => `${n}%`,
       below,
-      keys: kinds.map((k) => ({ mark: `k-${k}`, words: NAMES[k] })),
+      keys: kinds.map((k) => ({ mark: `k-${k}`, words: named(p, k) })),
       draw: (s) => [
         ...kinds.map((k, i) => svg('path', { class: `k-${k} stacked`, d: band(s, upTo[i], upTo[i + 1]) })),
         ...walls(s, s.bottom, 5),
@@ -197,7 +217,7 @@ async function start(): Promise<void> {
           .map((k): Told => [
             `k-${k}`,
             `${Math.round(weeks[i].kinds[KINDS.indexOf(k)] * 20)}%`,
-            NAMES[k].toLowerCase(),
+            named(p, k).toLowerCase(),
           ]),
       }),
     });
@@ -214,17 +234,22 @@ async function start(): Promise<void> {
         'Warmest',
         'Clear',
         'Cloudy',
-        'Fog',
+        p.foggy ? 'Only fog' : 'Fog',
         'Rain',
         'Storm',
         'Snow',
         'Frost',
         'Humidity',
+        'Wind',
       ],
       [
-        ...p.months.map((m, i) => ({ name: `${MONTHS[i].name} (${MONTHS[i].season.toLowerCase()})`, m })),
-        { name: 'The year', m: all },
-      ].map(({ name, m }) =>
+        ...p.months.map((m, i) => ({
+          name: `${MONTHS[i].name} (${MONTHS[i].season.toLowerCase()})`,
+          m,
+          w: p.winds[i],
+        })),
+        { name: 'The year', m: all, w: wind },
+      ].map(({ name, m, w }) =>
         row(
           name,
           false,
@@ -232,11 +257,42 @@ async function start(): Promise<void> {
           ...m.kinds.map(days),
           days(m.frost),
           `${m.humidity}%`,
+          `${blows(w.speed)} ${side(w)}`,
         ),
       ),
     );
+    theWind(p);
     oneYear();
     every();
+  }
+
+  function theWind(p: ClimateTable['towns'][number]): void {
+    const year = wholeYear(p.winds),
+      most = longest([...p.winds, year]),
+      [a, b, c] = SPEEDS.map(fast);
+    const bands = [`up to ${a} ${mph()}`, `${a} to ${b} ${mph()}`, `${b} to ${c} ${mph()}`, `over ${c} ${mph()}`];
+    const says = (w: typeof year) => `${blows(w.speed)} on average, usually from ${sideWords(w)}`;
+    const speeds = p.winds.map((w) => w.speed),
+      windy = speeds.indexOf(Math.max(...speeds)),
+      still = speeds.indexOf(Math.min(...speeds));
+    $('cl-wind-says').textContent =
+      `The wind in ${p.name} averages ${blows(year.speed)} and usually comes from ${sideWords(year)}. It blows hardest in ${MONTHS[windy].name} (${blows(speeds[windy])}) and least in ${MONTHS[still].name} (${blows(speeds[still])}).`;
+    $('cl-wind-key').replaceChildren(...bands.map((words, i) => el('li', '', el('i', `w-${i}`), words)));
+    rose($('cl-rose-year'), year, 'The whole year', says(year), bands, most);
+    p.winds.forEach((w, i) =>
+      rose($(`cl-rose-${i}`), w, `${MONTHS[i].season} (${MONTHS[i].name})`, says(w), bands, most),
+    );
+    const seasons = [...p.winds, year].map(eight);
+    headed(
+      'cl-winds',
+      `How often the wind of ${p.name} comes from each side, ${span}`,
+      ['From', ...MONTHS.map((m) => m.season), 'The year'],
+      [
+        ...seasons[0].map(({ words }, i) => row(words, false, ...seasons.map((s) => `${Math.round(s[i].share)}%`))),
+        row('Average speed', false, ...[...p.winds, year].map((w) => blows(w.speed))),
+        row('Strongest counted', false, ...[...p.winds, year].map((w) => blows(w.strongest))),
+      ],
+    );
   }
 
   function oneYear(): void {
@@ -260,7 +316,11 @@ async function start(): Promise<void> {
     const low = days.map((d) => deg(d.low)),
       high = days.map((d) => deg(d.high)),
       usual = (k: 'low' | 'high') => days.map((_, i) => deg(p.weeks[Math.floor(i / 5)][k])),
-      here = KINDS.filter((k) => count(k));
+      here = KINDS.filter((k) => count(k)),
+      windAt = (day: number): Told => {
+        const w = W.wind(day, 8, p.x, p.y);
+        return ['w-2', blows(w.speed), `wind at noon, from ${sideWords(w)}`];
+      };
     chart($('cl-one'), {
       label: says.textContent,
       steps: YEAR,
@@ -273,7 +333,7 @@ async function start(): Promise<void> {
       keys: [
         { mark: 'c-year', words: `Low to high in ${y}` },
         { mark: 'c-most', words: 'Usual low to usual high' },
-        ...here.map((k) => ({ mark: `k-${k}`, words: NAMES[k] })),
+        ...here.map((k) => ({ mark: `k-${k}`, words: named(p, k) })),
       ],
       draw: (s) => {
         const bars = here.map((k) =>
@@ -298,10 +358,11 @@ async function start(): Promise<void> {
       told: (i) => ({
         title: dateWords(y * YEAR + i),
         lines: [
-          [`k-${days[i].kind}`, NAMES[days[i].kind], ''],
+          [`k-${days[i].kind}`, named(p, days[i].kind), ''],
           ['c-year', warm(days[i].high), 'high'],
           ['c-year', warm(days[i].low), 'low'],
           ['c-most', `${plain(usual('low')[i])} to ${plain(usual('high')[i])} ${unit()}`, 'usual'],
+          windAt(y * YEAR + i),
         ],
       }),
     });
@@ -336,6 +397,10 @@ async function start(): Promise<void> {
       );
       return box;
     };
+    const windOf = (p: ClimateTable['towns'][number]) => {
+      const w = wholeYear(p.winds);
+      return `${blows(w.speed)} ${side(w)}`;
+    };
     const rows = [...t.towns]
       .sort((a, b) => b.year.mean - a.year.mean)
       .map((p) =>
@@ -352,15 +417,50 @@ async function start(): Promise<void> {
           warm(p.months[1].high),
           String(Math.round(wetDays(p.year))),
           String(Math.round(p.year.kinds[KINDS.indexOf('snow')])),
+          windOf(p),
         ),
       );
     headed(
       'cl-towns',
       `The warmest first, ${span} The dot is the year’s average, and the line across is where water freezes.`,
-      ['Place', 'Range', 'Winter night', 'Average', 'Summer afternoon', 'Days of rain or snow', 'Days of snow'],
+      ['Place', 'Range', 'Winter night', 'Average', 'Summer afternoon', 'Days of rain or snow', 'Days of snow', 'Wind'],
       rows,
     );
   }
+
+  // ---- Climate: the usual winds over the whole map
+  let season = 'year';
+  function windsMap(): void {
+    const host = $('cl-winds-map');
+    if (!host.clientWidth) return; // the other half of the page is open
+    const { seasons } = t.wind,
+      m = Number(season);
+    const year = (k: 'speed' | 'east' | 'south') =>
+      seasons[0][k].map((_, i) => seasons.reduce((n, s, q) => n + (s[k][i] * MONTHS[q].days) / YEAR, 0));
+    const field = season === 'year' ? { speed: year('speed'), east: year('east'), south: year('south') } : seasons[m];
+    const speeds = t.towns.map((p) => ({ p, w: season === 'year' ? wholeYear(p.winds) : p.winds[m] }));
+    speeds.sort((a, b) => b.w.speed - a.w.speed);
+    const most = speeds[0],
+      least = speeds.at(-1)!,
+      when = season === 'year' ? 'Over the year' : `In ${MONTHS[m].name}, ${MONTHS[m].season.toLowerCase()}`;
+    const says = `${when}, ${most.p.name} is the windiest kingdom or city, with ${blows(most.w.speed)} from ${sideWords(most.w)}, and ${least.p.name} the calmest, with ${blows(least.w.speed)} from ${sideWords(least.w)}.`;
+    $('cl-winds-say').textContent = says;
+    winds(
+      host,
+      t.wind,
+      field,
+      `Map of the usual winds. ${says} The table of every kingdom and city, under Weather, has the rest.`,
+      t.towns.filter((p) => MARKED.includes(p.id)),
+      blows,
+    );
+    windKey($('cl-winds-key'), (n) => String(fast(n)), mph());
+  }
+  let wide = 0;
+  new ResizeObserver(() => {
+    const now = $('cl-winds-map').clientWidth;
+    if (now && now !== wide) windsMap();
+    wide = now;
+  }).observe($('cl-winds-map'));
 
   // ---- Climate: one region over 50 years
   const known = new Map<string, { mean: number; wet: number }[]>();
@@ -608,7 +708,12 @@ async function start(): Promise<void> {
     if (id === 'unit-c' || id === 'unit-f') {
       fahrenheit = id === 'unit-f';
       weather();
+      windsMap();
       void climate();
+    }
+    if (id.startsWith('wind-')) {
+      season = id.slice(5);
+      windsMap();
     }
   });
   weather();

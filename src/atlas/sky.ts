@@ -12,6 +12,17 @@ export const LOOK: Record<Kind, { cloud: [number, number, number]; covers: numbe
   fog: { cloud: [216, 221, 227], covers: 0.6 },
   snow: { cloud: [230, 236, 244], covers: 0.66 },
 };
+/** The look of a moment's weather. Rain in the fog is thicker than either, and as pale as the two together. */
+export const lookOf = ({ kind, fog }: Pick<Weather, 'kind' | 'fog'>): (typeof LOOK)[Kind] => {
+  const one = LOOK[kind],
+    other = LOOK.fog;
+  return fog && kind !== 'fog'
+    ? {
+        cloud: [0, 1, 2].map((i) => (one.cloud[i] + other.cloud[i]) / 2) as [number, number, number],
+        covers: 1 - (1 - one.covers) * (1 - other.covers),
+      }
+    : one;
+};
 /** A cell is this wide on the map, and the grid goes this many cells past its edges, because clouds drift in. */
 export const CELL = 40,
   PAST = 2;
@@ -63,7 +74,7 @@ export class Sky {
     for (let i = moment.done; i < to; i++) {
       const x = ((i % this.wide) - PAST + 0.5) * CELL,
         y = (Math.floor(i / this.wide) - PAST + 0.5) * CELL;
-      const { kind } = this.weather.at(
+      const weather = this.weather.at(
         day,
         hunk,
         x,
@@ -73,8 +84,8 @@ export class Sky {
           Math.min(this.size[1] - 1, Math.max(1, y)),
         ])),
       );
-      const { cloud, covers } = LOOK[kind];
-      kinds[i] = kind;
+      const { cloud, covers } = lookOf(weather);
+      kinds[i] = weather.kind;
       for (let c = 0; c < 3; c++) colours[i * 4 + c] = cloud[c] * covers;
       colours[i * 4 + 3] = covers;
     }
@@ -121,6 +132,6 @@ const WORDS: Record<Kind, string> = {
   fog: 'Fog',
   snow: 'Snow',
 };
-/** "Rain, 8 ºC" */
-export const weatherWords = ({ kind, temp }: Weather): string =>
-  `${WORDS[kind]}, ${Math.round(temp) || 0} ºC`.replace('-', '−');
+/** "Rain, 8 ºC", or "Rain and fog, 27 ºC" */
+export const weatherWords = ({ kind, temp, fog }: Weather): string =>
+  `${WORDS[kind]}${fog && kind !== 'fog' ? ' and fog' : ''}, ${Math.round(temp) || 0} ºC`.replace('-', '−');

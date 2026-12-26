@@ -3,7 +3,8 @@ extends RefCounted
 ## Vraki's weather, worked out from the date alone: the same steps, in the same order, as weather.py and src/atlas/weather.ts of vraki-atlas.
 ##
 ##   var w := VrakiWeather.new(data)                      # data: weather.json, parsed
-##   w.at(day, hunk, x, y, w.climate("coast"))            # {kind, temp, humidity, wet}
+##   w.at(day, hunk, x, y, w.climate("coast"))            # {kind, temp, humidity, wet, fog}
+##   w.wind(day, hunk, x, y)                              # {east, south, speed} in km/h
 ## day = year * 365 + (day of the year - 1); hunk 0 is Monnolow (midnight), 8 is noon.
 
 const U := 0xffffffff
@@ -100,8 +101,8 @@ func climate(id: String, over := {}) -> Dictionary:
 	for m in 4:
 		t.append(height(data.temperature[m], km) + (float(c.warm[m]) if c.has("warm") else 0.0))
 		h.append(height(data.humidity[m], humid) + float(c.get("dry", 0)))
-	c.t = solve(t)
-	c.h = solve(h)
+	c.t = solve(c.get("degrees", t))
+	c.h = solve(c.get("percent", h))
 	c.o = []
 	for k in 5:
 		c.o.append(c.odds.map(func(r: Array) -> float: return float(r[k]) / 100.0))
@@ -144,6 +145,41 @@ func fronts(t: float, x: float, y: float) -> float:
 	return 0.82 * noise(11, u / 1100.0, v / 1100.0, t / (2.0 * s)) + 0.5 * noise(23, u / 420.0, v / 420.0, t / s) + 0.2785677655436824 * noise(37, x / 3000.0, y / 3000.0, t / 120.0)
 
 
+func usual_wind(doy: float, x: float, y: float) -> Array[float]:
+	var s := season(doy)
+	var reach := float(data.wind.reach)
+	var east := 0.0
+	var south := 0.0
+	var total := 0.0
+	for p in data.wind.usual:
+		var a := (x - float(p.at[0])) / reach
+		var b := (y - float(p.at[1])) / reach
+		var far := a * a + b * b + 0.1
+		var w := 1.0 / (far * far)
+		var f: Array = p.flow[s[0]]
+		var g: Array = p.flow[s[1]]
+		east = east + w * (float(f[0]) + (float(g[0]) - float(f[0])) * s[2])
+		south = south + w * (float(f[1]) + (float(g[1]) - float(f[1])) * s[2])
+		total = total + w
+	return [east / total, south / total]
+
+
+func _big(t: float, x: float, y: float) -> float:
+	return noise(11, (x - float(data.drift[0]) * t) / 1100.0, (y - float(data.drift[1]) * t) / 1100.0, t / (2.0 * float(data.spell)))
+
+
+func wind(day: int, hunk: int, x: float, y: float) -> Dictionary:
+	var t := day + hunk / 16.0
+	var w: Dictionary = data.wind
+	var usual := usual_wind(posmod(day, length) + hunk / 16.0, x, y)
+	var calm := 1.0 + float(w.day) * DAY[hunk]
+	var gust := 1.0 + float(w.wet) * maxf(0.0, fronts(t, x, y))
+	var swirl := float(w.swirl)
+	var east := (usual[0] * calm + swirl * (_big(t, x, y + 60.0) - _big(t, x, y - 60.0))) * gust
+	var south := (usual[1] * calm - swirl * (_big(t, x + 60.0, y) - _big(t, x - 60.0, y))) * gust
+	return {"east": east, "south": south, "speed": sqrt(east * east + south * south)}
+
+
 func spell(t: float, x: float, y: float) -> float:
 	var w: Dictionary = data.warm_spell
 	var gap := maxf(float(w.still[0]) * length - t, t - (float(w.still[1]) + 1.0) * length) / (float(w.ease) * length)
@@ -167,7 +203,7 @@ func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 		kind = "storm"
 	elif u >= dry:
 		kind = "rain"
-	elif below(noise(53, x / 700.0, y / 700.0, t / 2.0)) < fog / dry:
+	elif c.get("always_fog", false) or below(noise(53, x / 700.0, y / 700.0, t / 2.0)) < fog / dry:
 		kind = "fog"
 	else:
 		kind = "clear" if u < dry * clear / (clear + cloudy) else "cloudy"
@@ -178,7 +214,8 @@ func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 	var mood := -0.4 * wet + 0.9165151389911680 * noise(71, x / 1600.0, y / 1600.0, t / 5.0)
 	var snap: Dictionary = data.cold_snap
 	var cold := smooth(clampf((-0.5 - mood) * 2.0, 0.0, 1.0))
-	var temp := mix(c.t, s) + 2.6 * mood + float(c.swing) * DAY[hunk] + mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
+	var steady := float(c.get("steady", 1.0))
+	var temp := mix(c.t, s) + steady * 2.6 * mood + float(c.swing) * DAY[hunk] + steady * mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
 	if temp <= float(data.snow_at) and kind in ["rain", "storm"]:
 		kind = "snow"
-	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet}
+	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet, "fog": kind == "fog" or bool(c.get("always_fog", false))}
