@@ -1,6 +1,6 @@
 # 12. Danger on the road
 
-*Status: under way, since 2026-12-26.*
+*Status: decided, with numbers to check.*
 
 A road in Vraki can be robbed, flooded or worse. This chapter is about moving the odds of that from one game to the Atlas, and pinning them to a year.
 
@@ -30,8 +30,22 @@ The game had a screen to look at all that, made for testing: the world map with 
 
 So two of the three stay as they are in every year. The third follows the faction history (chapter 07): a road is as dangerous as whoever holds the ground around it. In a game that runs over centuries, a safe road can turn bad.
 
-## What is being worked out
+## What a traveller meets
 
-- the shared list of what can happen on a road, with its chances and its seasons;
-- the bandits' level of each zone, year by year;
-- a check that the Atlas gives the same percentages as the game does now, so that nothing changes for players when it takes them from here.
+The list that came out of the game has 58 events and 8 things to find by the road. What each game keeps for itself is the words, the choices and the dice. What they share is how likely each one is, and where:
+
+- An ordinary circle starts at one chance in ten of an encounter. The season and the average of its three dangers raise or lower that.
+- Every event has a weight, so the likelier ones come up more often.
+- An event happens only where it belongs: a faction's on that faction's ground, in a year when it is there, and an animal's or a plant's where the World Lore says it lives.
+
+## A level for every year
+
+Nobody wants to write the bandits' level of 53 zones by hand for seven hundred years. So the official map gives the levels of 1039 A.G., the year of the novels, and any other year is worked out from it. The worst faction on a piece of ground in that year is compared with the worst one in 1039, and the level goes up or down by the difference. A level Deovandski sets by hand always wins.
+
+Every year but 1039 is a proposal until Deovandski has looked at it.
+
+## Did anything change?
+
+Moving numbers out of a game that people already play is only safe if the game stays the same. So the Atlas's chances for 1039 were compared with Sinoi the Fisherman's own, 1,748 times over. All but 4 were the same, and those 4 are on one road circle, where the game reads a different table. The few circles that no road reaches weren't compared.
+
+Nothing has left the game yet. That comes next, once these numbers are in the Atlas for good.
