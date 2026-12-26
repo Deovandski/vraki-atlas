@@ -1,0 +1,91 @@
+// What the Climate page needs from the official map, and its graphs' numbers, worked out once at the build from weather/weather.json.
+import fs from 'node:fs';
+import { covers } from '../atlas/actions';
+import { SPAN, placeClimate, regionYear, type PlaceClimate, type Spot } from '../atlas/climate';
+import { END, NOW, START } from '../atlas/factions';
+import { makeWeather, type WeatherData } from '../atlas/weather';
+
+type Point = [number, number];
+interface Zone {
+  id: string;
+  region: string;
+  kind: string;
+  label: Point;
+  shapes: Point[][];
+}
+const read = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+const data = read<WeatherData>('weather/weather.json'),
+  W = makeWeather(data);
+const world = read<{ places: { id: string; name: string; kind: string; x?: number; y?: number }[] }>(
+  'public/data/world-map.json',
+);
+const map = read<{ zones: Zone[]; regions: Record<string, string> }>('public/data/zones.json');
+export const LAST = NOW;
+
+/** `kingdom` is one of the Four Kingdoms. `zone` is where it lies, for its climate. */
+export interface Town {
+  id: string;
+  name: string;
+  kingdom: boolean;
+  zone: string;
+  x: number;
+  y: number;
+  climate: string;
+}
+/** A region of the map. Its spots are the middles of its zones. */
+export interface Region {
+  id: string;
+  name: string;
+  water: boolean;
+  spots: { zone: string; x: number; y: number }[];
+}
+
+const FOUR = ['freeish', 'gandew', 'sanbi', 'tolerideme'];
+const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name, 'en');
+const zoneAt = (at: Point): string => map.zones.find((z) => covers(z.shapes, at))?.id ?? '';
+const climateOf = (id: string, zone: string) =>
+  data.places[id] || W.zoneClimate[zone] ? W.place(id, zone) : W.climate('coast');
+
+export const towns: Town[] = world.places
+  .filter((p) => p.kind === 'city' && p.x !== undefined && p.y !== undefined)
+  .map((p) => {
+    const x = p.x!,
+      y = p.y!,
+      zone = zoneAt([x, y]);
+    return { id: p.id, name: p.name, kingdom: FOUR.includes(p.id), zone, x, y, climate: climateOf(p.id, zone).name };
+  })
+  .sort(byName);
+export const regions: Region[] = Object.entries(map.regions)
+  .map(([id, name]) => {
+    const mine = map.zones.filter((z) => z.region === id);
+    return {
+      id,
+      name,
+      water: mine.some((z) => z.kind === 'salt' || z.kind === 'fresh'),
+      spots: mine.map((z) => ({ zone: z.id, x: z.label[0], y: z.label[1] })),
+    };
+  })
+  .filter((r) => r.spots.length)
+  .sort(byName);
+
+/** `ages` are the first and the last year the Atlas knows. */
+export interface ClimateTable {
+  last: number;
+  span: number;
+  ages: [number, number];
+  towns: (Town & PlaceClimate)[];
+  regions: (Region & { years: { mean: number; wet: number }[] })[];
+}
+let made: ClimateTable | undefined;
+export function table(): ClimateTable {
+  return (made ??= {
+    last: LAST,
+    span: SPAN,
+    ages: [START, END],
+    towns: towns.map((t) => ({ ...t, ...placeClimate(W, { x: t.x, y: t.y, climate: climateOf(t.id, t.zone) }, LAST) })),
+    regions: regions.map((r) => {
+      const spots: Spot[] = r.spots.map((s) => ({ ...s, climate: climateOf('', s.zone) }));
+      return { ...r, years: Array.from({ length: SPAN }, (_, i) => regionYear(W, spots, LAST - SPAN + 1 + i)) };
+    }),
+  });
+}

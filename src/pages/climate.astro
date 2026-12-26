@@ -1,0 +1,110 @@
+---
+// The Climate/Weather page (Deovandski, 2026-12-26: "shows in graphs the calculations throughout the years, and a per kingdom/city
+// calculation and range"): Weather is what a kingdom or a city is like through the year, Climate is how a region changes over 50 years.
+// The numbers are src/atlas/climate.ts's, worked out from weather/weather.json; src/scripts/climate.ts draws them.
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import PillSwitch from '../components/reusable/PillSwitch.astro';
+import { SPAN } from '../atlas/climate';
+import { LAST, regions, towns } from '../lib/climate';
+import type { WeatherData } from '../atlas/weather';
+import { SITE_NAME, url } from '../lib/site';
+import '../styles/adventurers.css';
+import '../styles/climate.css';
+const { warm_spell: spell } = JSON.parse(fs.readFileSync('weather/weather.json', 'utf8')) as WeatherData;
+const places = [{ label: 'Kingdoms', of: towns.filter((t) => t.kingdom) }, { label: 'Cities', of: towns.filter((t) => !t.kingdom) }];
+const grounds = [{ label: 'Land', of: regions.filter((r) => !r.water) }, { label: 'Water', of: regions.filter((r) => r.water) }];
+const years = `${LAST - SPAN + 1} to ${LAST} A.G.`;
+const said = [
+  { basis: 'written', says: 'The average temperature and humidity of each month, by height.', source: 'The World Lore, World Map, Name, Vraki Calendar & UOM › Seasons' },
+  { basis: 'ruled', says: 'Cold snaps in Adrian: the coldest days go deeper, and the month keeps its average.', source: 'Deovandski, 2026-12-26' },
+  { basis: 'ruled', says: `Slow warm and cool spells: over the decades a region runs up to about 1 ºC warmer or cooler. ${spell.still.join(' and ')}, the years of Vols 1 to 3, have none.`, source: 'Deovandski, 2026-12-26' },
+  { basis: 'proposed', says: 'How often it is clear, cloudy or foggy, and how often it rains, storms or snows, in each climate.', source: 'It started from Sinoi the Fisherman' },
+  { basis: 'proposed', says: 'The wind, how warm the desert is, how much one day differs from the next, and how long a warm or cool spell lasts.', source: 'weather/weather.json' },
+];
+---
+<Base title={SITE_NAME} section="Climate/Weather" description="Vraki's weather and climate in graphs: what every kingdom and city is like through the year, and how each region changes over 50 years." noindex>
+  <article class="page adventurers climate" id="climate" data-table={url('climate.json')}>
+    <h1>Climate and weather</h1>
+    <p class="lede">Vraki’s weather is worked out from the date, so every game has the same weather on the same day. These graphs put many years of it together. It is a draft until Deovandski approves it.</p>
+    <div class="cl-switches">
+      <PillSwitch label="Weather or climate" options={[
+        { id: 'tab-weather', controls: 'weather', label: 'Weather', hash: '#weather' },
+        { id: 'tab-climate', controls: 'trend', label: 'Climate', hash: '#climate' },
+      ]} />
+      <PillSwitch label="Degrees in" class="cl-units" options={[{ id: 'unit-c', label: 'ºC' }, { id: 'unit-f', label: 'ºF' }]} />
+    </div>
+    <noscript><p>The graphs need JavaScript.</p></noscript>
+    <p id="cl-problem" role="status" hidden></p>
+
+    <div id="weather" role="tabpanel" aria-labelledby="tab-weather">
+      <div class="cl-pick">
+        <label>Kingdom or city
+          <select id="cl-town">{places.map((g) => <optgroup label={g.label}>{g.of.map((t) => <option value={t.id} selected={t.id === 'sanbi'}>{t.name}</option>)}</optgroup>)}</select>
+        </label>
+      </div>
+      <p class="cl-about" id="cl-about" aria-live="polite"></p>
+      <div class="cl-cards" id="cl-cards"></div>
+
+      <h2>Temperature through the year</h2>
+      <p>Every week of the year, over the 50 years from {years.replace(/\.$/, '')}.</p>
+      <div class="cl-chart" id="cl-temp"></div>
+
+      <h2>The sky through the year</h2>
+      <p>Out of 100 days in the same week, how many have each weather at noon.</p>
+      <div class="cl-chart" id="cl-sky"></div>
+
+      <h2>One year, day by day</h2>
+      <div class="cl-pick">
+        <label>Year (A.G.) <input type="number" id="cl-year" min="0" max="9999" step="1" value={LAST} inputmode="numeric" /></label>
+        <button type="button" id="cl-before">Year before</button>
+        <button type="button" id="cl-after">Year after</button>
+      </div>
+      <p id="cl-one-says" aria-live="polite"></p>
+      <div class="cl-chart" id="cl-one"></div>
+
+      <h2>Month by month</h2>
+      <div id="cl-months"></div>
+
+      <h2>Every kingdom and city</h2>
+      <p>The thick bar goes from a usual winter night to a usual summer afternoon, and the thin one from the coldest to the warmest of the 50 years. Press a name to see its graphs.</p>
+      <div id="cl-towns"></div>
+    </div>
+
+    <div id="trend" role="tabpanel" aria-labelledby="tab-climate" hidden>
+      <div class="cl-pick">
+        <label>Region
+          <select id="cl-region">{grounds.map((g) => <optgroup label={g.label}>{g.of.map((r) => <option value={r.id} selected={r.id === 'triangle-forests'}>{r.name}</option>)}</optgroup>)}</select>
+        </label>
+        <label>50 years up to (A.G.) <input type="number" id="cl-last" min={SPAN} max="9999" step="1" value={LAST} inputmode="numeric" /></label>
+      </div>
+      <p class="cl-about" id="cl-trend-says" aria-live="polite"></p>
+
+      <h2>Temperature, year by year</h2>
+      <div class="cl-chart" id="cl-trend-temp"></div>
+
+      <h2>Days of rain or snow, year by year</h2>
+      <div class="cl-chart" id="cl-trend-wet"></div>
+
+      <h2>Warm and cool spells across the ages</h2>
+      <p>How much warmer or cooler than the World Lore’s average the region runs. The grey part is the 50 years above. Press anywhere to see the 50 years up to then.</p>
+      <div class="cl-chart" id="cl-spells"></div>
+
+      <h2>Every region, {years}</h2>
+      <p>Press a name to see its graphs.</p>
+      <div id="cl-regions"></div>
+    </div>
+
+    <h2>Where the numbers come from</h2>
+    <ul class="adv-key" aria-label="Whose word a line is">
+      <li><b class="adv-basis written">written</b> it is in the lore</li>
+      <li><b class="adv-basis ruled">ruled</b> Deovandski said so</li>
+      <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
+    </ul>
+    <ul class="adv-list">{said.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}<small>{s.source}</small></span></li>)}</ul>
+    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. A region counts every third day, in the middle of each of its zones.</p>
+  </article>
+</Base>
+<script>
+  import '../scripts/climate';
+</script>

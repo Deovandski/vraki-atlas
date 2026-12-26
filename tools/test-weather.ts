@@ -74,6 +74,23 @@ test('each month keeps the World Lore’s average temperature', () => {
     );
   }
 });
+test('warm and cool spells last decades, even out over the centuries, and leave the years of the books alone', () => {
+  let sum = 0,
+    most = 0,
+    turns = 0,
+    last = 0;
+  for (let year = 0; year < 3000; year++) {
+    const s = W.spell(year * 365 + 180, 2300, 900);
+    if (data.warm_spell.still.includes(year)) assert.equal(s, 0, `${year}`);
+    sum += s;
+    most = Math.max(most, Math.abs(s));
+    if (s * last < 0) turns++;
+    if (s) last = s;
+  }
+  assert.ok(Math.abs(sum / 3000) < 0.1, `average ${sum / 3000}`);
+  assert.ok(most > 0.8 && most < 1.9, `most ${most}`);
+  assert.ok(3000 / turns > 25, `${turns} turns`);
+});
 test('every zone has one climate, and every climate exists', () => {
   const zones = Object.values(data.zones).flat();
   assert.equal(new Set(zones).size, zones.length);
