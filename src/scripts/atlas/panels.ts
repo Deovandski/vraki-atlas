@@ -3,7 +3,7 @@
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
-import { guildRides, noSharedBoat, privateOnly } from '../../atlas/travel.ts';
+import { guildRides, noSharedBoat, privateOnly, sharedAvoids, tiesUpAt } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Side } from '../../atlas/pixel/sides.ts';
 import { MISSING, counted } from '../../atlas/towns.ts';
@@ -209,9 +209,10 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     if (it.kind === 'landmark') fields.push(field('Number', text('n', it.n)), field('City', `<select name="in" id="f-in">${option('', 'None', it.in)}${cities(app).map(([c, n]) => option(c, n, it.in)).join('')}</select>`, true));
     if (it.kind === 'city') fields.push(field('People', number('pop', it.pop)), `<label class="check"><input type="checkbox" name="ruins"${it.ruins ? ' checked' : ''}><span>Only ruins now</span></label>`);
     if (noSharedBoat(app.travel, id)) fields.push('<p class="quiet field--wide">No Shared Boat or Shared Wagon goes here, only private ones. To change that, say so in the note.</p>');
+    if (sharedAvoids(app.travel, id)) fields.push('<p class="quiet field--wide">Shared travel doesn’t go through here on the way to somewhere else. To change that, say so in the note.</p>');
     for (const ride of guildRides(app.travel, id)) {
       const stops = [...new Set(ride.roads.flat())].map((p) => act.nameOf(atlas, keyOf('places', p)));
-      fields.push(`<p class="quiet field--wide">${ride.house === id ? 'The house of the guild that runs' : 'A stop of'} the ${esc(ride.name)}, for friends of the guild only. It calls at ${esc(stops.join(', '))}.</p>`);
+      fields.push(`<p class="quiet field--wide">${ride.house === id ? 'The house of the guild that runs' : tiesUpAt(ride, id) ? 'The landing of' : 'A stop of'} the ${esc(ride.name)}, for friends of the guild only. It calls at ${esc(stops.join(', '))}.</p>`);
     }
   } else if (list === 'unnamed') {
     what = 'Village with no name yet';

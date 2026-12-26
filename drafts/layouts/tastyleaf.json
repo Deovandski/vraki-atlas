@@ -71,6 +71,7 @@
   {"id": "tastyleaf-north-ground", "ref": "tastyleaf-north-ground", "kind": "landmark", "name": null, "at": [3258, 273], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "tastyleaf-fallen-leaf-hostel", "ref": "tastyleaf-fallen-leaf-hostel", "kind": "landmark", "name": null, "at": [3298, 292], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "tastyleaf-glowing-tree-hotel", "ref": "tastyleaf-glowing-tree-hotel", "kind": "landmark", "name": null, "at": [3326, 262], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "tastyleaf-half-cruros", "ref": "tastyleaf-half-cruros", "kind": "landmark", "name": null, "at": [3327, 243], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "landmark-1", "ref": null, "kind": "landmark", "name": "Tastyleaf Tree", "at": [3258, 284], "from": null, "to": null, "basis": "proposed", "source": "the middle of its four grounds"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [3285.2, 270.8], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [3297.3, 255.7], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
