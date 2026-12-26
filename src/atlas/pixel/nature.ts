@@ -111,6 +111,12 @@ export function giants(w: number, h: number, ok: (x: number, y: number) => boole
 
 const CROPS: [string, string][] = [['63c74d', '3e8948'], ['e8c84a', 'd99f3e'], ['b86f50', '8f5f45'], ['8fd05a', '4c9a45'], ['c8b45a', 'a08a40']];
 export function field(c: Canvas, m: Mask, [a, b]: [string, string], flat = true): void { c.fill(m.grow(1), '7d5a3e'); c.fill(m, a); c.fill(m.where((x, y) => (flat ? y : x) % 3 === 0), b); }
+/** Domar Carbey, the pink wheat of Tolerideme: rows of ears, with the stalks in their shade. */
+export function carbey(c: Canvas, m: Mask, roll: () => number): void {
+  c.fill(m.grow(1), '7d5a3e'); c.fill(m, 'e58ac0');
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { if (!m.at(x, y)) continue; const k = y % 4, n = (x + (y >> 2) * 2) % 4; if (k === 3) c.dot(x, y, n === 1 ? '9a3f78' : 'c2609c'); else if (k === 0 && n === 1) c.dot(x, y, 'ffd6ec'); else if (k === 1 && n === 1) c.dot(x, y, 'f6a8d2'); else if (k === 2 && n === 3) c.dot(x, y, 'd274ae'); }
+  c.speckle(m, ['f6dc9a'], 0.012, [0, 1], roll);
+}
 /** Fields on open land near a town, in strips along two directions. */
 export function farms(c: Canvas, ok: Mask, near: Uint16Array, reach: number, share: number, word: string): Mask {
   const roll = dice(`${word} farms`), done = new Mask(c.w, c.h);

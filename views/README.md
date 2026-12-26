@@ -92,6 +92,7 @@ The towers' other floors aren't drawn, because no floor plan shows them.
 `sides/` holds what isn't a place's main view (Deovandski, 2026-12-24):
 
 - **Gandew and Sundeath** are partly inside a mountain, so each has two views. The main one, `<id>.json`, is where all the named places are: Gandew's terraces outside, and Sundeath's streets inside. The other one is `gandew-inside` or `sundeath-outside`.
+- **Bahyum's village** has no view of its own: it is the spot `bahyum-village` in `bahyum.json`, in the same picture as the castle.
 - **Every lighthouse on the world map** has a view of its own, close by: `<place>-lighthouse`, 19 of them. Six stand by villages that have no name yet (`unnamed-46-lighthouse`).
 
 The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy and the castle, above, are here too.
