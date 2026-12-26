@@ -8,3 +8,4 @@
 | 2026-12-24 | Small streets and packed houses between the major roads | Deovandski | Decided | Like an architect's city plan | [04](../04-towns-from-above.md) |
 | 2026-12-26 | Two pixel types: one drawn by the program, one by Mitsukiven and Feiourm | Deovandski | Decided | The illustrators can go over the pictures one by one | [04](../04-towns-from-above.md) |
 | 2026-12-26 | The zoom of The Lenders of Vraki in the editor, next to pictures at every distance | Deovandski | Decided | "the same zoom in, zoom out system that works on the lenders of vraki" | [04](../04-towns-from-above.md) |
+| 2026-12-26 | Minimal View, the city map by Mitsukiven and Feiourm, as a third way to draw the towns | Deovandski | Cut | "it only exists for Sanbi and it's no longer needed" | [04](../04-towns-from-above.md) |
