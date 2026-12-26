@@ -113,6 +113,25 @@ export function addWaiting(atlas: Atlas, name: string, inside?: string): Edits {
   return { [keyOf('unplaced', id)]: { id, name, in: inside || null, kind: inside ? 'landmark' : 'village', why: 'Added in Vraki Atlas' } };
 }
 
+/** Is a spot inside a shape? A ring inside another one is a hole. */
+function covers(rings: Point[][], [x, y]: Point): boolean {
+  let inside = false;
+  for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i], [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+  }
+  return inside;
+}
+/** The villages with no name yet, and how to tell which is which: the zone each is in, and the named place nearest to it. */
+export function unnamedVillages(atlas: Atlas): { key: Key; zone: string; near: string }[] {
+  const zones = atlas.all('zones'), towns = atlas.all('places').filter(([, p]) => ['city', 'village', 'poi'].includes(String(p.kind)) && spotOf(p));
+  return atlas.all('unnamed').map(([key, it]) => {
+    const at = spotOf(it)!, far = (p: Item) => Math.hypot((p.x as number) - at[0], (p.y as number) - at[1]);
+    const zone = zones.find(([, z]) => covers(z.shapes as Point[][], at))?.[1], near = towns.reduce<Item | undefined>((best, [, p]) => (best && far(best) <= far(p) ? best : p), undefined);
+    return { key, zone: String(zone?.name ?? ''), near: String(near?.name ?? '') };
+  }).sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }));
+}
+
 /** Give a "?" marker its name: it becomes a village, and keeps its layout. */
 export function nameMarker(atlas: Atlas, key: Key, name: string): { edits: Edits; key: Key } {
   const marker = atlas.get(key)!, id = atlas.freeId('places', slug(name)), next = keyOf('places', id);

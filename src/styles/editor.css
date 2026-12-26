@@ -144,6 +144,14 @@
 .atlas__panel h3 { font-size: 1em; margin: 14px 0 0; }
 .atlas .list li > input { flex: 1; min-width: 0; margin: 3px 0; }
 
+/* The places with no name yet, in Add. */
+.atlas .list li.nameless { display: block; padding: 8px 0 2px; }
+.atlas .list li.nameless + li { border-top: 1px solid var(--rule); }
+.nameless label { display: grid; gap: 1px; margin-bottom: 5px; }
+.nameless .row { margin-bottom: 6px; }
+.nameless .row input { flex: 1; min-width: 0; }
+.atlas .list li.is-shown { box-shadow: -10px 0 0 var(--paper), -13px 0 0 var(--share-accent); }
+
 /* ---------- Backers: the game's design ---------- */
 .atlas .backers .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .backers .tag { margin: 0; }
