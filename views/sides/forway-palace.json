@@ -40,7 +40,7 @@
  ],
  "exits": [],
  "doors": [
-  {"id": "front-door", "point": "front-door", "at": [268, 448], "to": "forway", "arrive": "palace", "access": "badge", "basis": "stated"}
+  {"id": "front-door", "point": "front-door", "at": [268, 448], "to": "forway", "arrive": "palace", "basis": "stated"}
  ],
  "floors": [
   {"id": "floor-9", "n": 9, "name": "Kingdom and city officials", "y": 80, "x": [378, 518], "access": "staff", "basis": "proposed"},
