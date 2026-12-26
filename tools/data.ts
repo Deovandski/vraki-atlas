@@ -9,7 +9,7 @@
 //   index.json        the commit, and where each picture went
 //   world-map.json    content/world-map.json, unchanged
 //   zones.json        content/zones.json, unchanged
-//   travel.json       content/travel.json, the travel rules, unchanged (the editor shows where no Shared Boat goes)
+//   travel.json       content/travel.json, the travel rules, unchanged (where no Shared Boat goes, and how long Winga mail takes)
 //   pictures/         the map's pictures and the city maps as WebP (the originals in Legacy/ are only read)
 //   sketch/<x>-<y>.webp   the author's own tracking map (World Map Metadata.png, 8000 x 4000) cut into tiles, so a
 //                     phone only opens the ones on the screen
