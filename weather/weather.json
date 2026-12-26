@@ -13,6 +13,9 @@
     "'warm_spell' (Deovandski, 2026-12-26: \"Slow warm and cool spells\"): over the decades a region runs up to about 1 degree warmer or cooler. 'years' is how long one takes to turn into the next, 'degrees' the usual size, 'span' how far on the map they differ. In the two 'still' years, those of Vols 1 to 3, there is none, and it takes 'ease' years to reach its full size on either side of them.",
     "Rain falls as snow at 'snow_at' degrees or colder, so where it snows follows from the lore's temperatures.",
     "'zones' gives every zone of content/zones.json its climate, by id; 'places' the few places that differ from their zone.",
+    "'wind' (Deovandski, 2026-12-26: \"add wind direction average and speed for weather\"; the numbers are proposed): 'usual' is the usual wind at some points of the map, for each month how many km/h it blows to the east and to the south (minus is west and north). Between the points it is blended: 'reach' is how far one counts, on the map.",
+    "The points follow the Earth's trade winds: the World Lore puts the South Pole past the Whiteland Sea, and on that half of a globe they blow from the south-east, as the clouds already drift. The strongest wind runs from the Whiteland Sea over Midwater and Forway, and between the Fuhrair Mountains into the desert.",
+    "'swirl' is how hard the air goes around rainy weather, 'day' how much stronger the wind is at the warmest hour, 'wet' how much stronger it gets with rain.",
     "Half timehunks are counted from midnight: 0 is Monnolow, 4 Sunnalow, 8 Sunnolow (noon), 12 Monnalow."
   ],
   "seed": 3038036,
@@ -25,6 +28,29 @@
   "snow_at": 2,
   "cold_snap": {"months": [0, 0, 0, 1], "drop": 11, "lift": 2.4},
   "warm_spell": {"years": 30, "degrees": 0.5, "span": 2500, "still": [1038, 1039], "ease": 20},
+  "wind": {
+    "reach": 450, "swirl": 60, "day": 0.25, "wet": 0.25,
+    "usual": [
+      {"near": "Newland Crossing",  "at": [3850, 700],  "flow": [[-17, -5], [-20, -4], [-19, -8], [-15, -11]]},
+      {"near": "Fogwater",          "at": [3800, 1450], "flow": [[-16, -9], [-17, -7], [-19, -13], [-16, -16]]},
+      {"near": "Endless Forest",    "at": [3150, 1500], "flow": [[-10, -5], [-9, -4], [-12, -8], [-10, -9]]},
+      {"near": "Eastreach",         "at": [3400, 450],  "flow": [[-15, -4], [-17, -3], [-17, -7], [-13, -9]]},
+      {"near": "Cruro Forests",     "at": [2900, 550],  "flow": [[-8, -3], [-9, -2], [-9, -5], [-7, -6]]},
+      {"near": "Hifuna",            "at": [2350, 60],   "flow": [[-12, 1], [-13, 2], [-13, -1], [-11, -4]]},
+      {"near": "Buhraies Plains",   "at": [2150, 480],  "flow": [[-10, -3], [-10, -2], [-12, -5], [-10, -7]]},
+      {"near": "Sanbi Bay",         "at": [2420, 1150], "flow": [[-7, -9], [-6, -10], [-9, -11], [-6, -11]]},
+      {"near": "Triangle",          "at": [2400, 1700], "flow": [[-15, -13], [-13, -11], [-19, -18], [-16, -20]]},
+      {"near": "Whiteland Sea",     "at": [1950, 1850], "flow": [[-12, -17], [-10, -14], [-16, -23], [-11, -26]]},
+      {"near": "Midwater",          "at": [1980, 1350], "flow": [[-15, -16], [-12, -14], [-18, -20], [-14, -22]]},
+      {"near": "Forway",            "at": [1720, 850],  "flow": [[-12, -12], [-11, -10], [-14, -14], [-12, -16]]},
+      {"near": "Flatland",          "at": [1390, 420],  "flow": [[-21, -8], [-18, -6], [-24, -10], [-25, -13]]},
+      {"near": "Gandew",            "at": [450, 250],   "flow": [[-18, 1], [-20, 4], [-18, 0], [-17, -3]]},
+      {"near": "Sundeath",          "at": [400, 950],   "flow": [[-12, -3], [-14, -1], [-12, -5], [-10, -7]]},
+      {"near": "Delta Forests",     "at": [1350, 1150], "flow": [[-7, -6], [-6, -5], [-8, -8], [-7, -9]]},
+      {"near": "Nari Mountains",    "at": [800, 1600],  "flow": [[-7, -4], [-6, -3], [-9, -6], [-9, -8]]},
+      {"near": "Woodland",          "at": [180, 1750],  "flow": [[-9, -6], [-8, -5], [-11, -9], [-10, -11]]}
+    ]
+  },
   "climates": {
     "coast":    {"name": "Coast and delta", "km": 0, "water": true, "swing": 4, "odds": [[30, 24, 30, 6, 10], [50, 24, 14, 8, 4], [28, 30, 18, 14, 10], [32, 36, 20, 6, 6]]},
     "plains":   {"name": "Plains and inland forest", "km": 0, "water": false, "swing": 6, "odds": [[36, 24, 28, 4, 8], [54, 24, 13, 6, 3], [32, 32, 18, 8, 10], [36, 36, 18, 3, 7]]},

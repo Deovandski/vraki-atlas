@@ -23,6 +23,8 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 - `x` and `y` are on the 4000 × 2000 world map, and the climate comes from `place(id, zone)`.
 - A forecast is the same question about a later day.
 
+`wind(day, hunk, x, y)` gives the wind at one moment: `east` and `south` are the km/h it blows towards (minus is west and north), and `speed` is how hard. A wind with a minus in both comes from the south-east. It never changes which weather it is.
+
 ## How it works
 
 1. Three layers of smooth noise over the map and the days say how wet a spot is: big fronts, small showers, and slow wet or dry seasons. The first two drift from the south-east to the north-west, about 500 km a day.
@@ -33,6 +35,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 6. Two places have a climate of their own, from Deovandski (2026-12-26), measured against Singapore from 1991 to 2020 (25 to 32 ºC all year, rain on 171 days, 82% humidity):
    - **Endlessboil** "is constant warmth. Like Singapore, but 30% hotter": 32 to 41 ºC all year, and as much rain as Singapore.
    - **Endlessfog**, its island and the waters around it, "is Singapore weather, plus always foggy, and more rainy": 25 to 32 ºC, fog that never lifts, and rain at noon on about 238 days. It rains every day in the Sonnu, as the World Lore says.
+7. The wind (Deovandski, 2026-12-26: "add wind direction average and speed for weather") is the usual wind of the place and the season, blended from 18 points in `wind.usual`, plus the air that goes round the rain. It is strongest in the afternoon and in the rain. The numbers are proposed.
 
 ## Where it comes from
 
@@ -42,6 +45,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | Endlessfog's rain every afternoon, the clouds under Waterfall, Triangle's storms | The World Lore |
 | Endlessboil's and Endlessfog's warmth, rain and fog | Deovandski, and [Singapore's averages](https://currentresults.com/Weather/Singapore/weather-averages.php) |
 | The first odds of each weather | Sinoi the Fisherman |
+| The wind's usual direction | Proposed, after the Earth's trade winds. The World Lore names no wind, only that the South Pole lies past the Whiteland Sea (Land.md), and on that half of a globe they blow from the south-east |
 | The exact odds, how much more it rains in Endlessfog than in Singapore, the wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
 
 ## Changing it

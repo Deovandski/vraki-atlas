@@ -2,10 +2,11 @@
 .climate {
   --c-heat: #c4501b; --c-year: #7a3fb0; --c-trend: var(--ink);
   --k-clear: #f2a600; --k-cloudy: #c3cbcf; --k-fog: #00a884; --k-rain: #257de0; --k-storm: #ec4647; --k-snow: #8a63d8;
+  --w-0: #7db7df; --w-1: #3f8bcb; --w-2: #1c5a9e; --w-3: #0c2f63;
   --switch-accent: var(--share-accent); --switch-surface: var(--paper-2); --switch-text: var(--ink); --switch-text-hover: var(--ink); --switch-on-text: var(--paper);
 }
 @media (prefers-color-scheme: dark) {
-  .climate { --c-heat: #f08a4b; --c-year: #b98be6; --k-clear: #d28e05; --k-cloudy: #56636a; --k-fog: #00a888; --k-rain: #338ced; --k-storm: #eb6263; --k-snow: #9887ef; }
+  .climate { --c-heat: #f08a4b; --c-year: #b98be6; --k-clear: #d28e05; --k-cloudy: #56636a; --k-fog: #00a888; --k-rain: #338ced; --k-storm: #eb6263; --k-snow: #9887ef; --w-0: #24507e; --w-1: #3f7fc0; --w-2: #7ab4e8; --w-3: #d3e9fb; }
 }
 .cl-switches { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin: 20px 0; }
 .cl-switches .pill-switch { margin: 0; }
@@ -54,6 +55,7 @@
 .climate .cl-tip p { margin: 0; }
 .cl-tip p:first-child { font-weight: 600; }
 .cl-tip i { display: inline-block; width: 12px; height: 4px; margin-inline-end: 7px; vertical-align: middle; }
+.climate .cl-tip i[class=""] { display: none; }
 .is-busy .cl-chart { opacity: .5; }
 
 .cl-caption { color: var(--ink-soft); }
@@ -65,4 +67,47 @@
 .cl-range { display: block; width: 240px; height: 20px; }
 .cl-spark { display: block; width: 120px; height: 28px; }
 @media (max-width: 640px) { .cl-range { width: 130px; } .cl-spark { width: 84px; } }
+
+/* The wind roses, laid out as wind charts usually are: the year in the middle, the seasons around it. */
+.climate .w-0 { fill: var(--w-0); background: var(--w-0); }
+.climate .w-1 { fill: var(--w-1); background: var(--w-1); }
+.climate .w-2 { fill: var(--w-2); background: var(--w-2); }
+.climate .w-3 { fill: var(--w-3); background: var(--w-3); }
+.wr-all { display: grid; grid-template: "m3 year m0" auto "m2 year m1" auto / 1fr 1.7fr 1fr; gap: 18px 12px; align-items: center; margin: 14px 0; }
+.wr { min-width: 0; text-align: center; }
+.wr-year { grid-area: year; }
+.climate .wr h3 { margin: 0; font-size: calc(16px * var(--scale)); }
+.climate .wr p { margin: 0; font-size: calc(14px * var(--scale)); line-height: 1.35; }
+.climate .wr .cl-tip p { text-align: start; }
+.wr-box { position: relative; touch-action: pan-y; }
+.wr-box svg { display: block; width: 100%; height: auto; }
+.wr-box text { fill: var(--ink-soft); font: 600 11px var(--sans); }
+.wr-year .wr-box text { font-size: 8px; }
+.wr-box .wr-ring { font-size: 8px; font-weight: 400; paint-order: stroke; stroke: var(--paper); stroke-width: 2.5; }
+.wr-year .wr-box .wr-ring { font-size: 6px; }
+.wr-box .grid { fill: none; stroke-width: .6; }
+.wr-box .wr-edge { fill: none; stroke: var(--ink-soft); stroke-width: .9; }
+.wr-box path { stroke: var(--paper); stroke-width: .5; }
+.wr-box .is-off { opacity: .35; }
+.cl-more summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+@media (max-width: 760px) {
+  .wr-all { grid-template: "year year" auto "m0 m1" auto "m2 m3" auto / 1fr 1fr; }
+}
+
+/* The map of the winds. The picture under the colours is grey, so that a colour only ever means a speed. */
+.climate .cl-first { margin-top: 0; }
+.wm { position: relative; margin: 12px 0 8px; border: 1px solid var(--rule); border-radius: 12px; touch-action: pan-y; cursor: crosshair; }
+.wm :is(img, canvas, svg) { display: block; width: 100%; height: auto; border-radius: 11px; }
+.wm img { filter: grayscale(1) contrast(1.25); }
+.wm :is(canvas, svg) { position: absolute; inset: 0; height: 100%; }
+.wm canvas { opacity: .68; }
+.wm-lines path { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; vector-effect: none; }
+.wm-heads path { fill: #07090a; stroke: #fff; stroke-width: 4; }
+.wm-town circle { fill: #07090a; stroke: #fff; stroke-width: 5; }
+.wm-town text { font: 700 46px var(--sans); fill: #07090a; stroke: #fff; stroke-width: 9; paint-order: stroke; stroke-linejoin: round; }
+.wm-key { font-size: calc(14px * var(--scale)); }
+.climate .wm-key p { margin: 0 0 4px; font-weight: 600; }
+.wm-key ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.wm-key li { flex: 1; text-align: center; line-height: 1.25; }
+.wm-key i { display: block; height: 14px; margin-bottom: 3px; }
 #weather, #trend { scroll-margin-top: 16px; }

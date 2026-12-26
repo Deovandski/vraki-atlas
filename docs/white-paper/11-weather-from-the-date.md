@@ -63,6 +63,22 @@ So Deovandski was asked whether Vraki's climate should change over the centuries
 
 The Climate/Weather page of the [Vraki Atlas](https://deovandski.github.io/vraki-atlas/climate/) shows it: every kingdom and city through the year, and every region over 50 years. A trend is only called one when it is bigger than the ups and downs from year to year could make by themselves.
 
+## The wind
+
+> Can you also add wind direction average and speed for weather? On Climate you will show an overlay of the world map with the overall trends, usually jet stream graphs do that.
+>
+> Deovandski, 2026-12-26
+
+The books feel the wind, humid and salty in Sanbi, but nothing says where it comes from or how hard it blows. So this part had to be proposed.
+
+It starts from the map. The South Pole lies past the Whiteland Sea, at the bottom, so Vraki is on the southern half of its globe. On the Earth, the steady winds of that half, the trade winds, blow from the south-east. The clouds already came from there. Eighteen points of the map got a usual wind for each season, and everything between them is blended. The strongest one comes off the Whiteland Sea, crosses Midwater and Forway, and squeezes between the Fuhrair Mountains into the desert. Behind forests and mountains it is calmer.
+
+A usual wind alone would blow the same every day. So the air also goes round the rain, clockwise, as it does round a storm on the southern half of the Earth. When a front passes, the wind turns and gets stronger, and then settles again. Afternoons are windier than nights.
+
+The page shows it in two ways. Each kingdom and city has *wind roses*: a bar for every direction the wind comes from, longer when it does so more often, with colours for the speed. The whole map has the usual winds, drawn like a map of the jet stream. Sanbi averages 21 km/h from the south-east, and Flatland, the windiest, 30.
+
+The wind only reads the weather and never changes it, so the 17 moments of the books didn't move.
+
 ## Who uses it
 
 The Atlas does: clouds, rain and snow drift over its map and its towns. No game does yet. The odds of the other climates, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.

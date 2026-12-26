@@ -3,7 +3,8 @@ extends RefCounted
 ## Vraki's weather, worked out from the date alone: the same steps, in the same order, as weather.py and src/atlas/weather.ts of vraki-atlas.
 ##
 ##   var w := VrakiWeather.new(data)                      # data: weather.json, parsed
-##   w.at(day, hunk, x, y, w.climate("coast"))            # {kind, temp, humidity, wet}
+##   w.at(day, hunk, x, y, w.climate("coast"))            # {kind, temp, humidity, wet, fog}
+##   w.wind(day, hunk, x, y)                              # {east, south, speed} in km/h
 ## day = year * 365 + (day of the year - 1); hunk 0 is Monnolow (midnight), 8 is noon.
 
 const U := 0xffffffff
@@ -142,6 +143,41 @@ func fronts(t: float, x: float, y: float) -> float:
 	var u := x - float(data.drift[0]) * t
 	var v := y - float(data.drift[1]) * t
 	return 0.82 * noise(11, u / 1100.0, v / 1100.0, t / (2.0 * s)) + 0.5 * noise(23, u / 420.0, v / 420.0, t / s) + 0.2785677655436824 * noise(37, x / 3000.0, y / 3000.0, t / 120.0)
+
+
+func usual_wind(doy: float, x: float, y: float) -> Array[float]:
+	var s := season(doy)
+	var reach := float(data.wind.reach)
+	var east := 0.0
+	var south := 0.0
+	var total := 0.0
+	for p in data.wind.usual:
+		var a := (x - float(p.at[0])) / reach
+		var b := (y - float(p.at[1])) / reach
+		var far := a * a + b * b + 0.1
+		var w := 1.0 / (far * far)
+		var f: Array = p.flow[s[0]]
+		var g: Array = p.flow[s[1]]
+		east = east + w * (float(f[0]) + (float(g[0]) - float(f[0])) * s[2])
+		south = south + w * (float(f[1]) + (float(g[1]) - float(f[1])) * s[2])
+		total = total + w
+	return [east / total, south / total]
+
+
+func _big(t: float, x: float, y: float) -> float:
+	return noise(11, (x - float(data.drift[0]) * t) / 1100.0, (y - float(data.drift[1]) * t) / 1100.0, t / (2.0 * float(data.spell)))
+
+
+func wind(day: int, hunk: int, x: float, y: float) -> Dictionary:
+	var t := day + hunk / 16.0
+	var w: Dictionary = data.wind
+	var usual := usual_wind(posmod(day, length) + hunk / 16.0, x, y)
+	var calm := 1.0 + float(w.day) * DAY[hunk]
+	var gust := 1.0 + float(w.wet) * maxf(0.0, fronts(t, x, y))
+	var swirl := float(w.swirl)
+	var east := (usual[0] * calm + swirl * (_big(t, x, y + 60.0) - _big(t, x, y - 60.0))) * gust
+	var south := (usual[1] * calm - swirl * (_big(t, x + 60.0, y) - _big(t, x - 60.0, y))) * gust
+	return {"east": east, "south": south, "speed": sqrt(east * east + south * south)}
 
 
 func spell(t: float, x: float, y: float) -> float:

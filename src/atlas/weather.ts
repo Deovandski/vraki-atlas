@@ -4,6 +4,7 @@
 // step goes in all three. No screen code: `npm test` runs it.
 //
 //   const W = makeWeather(data)   // data: weather/weather.json
+//   W.wind(day, hunk, x, y)     // {east, south, speed} in km/h
 //   W.at(day, hunk, x, y, W.place('sanbi', 'sanbi-bay'))     // {kind, temp, humidity, wet, fog} at one half timehunk
 //
 // day = year * 365 + (day of the year - 1), as the Bahyum-meter counts; hunk 0 is Monnolow (midnight), 8 is Sunnolow (noon), and
@@ -17,6 +18,12 @@ export interface Weather {
   wet: number;
   /** There is fog, on its own or with the rain. */
   fog: boolean;
+}
+/** The wind at one moment: km/h towards the east and the south (minus is west and north), and how hard it blows. */
+export interface Wind {
+  east: number;
+  south: number;
+  speed: number;
 }
 export interface ClimateData {
   name: string;
@@ -49,6 +56,13 @@ export interface WeatherData {
   snow_at: number;
   cold_snap: { months: number[]; drop: number; lift: number };
   warm_spell: { years: number; degrees: number; span: number; still: number[]; ease: number };
+  wind: {
+    reach: number;
+    swirl: number;
+    day: number;
+    wet: number;
+    usual: { near: string; at: [number, number]; flow: [number, number][] }[];
+  };
   climates: Record<string, ClimateData>;
   zones: Record<string, string[]>;
   places: Record<string, Partial<ClimateData> & { climate: string }>;
@@ -178,6 +192,36 @@ export function makeWeather(data: WeatherData) {
       0.2785677655436824 * noise(37, x / 3000, y / 3000, t / 120)
     );
   };
+  const DAY = [-0.65, -0.75, -0.85, -0.9, -0.7, -0.3, 0.15, 0.55, 0.85, 1, 0.95, 0.75, 0.4, 0.1, -0.2, -0.4]; // coldest before sunrise, warmest at Sunnohigh
+  // the usual wind of the time of year, blended from the points of weather.json
+  const usualWind = (doy: number, x: number, y: number): [number, number] => {
+    const s = season(doy);
+    let east = 0,
+      south = 0,
+      all = 0;
+    for (const { at: p, flow } of data.wind.usual) {
+      const a = (x - p[0]) / data.wind.reach,
+        b = (y - p[1]) / data.wind.reach,
+        far = a * a + b * b + 0.1,
+        w = 1 / (far * far);
+      east = east + w * (flow[s[0]][0] + (flow[s[1]][0] - flow[s[0]][0]) * s[2]);
+      south = south + w * (flow[s[0]][1] + (flow[s[1]][1] - flow[s[0]][1]) * s[2]);
+      all = all + w;
+    }
+    return [east / all, south / all];
+  };
+  // the wind: the usual one, and the air that goes round the rain, clockwise as on the half of a globe whose pole is in the south
+  const wind = (day: number, hunk: number, x: number, y: number): Wind => {
+    const t = day + hunk / 16,
+      doy = ((day % length) + length) % length,
+      [e, s] = usualWind(doy + hunk / 16, x, y);
+    const big = (a: number, b: number): number => noise(11, (a - dx * t) / 1100, (b - dy * t) / 1100, t / (2 * S));
+    const calm = 1 + data.wind.day * DAY[hunk],
+      gust = 1 + data.wind.wet * Math.max(0, fronts(t, x, y));
+    const east = (e * calm + data.wind.swirl * (big(x, y + 60) - big(x, y - 60))) * gust,
+      south = (s * calm - data.wind.swirl * (big(x + 60, y) - big(x - 60, y))) * gust;
+    return { east, south, speed: Math.sqrt(east * east + south * south) };
+  };
   // warm and cool spells: degrees above or below the lore's tables, over decades, and none in the years of Vols 1 to 3
   const spell = (t: number, x: number, y: number): number => {
     const w = data.warm_spell,
@@ -200,7 +244,6 @@ export function makeWeather(data: WeatherData) {
     else if (c.always_fog || below(noise(53, x / 700, y / 700, t / 2)) < fog / dry) kind = 'fog';
     else kind = u < (dry * clear) / (clear + cloudy) ? 'clear' : 'cloudy';
     if (c.every_day && c.every_day.hunks.includes(hunk) && kind !== 'storm') kind = c.every_day.weather;
-    const DAY = [-0.65, -0.75, -0.85, -0.9, -0.7, -0.3, 0.15, 0.55, 0.85, 1, 0.95, 0.75, 0.4, 0.1, -0.2, -0.4]; // coldest before sunrise, warmest at Sunnohigh
     const mood = -0.4 * wet + 0.916515138991168 * noise(71, x / 1600, y / 1600, t / 5);
     const snap = data.cold_snap,
       cold = smooth(Math.min(1, Math.max(0, (-0.5 - mood) * 2))),
@@ -226,5 +269,5 @@ export function makeWeather(data: WeatherData) {
     }
     return c;
   };
-  return { at, climate, place, zoneClimate, fronts, spell, length };
+  return { at, wind, usualWind, climate, place, zoneClimate, fronts, spell, length };
 }

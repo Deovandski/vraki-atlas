@@ -9,7 +9,7 @@ const at = (file: string): URL => new URL(`../${file}`, import.meta.url);
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(at(file), 'utf8')) as T;
 const data = read<WeatherData>('weather/weather.json'),
   W = makeWeather(data);
-type Example = [number, number, number, number, string, Kind, number, number, number, boolean];
+type Example = [number, number, number, number, string, Kind, number, number, number, boolean, number, number];
 const { examples } = read<{ examples: Example[] }>('weather/examples.json');
 const story = read<{
   days: { paulin: number; hunk: number; x: number; y: number; is: Kind[]; line: string }[];
@@ -19,9 +19,18 @@ const PAULIN = 85;
 
 test('the worked examples still come out the same', () => {
   for (const [day, hunk, x, y, climate, kind, ...numbers] of examples) {
-    const w = W.at(day, hunk, x, y, W.climate(climate));
+    const w = W.at(day, hunk, x, y, W.climate(climate)),
+      wind = W.wind(day, hunk, x, y);
     assert.deepEqual(
-      [w.kind, +w.temp.toFixed(6), +w.humidity.toFixed(6), +w.wet.toFixed(6), w.fog],
+      [
+        w.kind,
+        +w.temp.toFixed(6),
+        +w.humidity.toFixed(6),
+        +w.wet.toFixed(6),
+        w.fog,
+        +wind.east.toFixed(6),
+        +wind.south.toFixed(6),
+      ],
       [kind, ...numbers],
       `day ${day}, ${climate}`,
     );
@@ -34,7 +43,9 @@ from weather import Weather
 W = Weather(json.load(open('weather/weather.json', encoding='utf-8')))
 for q in json.load(open('weather/examples.json', encoding='utf-8'))['examples']:
     w = W.at(q[0], q[1], q[2], q[3], W.climate(q[4]))
-    assert w['kind'] == q[5] and w['fog'] == q[9] and all(abs(w[k] - q[i]) < 1e-6 for k, i in (('temp', 6), ('humidity', 7), ('wet', 8))), q`;
+    assert w['kind'] == q[5] and w['fog'] == q[9] and all(abs(w[k] - q[i]) < 1e-6 for k, i in (('temp', 6), ('humidity', 7), ('wet', 8))), q
+    w = W.wind(*q[:4])
+    assert abs(w['east'] - q[10]) < 1e-6 and abs(w['south'] - q[11]) < 1e-6, q`;
   const run = spawnSync('python3', ['-B', '-c', code], { cwd: at('.'), encoding: 'utf8' });
   if (run.error) return t.skip('no Python here');
   assert.equal(run.status, 0, run.stderr);
@@ -124,6 +135,39 @@ test('Endlessboil and Endlessfog are what Deovandski said: like Singapore, one 3
   // It rains every day in the Sonnu (World Lore, City › Endlessfog).
   for (let d = 0; d < 365; d++)
     assert.ok(['rain', 'storm'].includes(W.at(1039 * 365 + d, 10, 3090, 1370, W.climate('island')).kind));
+});
+test('the wind keeps to the usual one over the years, is stronger in a storm, and leaves the weather alone', () => {
+  const far = (a: number, b: number) => Math.abs(a - b);
+  for (const [x, y] of [
+    [2403, 1013],
+    [1760, 820],
+    [380, 167],
+  ]) {
+    let east = 0,
+      south = 0,
+      usualEast = 0,
+      usualSouth = 0,
+      days = 0;
+    const speeds = { calm: [0, 0], storm: [0, 0] };
+    for (let d = 1000 * 365; d < 1040 * 365; d++) {
+      const hunk = (d * 4) % 16,
+        w = W.wind(d, hunk, x, y),
+        u = W.usualWind(d % 365, x, y);
+      east += w.east;
+      south += w.south;
+      usualEast += u[0];
+      usualSouth += u[1];
+      days++;
+      const wet = W.fronts(d + hunk / 16, x, y),
+        mine = wet > 1 ? speeds.storm : wet < 0 ? speeds.calm : null;
+      if (mine) {
+        mine[0] += w.speed;
+        mine[1]++;
+      }
+    }
+    assert.ok(far(east, usualEast) / days < 3.5 && far(south, usualSouth) / days < 3.5, `${x} ${y}`);
+    assert.ok(speeds.storm[0] / speeds.storm[1] > (1.1 * speeds.calm[0]) / speeds.calm[1]);
+  }
 });
 test('every zone has one climate, and every climate exists', () => {
   const zones = Object.values(data.zones).flat();

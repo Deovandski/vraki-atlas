@@ -20,7 +20,8 @@ for (let i = 0; i < 400; i++) {
     x = pick(4000),
     y = pick(2000),
     climate = climates[i % climates.length];
-  const w = W.at(day, hunk, x, y, W.climate(climate));
+  const w = W.at(day, hunk, x, y, W.climate(climate)),
+    wind = W.wind(day, hunk, x, y);
   lines.push(
     JSON.stringify([
       day,
@@ -33,11 +34,13 @@ for (let i = 0; i < 400; i++) {
       +w.humidity.toFixed(6),
       +w.wet.toFixed(6),
       w.fog,
+      +wind.east.toFixed(6),
+      +wind.south.toFixed(6),
     ]),
   );
 }
 fs.writeFileSync(
   file('examples.json'),
-  `{\n  "_about": "Worked examples: [day, half timehunk, x, y, climate, weather, degrees, humidity, wetness, whether there is fog]. A new version of the steps has to give the same weather on every line, and the numbers to the last digit shown here.",\n  "examples": [\n    ${lines.join(',\n    ')}\n  ]\n}\n`,
+  `{\n  "_about": "Worked examples: [day, half timehunk, x, y, climate, weather, degrees, humidity, wetness, whether there is fog, wind to the east and to the south in km/h]. A new version of the steps has to give the same weather on every line, and the numbers to the last digit shown here.",\n  "examples": [\n    ${lines.join(',\n    ')}\n  ]\n}\n`,
 );
 console.log(`weather/examples.json: ${lines.length} examples`);
