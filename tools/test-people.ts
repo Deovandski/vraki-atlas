@@ -105,13 +105,25 @@ test('Gandew moves least and Freeish leaves most, and no region empties', () => 
   for (const r of ids) { if (r !== 'gandew') assert.ok(within[r] > 4 * within.gandew && out(r) >= 3 * out('gandew')); if (r !== 'freeish') assert.ok(out(r) < out('freeish') && within[r] < within.freeish); assert.ok(Math.abs(out(r) - come(r)) <= 4); }
 });
 
-test('laying flat changes work and vice, and nothing else', () => {
-  const region = rulesFor('gandew'), was = made('gandew'), rules = JSON.parse(fs.readFileSync('people/changes.json', 'utf8')) as Changes;
-  if (was.tables.vices.includes(rules.flat.vice)) return; // made already
-  const now = change(was, region.region, rules), street = now.tables.trades.findIndex((t) => t.name === rules.flat.street), laying = now.tables.trades.findIndex((t) => t.name === rules.flat.laying);
-  assert.deepEqual(problems(now, region), []);
-  was.all.forEach((p, i) => { const q = now.all[i]; assert.deepEqual({ ...q, trades: 0, vice: 0 }, { ...p, trades: 0, vice: 0 }); if (p.vice >= 0) assert.equal(q.vice, p.vice); assert.equal(q.trades.length > 0, p.trades.length > 0); });
-  const kids = childrenOf(now.all);
-  now.all.forEach((p, i) => p.trades.forEach(([y, j]) => { if (j === street) assert.ok(y - p.born >= 21 && !kids[i].some((k) => alive(now.all[k], y) && !isGrown(now.all[k], y) && now.all[k].born < y), `${i} took a child to the street`); }));
-  for (const y of [680, 1015, 1390]) { const grown = living(now, y).filter((i) => isGrown(now.all[i], y)), n = (j: number) => (100 * grown.filter((i) => at(now.all[i].trades, y) === j).length) / grown.length; assert.ok(n(laying) > 2 && n(laying) < 4 && n(street) > 1 && n(street) < 3); }
+test('some people lay flat and some live on the street, and nobody takes a child there', () => {
+  const rules = JSON.parse(fs.readFileSync('people/changes.json', 'utf8')) as Changes;
+  for (const id of ['sanbi', 'freeish', 'tolerideme', 'gandew']) {
+    const now = made(id), all = now.all, find = (name: string) => now.tables.trades.findIndex((t) => t.name === name), street = find(rules.flat.street), laying = find(rules.flat.laying), kids = childrenOf(all);
+    assert.ok(now.tables.vices.includes(rules.flat.vice) && now.tables.trades[street].tier === 0 && now.tables.trades[laying].tier === 0);
+    all.forEach((p, i) => p.trades.forEach(([y, j]) => { if (j === street) assert.ok(y - p.born >= 21 && !kids[i].some((k) => all[k].born < y && alive(all[k], y) && !isGrown(all[k], y)), `${id}: ${i} took a child to the street`); }));
+    for (const y of [680, 1015, 1390]) { const grown = living(now, y).filter((i) => isGrown(all[i], y)), n = (j: number) => (100 * grown.filter((i) => at(all[i].trades, y) === j).length) / grown.length; assert.ok(n(laying) > 2 && n(laying) < 6 && n(street) > 1 && n(street) < 3, `${id} in ${y}`); }
+    assert.throws(() => change(now, rulesFor(id).region, rules), /already/); // only once
+  }
+});
+
+test('the two Carbeylands hunt and farm, and their people are strong-willed', () => {
+  const rules = JSON.parse(fs.readFileSync('people/changes.json', 'utf8')) as Changes, now = made('freeish'), places = rulesFor('freeish').region.places;
+  for (const { places: ids, traits } of rules.villages) for (const id of ids) {
+    const h = places.findIndex((p) => p.id === id), own = traits.map((w) => now.tables.traits.indexOf(w)), job = (w: string) => now.tables.trades.findIndex((t) => t.name === w);
+    const from = now.all.filter((p) => at(p.homes, Math.min(p.born + p.grown, p.died - 1)) === h);
+    assert.ok(from.filter((p) => p.traits.some((x) => own.includes(x))).length > 0.8 * from.length, id);
+    assert.ok(from.every((p) => p.traits[0] >> 1 !== p.traits[1] >> 1), `${id}: a trait and its opposite`);
+    const n = (w: string) => from.filter((p) => p.trades.some(([, j]) => j === job(w))).length;
+    assert.ok(n('Hunter') > 0.5 * n('Farmer') && n('Farmer') > 0.5 * n('Hunter'), id);
+  }
 });

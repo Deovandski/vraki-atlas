@@ -37,10 +37,11 @@ Each person is stored once, with the years that something changed. A year's list
 
 ## Changes to people who are approved
 
-`changes.json` says what is changed in the people of an approved region, and `npm run people -- --change <region>` does it, once. Everybody keeps their number, name, family and home. Only somebody's work and vice change:
+`changes.json` says what is changed in the people of an approved region, and `npm run people -- --change <region>` does it, once. Everybody keeps their number, name, family and home. Only somebody's work and vice change, and in the two Carbeylands somebody's traits:
 
 - **Laying flat and On the street** are in the list of trades with tier 0, because they aren't trades. Most people go back to work after some years.
 - **A new trade** takes over some of the people of a trade that is close to it, and their children usually follow.
+- **A village with a nature of its own.** Both Carbeylands are Blood and Soil at once, so they hunt as much as they farm, and most people who grow up there are stubborn, proud, ambitious or quick-tempered.
 
 ## Limits every game keeps
 
@@ -50,7 +51,6 @@ Each person is stored once, with the years that something changed. A year's list
 - A child may be taken to make a family pay, as in Sinoi the Fisherman, and nothing more happens to them.
 - Nobody marries a first cousin or anyone closer.
 - Known people have only what the lore says. A game may decide more for itself, but it isn't lore. The made-up people aren't lore either.
-
 - Nobody takes a child to the street: only grown people of 21 or more, without a living partner or a child at home, lose their home.
 - A baby thrown off the Goodbye Cliff has its parents in the list, but nobody around it knows them (Lore). A game treats that as a secret.
 

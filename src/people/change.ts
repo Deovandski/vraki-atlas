@@ -1,12 +1,12 @@
 // Changes the people of a region that is already approved (people/changes.json): some lay flat for a while, some lose
-// their home, and some turn out to have a trade the first list didn't have. Everybody keeps their number, name, family
-// and home, so a borrower in a saved game is still the same person. The same rules always give the same people.
+// their home, some turn out to have a trade the first list didn't have, and a village can have a nature of its own.
+// Everybody keeps their number, name, family and home, so a borrower in a saved game is still the same person. The same rules always give the same people.
 import { RACES, alive, at, isGrown, type Person, type People, type Step } from './file.ts';
 import type { Region } from './make.ts';
 
 type Pair = [number, number];
 export interface NewTrade { trade: string; tier: number; from: Record<string, number>; villages?: number; places?: Record<string, number>; only?: string[]; regions?: string[]; why: string }
-export interface Changes { flat: { laying: string; street: string; kinds: Record<string, Pair>; places: Record<string, Pair>; vice: string }; trades: NewTrade[] }
+export interface Changes { flat: { laying: string; street: string; kinds: Record<string, Pair>; places: Record<string, Pair>; vice: string }; villages: { places: string[]; traits: string[]; flip: number; get: number; trades: NewTrade[] }[]; trades: NewTrade[] }
 /** What isn't a trade has tier 0. */
 export const LAYING = 0, STREET = 1;
 
@@ -23,14 +23,15 @@ export const shares = (region: Region, { flat }: Changes): Pair[] => region.plac
 export function change(before: People, region: Region, rules: Changes, seed = 1039): People {
   const t = before.tables, tables = { ...t, trades: [...t.trades], vices: [...t.vices] };
   if (t.vices.includes(rules.flat.vice)) throw new Error(`${region.name} has these changes already.`);
-  const all = before.all.map((p): Person => ({ ...p, trades: p.trades.map(([y, j]): Step => [y, j]) })), SORE = RACES.indexOf('sorefaries'), places = region.places, n = places.length;
+  const all = before.all.map((p): Person => ({ ...p, traits: [...p.traits] as Pair, trades: p.trades.map(([y, j]): Step => [y, j]) })), SORE = RACES.indexOf('sorefaries'), places = region.places, n = places.length;
   const trait = (w: string) => t.traits.indexOf(w), vice = (w: string) => t.vices.indexOf(w), tier = (j: number) => tables.trades[j]?.tier ?? 0;
 
   // New trades: a job somebody had turns out to be another one. A child in a parent's trade usually follows them there.
   const was = t.trades.map(() => [] as { trade: number; rule: NewTrade; of100: number }[]);
-  for (const rule of rules.trades) {
+  for (const rule of [...rules.trades, ...rules.villages.flatMap((v) => v.trades.map((x) => ({ ...x, only: v.places })))]) {
     if (rule.regions && !rule.regions.includes(region.id)) continue;
-    const trade = tables.trades.push({ name: rule.trade, tier: rule.tier }) - 1;
+    if (rule.only && !rule.only.some((id) => places.some((p) => p.id === id)) && t.trades.some((x) => x.name === rule.trade)) continue;
+    const known = t.trades.findIndex((x) => x.name === rule.trade), trade = known >= 0 ? known : tables.trades.push({ name: rule.trade, tier: rule.tier }) - 1;
     for (const [from, of100] of Object.entries(rule.from)) { const j = t.trades.findIndex((x) => x.name === from); if (j < 0) throw new Error(`There is no trade "${from}".`); was[j].push({ trade, rule, of100 }); }
   }
   const became = new Map<string, number>();
@@ -50,6 +51,22 @@ export function change(before: People, region: Region, rules: Changes, seed = 10
       return [y, to];
     });
   });
+
+  // A village's own nature, for whoever grew up there: a trait that goes against it often turns into its opposite, and
+  // somebody with none of the village's traits often gets one. Traits come in pairs, so a trait's opposite is x ^ 1.
+  for (const v of rules.villages) {
+    const own = v.traits.map(trait), at0 = v.places.map((id) => places.findIndex((p) => p.id === id));
+    if (own.includes(-1)) throw new Error(`There is no such trait: ${v.traits.join(', ')}.`);
+    if (at0.every((h) => h < 0)) continue; // not in this region
+    all.forEach((p, i) => {
+      if (!at0.includes(at(p.homes, Math.min(p.born + p.grown, p.died - 1)))) return;
+      const luck = dice(seed ^ words(`nature ${v.places[0]}`) ^ Math.imul(i + 1, 0x9e3779b1));
+      p.traits = p.traits.map((x) => (own.includes(x ^ 1) && luck.in100(v.flip) ? x ^ 1 : x)) as Pair;
+      if (p.traits.some((x) => own.includes(x)) || !luck.in100(v.get)) return;
+      const k = luck.roll(2), other = p.traits[1 - k], can = own.filter((x) => x >> 1 !== other >> 1);
+      p.traits[k] = can[luck.roll(can.length)];
+    });
+  }
 
   // Then, year by year, every place keeps its share of people who lay flat and of people on the street.
   const kinds = [rules.flat.laying, rules.flat.street].map((name) => tables.trades.push({ name, tier: 0 }) - 1), lazy = tables.vices.push(rules.flat.vice) - 1, share = shares(region, rules), d = dice(seed ^ words(`flat ${region.id}`));

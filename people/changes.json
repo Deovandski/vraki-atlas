@@ -1,6 +1,7 @@
 {
  "_about": [
-  "Changes made to the people after Deovandski approved them, by `npm run people -- --change <region>`. Nobody is added, removed, renamed or moved: only somebody's work and vice change.",
+  "Changes made to the people after Deovandski approved them, by `npm run people -- --change <region>`. Nobody is added, removed, renamed or moved: only somebody's work and vice change, and in the two Carbeylands somebody's traits.",
+  "Deovandski approved these on 2026-12-25, and they were made in all four regions the same day.",
   "Nothing here is World Lore. (Lore) in a 'why' says what an entry is built on."
  ],
  "flat": {
@@ -31,6 +32,20 @@
   },
   "vice": "laziness"
  },
+ "villages": [
+  {
+   "_about": "A village with a nature of its own. Of the people who grew up there, 'flip' in 100 of the traits that go against it turn into their opposite, and 'get' in 100 of those with none of its 'traits' get one. 'trades' works as below, only for these places.",
+   "places": ["carbeyland", "other-carbeyland"],
+   "why": "Both are Blood and Soil at once, and people of very strong will, too strong at times: they fight each other and compete with everybody else (Lore, Deovandski, 2026-12-25)",
+   "traits": ["stubborn", "proud", "ambitious", "quick-tempered"],
+   "flip": 90,
+   "get": 70,
+   "trades": [
+    {"trade": "Hunter", "tier": 2, "from": {"Farmer": 38, "Small farm owner": 15, "Fisherman": 15}, "why": "Hunting as much as farming"},
+    {"trade": "Tanner", "tier": 1, "from": {"Wooly herder": 25, "Fruit and herb dryer": 30}, "why": "Somebody has to work the hides"}
+   ]
+  }
+ ],
  "trades": [
   {"trade": "Healer", "tier": 4, "from": {"Teacher": 12, "Maid": 10, "Fruit and herb dryer": 8}, "places": {"sundeath": 4}, "why": "Guards help medics, and Sundeath is known for its healers (Lore)"},
   {"trade": "Accountant", "tier": 4, "from": {"Local merchant": 6, "Region merchant": 10}, "villages": 0, "why": "There is an Accounting School, and Eiri fell for an accountant (Lore)"},
