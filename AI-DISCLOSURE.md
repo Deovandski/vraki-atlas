@@ -4,7 +4,7 @@ This repository was built with an AI assistant, **Claude** (by Anthropic), worki
 
 ## The short version
 - **The world, its map and its names are human-made.** They are Deovandski Skibinski Junior's, with artwork by Mitsukiven and Feiourm. This repository keeps no copy of the map or its pictures: they come from [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) when the site is built.
-- **No image model was used.** The pixel pictures of the cities and villages are drawn by code the AI wrote, from the layouts. A picture made by hand replaces the drawn one.
+- **No image model was used.** The pixel pictures of the cities and villages are drawn by code the AI wrote, from the layouts. They are called Pixel (AI). The ones by Mitsukiven and Feiourm, who go over them, have a type of their own, Pixel (Mitsukiven & Feiourm).
 - **The editor is AI-written:** the website's code and its own text, the tools and the docs.
 - **The drafts are AI-made proposals.** Claude traced the city layouts from Deovandski's sketches, proposed the village layouts along the map's roads, and proposed the zones, which he approved on 2026-12-24. Every item in a layout says whether it was drawn or stated by the author, or proposed by Claude. No layout is official until Deovandski approves it.
 - **A human decides.** Deovandski directs the work, edits the map, sets the rules and chooses what becomes official.

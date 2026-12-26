@@ -39,7 +39,7 @@ export class DetailLayer {
     if (this.kind !== kind) { this.clear(); this.kind = kind; }
     this.group.classList.toggle('is-dynamic', dynamic);
     const villages = dynamic ? app.atlas.all('places').filter(([, p]) => p.kind === 'village').map(([, p]): Point => [Number(p.x), Number(p.y)]) : [];
-    const changed = app.detail === 'pixel' ? this.changes() : new Map<string, string>(), ids = new Set(app.atlas.layouts().filter((id) => files[id] || changed.has(id)));
+    const changed = app.pixel ? this.changes() : new Map<string, string>(), ids = new Set(app.atlas.layouts().filter((id) => files[id] || changed.has(id)));
     for (const [id, { el }] of this.shown) if (!ids.has(id)) { el.remove(); this.shown.delete(id); }
     let added = false;
     for (const id of ids) {
@@ -103,7 +103,7 @@ export class DetailLayer {
       for (const [image, file, drawn, solid] of [[it.image, files?.file, own?.href, 1 - open * open], [it.inside, files?.inside, own?.inside, open]] as const) {
         if (!image) continue;
         image.style.opacity = String(there * solid);
-        image.classList.toggle('is-dots', app.detail === 'pixel' && w * seen.k * dots >= 640);
+        image.classList.toggle('is-dots', app.pixel && w * seen.k * dots >= 640);
         if (!solid) continue;
         if (drawn) this.show(image, drawn);
         else if (file && (near || !image.hasAttribute('href'))) this.show(image, `${app.base}/data/${file}${near ? '' : '-small'}.webp`);
@@ -137,12 +137,12 @@ export class DetailLayer {
     if (image.getAttribute('href') !== href) image.setAttribute('href', href);
   }
 
-  /** Which layouts were changed here, and how. */
+  /** Which layouts were changed here, and how. A picture made by hand stays as it is. */
   private changes(): Map<string, string> {
-    const out = new Map<string, string>();
+    const out = new Map<string, string>(), { detail } = this.app, made = detail === 'pixel' ? {} : this.app.details[detail];
     for (const c of this.app.atlas.changes()) {
       const id = /^layout:([^/]+)\//.exec(c.key)?.[1];
-      if (id) out.set(id, `${out.get(id) ?? ''}${JSON.stringify(c)}`);
+      if (id && (!made[id] || made[id].stand)) out.set(id, `${out.get(id) ?? ''}${JSON.stringify(c)}`);
     }
     return out;
   }

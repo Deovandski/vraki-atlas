@@ -89,7 +89,7 @@ drafts/scenery.json ──────┼─ npm run views ─▶ views/ ─▶ 
 drafts/pictures/<type>/ ──┘                                                                 └─▶ The Lenders of Vraki
 ```
 
-- **A view** is one data file per place (spots, ways out, lamps, where a person can walk) and one picture per background type. `pixel` is the first type. The data is the same for every type, so an oil painting of Sanbi needs no new spots.
+- **A view** is one data file per place (spots, ways out, lamps, where a person can walk) and one picture per background type. `pixel` (Pixel (AI)) is the first type, and `pixel-illustrators` goes over it, one picture at a time. The data is the same for every type, so an oil painting of Sanbi needs no new spots.
 - **Drawn, unless someone made one:** `src/atlas/pixel/` draws the pixel picture from the layout. A picture in `drafts/pictures/<type>/` takes its place.
 - **The country around a town is read, not guessed:** `tools/scenery.ts` traces HusbandOutWorld's world map into `drafts/scenery.json` (what the ground is on every 2 x 2 map units), so a delta stays a delta. The editor draws the same pictures in the browser, and can't read a 48 megapixel map there, which is why the trace is a small file of its own.
 - **Committed, though it could be built:** the other repositories copy files and never run this one's code, and a pull request here shows each picture that changed. CI runs `npm run views -- --check`, so the folder can't fall behind the layouts.
