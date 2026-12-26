@@ -31,8 +31,11 @@ These are only there when a view has them. A reader that doesn't know one of the
 | `enter` | The view the place opens on, when that isn't the main one. Sundeath opens on `sundeath-outside` |
 | `doors` | The ways to its other views (see [Doors](#doors)) |
 | `floors` | The levels of a view that is cut open: `id`, `n` (1 at the ground, 0 and less below it), `name`, `y` (where feet stand), `x` (where it starts and ends). A stair or an elevator among the `points` has `floors`, the ids of the ones it joins |
+| `rooms` | The named parts of a floor seen from above: `id`, `name`, `kind`, `area` (its outline) |
+| `joins` | Which rooms open into each other, and where: `["kitchen", "parlor", [450, 196]]` |
+| `n`, `name` | On a view that is one floor of a building: its number and its name |
 | `ways` | The public ways through a town whose other streets are closed to visitors: `id`, `name`, `points`, `width` |
-| `access` | On a point, door, floor or way: who it is for. `public` (left out), `badge`, `citizens`, `guests`, `staff`, `danger` or `closed`. It says what is true there; each game decides what its character does about it |
+| `access` | On a point, door, floor, room or way, or on the whole view: who it is for. `public` (left out), `badge`, `citizens`, `guests`, `staff`, `danger` or `closed`. It says what is true there; each game decides what its character does about it |
 
 **What is around a town** comes from the world map: `drafts/scenery.json` says what the ground is on every 2 x 2 units of it (`node tools/scenery.ts` traces it again when the map's picture changes). The town keeps its scale; past its border the map draws together towards the picture's edge, so the coast or the mountains it lies by are in sight. A layout point past `frame`'s town can't be placed on the picture with `frame` alone, so use `points` and `exits`.
 
@@ -56,6 +59,20 @@ The embassy is one view, `sides/embassy.json`, because every embassy has the sam
 
 Forway has no embassy building. Its embassy is the lowest seven floors of the palace, so `sides/forway-palace.json` is a view of Forway's own (`of`), also with `side` `embassy`. Floors 1 to 7 have the same ids and names as the embassy's, 8 and 9 are for Sapphire adventurers and officials, and 0 is the research under the ground. It has ten floors, so its `size` is `[896, 560]`: larger than the others, in the same shape.
 
+## Sanbi Castle
+
+The castle is seven views, all for `guests`. The door is the castle on Sanbi's own view, and leads to the grounds inside its wall. From there one goes in by any of the six doors, or into one of the three towers.
+
+| View | `side` | What it is | `parent` |
+|---|---|---|---|
+| `sanbi-castle-grounds` | `grounds` | Inside the wall: the gate, the castle and its towers | `sanbi` |
+| `sanbi-castle-1` | `floor` | First floor: storage and bathrooms west, the atrium with the spiral stairs in the middle, kitchen and drinking parlor east | `sanbi-castle-grounds` |
+| `sanbi-castle-2` | `floor` | Second floor: dining room west, the king-maid's office and the monarchy's east | `sanbi-castle-1` |
+| `sanbi-castle-southwest`, `-south`, `-southeast` | `tower` | The main floor of each tower | `sanbi-castle-grounds` |
+| `sanbi-castle-south-3` | `tower` | The South Tower's third floor | `sanbi-castle-south` |
+
+The towers' other floors aren't drawn, because no floor plan shows them.
+
 ## Second views
 
 `sides/` holds what isn't a place's main view (Deovandski, 2026-12-24):
@@ -63,9 +80,9 @@ Forway has no embassy building. Its embassy is the lowest seven floors of the pa
 - **Gandew and Sundeath** are partly inside a mountain, so each has two views. The main one, `<id>.json`, is where all the named places are: Gandew's terraces outside, and Sundeath's streets inside. The other one is `gandew-inside` or `sundeath-outside`.
 - **Every lighthouse on the world map** has a view of its own, close by: `<place>-lighthouse`, 19 of them. Six stand by villages that have no name yet (`unnamed-46-lighthouse`).
 
-The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy, above, is here too.
+The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy and the castle, above, are here too.
 
 - `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
 - `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the elevators between the levels, the lighthouse.
 - A reader that only knows `<id>.json` can leave out `doors`, `parent` and `enter`: nothing else in there points here.
-- They are drawn by `src/atlas/pixel/sides.ts`, `embassy.ts`, `palace.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).
+- They are drawn by `src/atlas/pixel/sides.ts`, `embassy.ts`, `palace.ts`, `castle.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).

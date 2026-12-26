@@ -32,9 +32,12 @@ export async function drawTown(app: App, id: string, second?: Side): Promise<{ c
   const spot = ([x, y]: Point): Point => [x / scale + from[0], y / scale + from[1]];
   // A door goes in or out of the mountain: out, when it leads to the view from outside, or to the main one of a place from a view of an inside.
   const out = (to: string) => to === 'back' || (app.second.sides.find((s) => s.id === to)?.side ?? (second?.side === 'inside' || second?.side === 'embassy' ? 'outside' : 'inside')) === 'outside';
+  // In a castle, the way out leads to the view around this one, and stairs go up or down.
+  const way = (to: string) => { const there = app.second.sides.find((s) => s.id === to); return second?.n !== undefined && there?.n !== undefined ? (there.n > second.n ? 'way up' : 'way down') : (second?.parent ? to === second.parent : out(to)) ? 'way out' : 'way in'; };
   // One at a spot of the layout has no mark: a press there selects the spot, and its panel opens the door.
-  const doors = (data.doors ?? []).filter((d) => second || !d.point).map((d) => { const at = data.points.find((p) => p.id === d.point)?.name; return { at: spot(d.at), to: d.to, words: `${at ? `${at}: ` : ''}${out(d.to) ? 'way out' : 'way in'}`.replace(/^w/, 'W') }; });
-  return { canvas, from: from as Point, scale, points: second ? data.points.filter((p) => !data.doors?.some((d) => d.point === p.id)) : [], doors };
+  const doors = (data.doors ?? []).filter((d) => second || !d.point).map((d) => { const at = d.name ?? data.points.find((p) => p.id === d.point)?.name; return { at: spot(d.at), to: d.to, words: `${at ? `${at}: ` : ''}${way(d.to)}`.replace(/^w/, 'W') }; });
+  const middle = (n: number[]) => (Math.min(...n) + Math.max(...n)) / 2, rooms = (data.rooms ?? []).map((r) => ({ name: r.name, at: [middle(r.area.map((p) => p[0])), middle(r.area.map((p) => p[1]))] as Point }));
+  return { canvas, from: from as Point, scale, points: second ? [...data.points.filter((p) => !data.doors?.some((d) => d.point === p.id)), ...rooms] : [], doors };
 }
 
 export async function showPixelArt(app: App, id: string, art: Element): Promise<void> {

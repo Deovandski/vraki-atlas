@@ -1,0 +1,192 @@
+// Sanbi Castle, from Deovandski's floor plans (Kingdoms.md › Sanbi's Castle, pictures 43 to 48) and Volumes 1 and 2: its grounds inside
+// the wall, the two floors of the castle, and the towers. Seen from above, with the walls' fronts showing, on a grid of 4 pixels a cell.
+// The rooms, doors and furniture were laid out with the Sinoi the Fisherman project, so the two fit each other to the pixel.
+import type { Point } from '../model.ts';
+import type { Canvas } from './canvas.ts';
+
+const CELL = 4, COLS = 160, ROWS = 100;
+/** `#` is a wall. The rest can be walked on: w wood, s stone, b bath tiles, c carpet, g grass, p path. */
+type Grid = string[][];
+export interface Drawn { grid: Grid; lamps: Point[] }
+
+const noise = (x: number, y: number) => ((Math.imul(x * 73 + 11, 19349663) ^ Math.imul(y * 151 + 7, 83492791)) >>> 8) % 100;
+const part = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
+/** A rectangle by its corner and its size. A colour of eight digits is seen through, like a shadow. */
+function rect(c: Canvas, x: number, y: number, w: number, h: number, colour: string): void {
+  const X = Math.round(x), Y = Math.round(y), [W, H] = [Math.round(w), Math.round(h)];
+  if (W < 1 || H < 1) return;
+  if (colour.length < 8) { c.box(X, Y, X + W - 1, Y + H - 1, colour); return; }
+  const a = part(colour, 6) / 255, over = [part(colour, 0), part(colour, 2), part(colour, 4)];
+  for (let j = Math.max(0, Y); j < Math.min(c.h, Y + H); j++) for (let i = Math.max(0, X); i < Math.min(c.w, X + W); i++) {
+    const old = c.px[j * c.w + i], mix = (n: number, k: number) => Math.round(n * (1 - a) + over[k] * a);
+    c.px[j * c.w + i] = (mix(old >> 16, 0) << 16) | (mix((old >> 8) & 255, 1) << 8) | mix(old & 255, 2);
+  }
+}
+
+const WALL = { face: ['c9d3d8', 'e4e8e4', 'f6f4ea'], top: '3b6f96', edge: '274e70' };
+const GROUND: Record<string, [string, string, string]> = {
+  w: ['a9764a', 'b38052', '96653d'], s: ['d8d2c0', 'e1dccb', 'c6bfab'], b: ['9fc4d6', 'b0d1e0', '8bb3c7'], c: ['7d3345', '8a3b4e', '6b2a3b'],
+  g: ['5a9a45', '64a54d', '4f8c3d'], p: ['d9bd8b', 'e2c898', 'c9ab78'],
+};
+/** The ground and the walls of a grid: white plaster fronts with blue tops. */
+function tiles(c: Canvas, g: Grid): void {
+  const open = (x: number, y: number) => (g[y]?.[x] ?? '#') !== '#';
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const k = g[y][x], X = x * CELL, Y = y * CELL;
+    if (k !== '#') {
+      const [plain, light, dark] = GROUND[k], n = noise(x, y);
+      rect(c, X, Y, 4, 4, n < 62 ? plain : n < 88 ? light : dark);
+      if (k === 'w') { rect(c, X, Y + 3, 4, 1, dark); if ((x + (y % 3) * 5) % 11 === 0) rect(c, X, Y, 1, 3, dark); }
+      if (k === 's' || k === 'b') { if (x % 4 === 0) rect(c, X, Y, 1, 4, dark); if (y % 4 === 0) rect(c, X, Y, 4, 1, dark); }
+      if (!open(x, y - 1)) rect(c, X, Y, 4, 3, '00000038');
+      if (!open(x - 1, y)) rect(c, X, Y, 1, 4, '00000030');
+      continue;
+    }
+    const up = [1, 2, 3].find((i) => open(x, y + i));
+    if (up) { rect(c, X, Y, 4, 4, WALL.face[up - 1]); if (up === 1) rect(c, X, Y + 3, 4, 1, WALL.edge); if ((x + up * 2) % 5 === 0) rect(c, X, Y, 1, 4, '0000001c'); if (up === 3) rect(c, X, Y, 4, 1, 'ffffff30'); continue; }
+    const by = [-1, 0, 1, 2, 3, 4, 5].some((j) => [-1, 0, 1].some((i) => open(x + i, y + j)));
+    rect(c, X, Y, 4, 4, by ? WALL.top : WALL.edge);
+    if (by && noise(x, y) > 85) rect(c, X, Y, 2, 1, 'ffffff1e');
+  }
+}
+
+// ---- What stands in the rooms, each one by its top left corner; people by their feet.
+const chest = (c: Canvas, x: number, y: number, w: number, h: number, top: string, front: string, d = 5) => { rect(c, x + 2, y + h, w, 3, '00000030'); rect(c, x, y, w, h - d, top); rect(c, x, y + h - d, w, d, front); rect(c, x, y, w, 1, 'ffffff40'); };
+const BOOKS = ['b8433a', '3b7a57', 'd9a441', '3a5fa8', 'e8dfc6'], JARS = ['c94f4f', '7ec06a', 'd9a441', '7e6bc4'], WOOD = '6b4326';
+const THINGS = {
+  table: (c: Canvas, x: number, y: number, w = 40, h = 16) => { chest(c, x, y, w, h, 'c48a52', '7e4f2a'); rect(c, x + 2, y + 2, w - 4, 1, 'd9a26a'); },
+  desk: (c: Canvas, x: number, y: number, w = 34, h = 16) => { chest(c, x, y, w, h, '8f5a34', '5f3a20', 7); rect(c, x + 5, y + 2, 9, 6, 'f5efda'); rect(c, x + 6, y + 4, 6, 1, '8b9bb4'); rect(c, x + 18, y + 3, 7, 5, 'e6dcc0'); rect(c, x + w - 6, y + 2, 2, 5, '2b4a86'); },
+  shelf: (c: Canvas, x: number, y: number, w = 30, h = 20) => { chest(c, x, y, w, h, '7a4b2a', '5a351c', 14); for (let i = 2; i < w - 3; i += 3) { rect(c, x + i, y + h - 13, 2, 5, BOOKS[(i * 7 + x) % 5]); rect(c, x + i, y + h - 6, 2, 5, BOOKS[(i * 5 + x + 2) % 5]); } },
+  bed: (c: Canvas, x: number, y: number, w = 28, h = 40) => { chest(c, x, y, w, h, '3f78a8', '2a5479', 4); rect(c, x + 2, y + h - 14, w - 4, 8, 'f6f4ea'); rect(c, x + 3, y + 8, w - 6, 1, '5b8fb5'); rect(c, x, y, w, 2, WOOD); },
+  couch: (c: Canvas, x: number, y: number, w = 34, h = 16, k = 'a8443f') => { chest(c, x, y, w, h, k, '7a2f2c', 4); rect(c, x, y, w, 4, 'c35c54'); rect(c, x, y, 4, h, '8d3834'); rect(c, x + w - 4, y, 4, h, '8d3834'); },
+  crate: (c: Canvas, x: number, y: number, w = 14, h = 14) => { chest(c, x, y, w, h, 'b98d55', '8a6235', 7); rect(c, x + 1, y + h - 6, w - 2, 1, '5f3a20'); rect(c, x + (w >> 1), y + h - 7, 1, 7, '5f3a20'); },
+  barrel: (c: Canvas, x: number, y: number) => { rect(c, x + 1, y + 12, 12, 3, '00000030'); rect(c, x + 1, y, 10, 13, '8a5a30'); rect(c, x + 1, y, 10, 4, 'a9764a'); for (const j of [5, 9]) rect(c, x, y + j, 12, 1, '474052'); },
+  rug: (c: Canvas, x: number, y: number, w = 60, h = 30, k = '2f6ea5') => { rect(c, x, y, w, h, 'e9d7a6'); rect(c, x + 2, y + 2, w - 4, h - 4, k); rect(c, x + 5, y + 5, w - 10, h - 10, 'e9d7a655'); for (let i = 1; i < w; i += 4) for (const j of [-1, h]) rect(c, x + i, y + j, 1, 1, 'e9d7a6'); },
+  mannequin: (c: Canvas, x: number, y: number, k = 'd7638b') => { rect(c, x + 1, y + 13, 7, 2, '00000030'); rect(c, x + 3, y, 3, 3, 'e8dfc6'); rect(c, x + 1, y + 3, 7, 6, k); rect(c, x, y + 8, 9, 3, k); rect(c, x + 4, y + 11, 1, 3, '5f3a20'); },
+  fire: (c: Canvas, x: number, y: number, w = 22, h = 22) => { rect(c, x, y, w, h, 'a7a294'); rect(c, x + 3, y + 6, w - 6, h - 6, '33261f'); rect(c, x + 6, y + 13, w - 12, 9, 'e0672a'); rect(c, x + 8, y + 16, w - 16, 6, 'ffd166'); rect(c, x - 1, y, w + 2, 3, 'c9c4b4'); },
+  /** Steps that go up, lighter as they rise, or `down`, into the dark. */
+  stairs: (c: Canvas, x: number, y: number, w = 40, h = 28, down = false) => { for (let i = 0; i < h; i += 4) { const s = down ? Math.max(40, 210 - i * 5) : Math.min(248, 120 + i * 4); rect(c, x, y + i, w, 4, [s, s - 8, s - 22].map((n) => n.toString(16).padStart(2, '0')).join('')); rect(c, x, y + i + 3, w, 1, '00000050'); } rect(c, x - 2, y, 2, h, '5f3a20'); rect(c, x + w, y, 2, h, '5f3a20'); },
+  tub: (c: Canvas, x: number, y: number) => { chest(c, x, y, 30, 18, 'f6f4ea', 'c9d3d8'); rect(c, x + 4, y + 3, 22, 8, '6fb7d8'); rect(c, x + 6, y + 4, 6, 1, 'e2f6fd'); },
+  toilet: (c: Canvas, x: number, y: number) => { chest(c, x, y, 10, 12, 'f6f4ea', 'c9d3d8', 4); rect(c, x + 2, y + 2, 6, 4, '6fb7d8'); },
+  board: (c: Canvas, x: number, y: number, w = 40, h = 18) => { rect(c, x, y, w, h, WOOD); rect(c, x + 2, y + 2, w - 4, h - 4, '2f4a3c'); for (let i = 5; i < w - 8; i += 6) for (const j of [5, 11]) rect(c, x + i, y + j + (i % 3), 4, 1, 'eef6e8'); },
+  map: (c: Canvas, x: number, y: number, w = 34, h = 13) => { rect(c, x - 1, y - 1, w + 2, h + 2, WOOD); rect(c, x, y, w, h, '3f83b5'); rect(c, x + 4, y + 2, 13, 8, '69a552'); rect(c, x + 13, y + 4, 12, 6, 'd9bd8b'); rect(c, x + 27, y + 3, 3, 3, '69a552'); },
+  pane: (c: Canvas, x: number, y: number, w = 14) => { rect(c, x, y, w, 9, WALL.top); rect(c, x + 1, y + 1, w - 2, 7, 'a9def2'); rect(c, x + 2, y + 2, 2, 2, 'e2f6fd'); rect(c, x + (w >> 1), y + 1, 1, 7, WALL.top); },
+  jars: (c: Canvas, x: number, y: number, w = 40) => { chest(c, x, y, w, 20, WOOD, '4d2f1a', 14); for (let i = 3; i < w - 4; i += 6) { rect(c, x + i, y + 8, 4, 5, JARS[(i / 3) % 4]); rect(c, x + i, y + 14, 4, 5, JARS[(i / 3 + 2) % 4]); rect(c, x + i, y + 8, 1, 2, 'ffffff80'); } },
+  machine: (c: Canvas, x: number, y: number) => { chest(c, x, y, 26, 24, '6d7482', '474e5c', 14); rect(c, x + 4, y + 12, 7, 7, '59d6c5'); rect(c, x + 15, y + 12, 8, 2, 'c94f4f'); rect(c, x + 15, y + 16, 8, 2, 'd9a441'); rect(c, x + 8, y - 6, 4, 6, '474e5c'); },
+  bones: (c: Canvas, x: number, y: number) => { rect(c, x, y + 2, 9, 1, 'e8dfc6'); for (const i of [2, 6]) rect(c, x + i, y, 1, 5, 'e8dfc6'); rect(c, x + 11, y, 4, 4, 'e8dfc6'); rect(c, x + 12, y + 1, 1, 1, '2c2636'); },
+  /** The long table, with a chair at every plate. */
+  feast: (c: Canvas, x: number, y: number, w: number, h: number) => { for (let i = 5; i < h - 9; i += 14) for (const X of [x - 11, x + w + 2]) { rect(c, X, y + i, 9, 9, 'd9a441'); rect(c, X + 2, y + i + 2, 5, 5, 'a8303c'); } chest(c, x, y, w, h, '8f2436', '56131f'); for (let i = 7; i < h - 8; i += 14) { rect(c, x + 3, y + i, 5, 5, 'f6f4ea'); rect(c, x + w - 8, y + i, 5, 5, 'f6f4ea'); if (i % 28 === 7) { rect(c, x + w / 2 - 1, y + i - 1, 2, 5, 'ffd166'); rect(c, x + w / 2 - 1, y + i + 4, 2, 2, 'c98f2f'); } } },
+  person: (c: Canvas, x: number, y: number, k = '3a5fa8', skin = 'd99a6c', hair = '2b2230') => { rect(c, x - 3, y, 8, 2, '00000040'); for (const i of [-2, 1]) rect(c, x + i, y - 5, 2, 5, '3b3140'); rect(c, x - 3, y - 11, 7, 7, k); rect(c, x - 2, y - 16, 5, 5, skin); rect(c, x - 2, y - 17, 5, 2, hair); },
+  guard: (c: Canvas, x: number, y: number) => { THINGS.person(c, x, y, 'e6e8ee', 'd99a6c', '23202b'); rect(c, x + 5, y - 17, 1, 17, '8a6235'); rect(c, x + 4, y - 20, 3, 3, 'e6e8ee'); },
+};
+/** A lamp of glowing stone on a stand. */
+const lamp = (c: Canvas, x: number, y: number, lamps: Point[]) => { rect(c, x - 4, y - 6, 13, 13, 'e9fff430'); rect(c, x, y + 4, 5, 9, '5f3a20'); rect(c, x - 1, y - 3, 7, 7, 'e9fff4'); rect(c, x + 1, y - 1, 3, 3, 'b6f0d4'); lamps.push([x + 2, y]); };
+
+const blank = (k: string): Grid => Array.from({ length: ROWS }, () => Array<string>(COLS).fill(k));
+const put = (g: Grid, x: number, y: number, w: number, h: number, k: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < COLS) g[j][i] = k; };
+
+/** One floor of the castle: three parts in a row, the spiral stairs in the middle one, and a chimney at the east end. */
+export function castleFloor(c: Canvas, n: 1 | 2): Drawn {
+  const g = blank('g'), lamps: Point[] = [], up = n === 2, doors = [28, 76, 123], t = THINGS;
+  put(g, 9, 20, 142, 56, '#'); put(g, 10, 24, 43, 50, up ? 'w' : 's'); put(g, 55, 24, 48, 50, 's'); put(g, 105, 24, 45, 23, 'w'); put(g, 105, 51, 45, 23, 'w');
+  put(g, 103, 34, 2, 5, 's'); put(g, 103, 58, 2, 5, 's'); put(g, 109, 47, 7, 4, 'w');
+  if (up) put(g, 53, 46, 2, 7, 's');
+  else {
+    for (const x of doors) { put(g, x, 0, 8, 24, 'p'); put(g, x, 74, 8, 26, 'p'); }
+    put(g, 53, 34, 2, 5, 's'); put(g, 38, 49, 15, 25, '#'); put(g, 39, 53, 14, 8, 'b'); put(g, 39, 65, 14, 9, 'b'); put(g, 53, 55, 2, 4, 's'); put(g, 53, 68, 2, 4, 's');
+  }
+  tiles(c, g);
+  // The balconies of the second floor, over the six doors.
+  if (up) for (const x of doors) for (const y of [68, 304]) { rect(c, x * 4 - 14, y, 60, 12, 'e4e8e4'); rect(c, x * 4 - 14, y + 10, 60, 4, 'a9b6bd'); for (let i = 0; i < 60; i += 6) rect(c, x * 4 - 13 + i, y + 2, 2, 9, 'c9d3d8'); }
+  for (const x of [60, 160, 262, 360, 450, 550]) t.pane(c, x, 84);
+  for (const y of [112, 250]) for (const x of [36, 600]) { rect(c, x, y, 4, 36, 'a9def2'); rect(c, x, y + 17, 4, 2, WALL.top); } // the windows of the short sides
+  rect(c, 600, 172, 22, 48, 'c9764a'); rect(c, 600, 172, 22, 4, 'e09a6c'); rect(c, 604, 180, 14, 32, '33261f'); for (let i = 184; i < 212; i += 8) rect(c, 600, i, 4, 1, '8a4a2c');
+  // The stairs: up the two sides, and together at the south.
+  if (up) { rect(c, 268, 158, 100, 66, WOOD); rect(c, 272, 162, 92, 58, '2b2733'); rect(c, 292, 176, 52, 30, '7d3345'); put(g, 67, 40, 25, 16, '#'); } else t.rug(c, 268, 158, 100, 66, 'a8443f');
+  t.stairs(c, 236, 136, 26, 120); t.stairs(c, 374, 136, 26, 120); t.stairs(c, 266, 228, 104, 28, up); lamp(c, 226, 118, lamps); lamp(c, 404, 118, lamps);
+  if (!up) {
+    t.shelf(c, 48, 98, 44); t.shelf(c, 150, 98, 44); for (const [x, y] of [[56, 128], [48, 140], [64, 140], [100, 160], [118, 166], [60, 240], [80, 244]]) t.crate(c, x, y); for (const [x, y] of [[52, 176], [68, 176], [52, 196]]) t.barrel(c, x, y);
+    t.tub(c, 162, 216); t.toilet(c, 196, 226); t.toilet(c, 162, 268); t.toilet(c, 180, 268);
+    t.table(c, 470, 118, 50, 16); t.table(c, 470, 134, 16, 30); t.shelf(c, 434, 128, 14, 34); t.fire(c, 574, 160); lamps.push([585, 178]); t.barrel(c, 580, 124); t.person(c, 500, 160, 'd7638b'); t.person(c, 540, 146, '3b3140');
+    for (const [x, y, k] of [[476, 121, 'f6f4ea'], [488, 122, 'c94f4f'], [500, 121, '7ec06a'], [474, 146, 'd9a441']] as [number, number, string][]) rect(c, x, y, 5, 4, k);
+    t.rug(c, 474, 236, 64, 36, 'a8443f'); t.couch(c, 482, 212, 44, 16); t.table(c, 486, 244, 38, 14); t.couch(c, 552, 244, 20, 30, '3f78a8'); t.shelf(c, 540, 274, 52, 18); for (const x of [494, 505, 515]) { rect(c, x, 246, 3, 4, 'c0cbdc'); rect(c, x, 245, 3, 1, 'ffffff'); } lamp(c, 580, 218, lamps);
+  } else {
+    t.rug(c, 66, 108, 120, 182); t.feast(c, 108, 122, 36, 156); t.person(c, 92, 176); t.person(c, 164, 148, 'c98f2f'); t.person(c, 164, 248, '3b7a57'); lamp(c, 48, 112, lamps); lamp(c, 198, 278, lamps);
+    // The king-maid's office, with its mannequins, and the monarchy's, with the world map on the wall and guards at the door.
+    t.shelf(c, 452, 104, 38, 20); t.shelf(c, 452, 128, 38, 20); t.desk(c, 560, 112, 32, 34); t.person(c, 548, 142, '23202b', 'd99a6c', 'c8433f'); ['d7638b', '3a5fa8', 'efe6d0', 'a8443f', '3b7a57', 'd7638b'].forEach((k, i) => t.mannequin(c, 470 + i * 16, 166, k));
+    t.map(c, 500, 188, 46, 11); t.guard(c, 432, 232); t.guard(c, 432, 284); t.desk(c, 526, 228, 46, 18); t.couch(c, 530, 258, 40, 14, '7e6bc4'); t.shelf(c, 552, 276, 40, 18); t.person(c, 584, 246, '7e6bc4', '8a5a3c', 'ffd166'); lamp(c, 584, 206, lamps);
+  }
+  return { grid: g, lamps };
+}
+
+/** One floor of a tower: a round room, or, on the third, four rooms. */
+export function towerFloor(c: Canvas, which: 'southwest' | 'south' | 'southeast', n: 1 | 3): Drawn {
+  const g = blank('g'), lamps: Point[] = [], main = n === 1, t = THINGS, round = (x: number, y: number, r: number) => (x - 79.5) ** 2 + ((y - 50) * 1.02) ** 2 < r * r;
+  const each = (f: (x: number, y: number) => void) => { for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) f(x, y); };
+  each((x, y) => { if (round(x, y, 47)) g[y][x] = '#'; });
+  each((x, y) => { if (round(x, y - 1.5, 43) && y > 7) g[y][x] = main ? 'w' : 's'; });
+  if (main) put(g, 76, 0, 8, 12, 'p');
+  else {
+    each((x, y) => { if (g[y][x] !== 'g' && g[y][x] !== '#') g[y][x] = x < 64 ? 'w' : y < 49 ? 's' : x < 96 ? 'c' : 'b'; });
+    const wall = (x: number, y: number) => { if (g[y][x] !== 'g') g[y][x] = '#'; };
+    for (let y = 8; y < 96; y++) if (g[y][64] !== 'g') { g[y][64] = '#'; g[y][65] = '#'; }
+    for (let x = 64; x < 124; x++) for (let y = 47; y < 51; y++) wall(x, y);
+    for (let y = 51; y < 96; y++) if (g[y][96] !== 'g') { g[y][96] = '#'; g[y][97] = '#'; }
+    put(g, 64, 38, 2, 6, 's'); put(g, 80, 47, 7, 4, 's'); put(g, 96, 56, 2, 6, 'c');
+  }
+  tiles(c, g);
+  t.stairs(c, 400, 90, 56, 34);
+  if (!main) {
+    t.pane(c, 330, 22); t.shelf(c, 176, 120, 40); for (const [x, y] of [[180, 180], [198, 186], [206, 250]]) t.crate(c, x, y); t.barrel(c, 176, 222); t.barrel(c, 222, 90); t.stairs(c, 288, 60, 56, 34, true); lamp(c, 372, 62, lamps);
+    t.shelf(c, 268, 206, 46); t.couch(c, 272, 240, 36, 14); t.shelf(c, 266, 280, 14, 36); t.desk(c, 344, 276, 34, 18); t.bed(c, 306, 322, 30, 38); t.crate(c, 288, 344, 12, 12); t.crate(c, 342, 344, 12, 12); lamp(c, 364, 216, lamps);
+    t.toilet(c, 412, 214); t.tub(c, 440, 234); t.toilet(c, 394, 262); t.barrel(c, 430, 290);
+  } else if (which === 'southwest') { // the soul energy laboratory
+    t.jars(c, 176, 150, 48); t.jars(c, 180, 178, 48); t.machine(c, 220, 236); t.machine(c, 260, 252); lamps.push([227, 252], [267, 268]); t.table(c, 300, 180, 60, 20); t.jars(c, 400, 200, 60); t.table(c, 380, 270, 50, 18); t.bones(c, 310, 184); t.person(c, 340, 236, 'f6f4ea'); lamp(c, 250, 104, lamps); lamp(c, 368, 330, lamps);
+  } else if (which === 'south') {
+    t.rug(c, 262, 150, 120, 90, '7d3345'); t.couch(c, 280, 140, 44, 16); t.shelf(c, 180, 150, 50); t.table(c, 290, 190, 60, 20); t.couch(c, 400, 210, 44, 16, '3f78a8'); t.shelf(c, 220, 270, 44); lamp(c, 240, 190, lamps); lamp(c, 392, 180, lamps); lamp(c, 340, 300, lamps);
+  } else {
+    t.rug(c, 254, 150, 130, 100, 'd9a441'); t.couch(c, 270, 138, 50, 16, '3f78a8'); t.couch(c, 200, 200, 40, 16); t.board(c, 180, 146, 50, 22); t.board(c, 400, 200, 50, 22); t.table(c, 300, 190, 46, 18); t.crate(c, 260, 270); t.crate(c, 278, 276); t.shelf(c, 370, 280, 46); t.person(c, 338, 250, 'd7638b', 'd99a6c', '3b8bd0'); lamp(c, 236, 110, lamps); lamp(c, 330, 310, lamps);
+  }
+  return { grid: g, lamps };
+}
+
+/** Inside the wall: the one gate by the fountain, the castle with its six doors, and the three towers in a row along its south side. */
+export function castleGrounds(c: Canvas): Drawn {
+  const g = blank('#'), lamps: Point[] = [], MID = [190, 316, 442], t = THINGS;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const d = Math.abs((x - 80) / 76) ** 3 + Math.abs((y - 51) / 47) ** 3, X = x * 4, Y = y * 4, n = noise(x, y);
+    if (d < 0.86) { g[y][x] = 'g'; rect(c, X, Y, 4, 4, GROUND.g[n < 70 ? 0 : n < 90 ? 1 : 2]); if (n > 97) rect(c, X, Y, 2, 2, 'f3d25a'); }
+    else if (d < 0.93) { rect(c, X, Y, 4, 4, n < 50 ? '3f7a35' : '4c8a3f'); if (n > 78) rect(c, X + 1, Y + 1, 2, 2, ['e2645a', 'e9b0d0', 'f3d25a'][n % 3]); }
+    else if (d < 1.06) { rect(c, X, Y, 4, 4, y > 51 ? 'b9b3a4' : 'd2ccbc'); rect(c, X, Y + 3, 4, 1, '8e8878'); if ((x + (y % 2) * 2) % 4 === 0) rect(c, X, Y, 1, 3, '8e887880'); }
+    else rect(c, X, Y, 4, 4, n < 60 ? 'd2c3a0' : 'c4b48f');
+  }
+  const road = (x: number, y: number, w: number, h: number) => { rect(c, x, y, w, h, 'd9bd8b'); for (let j = 0; j < h; j += 4) for (let i = 0; i < w; i += 4) { const n = noise(x + i, y + j); if (n > 80) rect(c, x + i, y + j, 3, 2, n > 90 ? 'e2c898' : 'c9ab78'); } rect(c, x, y, 1, h, 'c4a672'); rect(c, x + w - 1, y, 1, h, 'c4a672'); };
+  road(308, 0, 26, 62); road(118, 54, 410, 16); road(118, 54, 18, 176); road(118, 214, 410, 16); road(512, 54, 18, 176);
+  for (const [r, k] of [[[29, 13, 103, 5], 'p'], [[29, 13, 5, 45], 'p'], [[29, 53, 98, 5], 'p'], [[128, 13, 5, 45], 'p'], [[37, 19, 90, 31], '#'], [[77, 0, 6, 16], 'p']] as [[number, number, number, number], string][]) put(g, ...r, k);
+  for (const x of [38, 69, 101]) put(g, x, 60, 19, 31, '#'); for (const x of [45, 77, 108]) { put(g, x, 47, 5, 4, 'p'); put(g, x, 56, 5, 16, 'p'); }
+  // The gatehouse. Only the guards outside open it.
+  for (const x of [286, 336]) { rect(c, x + 2, 34, 20, 4, '00000030'); rect(c, x, 0, 20, 34, 'c2bcab'); rect(c, x + 16, 0, 4, 34, 'a7a294'); rect(c, x, 30, 20, 4, '8e8878'); rect(c, x + 7, 14, 5, 8, '274e70'); rect(c, x + 8, 15, 3, 4, 'ffd166'); lamps.push([x + 9, 17]); } rect(c, 284, 0, 74, 8, WALL.top); rect(c, 284, 8, 74, 2, WALL.edge); t.guard(c, 300, 52); t.guard(c, 342, 52);
+
+  // The castle: two floors of white plaster with balconies, a long blue roof, and the chimney at its east end.
+  rect(c, 150, 196, 350, 9, '00000030'); for (let j = 0; j < 58; j++) rect(c, 150, 78 + j, 340, 1, j % 6 === 5 ? '356377' : j < 26 ? '4a8096' : '3f7388'); for (let i = 0; i < 340; i += 9) for (let j = 0; j < 3; j++) rect(c, 150 + i, 82 + ((i * 7 + j * 19) % 52), 6, 2, j === 1 ? '6b9db0' : '2f5d72'); rect(c, 150, 78, 340, 3, '6b9db0'); rect(c, 146, 134, 346, 3, '274e70');
+  rect(c, 150, 137, 340, 61, 'f3f1e6'); rect(c, 150, 137, 340, 3, 'c9d3d8'); rect(c, 150, 166, 340, 1, 'dcd8ca'); rect(c, 150, 194, 340, 4, 'c9c4b4');
+  rect(c, 484, 62, 22, 136, 'e4e0d2'); rect(c, 500, 62, 6, 136, 'c9c4b4'); rect(c, 482, 60, 26, 6, 'b9b3a4'); for (const [x, y, w, k] of [[488, 48, 8, '90'], [494, 36, 11, '70'], [502, 22, 13, '48'], [512, 10, 12, '28']] as [number, number, number, string][]) { rect(c, x, y, w, w - 2, `ffffff${k}`); rect(c, x + 2, y - 2, w - 4, w + 2, `ffffff${k}`); }
+  const pane = (x: number, y: number) => { rect(c, x - 1, y - 1, 11, 13, 'c9d3d8'); rect(c, x, y, 9, 11, '5b8fb5'); rect(c, x + 1, y + 1, 3, 4, 'a9def2'); rect(c, x + 4, y, 1, 11, '3b6f96'); };
+  for (const x of MID) { for (const dx of [-21, 12]) for (const y of [145, 176]) pane(x + dx, y); rect(c, x - 7, 144, 14, 17, '8a6235'); rect(c, x, 145, 1, 16, '5a351c'); rect(c, x - 26, 162, 52, 5, 'c9d3d8'); rect(c, x - 26, 167, 52, 3, '00000020'); for (let i = 0; i < 52; i += 5) rect(c, x - 26 + i, 155, 2, 8, 'a9b6bd'); rect(c, x - 26, 154, 52, 2, 'e4e8e4'); rect(c, x - 9, 174, 18, 24, WOOD); rect(c, x - 7, 176, 14, 22, '8a5a30'); rect(c, x, 177, 1, 21, '5a351c'); rect(c, x - 3, 187, 2, 2, 'ffd166'); rect(c, x + 3, 187, 2, 2, 'ffd166'); lamps.push([x - 12, 180], [x + 12, 180]); }
+  for (const x of [253, 379]) for (const y of [145, 176]) pane(x - 4, y);
+
+  // The towers: round, white with blue stripes, a wide storey below and a narrow one under the pointed roof. Their doors face the castle.
+  const drum = (x: number, r: number, y0: number, y1: number) => { for (let i = -r; i <= r; i++) { const turn = Math.asin(i / (r + 0.5)) / Math.PI + 0.5, dip = Math.round(4 * Math.sqrt(1 - (i / (r + 1)) ** 2)), stripe = Math.floor(turn * 9) % 2 === 1; rect(c, x + i, y0 + dip, 1, y1 - y0, stripe ? (i > r * 0.5 ? '3f70a3' : '4f86c0') : i > r * 0.5 ? 'd6d6d0' : i < -r * 0.7 ? 'e4e8e4' : 'f3f1e6'); } };
+  for (const x of MID) {
+    road(x - 9, 228, 18, 24); rect(c, x - 32, 358, 78, 8, '00000030'); rect(c, x - 26, 366, 64, 3, '00000020');
+    drum(x, 34, 284, 362); for (let i = -36; i <= 36; i++) { const dip = Math.round(4 * Math.sqrt(1 - (i / 37) ** 2)); rect(c, x + i, 278 + dip, 1, 6, 'dcd8ca'); rect(c, x + i, 284 + dip, 1, 2, 'a9b6bd'); }
+    drum(x, 22, 250, 278); for (const dx of [-3]) { rect(c, x + dx - 1, 261, 9, 13, 'c9d3d8'); rect(c, x + dx, 262, 7, 11, '5b8fb5'); rect(c, x + dx + 1, 263, 2, 4, 'a9def2'); } for (const [dx, y] of [[-19, 306], [12, 306], [-4, 326]]) { rect(c, x + dx - 1, y - 1, 9, 13, 'c9d3d8'); rect(c, x + dx, y, 7, 11, '3b6f96'); rect(c, x + dx + 1, y + 1, 2, 4, 'a9def2'); lamps.push([x + dx + 3, y + 5]); }
+    for (let j = 0; j < 38; j++) { const w = Math.round(((38 - j) / 38) * 26); for (let i = -w; i <= w; i++) rect(c, x + i, 250 - j + Math.round(3 * Math.sqrt(1 - (i / (w + 1)) ** 2)), 1, 1, i > w * 0.4 ? '2f5d72' : j % 7 === 0 ? '356377' : i < -w * 0.5 ? '5b93a8' : '3f7388'); } rect(c, x, 206, 1, 8, '8a6235'); rect(c, x + 1, 206, 8, 4, '4f86c0');
+  }
+  t.person(c, 250, 226, '3a5fa8'); t.person(c, 386, 224, 'd7638b', 'd99a6c', 'e8b84a'); t.person(c, 150, 66, 'c98f2f');
+  for (const [x, y] of [[126, 262], [560, 130], [92, 150], [560, 250], [250, 300], [380, 320], [96, 250]] as Point[]) { rect(c, x - 9, y + 3, 20, 4, '00000028'); c.round(x, y, 9, 7, '3f7a35'); c.round(x - 1, y - 2, 7, 5, '64a54d'); for (const [i, j, k] of [[-4, -3, 'e2645a'], [2, -4, 'e9b0d0'], [4, 1, 'f3d25a'], [-2, 1, 'e9b0d0']] as [number, number, string][]) rect(c, x + i, y + j, 2, 2, k); }
+  return { grid: g, lamps };
+}
+
+/** The grid in the letters of `walk`: x blocked, o grass, s a floor or a path. What stands on a floor doesn't block. */
+export const walkOf = (grid: Grid): string[] => grid.map((row) => row.map((k) => (k === '#' ? 'x' : k === 'g' ? 'o' : 's')).join('').replace(/(.)\1+/g, (run, l: string) => `${run.length}${l}`));

@@ -39,7 +39,8 @@
   {"id": "road-5", "kind": "road", "leads": ["forway"], "at": [14, 354]}
  ],
  "doors": [
-  {"id": "embassy", "point": "sanbi-sanbi-embassy", "at": [294, 258], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+  {"id": "embassy", "point": "sanbi-sanbi-embassy", "at": [294, 258], "to": "embassy", "arrive": "front-door", "basis": "stated"},
+  {"id": "castle-gate", "point": "sanbi-sanbi-castle", "at": [303, 229], "to": "sanbi-castle-grounds", "arrive": "gate", "access": "guests", "basis": "stated"}
  ],
  "walk": [
   "45o114wo",
