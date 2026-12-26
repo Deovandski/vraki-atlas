@@ -1,0 +1,3 @@
+# The adventurers
+
+- **The adventurers** (Deovandski, 2026-12-26: "coordinate with Atlas to set up a system that makes sense for this"): `people/adventurers.json` says what is true about them for every game, in the way of a fact sheet; the format is in [people/README.md](../../people/README.md). They are people of `people/made/`, never new ones. The `famous` ones are written by hand, from the lore or from those people (Deovandski, 2026-12-26: "The same, plus famous ones by hand"). Quests, journeys, debts and disappearances belong to each game and are never written here. What is `proposed` waits for him.
