@@ -26,8 +26,10 @@ const inOrder = <T extends { order: number }>(all: T[]): T[] => all.sort((a, b) 
 
 // prettier-ignore
 export const LAYERS: readonly Layer[] = inOrder<Layer>([
+  { id: 'bahyum-meter', title: 'Today’s Bahyum-meter (castle mood)', order: 180, view: 'world' },
   { id: 'cities', title: 'Cities', order: 10, view: 'world' },
   { id: 'danger', title: 'Danger and encounters, by year', order: 90, view: 'world', off: true, byYear: true },
+  { id: 'daylight', title: 'Day and night', order: 160, view: 'world' },
   { id: 'factions', title: 'Factions, by year', order: 80, view: 'world', off: true, byYear: true },
   { id: 'flingas', title: 'Flingas', order: 110, view: 'world' },
   { id: 'landmarks', title: 'Landmarks in cities', order: 50, view: 'world' },
@@ -36,6 +38,7 @@ export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'pois', title: 'Points of interest', order: 40, view: 'world' },
   { id: 'roads', title: 'Roads and circles', order: 60, view: 'both', off: true },
   { id: 'small-roads', title: 'Small roads to villages', order: 65, view: 'both', off: true },
+  { id: 'time-keeper', title: 'Time Keeper', order: 170, view: 'world' },
   { id: 'traders', title: 'Traders', order: 130, view: 'world' },
   { id: 'unnamed', title: 'Unnamed villages (?)', order: 30, view: 'world' },
   { id: 'villages', title: 'Villages', order: 20, view: 'world' },

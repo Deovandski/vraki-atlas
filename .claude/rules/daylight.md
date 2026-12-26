@@ -1,0 +1,6 @@
+# Day and night
+
+- **Day and night over the map** (Deovandski, 2026-12-26: "put up an overlay of the day/night cycle on the world map"): the numbers are `daylight/daylight.json`, the steps `src/atlas/sun.ts`, and what draws them `src/scripts/atlas/daylight.ts`, a `Painter` of `life.ts`. The format and the sums are in [daylight/README.md](../../daylight/README.md). All of it is proposed but the moon's colour. Whether the sun crosses the map or the whole map darkens at once is `mode` there, and waits for Deovandski.
+  - **It comes from the date alone,** as everything on the world map. All of Vraki keeps Forway's clock; only the light differs.
+  - **The Time Keeper and the Bahyum-meter are HusbandOutWorld's own** (Deovandski: "importing both widgets from the HusbandOutWorld repo"). `tools/data/steps/widgets.ts` copies them at each build and `src/scripts/atlas/widgets.ts` gives them the map's time with `TimeKeeper.follow()` and `CastleMood.follow()`. Never edit or restyle them here: a new need is a new option there. Without the copies the map works, and their boxes stay in the layers.
+  - **How fast the days go by** is `src/atlas/pace.ts`: 20 seconds a day unless somebody presses − or + (Deovandski's number).
