@@ -64,6 +64,7 @@ Each person is stored once, with the years that something changed. A year's list
 - **`quests`** are the kinds of the lore, with the lowest rank that may take one, and `where` it is: in a `town`, on a `road`, in the `wild`, or `anywhere`. `local` are the ones only one embassy has.
 - **`notices`** say what it costs to post a quest, before the reward.
 - **`vanishing`** is how somebody who owes money disappears with a nari gel, and what gives them away. It goes for ordinary people too.
+- **`famous`** are the ones every game knows. `lore` are in the lore already. `made` are some of the made people, picked by hand: `region` and `who` say which person, `badge` their name that year, and `says` what they're known for by `year`. An `event` is the line of `drafts/factions.json` it goes with. `npm test` checks that they are that person, with that rank, that year.
 - **Quests, journeys, debts, deaths and disappearances are each game's own.** They are never written here, and never change the people.
 
 ## Reading the file

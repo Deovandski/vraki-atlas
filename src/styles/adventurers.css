@@ -13,11 +13,16 @@
 .adv-rank.amethyst { --gem: #9b6bd0; }
 .adv-rank.aquamarine { --gem: #4fb7b3; }
 .adv-rank.sapphire { --gem: #3f6fd1; }
+.adv-rank.none { --gem: var(--rule); }
 .adv-rank h3 { margin: 0 0 4px; }
 .adv-rank p { margin: 0 0 6px; }
 .adv-rank ul { margin: 0; padding-inline-start: 1.1em; }
 .adv-number { font: 700 calc(26px * var(--scale))/1.2 var(--sans); font-variant-numeric: tabular-nums; }
 .adv-number small { font-weight: 400; }
+.adv-famous { margin: 0 0 16px; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.adv-famous .adv-rank { display: flex; flex-direction: column; }
+.adv-famous h3 { font-size: calc(18px * var(--scale)); }
+.adv-famous p:last-child { margin: auto 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
 .adv-table { overflow-x: auto; margin-top: 16px; }
 .adv-table table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .adv-table caption { text-align: start; color: var(--ink-soft); padding-bottom: 4px; }
