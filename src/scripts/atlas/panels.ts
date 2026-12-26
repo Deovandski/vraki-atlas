@@ -2,6 +2,7 @@
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
+import type { Gate } from '../../atlas/gates.ts';
 import { LAYERS } from '../../atlas/layers.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import { guildRides, noSharedBoat, privateOnly, tiesUpAt, tripCost } from '../../atlas/travel.ts';
@@ -489,6 +490,17 @@ export function selectedPanel(app: App, el: HTMLElement): void {
       field('Last year', number('to', it.to, 'placeholder="Still there"')),
       field('Source', text('source', it.source), true),
     );
+    if (l.part === 'gates') {
+      const dock = it.kind === 'dock',
+        ends = (it as Gate).joins.map((j) => j.slice(l.place.length + 1));
+      fields.push(
+        `<p class="quiet field--wide">${
+          ends.length
+            ? `The ${dock ? 'boats' : 'road'} from road circle ${esc(ends.join(' and '))} ${dock ? 'land' : 'ends'} here.`
+            : 'No road with circles ends here.'
+        }</p>`,
+      );
+    }
     // A building with a view of its own inside: an embassy, or Forway's palace.
     const inside =
       l.part === 'places' &&

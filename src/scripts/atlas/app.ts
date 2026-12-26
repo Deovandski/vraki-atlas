@@ -1,6 +1,7 @@
 // What the parts of the editor share.
 import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
+import type { SmallRoad } from '../../atlas/gates.ts';
 import type { Second } from '../../atlas/pixel/inside.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Details, Kind } from '../../atlas/towns.ts';
@@ -20,6 +21,8 @@ export interface World {
   routes: Route[];
   lanes: Route[];
   looks: Record<string, string>;
+  /** The small roads to the villages no road between towns reaches. */
+  small_roads?: SmallRoad[];
   danger?: { places?: Record<string, { r: number }> };
   zones?: { id: string; table: string }[];
   scale: { km_per_px: number };

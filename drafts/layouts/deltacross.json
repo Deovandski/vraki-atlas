@@ -110,6 +110,10 @@
   {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [1560.0, 1267.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["cliffbay", "triangle", "winga-beak"]},
   {"id": "road-4", "ref": null, "kind": "boat", "name": null, "at": [1458.2, 1133.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["minala"]}
  ],
+ "gates": [
+  {"id": "east-ferry-landing", "kind": "dock", "name": "East ferry landing", "at": [1501.5, 1171], "joins": ["deltacross~164", "deltacross~163", "deltacross~270"], "way": null, "bends": {"164": [[1530, 1192]]}, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The great ferry house on the east bank, where the Forway road ends and the drawn boat line lands"},
+  {"id": "west-ferry-landing", "kind": "dock", "name": "West ferry landing", "at": [1420, 1221], "joins": [], "way": null, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The ferry house on the west bank, where the Freeish road starts"}
+ ],
  "people": [
   {"year": 1039, "count": 25000, "basis": "stated", "source": "content/world-map.json"}
  ],

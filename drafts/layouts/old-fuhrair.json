@@ -56,6 +56,9 @@
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1290.9, 682.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["freeish"]}
  ],
+ "gates": [
+  {"id": "south-west-gate", "kind": "road", "name": "South-west gate", "at": [1303, 676], "joins": ["old-fuhrair~81"], "way": "street-10", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [
   {"year": 1039, "count": 8200, "basis": "stated", "source": "content/world-map.json"}
  ],

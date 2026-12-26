@@ -4,6 +4,7 @@
 import { covers, nameOf } from '../../atlas/actions.ts';
 import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../../atlas/clock.ts';
 import { NOW } from '../../atlas/factions.ts';
+import { wayIn } from '../../atlas/gates.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
 import { Town, type Ground, type Stroller } from '../../atlas/strolls.ts';
@@ -238,6 +239,7 @@ export class LifeLayer {
         rules = (app.travel as Partial<MailRules>).winga_mail;
       this.life = new Life({
         spot,
+        wayIn: (town, circle) => wayIn(atlas, town, circle),
         circles,
         roads: [...app.world.routes, ...app.world.lanes],
         size: app.world.size,

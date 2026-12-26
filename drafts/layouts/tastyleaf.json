@@ -82,6 +82,10 @@
   {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [3210.0, 269.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["hifuna"]},
   {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [3380.0, 256.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["endlessfog", "newland", "sanbi"]}
  ],
+ "gates": [
+  {"id": "river-landing", "kind": "dock", "name": "River landing", "at": [3233, 288], "joins": ["tastyleaf~22", "tastyleaf~29"], "way": "street-2", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "tastyleaf-docking", "kind": "dock", "name": "Tastyleaf Docking", "at": [3356, 243], "joins": ["tastyleaf~17"], "way": "street-45", "from": null, "to": null, "basis": "stated", "source": "content/world-map.json and City.md"}
+ ],
  "people": [
   {"year": 1039, "count": 3000, "basis": "stated", "source": "content/world-map.json"}
  ],

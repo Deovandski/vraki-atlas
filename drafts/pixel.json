@@ -55,7 +55,7 @@
   "rich-island": {"land": "forest", "water": "salt", "roofs": ["green", "straw"]},
   "river-court": {"land": "forest", "water": "fresh", "roofs": ["clay", "moss"]},
   "saltwater": {"land": "forest", "water": "salt", "roofs": ["slate", "teal"]},
-  "sanbi": {"land": "forest", "water": "salt", "roofs": ["blue", "blue", "navy", "deep"], "bridges": false, "size": 0.32, "shift": [0, -60], "far": 0.8},
+  "sanbi": {"land": "forest", "water": "salt", "roofs": ["blue", "blue", "navy", "deep"], "bridges": false, "size": 3.9, "far": 0.8},
   "sanbi-east": {"land": "forest", "water": "fresh", "roofs": ["clay", "moss"]},
   "sandwich": {"water": "salt", "roofs": ["straw", "hay", "blue"]},
   "sundeath": {"land": "desert", "roofs": ["sand", "clay", "sand"], "walls": ["ead4aa", "fff6dc"], "cave": true, "far": 0.2, "shift": [0, 6]},

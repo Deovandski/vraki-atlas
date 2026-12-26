@@ -52,7 +52,7 @@ test('no rules file is left out: one with "paths:" at the top is skipped in some
 });
 
 test('a browser finds its layers as it left them, also from before they were saved by name', () => {
-  assert.deepEqual([...hiddenLayers()].sort(), ['danger', 'factions', 'roads', 'zones']);
+  assert.deepEqual([...hiddenLayers()].sort(), ['danger', 'factions', 'roads', 'small-roads', 'zones']);
   for (const off of [['zones'], ['cities', 'danger', 'weather'], []])
     assert.deepEqual([...hiddenLayers(savedLayers(new Set(off)))].sort(), off);
   // Until 2026-12-26: the ones that were off, and a word each for the factions and the danger.

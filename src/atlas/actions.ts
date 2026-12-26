@@ -34,6 +34,7 @@ export const PART_WORDS: Record<string, string> = {
   buildings: 'Building',
   places: 'Place',
   exits: 'Way out',
+  gates: 'Gate',
 };
 export const PART_KINDS: Record<string, string[]> = {
   ground: ['water', 'river', 'island', 'green', 'courtyard', 'hill'],
@@ -73,6 +74,7 @@ export const PART_KINDS: Record<string, string[]> = {
     'lighthouse',
   ],
   exits: ['road', 'lane', 'trail', 'boat'],
+  gates: ['road', 'dock'],
 };
 export const CLOSED: readonly string[] = ['ground', 'districts', 'buildings'];
 const SOURCE = 'Placed by Deovandski in Vraki Atlas';

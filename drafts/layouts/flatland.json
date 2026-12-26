@@ -87,6 +87,12 @@
   {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [1479.8, 408.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["fuhrair"]},
   {"id": "road-4", "ref": null, "kind": "boat", "name": null, "at": [1537.0, 443.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["hifuna"]}
  ],
+ "gates": [
+  {"id": "lake-dock", "kind": "dock", "name": "Lake dock", "at": [1504, 464], "joins": ["flatland~52"], "way": "street-31", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "north-gate", "kind": "road", "name": "North gate", "at": [1475, 418], "joins": ["flatland~42"], "way": "street-38", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "south-east-gate", "kind": "road", "name": "South-east gate", "at": [1510, 496], "joins": ["flatland~59"], "way": "street-22", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "west-gate", "kind": "road", "name": "West gate", "at": [1409, 458], "joins": ["flatland~51"], "way": "street-29", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [
   {"year": 1039, "count": 35000, "basis": "stated", "source": "content/world-map.json"}
  ],

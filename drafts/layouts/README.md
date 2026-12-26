@@ -6,11 +6,11 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `../unplaced.json`: names the World Lore has and no map does: `{id, name, in, kind, why}`.
 
 ## Keys of a place
-`format`, `id`, `name` (null when it has none yet), `kind` (city, village, unnamed), `status`, `frame`, `ground`, `ways`, `walls`, `districts`, `buildings`, `places`, `exits`, `people`, `notes`.
+`format`, `id`, `name` (null when it has none yet), `kind` (city, village, unnamed), `status`, `frame`, `ground`, `ways`, `walls`, `districts`, `buildings`, `places`, `exits`, `gates`, `people`, `notes`.
 
 **frame**: what the coordinates are.
-- `space`: `world` (pixels of the 4000 x 2000 world map), `picture` (pixels of `frame.picture.path`; only Sanbi) or `local` (metres from the centre, x east and y south; `frame.at` is the centre on the world map; every village).
-- `on_map` (Sanbi): `[a, b, c, d, e, f]`, from the picture to the world map: `x = a·x + b·y + c`, `y = d·x + e·y + f`. The city view needs it to know what lies around the town.
+- `space`: `world` (pixels of the 4000 x 2000 world map), `picture` (pixels of `frame.picture.path`; Sanbi until 2026-12-26, none now) or `local` (metres from the centre, x east and y south; `frame.at` is the centre on the world map; every village).
+- `on_map` (a `picture` only): `[a, b, c, d, e, f]`, from the picture to the world map: `x = a·x + b·y + c`, `y = d·x + e·y + f`. The city view needs it to know what lies around the town.
 - `view`: `top`, or `front` for Gandew, drawn as a mountainside.
 - `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` is a proposal (`scale_basis`), null when there is nothing to work it out from.
 
@@ -22,6 +22,13 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 **places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `content/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
 
 **places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
+
+**gates** (cities only; Deovandski approved them on 2026-12-26): where the roads of the world map meet the streets. A road ends at its gate and a boat at its dock, not at the town's marker. The rules are in [white paper 14](../../docs/white-paper/14-where-roads-meet-streets.md).
+- `kind`: `road` (by land) or `dock` (by boat). `name`, `at`, `basis` and `source` as above.
+- `joins`: the stretches of HusbandOutWorld's `content/paths.json` that end here (`sanbi~125` is Sanbi to road circle 125). Several roads may share a gate. An empty list is a gate that only small roads use.
+- `way`: the id of the street that starts here, or null when none is drawn.
+- `bends`: corners of the painted road between a circle and the gate, by the circle's number, from the circle inwards.
+- A gate is not an exit. `exits` say what leaves a town and in which direction, and the games count on their ids, so both lists stay.
 
 **people**: `{year, count, basis, source}`.
 

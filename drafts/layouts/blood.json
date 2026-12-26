@@ -100,6 +100,10 @@
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [655.0, 1563.5], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sundeath", "sweetlake"]},
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [805.0, 1584.1], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["freeish"]}
  ],
+ "gates": [
+  {"id": "east-gate", "kind": "road", "name": "East gate", "at": [777, 1597], "joins": ["blood~230"], "way": "street-42", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "west-gate", "kind": "road", "name": "West gate", "at": [672, 1593], "joins": ["blood~222"], "way": "street-50", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [
   {"year": 1039, "count": 33000, "basis": "stated", "source": "content/world-map.json"}
  ],

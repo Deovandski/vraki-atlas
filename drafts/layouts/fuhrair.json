@@ -37,6 +37,9 @@
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1488.3, 140.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]}
  ],
+ "gates": [
+  {"id": "south-east-edge", "kind": "road", "name": "South-east edge", "at": [1470, 108], "joins": ["fuhrair~9"], "way": null, "from": null, "to": null, "basis": "proposed", "source": "Claude's proposal"}
+ ],
  "people": [
   {"year": 1039, "count": 2500, "basis": "stated", "source": "content/world-map.json"}
  ],
