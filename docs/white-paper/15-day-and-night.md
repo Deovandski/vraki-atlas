@@ -1,6 +1,6 @@
 # 15. Day and night
 
-*Status: proposed.*
+*Status: decided, 2026-12-26, with numbers to check. How large the planet is, the moon's month and the one clock are proposed.*
 
 The map moved, but the light on it never changed. This chapter is about giving it a day and a night, and about a question that turned out to be larger than it looked: does the sun rise everywhere at once?
 
@@ -20,7 +20,9 @@ If it's as large as Earth, then the sun needs more than four hours to get from t
 
 ## Where the sun is
 
-So the proposal doesn't darken the map. It asks, for each spot, how high the sun stands there. That takes the date, the time, and how far south and east the spot is. It's the same sum that tells anybody on Earth when the sun rises.
+There were two ways to do it. The whole map could have one light, Forway's, and get dark at once. Or the sun could cross it. Both were built and shown side by side, and Deovandski chose "The sun crosses the map" (2026-12-26).
+
+So nothing darkens the map as a whole. The Atlas asks, for each spot, how high the sun stands there. That takes the date, the time, and how far south and east the spot is. It's the same sum that tells anybody on Earth when the sun rises.
 
 A few things then happen without anybody drawing them:
 
@@ -34,6 +36,8 @@ In spring and autumn it rises over Forway at six and sets at six. That is where 
 ## The moon
 
 The moon of Vraki is green, and otherwise much like ours. It rises as the sun sets when it's full, and later every night after that. A night with a full moon is less dark than one without.
+
+The night has the moon's green as well. That is how the World Lore describes the night sky, and Deovandski asked for it when the first version came out blue: "Make sure night uses the moon color from the [world] lore" (2026-12-26). So the map has one green for both, dark when there is no moon and brighter under a full one.
 
 How long does it take from one full moon to the next? The World Lore doesn't say. The first three volumes have eight dated nights with a moon in the sky, so they were used as a test: is there a month as long as Earth's that fits all of them? There isn't. The best one fits six. Either the month is shorter, or some of those nights had help from a storyteller. That is for Deovandski to say.
 
@@ -53,6 +57,5 @@ It costs little. The light is worked out for a coarse grid over the map and smoo
 
 ## What is still open
 
-- Whether the sun crosses the map, or the whole map has one light. Both are built, and the difference is one word in a file.
 - How large the planet is, and how long the moon's month is.
 - Whether a Time Keeper far in the east shows another time than one in Forway.

@@ -5,8 +5,8 @@
   ],
   "mode": {
     "is": "sweep",
-    "basis": "proposed",
-    "note": "'sweep': the sun rises in the east first, and day and night cross the map. 'whole': the whole map has the light of Forway, and darkens and brightens at once."
+    "basis": "ruled",
+    "note": "Deovandski's choice of 2026-12-26, \"The sun crosses the map\". 'sweep': the sun rises in the east first, and day and night cross the map. 'whole': the whole map has the light of Forway, and darkens and brightens at once."
   },
   "clock": {
     "place": "forway",
@@ -33,12 +33,12 @@
     "note": "The colour is written. A full moon on Paulin 72nd, 1039 A.G., and as many days from one to the next as on Earth."
   },
   "look": {
-    "dark": 0.56,
-    "moonlit": 0.4,
-    "night": [6, 12, 34],
-    "moonlight": [8, 44, 40],
+    "dark": 0.6,
+    "moonlit": 0.54,
+    "night": 0.2,
+    "moonlight": 0.36,
     "glow": [255, 138, 66],
     "basis": "proposed",
-    "note": "How dark the night is over the map without a moon and under a full one, and its colours."
+    "note": "How dark the night is over the map without a moon and under a full one, and the red of a sunrise. The night has the moon's own colour, as the World Lore says of the night sky and Deovandski asked for (2026-12-26): 'night' and 'moonlight' are only how much of that colour is left, without a moon and under a full one."
   }
 }

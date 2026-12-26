@@ -31,7 +31,7 @@ Research by Deovandski and Claude. The world, its map and its names are Deovands
 | [12. Danger on the road](12-danger-on-the-road.md) | Decided, with numbers to check |
 | [13. A map that moves](13-a-map-that-moves.md) | Proposed |
 | [14. Where the roads meet the streets](14-where-roads-meet-streets.md) | Decided, with spots to check |
-| [15. Day and night](15-day-and-night.md) | Proposed |
+| [15. Day and night](15-day-and-night.md) | Decided, with numbers to check |
 | [Open questions](open-questions.md) | What nobody has answered yet |
 | [Inspired by](inspired-by.md) | Where the ideas came from |
 | [Ideas log](ideas-log.md) | Every idea, kept or cut, and why |

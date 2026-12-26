@@ -21,6 +21,8 @@ export class Daylight implements Painter {
   private shade = document.createElement('canvas');
   private image: ImageData;
   private day = NaN;
+  /** The moon's colour, which the World Lore gives the night too, as red, green and blue. */
+  private green = [1, 3, 5].map((n) => parseInt(rules.moon.colour.slice(n, n + 2), 16));
 
   constructor(app: Pick<App, 'world' | 'view'>) {
     const { size, places, scale } = app.world,
@@ -90,7 +92,7 @@ export class Daylight implements Painter {
         }
         for (let c = 0; c < 3; c++)
           data[i + c] =
-            (look.glow[c] * red * (1 - deep) + mix(look.night[c], look.moonlight[c], bright) * deep) /
+            (look.glow[c] * red * (1 - deep) + this.green[c] * mix(look.night, look.moonlight, bright) * deep) /
             (red * (1 - deep) + deep);
         data[i + 3] = all * 255;
       }
