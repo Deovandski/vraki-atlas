@@ -17,7 +17,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What | Where it lives |
 |---|---|
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
-| The travel rules: where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`private_only`, `guild_rides`). Copied at every build, and only shown here. |
+| The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`fares`, `ways`, `private_only`, `guild_rides`). Copied at every build, and only shown here. |
 | How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | City and village layouts (drafts) | [drafts/layouts/](drafts/layouts), one file per place. The format is in its README. |
@@ -26,8 +26,9 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
 | How dangerous the ground is in any year, and what a traveller meets on the roads, for every game (a draft) | [danger/](danger), shown in the editor's Danger panel. The format is in its README. |
-| What is traded between the regions, who has the comparative advantage, what the way costs, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
+| What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
+| The research behind all of it, and every idea with the reason it was kept or cut | [docs/white-paper/](docs/white-paper/README.md), shown on [husbandoutworld.com](https://www.husbandoutworld.com/white-papers/) too. |
 | What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
 | The weather of any place on any day, worked out from the date, for every game (a draft) | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md). |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
@@ -71,6 +72,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views several 
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
 | `npm run life` | Draws the sprites of what moves again (`-- --check` only looks, and CI runs that; `-- --look out.png` puts them all in one picture) |
 | `npm run people -- sanbi` | Makes the people of a region again from its rules (`-- --check` only looks, and CI runs that) |
+| `node tools/ideas-log.ts` | Prints the white paper's ideas log (`--check` only looks at the paper, and CI runs that) |
 | `npm run build` | The site into `_site/` |
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |

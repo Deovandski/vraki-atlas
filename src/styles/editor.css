@@ -78,7 +78,7 @@
 /* What moves lies over the map, and lets every press through. Its clock is in the corner. */
 .atlas__life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .atlas__life[hidden], .atlas__clock[hidden] { display: none; }
-.atlas__clock { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; align-items: start; gap: 6px; }
+.atlas__clock { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; flex-wrap: wrap; align-items: start; gap: 6px; max-width: calc(100% - 80px); }
 .atlas__map:has(.atlas__banner:not([hidden])) .atlas__clock { display: none; }
 .atlas .clock__play { width: 40px; padding: 0; font-size: 13px; line-height: 1; background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .atlas__clock details { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
@@ -273,3 +273,6 @@
   .atlas__tabs .count { margin-inline-start: 2px; }
   .atlas__tabs #n-waiting { display: none; } /* seven tabs fit a phone without it */
 }
+/* The weather of the town that is open, or of the place that is chosen, beside the date (sky.ts). */
+.atlas__clock .clock__weather { min-height: 40px; padding: 8px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.atlas__clock .clock__weather[hidden] { display: none; }

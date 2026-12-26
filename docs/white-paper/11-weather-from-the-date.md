@@ -1,0 +1,44 @@
+# 11. Weather from the date
+
+*Status: proposed, 2026-12-26. The cold snaps are decided.*
+
+It should rain in Triangle on the same day in every game, without anybody storing a word about it. This chapter is about working out the weather of any place, on any day of any year, from nothing but the date.
+
+## The idea
+
+> I am thinking of using the date itself as a seed value to determine what the weather is... That way the weather is going to be the same for all games on all those days... And we don't have to store so much information
+>
+> Deovandski, 2026-12-26
+
+A computer's dice aren't really random. Give them the same starting number, the *seed*, and they roll the same numbers again. If the date is the seed, then Paulin 5th of 1039 always has the same weather, whoever asks.
+
+The website already did this with the mood of Bahyum Castle (chapter 06). Weather is harder. A mood is one value a day. Weather has a place, it moves, and tomorrow should look a bit like today.
+
+## How it works
+
+1. **Smooth noise.** Instead of rolling for each town, one roll is made for points of a wide net over the map and the days, and everything between them is blended. Nearby places and following days come out alike. Three nets lie on top of each other: big fronts, small showers, and slow wet or dry seasons.
+2. **It drifts.** The first two move from the south-east to the north-west, about 500 km a day. A storm that is over one town today is over the next one tomorrow.
+3. **The climate decides what "wet" means.** There are ten climates over the 53 zones. The same wetness is a shower in a forest and a cloud in the desert.
+4. **The World Lore sets the temperature,** by month and by height above the sea. Rain at 2 °C or less falls as snow.
+
+A forecast needs nothing new. It's the same question about a later day.
+
+## It has to agree with the books
+
+Volumes 1 to 3 have 17 moments with a date and some weather in them. Volume 2 also says that the storms at sea are worse than last year. A made-up sky that contradicts the novels is no use.
+
+There is one number that shifts the whole sky, the same for all of Vraki. So the program tried one number after another, and asked each time: is it raining on the days it rains in the books? The number that was kept is the first that gets all 17 moments right, and the storms too.
+
+This has a price. Once games use it, neither that number nor the odds may change, because every day of the past would change with them.
+
+## The same answer everywhere
+
+The steps exist in three programming languages, for websites, for the games' engine and for tools. Computers can disagree in the last digits of a sine or a power, and one wrong digit could turn rain into sun. So the steps use only whole numbers for the dice, and then plus, minus, times, divided by and square roots, which every computer does alike. 20,000 random questions gave the same answers in all three.
+
+## Snow in Sanbi
+
+The lore says that Sanbi's winter month, Adrian, averages 10 °C. On average days it would never snow there. Deovandski was asked to choose, and picked **cold snaps**: a few days go much deeper, the others are a little milder, and the month keeps its average. Sanbi gets some snow on about 12 days a year.
+
+## Who uses it
+
+No game does yet. The odds of each climate, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.

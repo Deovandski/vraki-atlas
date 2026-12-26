@@ -23,6 +23,8 @@ export class MapView {
   private towns: import('./details.ts').DetailLayer | null = null;
   /** Everything that moves, once that part is loaded. */
   private life: import('./life.ts').LifeLayer | null = null;
+  private weathers: import('./sky.ts').Weathers | null = null;
+  private clearUp: (() => void) | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -90,12 +92,24 @@ export class MapView {
   }
   /** Flingas, Wingas, traders and the people in the towns: they come after the map itself. */
   private drawLife(): void {
-    if (this.life) { this.life.draw(); return; }
+    if (this.life) { this.life.draw(); this.drawWeather(); return; }
     import('./life.ts').then(({ LifeLayer }) => {
       if (this.life) return;
       this.life = new LifeLayer(this.app, this.svg, () => this.seen(), () => this.lying());
       this.life.draw();
+      this.drawWeather();
     }, () => { /* the map works without them */ });
+  }
+  /** Clouds and rain, painted with what moves. */
+  private drawWeather(): void {
+    const { app, life } = this;
+    if (app.hidden.has('weather')) { this.clearUp?.(); this.clearUp = null; this.weathers?.hide(); return; }
+    if (this.clearUp || !life) return;
+    if (this.weathers) { this.clearUp = life.add(this.weathers); return; }
+    import('./sky.ts').then(({ Weathers }) => {
+      this.weathers ??= new Weathers(app, this.svg.parentElement!.querySelector('.atlas__clock')!);
+      this.drawWeather();
+    }, () => { /* the map works without it */ });
   }
   /** The part of the map on the screen. */
   private seen(): import('./details.ts').Seen {
