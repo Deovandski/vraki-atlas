@@ -19,6 +19,7 @@
 //   scenery.json      drafts/scenery.json, unchanged (the country around every city view)
 // The people (people/README.md) are copied as they are:
 //   people/<region>.vppl, people/known.json
+//   people/faces.vpfc, people/faces.json and people/faces/<id>.png: their faces (tools/faces.ts)
 // The game's own design comes from The-Lenders-of-Vraki, its one source of truth:
 //   backers.json      data/backers.json, unchanged (none until that repository has it)
 import { execFileSync } from 'node:child_process';
@@ -31,6 +32,7 @@ import type { Layout } from '../src/atlas/model.ts';
 import { SIZE } from '../src/atlas/pixel/view.ts';
 import { fade, type Detail, type Details } from '../src/atlas/towns.ts';
 import { drawTowns } from './draw-towns.ts';
+import { writeFaces } from './faces.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, 'public', 'data');
@@ -166,6 +168,7 @@ async function writeDrafts(): Promise<void> {
   fs.mkdirSync(path.join(OUT, 'people'), { recursive: true });
   for (const f of made) fs.copyFileSync(path.join(people, 'made', f), path.join(OUT, 'people', f.replace('.gz', '')));
   fs.copyFileSync(path.join(people, 'known.json'), path.join(OUT, 'people', 'known.json'));
+  writeFaces(path.join(OUT, 'people'));
   console.log(`public/data/drafts.json: ${zones.length} zones, ${files.length} layouts, ${(drafts.unplaced as unknown[]).length} names waiting for a spot, ${drafts.backers.length} backers.`);
 }
 

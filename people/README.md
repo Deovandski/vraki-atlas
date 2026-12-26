@@ -12,6 +12,9 @@ Each person is stored once, with the years that something changed. A year's list
 | `moves.json` | How many people move in a year, inside each region and from one to another, with the history behind it |
 | `known.json` | People of the lore, written by hand, and every name the program may not use |
 | `adventurers.json` | The adventurers among them: ranks, quests, how one disappears, and what every game keeps. A draft |
+| `faces.json` | Their faces: colours, and how common each part is. A draft |
+| `faces.vpfc.gz` | The parts of the faces, with those rules, in one file for the games. Made by `npm run faces` |
+| `faces-check.json` | Some finished faces, for a game to check its own reader with |
 | `made/<region>.vppl.gz` | The people. Never edited by hand |
 
 `npm run people -- sanbi` makes a region's people again. The same rules always give the same people. `npm run people -- --check` says whether the limits below hold, and CI runs it.
@@ -64,8 +67,35 @@ Each person is stored once, with the years that something changed. A year's list
 - **`quests`** are the kinds of the lore, with the lowest rank that may take one, and `where` it is: in a `town`, on a `road`, in the `wild`, or `anywhere`. `local` are the ones only one embassy has.
 - **`notices`** say what it costs to post a quest, before the reward.
 - **`vanishing`** is how somebody who owes money disappears with a nari gel, and what gives them away. It goes for ordinary people too.
-- **`famous`** are the ones every game knows. `lore` are in the lore already. `made` are some of the made people, picked by hand: `region` and `who` say which person, `badge` their name that year, and `says` what they're known for by `year`. An `event` is the line of `drafts/factions.json` it goes with. `npm test` checks that they are that person, with that rank, that year.
+- **`famous`** are the ones every game knows. `lore` are in the lore already. `made` are some of the made people, picked by hand and approved by Deovandski on 2026-12-26: `region` and `who` say which person, `badge` their name that year, and `says` what they're known for by `year`. An `event` is the line of `drafts/factions.json` it goes with. `npm test` checks that they are that person, with that rank, that year.
 - **Quests, journeys, debts, deaths and disappearances are each game's own.** They are never written here, and never change the people.
+
+## The faces
+
+Everybody grown has a face of 48 x 48 pixels, and it is never saved anywhere: it is worked out from who they are, so it is the same in every game. The [People page](https://deovandski.github.io/vraki-atlas/people/?find=adventurer) shows the adventurers'. `src/people/face.ts` is the reader in TypeScript.
+
+- **From the parents:** skin, hair, eyes, nose, build and how the eyes are cut, where the parents are known. The rest is their own, or how people have it where they grew up.
+- **From the year:** lines and grey hair with age, and the armour and the stone at the collar with the rank.
+- **By hand:** `face` in `adventurers.json` changes some of it for somebody famous. For the ones of the lore it is the whole look, after the illustrations by Mitsukiven and Feiourm.
+- **The mood** is `usual`, unless a trait says otherwise. A game can show `glad` or `cross` when it likes.
+
+**The dice.** `roll(region, who, about)` is a number from 0 up to 1. All of it is in whole numbers of 32 bits, with a sign where it says so:
+
+1. `s` is the FNV-1a hash of the text `region/about`: start with 2166136261, and for each letter `s = (s xor letter) * 16777619`.
+2. `a = s + (who + 1) * 0x9e3779b1`.
+3. `t = (a xor a >>> 15) * (1 or a)`, then `t = (t + (t xor t >>> 7) * (61 or t)) xor t`.
+4. The answer is `(t xor t >>> 14)`, without a sign, divided by 4294967296.
+
+**Reading `faces.vpfc.gz`.** Unpack it with gzip. The first four bytes are `VPFC`, the next four the length of a JSON text (little-endian), then that JSON, then one byte for each pixel of every part.
+
+| In the JSON | What it holds |
+|---|---|
+| `rules` | What `faces.json` says, without its notes |
+| `order` | In which order the parts lie on each other, from the back |
+| `parts` | `head/part` to `[x, y, width, height, where its bytes begin]`. A part that a head doesn't have is left out |
+| `inks` | What a byte stands for. 0 is nothing. `skin>2a1636*0.34` is the colour of the skin, with 34% of `2a1636` mixed in |
+
+To paint somebody, work out their look (`Faces.look`), take the parts it names (`layers`), and colour each pixel by its ink (`paints`). `faces-check.json` has the look of some people, and `sum`, the FNV-1a hash of the finished picture's bytes (red, green and blue of each pixel, by rows).
 
 ## Reading the file
 
