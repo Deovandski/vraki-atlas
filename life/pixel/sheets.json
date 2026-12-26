@@ -1,0 +1,16 @@
+{
+ "_about": "The sheets in this folder, drawn by code (npm run life): the size of one frame, and how many there are beside each other.",
+ "sheets": {
+  "flinga": {"w":74,"h":70,"frames":6},
+  "flinga-small": {"w":30,"h":28,"frames":6},
+  "winga": {"w":41,"h":42,"frames":6},
+  "winga-small": {"w":19,"h":19,"frames":6},
+  "guard": {"w":41,"h":42,"frames":6},
+  "guard-small": {"w":25,"h":26,"frames":6},
+  "wagon": {"w":64,"h":33,"frames":4},
+  "wagon-small": {"w":27,"h":14,"frames":4},
+  "boat": {"w":45,"h":37,"frames":4},
+  "boat-small": {"w":19,"h":16,"frames":4},
+  "people": {"w":4,"h":7,"frames":12}
+ }
+}

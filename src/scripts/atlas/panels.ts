@@ -14,6 +14,7 @@ import type { MapView } from './map.ts';
 const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
   ['cities', 'Cities', 'world'], ['villages', 'Villages', 'world'], ['unnamed', 'Unnamed villages (?)', 'world'], ['pois', 'Points of interest', 'world'],
   ['landmarks', 'Landmarks in cities', 'world'], ['roads', 'Roads and circles', 'both'], ['zones', 'Zones', 'world'], ['factions', 'Factions, by year', 'world'], ['notes', 'Notes', 'both'],
+  ['flingas', 'Flingas', 'world'], ['wingas', 'Wingas', 'world'], ['traders', 'Traders', 'world'], ['people', 'People in the towns', 'both'],
 ];
 
 export const option = (value: string, words: string, chosen: unknown) => `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;

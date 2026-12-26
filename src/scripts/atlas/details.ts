@@ -75,6 +75,12 @@ export class DetailLayer {
     image.addEventListener('load', () => image.classList.add('has-come'), { once: true });
     return image;
   }
+  /** The towns whose own picture is on the screen, for whoever walks in them. One that is seen from outside has nobody to show. */
+  here(): { id: string; at: Point; size: Point }[] {
+    const seen = this.seen();
+    return [...this.shown].filter(([id, { el, town: { at: [x, y], size: [w, h] } }]) => el.style.display !== 'none' && x + w / 2 > seen.x0 && x - w / 2 < seen.x1 && y + h / 2 > seen.y0 && y - h / 2 < seen.y1
+      && !this.app.second.sides.some((s) => s.of === id && s.side === 'outside')).map(([id, { town: { at, size } }]) => ({ id, at, size }));
+  }
   private lies(): Lies[] { return [...this.shown.values()].map((it) => it.town); }
   /** How far in the map goes with this part of it on the screen, in the game. */
   closest(part: [number, number, number, number]): number { return closest(this.lies(), part) * gameUnit(innerWidth, innerHeight); }
