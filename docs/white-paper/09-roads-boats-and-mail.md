@@ -30,6 +30,7 @@ There is one way around the rule. The Half-Cruro guild has boats of its own, and
 Letters fly with a Winga, from embassy to embassy. Every game that has mail had counted the days in its own way. Deovandski asked for one rule, "so that all games that makes use of it has to deal with the 'delay' in communication" (2026-12-26).
 
 - A Winga flies two road circles a day, twice as fast as a traveller.
+- Winga mail flies only between embassies (Deovandski, 2026-12-26). A letter to a place without one, such as Cruro, waits at the nearest embassy town, and somebody has to pick it up there.
 - Days are rounded up, and no letter takes less than one.
 - An answer has to fly back, so it takes twice as long.
 - Nobody knows what a letter says before it lands.
@@ -45,4 +46,4 @@ The rule could be tested on the books. In volume 3 a letter goes from Sanbi to F
 
 Counting turned out to have a trap. Two roads can share a circle outside a town, and a letter can change roads there without going into the town. A program that counts from town to town gets a day too much on some pairs. So the days between every two of the 72 towns are worked out once and published, and a game only has to look them up.
 
-Three things are still open: at what hour Wingas leave, whether mail reaches a town without an embassy, and whether weather can delay it.
+Two things are still open: at what hour Wingas leave, and whether weather can delay them.

@@ -10,7 +10,6 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) |
 | How many ruined rooms does Bahyum Castle have at least, and how rare is a brand-new room? | [06](06-places-that-never-stay-the-same.md) |
 | At what hour do Wingas leave an embassy? | [09](09-roads-boats-and-mail.md) |
-| Does mail reach a town without an embassy? | [09](09-roads-boats-and-mail.md) |
 | Can weather delay a Winga? | [09](09-roads-boats-and-mail.md) |
 | Is a steady good always sold at the ceiling price of its grant? | [10](10-trade-and-two-kinds-of-prices.md) |
 | How often does it rain in each climate, and how warm is the desert? | [11](11-weather-from-the-date.md) |
