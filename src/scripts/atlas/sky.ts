@@ -13,6 +13,8 @@ import type { Painter } from './life.ts';
 
 const data = rules as unknown as WeatherData,
   W = makeWeather(data);
+/** What it needs from the page around it, as LifeHost does (life.ts). */
+export type SkyHost = Pick<App, 'atlas' | 'world' | 'view' | 'selected' | 'details' | 'detail'>;
 /** The clouds are drawn this much smaller than the screen, so they are made of pixels like the towns under them. */
 const COARSE = 3;
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
@@ -55,7 +57,7 @@ function puffs(): HTMLCanvasElement {
 
 export class Weathers implements Painter {
   readonly place = 'over';
-  private app: App;
+  private app: SkyHost;
   private sky: Sky;
   private moments: [Moment, Moment, Moment] | null = null;
   private pictures = new Map<Moment, HTMLCanvasElement>();
@@ -70,7 +72,7 @@ export class Weathers implements Painter {
   /** Over a town: how much there is of each weather, easing from the last one to the next. */
   private over = { town: '', parts: new Map<Kind, number>() };
 
-  constructor(app: App, box: HTMLElement) {
+  constructor(app: SkyHost, box: HTMLElement) {
     this.app = app;
     this.sky = new Sky(W, app.world.size, (at) => W.climate(W.zoneClimate[this.zone(at)] ?? 'coast'));
     this.words = document.createElement('output');

@@ -26,13 +26,18 @@ const roads = [
 const mail = post(
   {
     circles,
-    routes: roads,
+    unnamed: [],
+    lanes: [],
     places: [
       ...Object.entries(spots).map(([id, [x, y]]) => ({ id, name: id, kind: 'city', x, y })),
       { id: 'sanbi-embassy', name: '', kind: 'landmark', x: 600, y: 100, in: 'sanbi' },
     ],
-  } as MailWorld,
-  { winga_mail: { circles_per_day: 2, min_days: 1 } } as MailRules,
+  } as unknown as MailWorld,
+  { winga_mail: { circles_per_day: 2, min_days: 1, outposts: {} } } as unknown as MailRules,
+  roads.flatMap(({ from, to, ids }) => {
+    const way = [from, ...ids, to];
+    return way.slice(1).map((b, i) => ({ id: '', a: way[i], b, on: 'land', roads: [''], who: ['winga'] }));
+  }),
 );
 const places: Places = {
   spot: (id) => spots[id] ?? null,

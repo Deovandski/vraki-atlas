@@ -7,11 +7,16 @@ import { NOW } from '../../atlas/factions.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
 import { Town, type Ground, type Stroller } from '../../atlas/strolls.ts';
-import { post, type MailRules, type MailWorld } from '../../atlas/winga.ts';
+import { post, type MailRules, type MailWorld, type Stretch } from '../../atlas/winga.ts';
 import type { App } from './app.ts';
 import type { Seen } from './details.ts';
 import { grounds } from './grounds.ts';
 
+/** What it needs from the page around it: the editor's App has all of it, and the Mail page's map (mail-sky.ts) has only this. */
+export type LifeHost = Pick<
+  App,
+  'atlas' | 'world' | 'travel' | 'base' | 'view' | 'detail' | 'hidden' | 'still' | 'side' | 'say' | 'keepLook'
+>;
 interface Sheet {
   file: string;
   w: number;
@@ -51,7 +56,12 @@ export class LifeLayer {
   /** The moment that is shown: a Vraki day, with the time behind the point. */
   day: number;
   private playing: boolean;
-  private app: App;
+  private app: LifeHost;
+  /** Nobody is a dot here, however far away the map is. */
+  private close: boolean;
+  /** The map was scrolled off the screen. */
+  private away = false;
+  private paths: Stretch[] = [];
   private canvas: HTMLCanvasElement;
   private pen: CanvasRenderingContext2D;
   private box: HTMLElement;
@@ -68,8 +78,10 @@ export class LifeLayer {
   private seconds = 0;
   private drawn: { at: Point; r: number; says: () => string }[] = [];
 
-  constructor(app: App, svg: SVGSVGElement, seen: () => Seen, lying: () => Lying[]) {
+  /** `map` is what the moving things lie over. */
+  constructor(app: LifeHost, map: Element, seen: () => Seen, lying: () => Lying[], close = false) {
     this.app = app;
+    this.close = close;
     this.seen = seen;
     this.lying = lying;
     // The novels' year, on today's date: in 1039 A.G. the Flingas stayed for the winter.
@@ -79,7 +91,7 @@ export class LifeLayer {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'atlas__life';
     this.canvas.setAttribute('aria-hidden', 'true');
-    svg.after(this.canvas);
+    map.after(this.canvas);
     this.pen = this.canvas.getContext('2d')!;
     this.box = document.createElement('div');
     this.box.className = 'atlas__clock';
@@ -113,7 +125,11 @@ export class LifeLayer {
       if (this.goTo(form)) panel.open = false;
     });
     document.addEventListener('visibilitychange', () => this.look());
-    new ResizeObserver(() => this.look()).observe(svg);
+    new ResizeObserver(() => this.look()).observe(map);
+    new IntersectionObserver((seen) => {
+      this.away = !seen[seen.length - 1].isIntersecting;
+      this.look();
+    }).observe(map);
     this.tell();
   }
 
@@ -166,22 +182,27 @@ export class LifeLayer {
   private open(): void {
     if (this.index || this.frame < 0) return;
     this.frame = -1; // on its way
-    fetch(`${this.app.base}/data/life/index.json`, { cache: 'no-cache' })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(String(res.status));
-        return res.json() as Promise<Index>;
-      })
-      .then(
-        (index) => {
-          this.index = index;
-          this.frame = 0;
-          this.draw();
-        },
-        (error: unknown) => {
-          console.error(error);
-          this.app.say('What moves on the map could not be loaded. Check your connection and reload the page.');
-        },
-      );
+    const get = async <T>(file: string): Promise<T> => {
+      const res = await fetch(`${this.app.base}/data/${file}`, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`${file}: ${res.status}`);
+      return res.json() as Promise<T>;
+    };
+    Promise.all([
+      get<Index>('life/index.json'),
+      // An older copy of the official map has no list of paths: no Winga flies then.
+      get<{ paths: Stretch[] }>('paths.json').catch(() => ({ paths: [] })),
+    ]).then(
+      ([index, { paths }]) => {
+        this.index = index;
+        this.paths = paths;
+        this.frame = 0;
+        this.draw();
+      },
+      (error: unknown) => {
+        console.error(error);
+        this.app.say('What moves on the map could not be loaded. Check your connection and reload the page.');
+      },
+    );
   }
   /** A sheet of the type that the Detailed View shows, or the pixel one where that type has none. */
   private sheet(id: string): Sheet | null {
@@ -221,10 +242,20 @@ export class LifeLayer {
         roads: [...app.world.routes, ...app.world.lanes],
         size: app.world.size,
         name: (id) => nameOf(atlas, keyOf('places', id)),
-        // The mail times of every game. Without the rule (an older copy of the official file) no Winga is on the way.
-        mail: rules
-          ? post({ places, circles, routes: app.world.routes } as unknown as MailWorld, { winga_mail: rules })
-          : { embassies: [], days: () => undefined, way: () => [] },
+        // The mail times of every game.
+        mail:
+          rules && this.paths.length
+            ? post(
+                {
+                  places,
+                  circles,
+                  unnamed: atlas.all('unnamed').map(([, p]) => p),
+                  lanes: app.world.lanes,
+                } as unknown as MailWorld,
+                { winga_mail: rules },
+                this.paths,
+              )
+            : { posts: [], days: () => undefined, line: () => [] },
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {
@@ -251,7 +282,7 @@ export class LifeLayer {
       if (on) this.open();
       return;
     }
-    if (!on || document.hidden) {
+    if (!on || document.hidden || this.away) {
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.last = 0;
@@ -347,7 +378,7 @@ export class LifeLayer {
           (Math.max(Math.abs(m.at[0] - at[0]) / size[0], Math.abs(m.at[1] - at[1]) / size[1]) * 2 - 0.75) * 4,
         );
     if (there <= 0.02) return;
-    const near = clamp((k - DOT) / (SPRITE - DOT)),
+    const near = this.close ? 1 : clamp((k - DOT) / (SPRITE - DOT)),
       big = m.kind === 'flinga';
     if (near < 1) {
       const r = (big ? 3.2 : 2) * (k < 0.35 ? 0.85 : 1);

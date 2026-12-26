@@ -53,9 +53,8 @@ At first the rule only counted circles, so a letter to Triangle crossed the open
 
 - **The open ocean** needed a border. A Winga flies about 130 km a day, so open ocean is any road circle farther from land than that. The rule was tried with 115 km too, and gave the same days.
 - **The open desert** was already right. The roads through it pass the seven Sunpathing Towers, so a Winga that keeps to the road keeps to the towers.
-- **Hifuna** is a place people stay away from, so no Winga flies through it either. That is a proposal.
 
-Of the 136 pairs of embassies, 31 got slower. Triangle, on its own peninsula, changed the most:
+Of the 136 pairs of embassies, 31 got slower with this first change. Triangle, on its own peninsula, changed the most:
 
 | Letter | Days before | Days now |
 |---|---|---|
@@ -66,7 +65,37 @@ Of the 136 pairs of embassies, 31 got slower. Triangle, on its own peninsula, ch
 
 The nearest embassy of a place didn't change. Somebody walks or sails to it, and they may cross the ocean.
 
-Where the Wingas rest on the way isn't settled. A Winga flies two circles a day, so a stop at least every second circle would give it a place to sleep every night. Inns, lighthouses, villages and the Sunpathing Towers cover about two thirds of the stops that takes.
+## Where they rest, and ways of their own
+
+A Winga flies two circles a day, so it needs a stop at least every second circle to sleep at every night. Inns, lighthouses, villages and the Sunpathing Towers cover about two thirds of the stops that takes, and small Winga Rests the others. 44 stops were drawn on one map with all the ways. Looking at it, Deovandski kept most of them, moved a few, and changed some of the ways (2026-12-26):
+
+- **Old Fuhrair** lies up in the mountains. Wingas "will fly straight into Old Fuhrair", and from there to Broken Tip and to Flatland, instead of up the mountain road.
+- **Triangle** is reached "over land instead of sea", resting at Sandwich and Otherside.
+- **Cruro** is left out: no Winga flies through it.
+- **One Way Camp** in Hifuna has no embassy, but it has a flight of its own to and from Wingarest, "so that camp can receive/send messages".
+
+A straight flight has no road circles to count. So it counts as if it had one about every 100 km, the usual gap between two. That is a proposal.
+
+| Letter | Days before | Days now |
+|---|---|---|
+| Flatland to Old Fuhrair | 16 | 1 |
+| Forway to Old Fuhrair | 13 | 4 |
+| Freeish to Old Fuhrair | 7 | 10 |
+| Sanbi to Tastyleaf | 8 | 13 |
+
+Tastyleaf pays for the change at Cruro: its letters now follow the east coast. There were no rest stops there, so six are proposed.
+
+## One list of paths
+
+Travellers and Wingas already shared the roads and their circles, but who may go where was kept in several rules. Deovandski asked for "an universal pathing system shared by winga and the current pathing system, but each pathing will have attributes such what can/cannot travel, danger etc..." (2026-12-26).
+
+Three things were changed in that idea before it was built, and he agreed ("Architecture makes sense. go for it"):
+
+- **The attributes are on each stretch between two circles, not on a whole road.** Roads share circles, so a whole road would say two things about the same ground.
+- **Danger is looked up, not written on the path.** The bandits change with the years (chapter 12), so a stretch says which ground it crosses, and the year gives the level.
+- **A rule about a place stays one rule.** "No shared boat to Cruro" is written once, and every stretch it touches is marked by itself, so a new road can't be forgotten.
+
+The list has 410 stretches, and Wingas may use 260 of them. No trip and no letter changed its days when the counting moved over to it.
 
 ## Storms
 
