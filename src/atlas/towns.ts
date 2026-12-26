@@ -4,7 +4,9 @@ import { placeSpot } from './actions.ts';
 import type { Atlas, Point } from './model.ts';
 
 /** One picture of a place. A point of its layout is at (point - from) x scale on it, in units of which it has `size`. */
-export interface Detail { file: string; from: Point; scale: number; size: Point }
+export interface Detail { file: string; from: Point; scale: number; size: Point;
+  /** A town inside its mountain is seen from outside; this is the picture of what's in there. */
+  inside?: string }
 /** By kind of picture (pixel, minimal, …), then by place. */
 export type Details = Record<string, Record<string, Detail>>;
 
@@ -12,9 +14,9 @@ export type Details = Record<string, Record<string, Detail>>;
 export interface Town { at: Point; size: Point; least: number }
 
 /** A village is a dot on the world map (460 m on a map of 1.5 km a unit), so its picture has a size that can be read instead of its true one. */
-const VILLAGE = { village: 44, unnamed: 28 };
+export const VILLAGE = { village: 44, unnamed: 28 };
 
-export function townOf(atlas: Atlas, id: string, { from, scale, size }: Omit<Detail, 'file'>): Town | null {
+export function townOf(atlas: Atlas, id: string, { from, scale, size }: Omit<Detail, 'file' | 'inside'>): Town | null {
   const frame = atlas.frame(id), spot = placeSpot(atlas, id);
   if (!frame || !spot) return null;
   if (frame.space === 'local') {

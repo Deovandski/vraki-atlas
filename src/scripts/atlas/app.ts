@@ -7,7 +7,7 @@ import type { Details } from '../../atlas/towns.ts';
 import type { Atlas, Item, Key, Point } from '../../atlas/model.ts';
 
 export interface Route { from: string; to: string; ids: number[]; circles: number }
-export interface World { places: Item[]; unnamed: Item[]; circles: Item[]; routes: Route[]; lanes: Route[]; looks: Record<string, string>; danger?: { places?: Record<string, { r: number }> }; scale: { km_per_px: number }; pictures: { plain: string; names: string }; size: Point }
+export interface World { places: Item[]; unnamed: Item[]; circles: Item[]; routes: Route[]; lanes: Route[]; looks: Record<string, string>; danger?: { places?: Record<string, { r: number }> }; scale: { km_per_px: number }; pictures: { plain: string }; size: Point }
 export interface Official { repo: string; commit: string; pictures: Record<string, { file: string; size: Point }>; sketch: { size: Point; tile: number } }
 
 /** What the next press on the map does. A spot is done at once; a shape takes a corner per press until it's finished. */
@@ -26,9 +26,11 @@ export interface App {
   armed: Armed | null;
   /** Layers that are off. */
   hidden: Set<string>;
-  background: 'plain' | 'names' | 'sketch' | 'none';
+  background: 'plain' | 'sketch' | 'none';
   /** The Detailed View: which kind of picture the cities and villages have, on the world map and under a layout ('pixel', 'minimal', …), or 'none'. */
   detail: string;
+  /** Its switch, on the world map: the pictures come into view with the zoom, as in The Lenders of Vraki, or are there at every zoom. */
+  zooming: 'dynamic' | 'static';
   details: Details;
   /** The second views (drafts/sides.json), and the one that is shown in place of the layout: only to look at, nothing in it moves. */
   second: Second;

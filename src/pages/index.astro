@@ -3,6 +3,7 @@
 // change is and how it is saved in src/atlas/. How to use it is on the guide page.
 import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
+import PillSwitch from '../components/reusable/PillSwitch.astro';
 import ReelPicker from '../components/reusable/ReelPicker.astro';
 import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
 import '../styles/editor.css';
@@ -11,7 +12,7 @@ const tabs = [['layers', 'Layers', ''], ['factions', 'Factions', ''], ['backers'
 // The two rows of picture cards. A kind of picture gets its card once one place has it (drafts/pictures/); tools/data.ts wrote both files.
 const { details, kinds } = JSON.parse(fs.readFileSync('public/data/drafts.json', 'utf8')) as { details: Record<string, object>; kinds: [id: string, name: string][] };
 const card = (id: string, label: string, detail: string) => ({ id, label, detail, photo: id === 'none' ? undefined : url(`data/covers/${id}.webp`), icon: id === 'none' ? '∅' : undefined });
-const backgrounds = [card('plain', 'World map', `by ${ILLUSTRATORS}`), card('names', 'With banners', `by ${ILLUSTRATORS}`), card('sketch', 'Tracking map', `by ${AUTHOR}`), card('none', 'None', 'No picture')];
+const backgrounds = [card('plain', 'World map', `by ${ILLUSTRATORS}`), card('sketch', 'Tracking map', `by ${AUTHOR}`), card('none', 'None', 'No picture')];
 const views = [card('pixel', 'Pixel View', 'As the games show it'), card('minimal', 'Minimal View', `by ${ILLUSTRATORS}`),
   ...kinds.filter(([id]) => id !== 'pixel' && details[id]).map(([id, name]) => card(id, name, '')), card('none', 'None', 'Only the pins')];
 ---
@@ -57,7 +58,7 @@ const views = [card('pixel', 'Pixel View', 'As the games show it'), card('minima
     </div>
     <div id="pickers" data-background={backgrounds.map((b) => b.id).join(' ')} data-detail={views.map((v) => v.id).join(' ')} hidden>
       <section class="picker"><h2>World Map</h2><ReelPicker label="World Map" orientation="horizontal" items={backgrounds} prev="Previous map" next="Next map" class="picker__reel" /></section>
-      <section class="picker"><h2>Detailed View</h2><ReelPicker label="Detailed View: how cities and villages are drawn" orientation="horizontal" items={views} prev="Previous view" next="Next view" class="picker__reel" /><p id="missing"></p></section>
+      <section class="picker"><div class="picker__head"><h2>Detailed View</h2><PillSwitch label="How the pictures follow the zoom" options={[{ id: 'zooming-dynamic', label: 'Dynamic' }, { id: 'zooming-static', label: 'Static' }]} selected={1} class="picker__switch" /></div><ReelPicker label="Detailed View: how cities and villages are drawn" orientation="horizontal" items={views} prev="Previous view" next="Next view" class="picker__reel" /><p id="missing"></p></section>
     </div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <dialog class="atlas__ask" id="clear" aria-labelledby="clear-title">

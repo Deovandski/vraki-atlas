@@ -197,6 +197,12 @@
 /* ---------- The two rows of picture cards, and the Detailed View on the world map ---------- */
 .picker { --reel-card: 124px; --reel-accent: #ff5ab3; text-align: center; }
 .picker h2 { text-align: start; }
+.picker__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.atlas .picker__head h2 { margin: 0; }
+.picker__head .picker__switch { --switch-accent: #ff5ab3; --switch-surface: #16122a; --switch-size: .88em; flex: none; margin: 0; }
+.picker__head .picker__switch[hidden] { display: none; }
+.atlas .picker__switch button { min-height: 34px; padding: 4px 13px; border: 0; border-radius: 99px; background: none; color: #bec8d1; }
+.atlas .picker__switch button[aria-checked="true"] { background: #ff5ab3; color: #16122a; }
 .atlas .picker__reel button { min-height: 0; padding: 0; background: none; border-color: var(--rule); color: var(--ink); border-radius: 50%; }
 #pickers .picker__reel :is(.reel__name, .reel__detail) { white-space: normal; }
 #pickers .picker__reel .reel__art--icon { color: var(--reel-muted, #a9a3c2); }
@@ -204,6 +210,11 @@
 #missing:empty { display: none; }
 .layer--details { pointer-events: none; }
 .layer--details image { transform: scale(max(1, calc(var(--least) * var(--inv)))); }
+/* Dynamic, as in the game: the map's own size, a dot of a picture stays sharp, and one that arrives late comes into view. */
+.layer--details.is-dynamic image { transform: none; }
+.layer--details.is-dynamic .is-dots { image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) { .layer--details.is-dynamic .has-come { animation: come .25s; } }
+@keyframes come { from { opacity: 0; } }
 /* The pixel picture under a layout: the drawing over it hides, and a line or an area shows when it's pointed at or picked. */
 .pixel-art { image-rendering: pixelated; }
 /* It stands alone: whatever was under the layout goes once the pixel picture is there (it would stick out around it). */

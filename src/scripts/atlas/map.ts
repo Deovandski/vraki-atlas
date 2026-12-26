@@ -38,6 +38,8 @@ export class MapView {
       grab: (at, target) => this.grab(at, target),
       hover: (at) => this.onhover(at),
       onview: () => this.zoomed(),
+      closest: (part) => this.dynamic()?.closest(part) ?? null,
+      step: (closer) => this.step(closer),
     });
   }
 
@@ -83,7 +85,7 @@ export class MapView {
   private drawTowns(): void {
     const { app } = this;
     if (app.view !== 'world' || app.detail === 'none') { this.towns?.clear(); return; }
-    if (this.towns) { this.towns.draw(); return; }
+    if (this.towns) { this.towns.draw(); this.stage.settle(); return; }
     import('./details.ts').then(({ DetailLayer }) => {
       this.towns ??= new DetailLayer(app, this.groups.details, () => {
         const { width, height } = this.svg.getBoundingClientRect(), [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
@@ -109,8 +111,7 @@ export class MapView {
       home = [0, 0, w, h];
       art.innerHTML = `<rect class="blank" x="${-w / 4}" y="${-h / 4}" width="${w * 1.5}" height="${h * 1.5}"/>`;
     } else if (this.onWorldMap()) {
-      const pick = app.background === 'names' ? app.world.pictures.names : app.world.pictures.plain;
-      if (app.background !== 'none') art.innerHTML = image(app.official.pictures[pick].file, app.world.size);
+      if (app.background !== 'none') art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size);
     } else if (frame?.space === 'picture' && frame.picture) {
       const pic = app.official.pictures[frame.picture.path];
       const size = frame.picture.size ?? pic?.size ?? [2400, 1266];
@@ -169,7 +170,20 @@ export class MapView {
 
   // ---- moving around
   fit(): void { this.stage.fit(); }
-  zoomBy(factor: number): void { this.stage.zoomBy(factor); }
+  zoom(closer: boolean): void { if (!this.step(closer)) this.stage.zoomBy(closer ? 1.6 : 1 / 1.6); }
+  /** The Detailed View's pictures, while they follow the zoom as in the game. */
+  private dynamic(): import('./details.ts').DetailLayer | null {
+    const { view, detail, zooming } = this.app;
+    return view === 'world' && detail !== 'none' && zooming === 'dynamic' ? this.towns : null;
+  }
+  /** One step of the game's zoom: into a town, when one is near. False when the zoom isn't the game's. */
+  private step(closer: boolean): boolean {
+    const towns = this.dynamic();
+    if (!towns) return false;
+    const { width, height } = this.svg.getBoundingClientRect(), to = towns.step(this.stage.goal, closer, width, height);
+    this.stage.glide(to.at, to.k);
+    return true;
+  }
   /** Bring an item into view, close enough to see it. */
   goTo(key: Key): void {
     const { app } = this, item = app.atlas.get(key);

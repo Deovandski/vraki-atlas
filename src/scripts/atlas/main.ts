@@ -45,7 +45,7 @@ async function start(): Promise<void> {
   };
   const app: App = {
     atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
-    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
+    hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', zooming: 'static', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },
     get picking() { return panel === 'factions' && app.view === 'world' && !app.hidden.has('factions') && !app.armed; },
@@ -85,10 +85,11 @@ async function start(): Promise<void> {
 
   // ---- what this browser remembers
   try {
-    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: App['background']; detail?: string; zoneBy?: string };
+    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as { hidden?: string[]; factions?: boolean; background?: string; detail?: string; zooming?: string; zoneBy?: string };
     if (Array.isArray(look.hidden)) app.hidden = new Set(look.hidden);
     if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
-    if (look.background) app.background = look.background;
+    if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
+    if (look.zooming === 'dynamic') app.zooming = look.zooming;
     if (look.detail === 'none' || look.detail === 'pixel' || look.detail && drafts.details[look.detail]) app.detail = look.detail;
     if (look.zoneBy) app.zoneBy = look.zoneBy;
   } catch { /* nothing saved, or a private window */ }
@@ -100,7 +101,7 @@ async function start(): Promise<void> {
 
   const map = new MapView(svg, app);
   const keepLook = (): void => {
-    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, detail: app.detail, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
+    try { localStorage.setItem(LOOK, JSON.stringify({ hidden: [...app.hidden], factions: !app.hidden.has('factions'), background: app.background, detail: app.detail, zooming: app.zooming, zoneBy: app.zoneBy })); } catch { /* only a convenience */ }
   };
   let saving = 0;
   const keep = (): void => {
@@ -227,7 +228,7 @@ async function start(): Promise<void> {
   // ---- everything that is pressed
   const actions: Record<string, (value: string) => void> = {
     undo: () => atlas.undo(), redo: () => atlas.redo(),
-    in: () => map.zoomBy(1.6), out: () => map.zoomBy(1 / 1.6), fit: () => map.fit(),
+    in: () => map.zoom(true), out: () => map.zoom(false), fit: () => map.fit(),
     toggle: () => { root.classList.toggle('is-open'); $('[data-do="toggle"]').setAttribute('aria-expanded', String(root.classList.contains('is-open'))); },
     cancel: () => app.arm(null),
     finish: () => { if (app.armed?.kind === 'shape') app.armed.finish(app.armed.points); },
@@ -333,8 +334,14 @@ async function start(): Promise<void> {
   // ---- the pictures
   const viewSaid = (): void => app.say(app.side ? sideWords(app.side) : `The layout of ${act.nameOfLayout(atlas, app.view)}.`);
   panels.onPick((which, id) => {
-    if (which === 'background') app.background = id as App['background'];
-    else {
+    if (which === 'background') {
+      app.background = id as App['background'];
+      // Nothing covers the tracking map (Deovandski, 2026-12-26). A Detailed View can still be chosen on top of it.
+      if (id === 'sketch' && app.detail !== 'none') { app.detail = 'none'; app.side = null; app.say(`The Detailed View is off, so all of ${AUTHOR}’s tracking map shows.`); }
+    } else if (which === 'zooming') {
+      app.zooming = id as App['zooming'];
+      app.say(id === 'dynamic' ? 'Dynamic: zoom in on a city to see its picture, as in The Lenders of Vraki.' : 'Static: the pictures are there at every zoom.');
+    } else {
       app.detail = id;
       if (app.view === 'world') app.say(panels.missing(app) || (id === 'none' ? 'Only the pins.' : 'Zoom in on a place to see its picture up close.'));
       else { app.side = id === 'pixel' && !app.selected && !app.armed ? panels.firstSide(app) : null; viewSaid(); }
