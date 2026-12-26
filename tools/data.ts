@@ -212,7 +212,7 @@ fs.mkdirSync(path.join(OUT, 'pictures'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'sketch'));
 
 const index: Index = { repo: REPO, commit, pictures: {}, sketch: { size: [0, 0], tile: TILE } };
-for (const file of new Set([...world.pictures.plain, ...world.city_maps.map((c) => c.picture)])) {
+for (const file of new Set([world.pictures.plain, ...world.city_maps.map((c) => c.picture)])) {
   const name = `${path.basename(file, path.extname(file)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`;
   const { width, height } = await sharp(await read(file)).webp({ quality: 82 }).toFile(path.join(OUT, 'pictures', name));
   index.pictures[file] = { file: `pictures/${name}`, size: [width, height] };
