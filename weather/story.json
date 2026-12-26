@@ -1,0 +1,25 @@
+{
+  "_about": "Every line in the published Vols 1 to 3 that says what the weather is on a dated day, and what the generated weather may be there and then. Days and times from Story Chronology.xlsx; hunk counts half timehunks from midnight. Sanbi is at 2403,1013 and Dead Fish at 2500,957.",
+  "days": [
+    {"paulin": 14, "hunk": 6, "x": 2403, "y": 1013, "is": ["clear"], "vol": 1, "line": "Another beautiful average summer morning, with a humid wind"},
+    {"paulin": 15, "hunk": 5, "x": 2403, "y": 1013, "is": ["clear"], "vol": 1, "line": "a beautiful summer day with barely any clouds around"},
+    {"paulin": 17, "hunk": 9, "x": 2403, "y": 1013, "is": ["clear"], "vol": 2, "line": "seeing a sunny day shine down in the lively city"},
+    {"paulin": 17, "hunk": 10, "x": 2403, "y": 1013, "is": ["clear"], "vol": 2, "line": "walked together with the two maids out into the sunny afternoon"},
+    {"paulin": 18, "hunk": 6, "x": 2403, "y": 1013, "is": ["cloudy"], "vol": 2, "line": "completely overcast … not even a single drop had yet fallen"},
+    {"paulin": 20, "hunk": 6, "x": 2500, "y": 957, "is": ["clear"], "vol": 2, "line": "A significant shadow passed by, blocking the sun"},
+    {"paulin": 26, "hunk": 10, "x": 2403, "y": 1013, "is": ["clear"], "vol": 2, "line": "a ray of lovely warm sunshine and fresh humid air"},
+    {"paulin": 28, "hunk": 6, "x": 2500, "y": 957, "is": ["clear"], "vol": 2, "line": "dancing with the flowers under the warm sunshine"},
+    {"paulin": 29, "hunk": 15, "x": 2403, "y": 1013, "is": ["clear", "cloudy"], "vol": 2, "line": "a greenish blue or bluish green hue from the moon illuminating the night sky"},
+    {"paulin": 54, "hunk": 12, "x": 2500, "y": 957, "is": ["clear"], "vol": 3, "line": "the last bits of orange rays from the sun fight with the moon's dark green rays"},
+    {"paulin": 55, "hunk": 4, "x": 2500, "y": 957, "is": ["clear"], "vol": 3, "line": "Sparkly rays of the sun shone through the roof window"},
+    {"paulin": 66, "hunk": 9, "x": 2403, "y": 1013, "is": ["cloudy"], "vol": 3, "line": "the early afternoon of an overcast sunny day"},
+    {"paulin": 67, "hunk": 10, "x": 2403, "y": 1013, "is": ["clear"], "vol": 3, "line": "just a mundane, bright, sunny summer afternoon"},
+    {"paulin": 68, "hunk": 0, "x": 2403, "y": 1013, "is": ["clear", "cloudy"], "vol": 3, "line": "lit up by the moon's greenish glowlight"},
+    {"paulin": 68, "hunk": 12, "x": 2403, "y": 1013, "is": ["clear", "cloudy"], "vol": 3, "line": "The glow of the moon annoyed her"},
+    {"paulin": 83, "hunk": 3, "x": 2500, "y": 957, "is": ["clear", "cloudy"], "vol": 3, "line": "Rays of red and yellow faintly tainted the clouds"},
+    {"paulin": 83, "hunk": 9, "x": 2450, "y": 985, "is": ["rain"], "vol": 3, "line": "her face and eyes were bothered by the drizzle"}
+  ],
+  "years": [
+    {"more_storms": 1039, "than": 1038, "until_paulin": 18, "x": 2427, "y": 1876, "vol": 2, "line": "she complained that sea storms are worse than last year"}
+  ]
+}
