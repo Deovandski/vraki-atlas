@@ -14,7 +14,7 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 | Key | What it is |
 |---|---|
 | `status` | `draft`, or `official` once Deovandski approves the layout |
-| `size` | The view's units, `[640, 400]`. Every position below is in them, x to the right and y down |
+| `size` | The view's units, `[640, 400]` (Forway's palace: `[896, 560]`). Every position below is in them, x to the right and y down |
 | `frame` | From the layout to the view: `(point - from) x scale`. `space` is the layout's own (`drafts/layouts/README.md`) |
 | `pictures` | By type: `file`, `size` in the picture's own pixels, and `made`, `code` or `hand`. A larger picture covers the same 640 x 400 |
 | `points` | The layout's places: `id` (stable), `ref` (the landmark's id in `world-map.json`, where its name is), `kind`, `name`, `basis`, `at` (the middle of its foot) and `tall` (how high it is drawn, so a mark can stand on top) |
@@ -50,6 +50,12 @@ A place's views are stacked: the world map, its outside, its inside, and back. A
 
 Gandew has four: one at its foot and one on each terrace, because nothing joins the terraces outside. Sundeath has one, its main door, where both pathways start.
 
+## A building many towns have
+
+The embassy is one view, `sides/embassy.json`, because every embassy has the same floor plan. It has `"shared": true` instead of `of`, and its `side` is `embassy`. A town's door leads to it (`"to": "embassy", "arrive": "front-door"`), and its front door leads `"back"`: out to the town it was entered from. `towns` lists the towns that have one, by their ids, and what is known of the one there (`general`: who runs it, or `null`).
+
+Forway has no embassy building. Its embassy is the lowest seven floors of the palace, so `sides/forway-palace.json` is a view of Forway's own (`of`), also with `side` `embassy`. Floors 1 to 7 have the same ids and names as the embassy's, 8 and 9 are for Sapphire adventurers and officials, and 0 is the research under the ground. It has ten floors, so its `size` is `[896, 560]`: larger than the others, in the same shape.
+
 ## Second views
 
 `sides/` holds what isn't a place's main view (Deovandski, 2026-12-24):
@@ -57,9 +63,9 @@ Gandew has four: one at its foot and one on each terrace, because nothing joins 
 - **Gandew and Sundeath** are partly inside a mountain, so each has two views. The main one, `<id>.json`, is where all the named places are: Gandew's terraces outside, and Sundeath's streets inside. The other one is `gandew-inside` or `sundeath-outside`.
 - **Every lighthouse on the world map** has a view of its own, close by: `<place>-lighthouse`, 19 of them. Six stand by villages that have no name yet (`unnamed-46-lighthouse`).
 
-The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`).
+The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy, above, is here too.
 
 - `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
 - `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the elevators between the levels, the lighthouse.
 - A reader that only knows `<id>.json` can leave out `doors`, `parent` and `enter`: nothing else in there points here.
-- They are drawn by `src/atlas/pixel/sides.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).
+- They are drawn by `src/atlas/pixel/sides.ts`, `embassy.ts`, `palace.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).

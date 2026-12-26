@@ -240,13 +240,18 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     const special = thingOf(p) ?? looks.things[String(p.id)], word = BY_WORD.find(([r]) => r.test(String(p.id)))?.[1], name = special?.draw ?? BY_KIND[p.kind] ?? word ?? 'inn';
     return { p, at, special, name, sprite: SPRITES[name], shoreside: WATERSIDE(p) };
   }), water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined));
-  // The doors to its other views: one of the layout's own buildings, or a doorway that is drawn here.
+  // The doors to its other views: one of its places, one of the layout's own buildings, or a doorway that is drawn here.
   const doors: ViewDoor[] = of(second.doors, id).map((d) => {
+    if (d.point) {
+      const place = places.find(({ p }) => p.id === d.point);
+      if (!place) throw new Error(`drafts/sides.json: door ${d.id} of ${id} is at ${d.point}, which is not one of its places.`);
+      return { id: d.id, point: d.point, at: place.at, to: d.to, ...(d.arrive && { arrive: d.arrive }), ...access(d.access), basis: d.basis };
+    }
     const b = d.building ? list('buildings').find((s) => s.id === d.building) : undefined, foot = b && all(b.points);
     if (!foot && !d.at) throw new Error(`drafts/sides.json: door ${d.id} of ${id} has no "at", and no building ${d.building ?? ''} in the layout.`);
     const at = round(foot ? [middle(foot)[0], Math.max(...foot.map((p) => p[1]))] : t(d.at!)), sprite = SPRITES[d.draw ?? b?.kind ?? 'doorway'];
     if (!b) put(at[0], at[1], sprite.wide, () => sprite.draw(c, at[0], at[1], { roof: ROOFS.clay, wall: 'ead4aa', w: 13, floors: 1, lamps }));
-    return { id: d.id, at, to: d.to, arrive: d.arrive, kind: d.kind ?? 'gate', name: d.name ?? null, tall: sprite.tall, ...access(d.access), basis: d.basis };
+    return { id: d.id, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), kind: d.kind ?? 'gate', name: d.name ?? null, tall: sprite.tall, ...access(d.access), basis: d.basis };
   });
   const points: ViewPoint[] = []; let plaza = blank();
   let decks = planks;

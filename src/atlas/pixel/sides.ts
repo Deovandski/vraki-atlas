@@ -7,26 +7,36 @@ import { drift } from './nature.ts';
 import { ROOFS, SPRITES, TREES, tree } from './sprites.ts';
 import type { Scenery } from './scenery.ts';
 import { lighthouseView } from './lighthouses.ts';
+import { insideEmbassy } from './embassy.ts';
+import { insidePalace } from './palace.ts';
 import { access, floorsOf, joined, of, type Access, type Floor, type Second, type ViewDoor } from './inside.ts';
 import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
 
-export interface Side { id: string; of: string; side: 'inside' | 'outside' | 'lighthouse'; basis: string; seen?: 'front' | 'cut'; at?: Point; coast?: Point }
+/** `of` is the place it is a view of. A building that many towns have is `shared` instead. */
+export interface Side { id: string; of?: string; shared?: true; side: 'inside' | 'outside' | 'lighthouse' | 'embassy'; basis: string; seen?: 'front' | 'cut'; at?: Point; coast?: Point; size?: Point }
 export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point; to?: Point; access?: Access }
-export interface SideData extends ViewData { of: string; side: string }
+export interface SideData extends ViewData { of?: string; shared?: true; side: string; towns?: Record<string, Record<string, string | null>> }
 interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: ViewData['exits']; tall: Record<string, number> }
 
-export function sideView(side: Side, second: Second, layout: Layout, looks: Looks, scenery: Scenery): { picture: Canvas; data: SideData } {
-  if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout, looks, scenery, side.coast); return { picture, data: { ...data, of: side.of, side: side.side } }; }
-  const draw = { 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath }[side.id];
+export function sideView(side: Side, second: Second, layout: Layout | undefined, looks: Looks, scenery: Scenery): { picture: Canvas; data: SideData } {
+  const whose = side.shared ? { shared: side.shared } : { of: side.of };
+  if (!side.shared && !layout) throw new Error(`drafts/sides.json: ${side.id} is a view of ${side.of}, which has no layout.`);
+  if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout!, looks, scenery, side.coast); return { picture, data: { ...data, ...whose, side: side.side } }; }
+  const draw = { 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace }[side.id];
   if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
-  const [W, H] = SIZE, c = new Canvas(W, H), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout, floors);
+  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout!, floors);
   const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20, ...access(p.access), ...(floorsOf(p, floors) && { floors: floorsOf(p, floors) }) })), none = new Mask(W, H);
   const ways: ViewDoor[] = doors.map((d) => {
     const at = mine.find((p) => p.id === d.point)?.at;
     if (!at) throw new Error(`drafts/sides.json: door ${d.id} of ${side.id} needs a "point" of that view.`);
-    return { id: d.id, point: d.point, at, to: d.to, arrive: d.arrive, ...access(d.access), basis: d.basis };
+    return { id: d.id, point: d.point, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), ...access(d.access), basis: d.basis };
   });
-  return { picture: c, data: { format: 1, id: side.id, of: side.of, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...(side.side === 'inside' && { parent: side.of }), size: SIZE, frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), lamps: scene.lamps, walk: cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
+  return { picture: c, data: { format: 1, id: side.id, ...whose, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...((side.side === 'inside' || side.side === 'embassy') && side.of && { parent: side.of }), size: [W, H], frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), lamps: scene.lamps, ...(side.shared && { towns: townsOf(second, side.id) }), walk: cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
+}
+
+/** The towns that have a shared building, and what is known of the one in each. */
+function townsOf(second: Second, id: string): Record<string, Record<string, string | null>> {
+  return Object.fromEntries(second.doors.filter((d) => d.to === id).map((d) => [d.view, { general: second.towns.find((t) => t.view === id && t.town === d.view)?.general ?? null }]));
 }
 
 /** Gandew cut open: a street with houses on every level, the elevators in the middle, stairs here and there, and the dungeons under the sand. */

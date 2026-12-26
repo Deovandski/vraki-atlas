@@ -31,7 +31,8 @@
   {"id": "foot-gate", "at": [316, 381], "to": "gandew-inside", "arrive": "foot-gate", "kind": "gate", "name": null, "tall": 19, "basis": "drawn"},
   {"id": "low-gate", "at": [240, 265], "to": "gandew-inside", "arrive": "low-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"},
   {"id": "medium-gate", "at": [380, 199], "to": "gandew-inside", "arrive": "medium-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"},
-  {"id": "high-gate", "at": [330, 144], "to": "gandew-inside", "arrive": "high-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"}
+  {"id": "high-gate", "at": [330, 144], "to": "gandew-inside", "arrive": "high-gate", "kind": "gate", "name": null, "tall": 24, "basis": "proposed"},
+  {"id": "embassy", "point": "gandew-gandew-embassy", "at": [546, 229], "to": "embassy", "arrive": "front-door", "basis": "stated"}
  ],
  "walk": [
   "160o",

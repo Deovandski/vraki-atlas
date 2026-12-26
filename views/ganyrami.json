@@ -22,6 +22,9 @@
   {"id": "road-1", "kind": "road", "leads": ["freeish", "triangle"], "at": [14, 230]},
   {"id": "road-2", "kind": "boat", "leads": ["cliffbay"], "at": [542, 20]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "ganyrami-ganyrami-embassy", "at": [271, 258], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "4w115o41w",
   "4w113o43w",

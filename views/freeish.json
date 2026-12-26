@@ -39,6 +39,9 @@
   {"id": "road-4", "kind": "road", "leads": ["ganyrami"], "at": [518, 388]},
   {"id": "road-5", "kind": "road", "leads": ["cocona-island", "triangle", "whiteland"], "at": [330, 388]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "freeish-freeish-embassy", "at": [258, 250], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "63os74os4w4o2wo4w6o",
   "8ow55o2s72os2o3w3o3w2o8w",

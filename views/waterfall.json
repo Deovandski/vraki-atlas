@@ -27,6 +27,9 @@
   {"id": "road-2", "kind": "boat", "leads": ["wingarest"], "at": [290, 20]},
   {"id": "road-3", "kind": "boat", "leads": ["cruro", "sanbi"], "at": [446, 388]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "waterfall-waterfall-embassy", "at": [322, 119], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "5o3w2o4w6o53w15o32w40o",
   "5o2w15o86w52o",

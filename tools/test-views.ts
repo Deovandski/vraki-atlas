@@ -94,23 +94,26 @@ test("every spot is inside its layout's frame, so the editor shows it when the l
 });
 
 const second = JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts/sides.json'), 'utf8')) as Second;
-const sideOf = (id: string) => { const s = second.sides.find((q) => q.id === id) as Side; return sideView(s, second, layout(s.of), looks, scenery); };
+const sideOf = (id: string) => { const s = second.sides.find((q) => q.id === id) as Side; return sideView(s, second, s.of ? layout(s.of) : undefined, looks, scenery); };
 
 test('a second view stays apart from the places, and says which place it is of', () => {
   for (const s of second.sides) {
     assert.ok(!made.some((v) => v.id === s.id), `${s.id} is among the places`);
-    const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'views/sides', `${s.id}.json`), 'utf8')) as ViewData & { of: string; side: string; pictures: Record<string, { file: string }> };
-    assert.deepEqual([v.format, v.id, v.of, v.side, v.size], [1, s.id, s.of, s.side, SIZE]);
+    const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'views/sides', `${s.id}.json`), 'utf8')) as ViewData & { of?: string; shared?: true; side: string; pictures: Record<string, { file: string }> };
+    assert.deepEqual([v.format, v.id, v.of, v.shared, v.side, v.size], [1, s.id, s.of, s.shared, s.side, s.size ?? SIZE]);
+    const [W, H] = v.size;
+    assert.equal(W * SIZE[1], H * SIZE[0], `${s.id} is in the same shape as the others`);
+    assert.ok(s.shared ? !s.of : s.of, `${s.id} is of one place, or shared`);
     assert.ok(fs.existsSync(path.join(ROOT, 'views', v.pictures.pixel.file)), `${s.id} has no picture`);
-    assert.equal(v.walk.length, SIZE[1] / CELL);
-    for (const row of open(v.walk)) assert.ok(row.length === SIZE[0] / CELL && [...row].every((l) => l in GROUND), `${s.id}: a row of walk is wrong`);
-    for (const p of [...v.points, ...v.exits]) assert.ok(p.at[0] >= 0 && p.at[0] <= SIZE[0] && p.at[1] >= 0 && p.at[1] <= SIZE[1], `${s.id}: ${p.id} is off the picture`);
+    assert.equal(v.walk.length, H / CELL);
+    for (const row of open(v.walk)) assert.ok(row.length === W / CELL && [...row].every((l) => l in GROUND), `${s.id}: a row of walk is wrong`);
+    for (const p of [...v.points, ...v.exits]) assert.ok(p.at[0] >= 0 && p.at[0] <= W && p.at[1] >= 0 && p.at[1] <= H, `${s.id}: ${p.id} is off the picture`);
   }
   assert.ok(second.points.every((p) => second.sides.some((s) => s.id === p.side)), 'a point is on a view that is not listed');
 });
 
 test('a second view is drawn the same every time', () => {
-  for (const id of ['gandew-inside', 'sundeath-outside', 'likenia-lighthouse']) { const a = sideOf(id), b = sideOf(id); assert.deepEqual(a.data, b.data); assert.deepEqual(a.picture.px, b.picture.px); }
+  for (const id of ['embassy', 'forway-palace', 'gandew-inside', 'sundeath-outside', 'likenia-lighthouse']) { const a = sideOf(id), b = sideOf(id); assert.deepEqual(a.data, b.data); assert.deepEqual(a.picture.px, b.picture.px); }
 });
 
 test('a lighthouse stands on dry land, where the world map has it', () => {
@@ -129,9 +132,10 @@ test('every door has its other side, which leads back', () => {
   let doors = 0;
   for (const v of joinedViews) for (const d of v.doors ?? []) {
     doors++;
+    if (d.to === 'back') { assert.ok(!d.arrive && second.sides.find((s) => s.id === v.id)?.shared, `${v.id}: only a building many towns have leads back`); continue; }
     const back = viewOf(d.to)?.doors?.find((q) => q.id === d.arrive);
     assert.ok(back, `${v.id}: ${d.id} leads to ${d.to}, which has no door ${d.arrive}`);
-    assert.deepEqual([back.to, back.arrive], [v.id, d.id], `${d.to}: ${back.id} doesn't lead back`);
+    if (back.to !== 'back') assert.deepEqual([back.to, back.arrive], [v.id, d.id], `${d.to}: ${back.id} doesn't lead back`);
   }
   assert.equal(doors, second.doors.length);
   for (const v of joinedViews) for (const other of [v.parent, v.enter]) assert.ok(other === undefined || viewOf(other), `${v.id}: there is no view ${other}`);
@@ -142,7 +146,7 @@ test('a door can be told from the spots around it, and pressed by itself', () =>
     const point = v.points.find((p) => p.id === d.point);
     if (d.point) assert.deepEqual(point?.at, d.at, `${v.id}: ${d.id}`);
     else assert.ok(!v.points.some((p) => p.id === d.id), `${v.id}: ${d.id} is also a spot`);
-    assert.ok(d.at[0] >= 20 && d.at[0] <= SIZE[0] - 20 && d.at[1] >= 40 && d.at[1] <= SIZE[1] - 10, `${v.id}: ${d.id} is at ${d.at}`);
+    assert.ok(d.at[0] >= 20 && d.at[0] <= v.size[0] - 20 && d.at[1] >= 40 && d.at[1] <= v.size[1] - 10, `${v.id}: ${d.id} is at ${d.at}`);
     for (const q of [...v.points.filter((p) => p !== point), ...v.doors!.slice(0, i)]) assert.ok(Math.abs(d.at[0] - q.at[0]) >= 22 || Math.abs(d.at[1] - q.at[1]) >= 20, `${v.id}: ${d.id} is on ${q.id}`);
   }
 });
@@ -151,19 +155,42 @@ test('access is one of the words the games know', () => {
   for (const v of joinedViews) for (const it of [...v.points, ...(v.doors ?? []), ...(v.floors ?? []), ...(v.ways ?? [])]) assert.ok(it.access === undefined || ACCESS.includes(it.access), `${v.id}: ${it.id}`);
 });
 
-test("Gandew's stairs and elevators say which floors they join, and nobody stands between floors", () => {
-  const { points, floors = [] } = viewOf('gandew-inside');
-  assert.deepEqual(floors.map((f) => f.n), [3, 2, 1, 0]);
-  for (const p of points) {
-    const at = floors.find((f) => f.y === p.at[1]);
-    assert.ok(at && p.at[0] > at.x[0] && p.at[0] < at.x[1], `${p.id} isn't on a floor`);
-    if (p.kind === 'stairs') assert.equal(p.floors?.length, 2, p.id);
-    if (p.kind === 'elevator') assert.equal(p.floors?.length, floors.length);
+test('in a view cut open, stairs and elevators say which floors they join, and nobody stands between floors', () => {
+  for (const [id, ns] of [['gandew-inside', [3, 2, 1, 0]], ['embassy', [7, 6, 5, 4, 3, 2, 1]], ['forway-palace', [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]]] as [string, number[]][]) {
+    const { points, floors = [] } = viewOf(id);
+    assert.deepEqual(floors.map((f) => f.n), ns);
+    for (const p of points) {
+      const at = floors.find((f) => f.y === p.at[1]);
+      assert.ok(at && p.at[0] > at.x[0] && p.at[0] < at.x[1], `${id}: ${p.id} isn't on a floor`);
+      if (p.kind === 'stairs') assert.equal(p.floors?.length, 2, p.id);
+      if (p.kind === 'elevator') assert.equal(p.floors?.length, floors.length);
+    }
+    // Every floor can be reached from the lowest one that has a door.
+    const reached = new Set([floors.find((f) => (viewOf(id).doors ?? []).some((d) => d.at[1] === f.y))!.id]);
+    for (let more = true; more;) { more = false; for (const p of points) if (p.floors?.some((f) => reached.has(f))) for (const f of p.floors) if (!reached.has(f)) { reached.add(f); more = true; } }
+    assert.equal(reached.size, floors.length, `${id}: a floor can't be reached`);
   }
 });
 
+test('every embassy opens on the shared one, and only its first floor is for anyone', () => {
+  const inside = viewOf('embassy') as ViewData & { towns: Record<string, unknown> };
+  assert.deepEqual(inside.floors!.filter((f) => !f.access).map((f) => f.id), ['floor-1']);
+  const towns = made.filter((v) => v.points.some((p) => p.ref?.endsWith('-embassy')));
+  assert.equal(towns.length, 16);
+  assert.deepEqual(Object.keys(inside.towns).sort(), towns.map((v) => v.id).sort());
+  for (const v of towns) assert.ok(v.doors?.some((d) => d.to === 'embassy' && v.points.find((p) => p.id === d.point)?.ref?.endsWith('-embassy')), `${v.id}: its embassy has no door`);
+});
+
+test("the lowest seven floors of Forway's palace are the embassy's, and a badge is needed at its door", () => {
+  const [palace, embassy] = [viewOf('forway-palace'), viewOf('embassy')], same = (v: ViewData) => v.floors!.filter((f) => f.n > 0 && f.n < 8).map((f) => [f.id, f.name, f.access]);
+  assert.deepEqual(same(palace), same(embassy));
+  for (const p of embassy.points) assert.ok(palace.points.some((q) => q.id === p.id && q.name === p.name), `the palace has no ${p.id}`);
+  assert.equal(palace.parent, 'forway');
+  for (const v of [palace, viewOf('forway')]) assert.equal(v.doors!.find((d) => d.arrive)!.access, 'badge');
+});
+
 test("a visitor can walk Sundeath's pathways from the main door to their far ends, and reach what is for them", () => {
-  const v = viewOf('sundeath'), rows = open(v.walk), ways = v.ways ?? [], door = v.doors![0];
+  const v = viewOf('sundeath'), rows = open(v.walk), ways = v.ways ?? [], door = v.doors!.find((d) => d.id === 'main-door')!;
   assert.equal(ways.length, 2);
   for (const { id, points } of ways) {
     assert.ok(Math.hypot(points[0][0] - door.at[0], points[0][1] - door.at[1]) < 8, `${id} starts at the main door`);

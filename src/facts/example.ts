@@ -1,14 +1,17 @@
 // An example of a place, made only from its fact sheet: it shows Deovandski what his limits allow, and gives the games
 // something to try the check on. It is not the castle of any game: each game makes its own.
 import { dice } from '../atlas/pixel/canvas.ts';
+import { caverns, deepest } from './caverns.ts';
 import { FORMAT, type Day, type Facts, type Made, type MadeRoom } from './model.ts';
 
 export const COLS = 6, ROWS = 4;
-export interface Spot { room: string; floor: number; x: number; y: number }
+/** Where a room is drawn: on which drawing, in which cell. `half` is one that takes half a cell. */
+export interface Spot { room: string; floor: number; x: number; y: number; half?: boolean }
 export interface Example { day: Day; spots: Spot[] }
 
 /** One day of the place. The same day and state always give the same rooms. */
 export function example(f: Facts, day: number, state: string, floors = 3, size = 15): Example {
+  if (deepest(f)) return caverns(f, day, state, size);
   const next = dice(`${f.place} ${day} ${state}`), below = (n: number) => Math.floor(next() * n), pick = <T>(a: T[]): T => a[below(a.length)];
   const level = f.states.find((s) => s.id === state)?.level ?? 1;
   const most = (test: string, about: string) => Math.min(Infinity, ...f.limits.filter((l) => l.test === test && l.about === about).map((l) => l.number));
