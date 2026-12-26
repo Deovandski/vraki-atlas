@@ -83,6 +83,8 @@ code { font-size: .9em; background: var(--paper-2); padding: 1px 6px; border-rad
    and its drop-down, which opens from the end edge and stays on screen. NavMenu itself starts at the start edge, which
    suits a menu placed right after the logo (as on deovandski.com). */
 .top .site-nav .navmenu__row { justify-content: flex-end; }
+/* A little tighter than NavMenu's own, so that all the links fit in a row on a page as wide as the text. */
+.top .top-end .site-nav .navmenu__row a { padding-inline: 0.65rem; }
 .top .site-nav .navmenu__drop { text-align: end; }
 .top .site-nav .navmenu__list { inset-inline-start: auto; inset-inline-end: 0; text-align: start; }
 

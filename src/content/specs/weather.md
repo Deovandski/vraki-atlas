@@ -1,0 +1,37 @@
+---
+title: Weather from the date
+order: 120
+group: world
+summary: The weather of any spot on any day of any year, worked out from the date, with nothing stored.
+chart:
+  title: What is the weather?
+  steps:
+    - { kind: start, icon: "📅", title: "A day, a time and a spot on the map" }
+    - { icon: "🌊", title: "How wet is the sky there?", text: "layers of smooth noise that drift to the north-west" }
+    - { icon: "🏔️", title: "What does its climate make of that?", text: "the same sky is a shower in a forest and a cloud in the desert" }
+    - { icon: "🌡️", title: "Temperature and humidity", text: "from the World Lore, by month and height" }
+    - { kind: decision, title: "Rain at 2 ºC or less?", branches: [
+        { label: "Yes", steps: [{ title: "Snow" }] },
+        { label: "No", steps: [{ title: "Rain" }] } ] }
+    - { kind: end, icon: "🌦️", title: "The same answer for everybody" }
+sheet:
+  reads: "`weather/weather.json`, and `weather/ground.json` for the wind"
+  writes: "`weather/examples.json`, worked examples for checking another version"
+  checked: "`tools/test-weather.ts`, `tools/test-climate.ts` and `tools/test-sky.ts`, also against the 17 dated moments of Vols 1 to 3"
+  code: ["weather/README.md", "src/atlas/weather.ts", "weather/weather.gd", "weather/weather.py", "src/atlas/climate.ts", "src/atlas/sky.ts"]
+why:
+  - { what: "The date is the seed", because: "Deovandski, 2026-12-26: “the weather is going to be the same for all games on all those days... And we don’t have to store so much information”." }
+  - { what: "Only whole-number hashing, + − × ÷ and square roots", because: "Computers can disagree in the last digits of a sine, and one wrong digit could turn rain into sun." }
+  - { what: "One fixed number moves the whole sky", because: "It was picked so that it rains on the days when it rains in the books." }
+papers: [weather-from-the-date]
+see: { page: "climate/", name: "The Climate/Weather page" }
+---
+
+The steps exist three times, for websites, for Godot and for Python. A test compares the answers, so a change to a step goes in all three.
+
+- **Climates:** eleven of them, given to zones. Each has its own odds for the time of year.
+- **Slow spells:** over the decades a region gets a little warmer or cooler, and over the centuries it evens out. 1038 and 1039 have none, so the books still match.
+- **Wind:** the usual wind of the place and season, plus the air that goes round the rain, shaped by the mountains. It reads the weather and never changes it.
+- **A forecast** is the same question about a later day.
+
+The odds of most climates and the wind are still proposed. No game uses the weather yet. The Lenders of Vraki will stay without it, because a day there lasts one second.
