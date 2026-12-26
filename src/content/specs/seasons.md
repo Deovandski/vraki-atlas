@@ -1,0 +1,41 @@
+---
+title: The seasons
+order: 137
+group: world
+summary: How the world map turns from one season into the next, and where snow lies on it.
+chart:
+  title: What does this spot look like today?
+  steps:
+    - { kind: start, icon: "📅", title: "A date and a time", text: "on the map’s clock" }
+    - { icon: "🍂", title: "Which season is it?", text: "and how far is the turn to the next one?" }
+    - { icon: "🌲", title: "Is there a tree?", text: "each one turns on its own day; the ground turns slowly" }
+    - { icon: "❄️", title: "Did it snow in the last days?", text: "and was it too cold to melt?" }
+    - { icon: "🏘️", title: "Is there a town?", text: "its greens take the colour around it" }
+    - { kind: end, icon: "🗺️", title: "The map of that day" }
+sheet:
+  reads: "`seasons/`, the weather, and the official map, which is the summer"
+  writes: "`public/data/seasons/`: the pictures, and what colour the greens have in each season"
+  keeps: "Nothing but its switch in the Layers panel"
+  checked: "`tools/test-seasons.ts`"
+  code: ["seasons/README.md", "src/atlas/seasons.ts", "src/scripts/atlas/seasons.ts", "src/scripts/atlas/details.ts", "tools/data/steps/seasons.ts"]
+why:
+  - { what: "The seasons come from the painting’s own layers", because: "Deovandski asked for filters first, and gave the layered file to see how far it goes. A filter can’t show the ground behind a leaf that fell. The layers can." }
+  - { what: "Spring is half grown", because: "Deovandski, 2026-12-26: “those trees in the spring will start to grow leaves, but not be at full blown yet, and only be there in the summer”." }
+  - { what: "Trees turn one by one", because: "A forest that changes colour all at once looks like a slide show.", guess: true }
+  - { what: "Winter isn’t white", because: "A winter day in the lowlands is about 10 °C. Snow comes from the weather of the last days." }
+  - { what: "Endlessfog has no snow", because: "Its weather is Singapore’s. Deovandski asked for some trees to turn there all the same." }
+  - { what: "A painted season wins", because: "The generated ones hold the place until Mitsukiven and Feiourm paint theirs, if they do." }
+  - { what: "The graphics card draws it", because: "Every dot of the map mixes several pictures, and that has to follow a finger that drags the map. Without it, the map stays in summer.", guess: true }
+papers: [four-seasons-on-one-map]
+see: { page: "", name: "The map, with Seasons on in the Layers panel" }
+---
+
+There is a picture of the whole map for spring, fall and winter, and one for a day on which everything is white. Summer is the official map itself. At any moment the map shows one of them, or two of them mixed.
+
+The mixing goes tree by tree. One more picture holds a number for each tree, and the number says when in the turn it is that tree’s day.
+
+Snow lies on top. The map is cut in squares, and for each of them the weather of the last five days is added up: what fell, and what melted since. So the same date always has the same snow. The next hours are worked out ahead of time, a few squares with every frame, so that the map doesn’t stop for them.
+
+The towns were drawn in summer. When the site is built, it measures how the greens change around every spot of the map. A town’s own greens then go to the same colour, and its roofs and streets stay.
+
+The days of the turns and how fast snow melts are proposed. What each season looks like follows Deovandski’s words.

@@ -38,6 +38,7 @@ export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'people', title: 'People in the towns', order: 140, view: 'both' },
   { id: 'pois', title: 'Points of interest', order: 40, view: 'world' },
   { id: 'roads', title: 'Roads and circles', order: 60, view: 'both', off: true },
+  { id: 'seasons', title: 'Seasons', order: 145, view: 'world' },
   { id: 'small-roads', title: 'Small roads to villages', order: 65, view: 'both', off: true },
   { id: 'time-keeper', title: 'Time Keeper', order: 170, view: 'both' },
   { id: 'traders', title: 'Traders', order: 130, view: 'world' },

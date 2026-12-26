@@ -40,6 +40,7 @@ export class MapView {
   /** Day and night, and the two widgets: what they are, and how each is taken away again. */
   private daylight: { painter: import('./daylight.ts').Daylight; stop: (() => void) | null } | null = null;
   private widgets: { painter: import('./widgets.ts').Widgets; stop: (() => void) | null } | null = null;
+  private seasons: { painter: import('./seasons.ts').Seasons; stop: (() => void) | null } | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -166,6 +167,7 @@ export class MapView {
       this.life.draw();
       this.drawWeather();
       this.drawDay();
+      this.drawSeasons();
       return;
     }
     import('./life.ts').then(
@@ -181,6 +183,7 @@ export class MapView {
         this.life.draw();
         this.drawWeather();
         this.drawDay();
+        this.drawSeasons();
       },
       () => {
         /* the map works without them */
@@ -246,6 +249,37 @@ export class MapView {
         this.drawDay();
       }, missing);
   }
+  /** The world map in the season of the date, where the map as it was painted would be. */
+  private drawSeasons(): void {
+    const { app } = this,
+      life = this.life!,
+      on = !app.hidden.has('seasons');
+    if (!this.seasons) {
+      if (!on || app.background !== 'plain') return;
+      import('./seasons.ts').then(
+        ({ Seasons }) => {
+          if (this.seasons) return;
+          const painter = new Seasons(app, this.ground);
+          painter.onready = () => life.look();
+          painter.onwear = () => this.towns?.look();
+          this.seasons = { painter, stop: null };
+          this.drawSeasons();
+        },
+        () => {
+          /* the map works without them */
+        },
+      );
+      return;
+    }
+    // Inside a place nothing is painted, so nobody else would take it away.
+    if (!this.ground.querySelector('.the-map')) this.seasons.painter.hide();
+    if (on) this.seasons.stop ??= life.add(this.seasons.painter);
+    else if (this.seasons.stop) {
+      this.seasons.stop();
+      this.seasons.stop = null;
+      this.seasons.painter.hide();
+    }
+  }
   /** What shines at night on the screen: the lamps of the towns that are close, or those of a second view. */
   private lamps(seen: import('./details.ts').Seen): import('./daylight.ts').Lamp[] {
     const { side } = this.app;
@@ -284,6 +318,7 @@ export class MapView {
     import('./details.ts').then(
       ({ DetailLayer }) => {
         this.towns ??= new DetailLayer(app, this.groups.details, () => this.seen());
+        this.towns.wearing = (at) => this.seasons?.painter.wears(at) ?? null;
         this.drawTowns();
       },
       () => app.say('The pictures of the cities could not be loaded. Check your connection and reload the page.'),
@@ -308,8 +343,8 @@ export class MapView {
     this.groups.names.innerHTML = '';
     let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]],
       home: Box | undefined = frame?.bounds;
-    const image = (file: string, [w, h]: Point) =>
-      `<image href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+    const image = (file: string, [w, h]: Point, name = '') =>
+      `<image class="${name}" href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
     if (app.side) {
       // a second view is measured in its own pixels
       const [w, h] = app.second.sides.find((s) => s.id === app.side)?.size ?? [640, 400];
@@ -318,7 +353,7 @@ export class MapView {
       art.innerHTML = `<rect class="blank" x="${-w / 4}" y="${-h / 4}" width="${w * 1.5}" height="${h * 1.5}"/>`;
     } else if (this.onWorldMap()) {
       if (app.background !== 'none')
-        art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size);
+        art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size, 'the-map');
     } else if (frame?.space === 'picture' && frame.picture) {
       // measured on the city map it was traced from, which isn't shown
       const size = frame.picture.size ?? [2400, 1266];
