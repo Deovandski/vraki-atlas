@@ -147,6 +147,7 @@
   "sundeath-trial-center": {"draw": "stadium"},
   "sweetlake-black-gold-trading": {"draw": "market", "roof": "straw"},
   "tastyleaf-east-ground": {"draw": "farm"},
+  "tastyleaf-half-cruros": {"draw": "hall", "roof": "moss"},
   "tastyleaf-north-ground": {"draw": "farm"},
   "tastyleaf-south-ground": {"draw": "farm"},
   "tastyleaf-west-ground": {"draw": "farm"},
