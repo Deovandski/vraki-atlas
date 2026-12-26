@@ -1,0 +1,79 @@
+---
+// The Trade page: what the four regions trade, who has the comparative advantage in it, and what every game keeps.
+// All of it is trade/trade.json.
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { priceIn, type Trade } from '../trade/trade';
+import type { Said } from '../people/adventurers';
+import { SITE_NAME, url } from '../lib/site';
+import '../styles/adventurers.css';
+import '../styles/trade.css';
+const trade = JSON.parse(fs.readFileSync('trade/trade.json', 'utf8')) as Trade;
+const named = (id: string): string => trade.regions.find((r) => r.id === id)?.name ?? id;
+const lists: { id: string; title: string; about: string; items: Said[] }[] = [
+  { id: 'law', title: 'The law', about: 'Forway decides who may make a good for trade.', items: trade.law },
+  { id: 'moves', title: 'What moves a price', about: 'How much, and when, is up to each game.', items: trade.moves },
+  { id: 'limits', title: 'What every game keeps', about: '', items: trade.limits },
+];
+---
+<Base title={SITE_NAME} section="Trade" description="Trade between the four regions of Vraki for every game: the goods, who has the comparative advantage, what the way costs, and the law." noindex>
+  <article class="page adventurers trade">
+    <h1>Trade</h1>
+    <p class="lede">What the four regions trade, and who makes it best. This is where every game starts. Each game makes its own market inside it, and what a player changes stays in their own game.</p>
+    <ul class="adv-key" aria-label="Whose word a line is">
+      <li><b class="adv-basis written">written</b> it is in the lore</li>
+      <li><b class="adv-basis ruled">ruled</b> Deovandski said so</li>
+      <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
+    </ul>
+
+    <h2>Regions</h2>
+    <div class="adv-ranks">
+      {trade.regions.map((r) => (
+        <section class={`adv-rank ${r.id}`} aria-labelledby={`region-${r.id}`}>
+          <h3 id={`region-${r.id}`}>{r.name}</h3>
+          <p>{r.exports}</p>
+          <p><small>Has the advantage in {trade.goods.filter((g) => g.holders.includes(r.id)).map((g) => g.name).join(', ')}.</small></p>
+        </section>
+      ))}
+    </div>
+
+    <h2 id="goods">Goods</h2>
+    <p>The usual price in each region, in Pearls. <b class="home">★</b> marks a region with the comparative advantage. Everywhere else, the price has the way from the nearest one in it.</p>
+    <div class="adv-table">
+      <table>
+        <caption>{trade.goods.length} goods, from Deovandski’s spreadsheet of prices and the World Lore</caption>
+        <thead><tr><th scope="col">Good</th><th scope="col">For one</th>{trade.regions.map((r) => <th scope="col">{r.name}</th>)}</tr></thead>
+        <tbody>{trade.goods.map((g) => (
+          <tr>
+            <th scope="row">{g.name}{g.season && <small> in {g.season}</small>}</th><td>{g.unit === 'each' ? 'Sayna' : g.unit}</td>
+            {trade.regions.map((r) => <td class:list={{ home: g.holders.includes(r.id) }}>{g.holders.includes(r.id) && <span role="img" aria-label="Has the advantage">★ </span>}{priceIn(trade, g, r.id).toLocaleString('en')}</td>)}
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+
+    <h2>The way</h2>
+    <div class="adv-table">
+      <table>
+        <caption>Carrying one unit between two regions, in Pearls</caption>
+        <thead><tr><th scope="col">Between</th><th scope="col">Cheap goods</th><th scope="col">Common goods</th></tr></thead>
+        <tbody>{trade.routes.map((r) => <tr><th scope="row">{named(r.from)} and {named(r.to)}</th>{r.costs.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+
+    {lists.map((l) => (
+      <section aria-labelledby={`trade-${l.id}`}>
+        <h2 id={`trade-${l.id}`}>{l.title}</h2>
+        {l.about && <p>{l.about}</p>}
+        <ul class="adv-list">{l.items.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}{s.source && <small>{s.source}</small>}</span></li>)}</ul>
+      </section>
+    ))}
+
+    <h2>What each game decides</h2>
+    <ul>{trade.free.map((f) => <li>{f.says}</li>)}</ul>
+
+    <h2 id="sources">Where each good comes from</h2>
+    <ul class="adv-list">{trade.goods.map((g) => <li><b class={`adv-basis ${g.basis}`}>{g.basis}</b><span><b>{g.name}</b><small>{g.source}</small><small>Made by (proposed): {g.makers.join(', ')}</small></span></li>)}</ul>
+    <p><a href={url('people/')}>To the people</a></p>
+  </article>
+</Base>
