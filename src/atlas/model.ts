@@ -27,7 +27,14 @@ export const SPOTS: readonly string[] = ['places', 'exits'];
 export const HISTORY = ['factions', 'holds', 'events', 'bases'] as const;
 export const BASES = ['drawn', 'stated', 'proposed'] as const;
 
-export interface Layout { format: number; id: string; name: string | null; kind: string; frame: Frame; [k: string]: unknown }
+export interface Layout {
+  format: number;
+  id: string;
+  name: string | null;
+  kind: string;
+  frame: Frame;
+  [k: string]: unknown;
+}
 export interface Frame {
   /** world: pixels of the 4000 x 2000 map. picture: pixels of a city picture. local: metres from the centre. */
   space: 'world' | 'picture' | 'local';
@@ -70,12 +77,29 @@ export interface ChangeFile {
   base: string;
   changes: Change[];
 }
-export interface ListedChange { key: Key; do: Change['do']; was: Item | null; now: Item | null; note: string; clash: string[] }
+export interface ListedChange {
+  key: Key;
+  do: Change['do'];
+  was: Item | null;
+  now: Item | null;
+  note: string;
+  clash: string[];
+}
 
-interface Edit { now: Item | null; note?: string; clash?: string[] }
-interface Step { label: string; at: number; before: Map<Key, Edit | undefined>; after: Map<Key, Edit | undefined> }
+interface Edit {
+  now: Item | null;
+  note?: string;
+  clash?: string[];
+}
+interface Step {
+  label: string;
+  at: number;
+  before: Map<Key, Edit | undefined>;
+  after: Map<Key, Edit | undefined>;
+}
 
-const ABOUT = 'Changes made in Vraki Atlas, to be made official. Apply with `node tools/apply.ts <this file>` in the vraki-atlas repository.';
+const ABOUT =
+  'Changes made in Vraki Atlas, to be made official. Apply with `node tools/apply.ts <this file>` in the vraki-atlas repository.';
 
 export const keyOf = (list: string, id: string | number): Key => `${list}/${id}`;
 export function splitKey(key: Key): { list: string; id: string } {
@@ -92,14 +116,24 @@ export function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
-  const kx = Object.keys(x), ky = Object.keys(y);
+  const x = a as Record<string, unknown>,
+    y = b as Record<string, unknown>;
+  const kx = Object.keys(x),
+    ky = Object.keys(y);
   return kx.length === ky.length && kx.every((k) => k in y && same(x[k], y[k]));
 }
 
 /** A name as an id: "Fish Gut Triage" -> "fish-gut-triage". */
 export function slug(name: string): string {
-  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+  return (
+    name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'item'
+  );
 }
 
 export function baseItems(src: Sources): Map<Key, Item> {
@@ -128,12 +162,18 @@ export function baseItems(src: Sources): Map<Key, Item> {
   return out;
 }
 
-function fieldsThatDiffer(a: Item, b: Item): { was: Record<string, unknown>; now: Record<string, unknown>; drop: string[] } {
-  const was: Record<string, unknown> = {}, now: Record<string, unknown> = {}, drop: string[] = [];
+function fieldsThatDiffer(
+  a: Item,
+  b: Item,
+): { was: Record<string, unknown>; now: Record<string, unknown>; drop: string[] } {
+  const was: Record<string, unknown> = {},
+    now: Record<string, unknown> = {},
+    drop: string[] = [];
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (k in a && k in b && same(a[k], b[k])) continue;
     if (k in a) was[k] = a[k];
-    if (k in b) now[k] = b[k]; else drop.push(k);
+    if (k in b) now[k] = b[k];
+    else drop.push(k);
   }
   return { was, now, drop };
 }
@@ -156,9 +196,11 @@ export class Atlas {
 
   get(key: Key): Item | undefined {
     const edit = this.edits.get(key);
-    return edit ? edit.now ?? undefined : this.base.get(key);
+    return edit ? (edit.now ?? undefined) : this.base.get(key);
   }
-  has(key: Key): boolean { return this.get(key) !== undefined; }
+  has(key: Key): boolean {
+    return this.get(key) !== undefined;
+  }
 
   /** Every item of a list, the official order first and new ones last. */
   all(list: string): [Key, Item][] {
@@ -188,7 +230,8 @@ export class Atlas {
 
   /** An id nothing in the list uses, removed official ones included (their id is not free while they can come back). */
   freeId(list: string, wanted: string): string {
-    let id = wanted, n = 2;
+    let id = wanted,
+      n = 2;
     while (this.base.has(keyOf(list, id)) || this.has(keyOf(list, id))) id = `${wanted}-${n++}`;
     return id;
   }
@@ -209,9 +252,16 @@ export class Atlas {
     const before = this.edits.get(key);
     if ((before?.note ?? '') === note) return;
     const next = this.tidy(key, { now: this.get(key) ?? null, ...before, note: note || undefined });
-    this.push({ label: `Note on ${key}`, at: Date.now(), before: new Map([[key, before]]), after: new Map([[key, next]]) });
+    this.push({
+      label: `Note on ${key}`,
+      at: Date.now(),
+      before: new Map([[key, before]]),
+      after: new Map([[key, next]]),
+    });
   }
-  noteOf(key: Key): string { return this.edits.get(key)?.note ?? ''; }
+  noteOf(key: Key): string {
+    return this.edits.get(key)?.note ?? '';
+  }
 
   /** An edit that ends up the same as the official item, with nothing noted on it, is no edit. */
   private tidy(key: Key, edit: Edit): Edit | undefined {
@@ -221,7 +271,11 @@ export class Atlas {
   private push(step: Step): void {
     if (!step.after.size) return;
     const last = this.done.at(-1);
-    const joins = last && last.label === step.label && step.at - last.at < 900 && [...step.after.keys()].every((k) => last.after.has(k));
+    const joins =
+      last &&
+      last.label === step.label &&
+      step.at - last.at < 900 &&
+      [...step.after.keys()].every((k) => last.after.has(k));
     if (joins) {
       for (const [k, v] of step.after) last.after.set(k, v);
       last.at = step.at;
@@ -231,24 +285,42 @@ export class Atlas {
     this.put(step.after);
   }
   private put(edits: Map<Key, Edit | undefined>): void {
-    for (const [key, edit] of edits) if (edit) this.edits.set(key, edit); else this.edits.delete(key);
+    for (const [key, edit] of edits)
+      if (edit) this.edits.set(key, edit);
+      else this.edits.delete(key);
     this.revision++;
     this.onchange();
   }
-  get canUndo(): string { return this.done.at(-1)?.label ?? ''; }
-  get canRedo(): string { return this.undone.at(-1)?.label ?? ''; }
+  get canUndo(): string {
+    return this.done.at(-1)?.label ?? '';
+  }
+  get canRedo(): string {
+    return this.undone.at(-1)?.label ?? '';
+  }
   undo(): void {
     const step = this.done.pop();
-    if (step) { this.undone.push(step); this.put(step.before); }
+    if (step) {
+      this.undone.push(step);
+      this.put(step.before);
+    }
   }
   redo(): void {
     const step = this.undone.pop();
-    if (step) { step.at = 0; this.done.push(step); this.put(step.after); }
+    if (step) {
+      step.at = 0;
+      this.done.push(step);
+      this.put(step.after);
+    }
   }
   /** Back to the official item. */
   takeBack(keys: Key[]): void {
     const before = new Map(keys.map((k) => [k, this.edits.get(k)] as const).filter(([, e]) => e));
-    this.push({ label: 'Take back', at: 0, before: new Map(before), after: new Map([...before.keys()].map((k) => [k, undefined])) });
+    this.push({
+      label: 'Take back',
+      at: 0,
+      before: new Map(before),
+      after: new Map([...before.keys()].map((k) => [k, undefined])),
+    });
   }
 
   changes(): ListedChange[] {
@@ -256,7 +328,14 @@ export class Atlas {
     for (const [key, edit] of this.edits) {
       const was = this.base.get(key) ?? null;
       if (!was && !edit.now) continue; // added, then removed
-      out.push({ key, was, now: edit.now, note: edit.note ?? '', clash: edit.clash ?? [], do: !was ? 'add' : edit.now ? 'change' : 'remove' });
+      out.push({
+        key,
+        was,
+        now: edit.now,
+        note: edit.note ?? '',
+        clash: edit.clash ?? [],
+        do: !was ? 'add' : edit.now ? 'change' : 'remove',
+      });
     }
     return out;
   }
@@ -282,7 +361,11 @@ export class Atlas {
     for (const c of file.changes) {
       const key = keyOf(c.in, c.id);
       const merged = mergeChange(this.base.get(key) ?? null, c);
-      const edit = this.tidy(key, { now: merged.now, note: c.note, ...(merged.clash.length ? { clash: merged.clash } : {}) });
+      const edit = this.tidy(key, {
+        now: merged.now,
+        note: c.note,
+        ...(merged.clash.length ? { clash: merged.clash } : {}),
+      });
       if (edit || this.edits.has(key)) after.set(key, edit);
     }
     this.push({ label, at: 0, before: new Map([...after.keys()].map((k) => [k, this.edits.get(k)])), after });
@@ -296,16 +379,22 @@ export class Atlas {
     this.onchange();
   }
   /** Forget the undo history (after loading what the browser remembered). */
-  forgetSteps(): void { this.done = []; this.undone = []; }
+  forgetSteps(): void {
+    this.done = [];
+    this.undone = [];
+  }
 }
 
 export function checkFile(file: unknown): asserts file is ChangeFile {
   const f = file as Partial<ChangeFile> | null;
-  if (!f || f.format !== 'vraki-atlas' || !Array.isArray(f.changes)) throw new Error('This is not a file saved by Vraki Atlas.');
+  if (!f || f.format !== 'vraki-atlas' || !Array.isArray(f.changes))
+    throw new Error('This is not a file saved by Vraki Atlas.');
   if (f.version !== 1) throw new Error(`This file is version ${String(f.version)}, and this page reads version 1.`);
   for (const c of f.changes) {
-    if (typeof c?.in !== 'string' || c.id === undefined || !['add', 'change', 'remove'].includes(c.do)) throw new Error('A change in this file is damaged.');
-    if (c.do !== 'remove' && (typeof c.now !== 'object' || !c.now)) throw new Error(`The change to ${c.in}/${c.id} says nothing new.`);
+    if (typeof c?.in !== 'string' || c.id === undefined || !['add', 'change', 'remove'].includes(c.do))
+      throw new Error('A change in this file is damaged.');
+    if (c.do !== 'remove' && (typeof c.now !== 'object' || !c.now))
+      throw new Error(`The change to ${c.in}/${c.id} says nothing new.`);
   }
 }
 
@@ -316,7 +405,8 @@ export function mergeChange(official: Item | null, c: Change): { now: Item | nul
     const now = c.now as Item;
     return { now, clash: official && !same(official, now) ? Object.keys(fieldsThatDiffer(official, now).now) : [] };
   }
-  if (!official) return { now: { ...(c.was ?? {}), ...c.now, id: c.id } as Item, clash: ['removed from the official map'] };
+  if (!official)
+    return { now: { ...(c.was ?? {}), ...c.now, id: c.id } as Item, clash: ['removed from the official map'] };
   const now: Item = { ...official, ...c.now };
   for (const k of c.drop ?? []) delete now[k];
   const clash = [...Object.keys(c.now ?? {}), ...(c.drop ?? [])].filter((k) => {
@@ -332,7 +422,10 @@ const near = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 
 /** Zones share their borders, so moving, adding or removing a border point does it in every zone that has it.
  *  `edge` adds a point between two neighbours; `to` null removes the point. */
-export function reshapeZones(zones: [Key, Item][], what: { point: Point; to: Point | null } | { edge: [Point, Point]; to: Point }): Record<Key, Item> | null {
+export function reshapeZones(
+  zones: [Key, Item][],
+  what: { point: Point; to: Point | null } | { edge: [Point, Point]; to: Point },
+): Record<Key, Item> | null {
   const out: Record<Key, Item> = {};
   for (const [key, zone] of zones) {
     let touched = false;
@@ -340,14 +433,21 @@ export function reshapeZones(zones: [Key, Item][], what: { point: Point; to: Poi
       const next: Point[] = [];
       ring.forEach((p, i) => {
         if ('point' in what) {
-          if (!near(p, what.point)) { next.push(p); return; }
+          if (!near(p, what.point)) {
+            next.push(p);
+            return;
+          }
           touched = true;
           if (what.to) next.push(what.to);
           return;
         }
         next.push(p);
-        const q = ring[(i + 1) % ring.length], [a, b] = what.edge;
-        if ((near(p, a) && near(q, b)) || (near(p, b) && near(q, a))) { touched = true; next.push(what.to); }
+        const q = ring[(i + 1) % ring.length],
+          [a, b] = what.edge;
+        if ((near(p, a) && near(q, b)) || (near(p, b) && near(q, a))) {
+          touched = true;
+          next.push(what.to);
+        }
       });
       return next;
     });
@@ -362,19 +462,31 @@ export function reshapeZones(zones: [Key, Item][], what: { point: Point; to: Poi
  *  Null with fewer than three. */
 export function pictureToWorld(pairs: { from: Point; to: Point }[]): ((p: Point) => Point) | null {
   if (pairs.length < 3) return null;
-  const s = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], rx = [0, 0, 0], ry = [0, 0, 0];
+  const s = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ],
+    rx = [0, 0, 0],
+    ry = [0, 0, 0];
   for (const { from, to } of pairs) {
     const v = [from[0], from[1], 1];
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 3; j++) s[i][j] += v[i] * v[j];
-      rx[i] += v[i] * to[0]; ry[i] += v[i] * to[1];
+      rx[i] += v[i] * to[0];
+      ry[i] += v[i] * to[1];
     }
   }
-  const det = (m: number[][]) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const det = (m: number[][]) =>
+    m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+    m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+    m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
   const d = det(s);
   if (Math.abs(d) < 1e-6) return null;
-  const solve = (r: number[]) => [0, 1, 2].map((c) => det(s.map((row, i) => row.map((v, j) => (j === c ? r[i] : v)))) / d);
-  const a = solve(rx), b = solve(ry);
+  const solve = (r: number[]) =>
+    [0, 1, 2].map((c) => det(s.map((row, i) => row.map((v, j) => (j === c ? r[i] : v)))) / d);
+  const a = solve(rx),
+    b = solve(ry);
   return ([x, y]) => [Math.round(a[0] * x + a[1] * y + a[2]), Math.round(b[0] * x + b[1] * y + b[2])];
 }
 

@@ -10,13 +10,21 @@
 import type { Said } from '../people/adventurers.ts';
 
 export interface WingaRule {
-  circles_per_day: number; min_days: number; same_town_days: number; same_town_answer_days: number;
-  price: number; max_weight: number; since: number; leaves: string;
+  circles_per_day: number;
+  min_days: number;
+  same_town_days: number;
+  same_town_answer_days: number;
+  price: number;
+  max_weight: number;
+  since: number;
+  leaves: string;
   keeps: (Said & { q?: string })[];
   examples: [from: string, to: string, circles: number, days: number][];
   nearest_examples: [place: string, embassy: string][];
 }
-export interface MailRules { winga_mail: WingaRule }
+export interface MailRules {
+  winga_mail: WingaRule;
+}
 export interface MailWorld {
   places: { id: string; name: string; kind: string; x: number; y: number; in?: string; off_map?: unknown }[];
   circles: { id: number; x: number; y: number }[];
@@ -40,22 +48,42 @@ export interface Post {
 }
 
 export function post(world: MailWorld, rules: MailRules): Post {
-  const rule = rules.winga_mail, places = new Map(world.places.map((p) => [p.id, p]));
-  const near = new Map<Stop, Set<Stop>>(), ways = new Map<Stop, Map<Stop, number>>();
-  const join = (a: Stop, b: Stop) => { for (const [x, y] of [[a, b], [b, a]]) near.set(x, (near.get(x) ?? new Set()).add(y)); };
-  for (const r of world.routes) { const way: Stop[] = [r.from, ...r.ids, r.to]; for (let i = 1; i < way.length; i++) join(way[i - 1], way[i]); }
+  const rule = rules.winga_mail,
+    places = new Map(world.places.map((p) => [p.id, p]));
+  const near = new Map<Stop, Set<Stop>>(),
+    ways = new Map<Stop, Map<Stop, number>>();
+  const join = (a: Stop, b: Stop) => {
+    for (const [x, y] of [
+      [a, b],
+      [b, a],
+    ])
+      near.set(x, (near.get(x) ?? new Set()).add(y));
+  };
+  for (const r of world.routes) {
+    const way: Stop[] = [r.from, ...r.ids, r.to];
+    for (let i = 1; i < way.length; i++) join(way[i - 1], way[i]);
+  }
   const circles = world.circles.filter((c) => near.has(c.id));
   for (const p of world.places) {
     if (near.has(p.id) || p.off_map || p.in || !['city', 'village'].includes(p.kind)) continue;
-    let best = circles[0], far = Infinity;
-    for (const c of circles) { const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < far || (d === far && c.id < best.id)) { best = c; far = d; } }
+    let best = circles[0],
+      far = Infinity;
+    for (const c of circles) {
+      const d = Math.hypot(c.x - p.x, c.y - p.y);
+      if (d < far || (d === far && c.id < best.id)) {
+        best = c;
+        far = d;
+      }
+    }
     if (best) join(p.id, best.id);
   }
   // Only circles count, so a town is reached for nothing: it goes to the front of the line.
   const from = (start: Stop) => {
     const known = ways.get(start);
     if (known) return known;
-    const best = new Map<Stop, number>([[start, 0]]), line: Stop[] = [start], done = new Set<Stop>();
+    const best = new Map<Stop, number>([[start, 0]]),
+      line: Stop[] = [start],
+      done = new Set<Stop>();
     while (line.length) {
       const at = line.shift()!;
       if (done.has(at)) continue;
@@ -64,7 +92,8 @@ export function post(world: MailWorld, rules: MailRules): Post {
         const n = best.get(at)! + (typeof to === 'number' ? 1 : 0);
         if (n >= (best.get(to) ?? Infinity)) continue;
         best.set(to, n);
-        if (typeof to === 'number') line.push(to); else line.unshift(to);
+        if (typeof to === 'number') line.push(to);
+        else line.unshift(to);
       }
     }
     ways.set(start, best);
@@ -72,12 +101,17 @@ export function post(world: MailWorld, rules: MailRules): Post {
   };
   const town = (id: string) => places.get(id)?.in ?? id; // a landmark is in its city
   const count = (a: string, b: string) => from(town(a)).get(town(b));
-  const embassies = [...new Set(['forway', ...world.places.flatMap((p) => (p.id.endsWith('-embassy') && p.in ? [p.in] : []))])].sort();
+  const embassies = [
+    ...new Set(['forway', ...world.places.flatMap((p) => (p.id.endsWith('-embassy') && p.in ? [p.in] : []))]),
+  ].sort();
   const nearest = (place: string) => {
-    const a = town(place), at = places.get(a);
+    const a = town(place),
+      at = places.get(a);
     if (embassies.includes(a) || !at) return embassies.find((e) => e === a);
     const far = (e: string) => Math.hypot(places.get(e)!.x - at.x, places.get(e)!.y - at.y);
-    return embassies.filter((e) => count(a, e) !== undefined).sort((e, f) => count(a, e)! - count(a, f)! || far(e) - far(f))[0]; // by name when both are the same
+    return embassies
+      .filter((e) => count(a, e) !== undefined)
+      .sort((e, f) => count(a, e)! - count(a, f)! || far(e) - far(f))[0]; // by name when both are the same
   };
   const days = (a: string, b: string) => {
     if (![a, b].every((x) => embassies.includes(town(x)))) return undefined;
@@ -91,12 +125,25 @@ export function post(world: MailWorld, rules: MailRules): Post {
     nearest,
     circles: count,
     days,
-    answer: (a, b) => { const n = days(a, b); return n === undefined ? n : 2 * n || rule.same_town_answer_days; },
+    answer: (a, b) => {
+      const n = days(a, b);
+      return n === undefined ? n : 2 * n || rule.same_town_answer_days;
+    },
   };
 }
 
 /** The rule's own examples that this port gets wrong. */
 export const wrongDays = (mail: Post, rule: WingaRule): string[] => [
-  ...rule.examples.flatMap(([a, b, circles, days]) => (mail.circles(a, b) === circles && mail.days(a, b) === days ? [] : [`${a} to ${b}: ${mail.circles(a, b)} circles and ${mail.days(a, b)} days here, ${circles} and ${days} in the rule`])),
-  ...rule.nearest_examples.flatMap(([place, embassy]) => (mail.nearest(place) === embassy ? [] : [`${place}: its mail is at ${mail.nearest(place)} here, and at ${embassy} in the rule`])),
+  ...rule.examples.flatMap(([a, b, circles, days]) =>
+    mail.circles(a, b) === circles && mail.days(a, b) === days
+      ? []
+      : [
+          `${a} to ${b}: ${mail.circles(a, b)} circles and ${mail.days(a, b)} days here, ${circles} and ${days} in the rule`,
+        ],
+  ),
+  ...rule.nearest_examples.flatMap(([place, embassy]) =>
+    mail.nearest(place) === embassy
+      ? []
+      : [`${place}: its mail is at ${mail.nearest(place)} here, and at ${embassy} in the rule`],
+  ),
 ];

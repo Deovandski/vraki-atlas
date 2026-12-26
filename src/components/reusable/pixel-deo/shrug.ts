@@ -10,5 +10,12 @@ import type { Pose } from './sprite';
 
 export const SHRUG: [Pose, Pose] = [
   { r: { hand: [5, 10], elbow: [4, 6] }, l: { hand: [-5, 10], elbow: [-4, 6] }, hip: 0, lean: 0, legs: 3 },
-  { r: { hand: [9, 0], elbow: [5, 7], palm: true }, l: { hand: [-9, 0], elbow: [-5, 7], palm: true }, hip: 0, lean: 1, legs: 3, shrug: true },
+  {
+    r: { hand: [9, 0], elbow: [5, 7], palm: true },
+    l: { hand: [-9, 0], elbow: [-5, 7], palm: true },
+    hip: 0,
+    lean: 1,
+    legs: 3,
+    shrug: true,
+  },
 ];

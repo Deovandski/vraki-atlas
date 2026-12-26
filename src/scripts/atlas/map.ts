@@ -32,14 +32,32 @@ export class MapView {
     this.svg = svg;
     this.app = app;
     svg.innerHTML = '<g></g>';
-    for (const id of ['art', 'details', 'zones', 'factions', 'danger', 'layout', 'roads', 'landmarks', 'unnamed', 'villages', 'pois', 'cities', 'flags', 'notes', 'handles', 'draft']) {
+    for (const id of [
+      'art',
+      'details',
+      'zones',
+      'factions',
+      'danger',
+      'layout',
+      'roads',
+      'landmarks',
+      'unnamed',
+      'villages',
+      'pois',
+      'cities',
+      'flags',
+      'notes',
+      'handles',
+      'draft',
+    ]) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', `layer layer--${id}`);
       svg.firstElementChild!.append(g);
       this.groups[id] = g;
     }
     this.stage = new PanZoom(svg, {
-      bounds: [0, 0, 4000, 2000], maxZoom: 120,
+      bounds: [0, 0, 4000, 2000],
+      maxZoom: 120,
       tap: (at, target) => this.tap(at, target),
       grab: (at, target) => this.grab(at, target),
       hover: (at) => this.onhover(at),
@@ -51,15 +69,19 @@ export class MapView {
 
   // ---- drawing
   draw(): void {
-    const { app, groups } = this, look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy }, world = app.view === 'world';
+    const { app, groups } = this,
+      look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy },
+      world = app.view === 'world';
     const viewKey = `${app.view}${app.side ? ` ${app.side}` : ''}|${app.background}|${app.view === 'world' ? '' : app.detail}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
     if (viewKey !== this.shown) this.drawArt(viewKey);
     this.paint();
-    const on = (id: string, markup: () => string) => { groups[id].innerHTML = app.hidden.has(id) ? '' : markup(); };
+    const on = (id: string, markup: () => string) => {
+      groups[id].innerHTML = app.hidden.has(id) ? '' : markup();
+    };
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
-    on('factions', () => (world ? this.ages?.factions(app) ?? '' : ''));
-    on('danger', () => (world ? this.perils?.(app) ?? '' : ''));
-    groups.flags.innerHTML = world && !app.hidden.has('factions') ? this.ages?.flags(app) ?? '' : '';
+    on('factions', () => (world ? (this.ages?.factions(app) ?? '') : ''));
+    on('danger', () => (world ? (this.perils?.(app) ?? '') : ''));
+    groups.flags.innerHTML = world && !app.hidden.has('factions') ? (this.ages?.flags(app) ?? '') : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look) : ''));
     const spots = world ? draw.places(app.atlas, look) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
@@ -70,7 +92,11 @@ export class MapView {
     this.svg.classList.toggle('has-factions', !app.hidden.has('factions'));
     this.svg.classList.toggle('has-danger', !app.hidden.has('danger'));
     this.svg.classList.toggle('is-picking', app.picking);
-    for (const layer of [this.groups.factions, this.groups.danger]) { const ground = layer.querySelector('path.is-chosen, circle.is-chosen'), above = layer.querySelector('.peril'); if (ground) layer.insertBefore(ground, above); }
+    for (const layer of [this.groups.factions, this.groups.danger]) {
+      const ground = layer.querySelector('path.is-chosen, circle.is-chosen'),
+        above = layer.querySelector('.peril');
+      if (ground) layer.insertBefore(ground, above);
+    }
     // The chosen thing is drawn last, on top of its neighbours.
     const chosen = this.svg.querySelector('.is-selected[data-key]');
     chosen?.parentElement?.append(chosen);
@@ -80,45 +106,83 @@ export class MapView {
   }
   /** The pixel picture under a layout, drawn again a moment after the layout changes. */
   private paint(): void {
-    const { app } = this, id = app.view, old = this.groups.art.querySelector('.pixel-art');
+    const { app } = this,
+      id = app.view,
+      old = this.groups.art.querySelector('.pixel-art');
     clearTimeout(this.painting);
     this.svg.classList.toggle('on-pixel-art', id !== 'world' && app.pixel);
     this.drawTowns();
-    if (id === 'world' || !app.pixel) { old?.remove(); return; }
-    this.painting = window.setTimeout(async () => {
-      const { showPixelArt } = await import('./pixel-art.ts');
-      await showPixelArt(app, id, this.groups.art);
-    }, old ? 600 : 0);
+    if (id === 'world' || !app.pixel) {
+      old?.remove();
+      return;
+    }
+    this.painting = window.setTimeout(
+      async () => {
+        const { showPixelArt } = await import('./pixel-art.ts');
+        await showPixelArt(app, id, this.groups.art);
+      },
+      old ? 600 : 0,
+    );
   }
   /** Flingas, Wingas, traders and the people in the towns: they come after the map itself. */
   private drawLife(): void {
-    if (this.life) { this.life.draw(); this.drawWeather(); return; }
-    import('./life.ts').then(({ LifeLayer }) => {
-      if (this.life) return;
-      this.life = new LifeLayer(this.app, this.svg, () => this.seen(), () => this.lying());
+    if (this.life) {
       this.life.draw();
       this.drawWeather();
-    }, () => { /* the map works without them */ });
+      return;
+    }
+    import('./life.ts').then(
+      ({ LifeLayer }) => {
+        if (this.life) return;
+        this.life = new LifeLayer(
+          this.app,
+          this.svg,
+          () => this.seen(),
+          () => this.lying(),
+        );
+        this.life.draw();
+        this.drawWeather();
+      },
+      () => {
+        /* the map works without them */
+      },
+    );
   }
   /** Clouds and rain, painted with what moves. */
   private drawWeather(): void {
     const { app, life } = this;
-    if (app.hidden.has('weather')) { this.clearUp?.(); this.clearUp = null; this.weathers?.hide(); return; }
+    if (app.hidden.has('weather')) {
+      this.clearUp?.();
+      this.clearUp = null;
+      this.weathers?.hide();
+      return;
+    }
     if (this.clearUp || !life) return;
-    if (this.weathers) { this.clearUp = life.add(this.weathers); return; }
-    import('./sky.ts').then(({ Weathers }) => {
-      this.weathers ??= new Weathers(app, this.svg.parentElement!.querySelector('.atlas__clock')!);
-      this.drawWeather();
-    }, () => { /* the map works without it */ });
+    if (this.weathers) {
+      this.clearUp = life.add(this.weathers);
+      return;
+    }
+    import('./sky.ts').then(
+      ({ Weathers }) => {
+        this.weathers ??= new Weathers(app, this.svg.parentElement!.querySelector('.atlas__clock')!);
+        this.drawWeather();
+      },
+      () => {
+        /* the map works without it */
+      },
+    );
   }
   /** The part of the map on the screen. */
   private seen(): import('./details.ts').Seen {
-    const { width, height } = this.svg.getBoundingClientRect(), [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
+    const { width, height } = this.svg.getBoundingClientRect(),
+      [x0, y0] = this.stage.toDrawing([0, 0]),
+      [x1, y1] = this.stage.toDrawing([width, height]);
     return { x0, y0, x1, y1, k: this.stage.view.k };
   }
   /** Where the towns' pictures are that people can walk in. The illustrators' city maps are framed in their own way, so nobody walks there. */
   private lying(): import('./life.ts').Lying[] {
-    const { app } = this, { view, detail } = app;
+    const { app } = this,
+      { view, detail } = app;
     if (detail === 'none' || detail === 'minimal' || app.side) return [];
     if (view === 'world') return this.towns?.here() ?? [];
     const at = app.details[detail]?.[view];
@@ -128,51 +192,84 @@ export class MapView {
   }
   private drawTowns(): void {
     const { app } = this;
-    if (app.view !== 'world' || app.detail === 'none') { this.towns?.clear(); return; }
-    if (this.towns) { this.towns.draw(); this.stage.settle(); return; }
-    import('./details.ts').then(({ DetailLayer }) => {
-      this.towns ??= new DetailLayer(app, this.groups.details, () => this.seen());
-      this.drawTowns();
-    }, () => app.say('The pictures of the cities could not be loaded. Check your connection and reload the page.'));
+    if (app.view !== 'world' || app.detail === 'none') {
+      this.towns?.clear();
+      return;
+    }
+    if (this.towns) {
+      this.towns.draw();
+      this.stage.settle();
+      return;
+    }
+    import('./details.ts').then(
+      ({ DetailLayer }) => {
+        this.towns ??= new DetailLayer(app, this.groups.details, () => this.seen());
+        this.drawTowns();
+      },
+      () => app.say('The pictures of the cities could not be loaded. Check your connection and reload the page.'),
+    );
   }
   /** Is this view measured on the world map? */
-  onWorldMap(): boolean { return this.app.view === 'world' || !this.app.side && this.app.atlas.frame(this.app.view)?.space === 'world'; }
+  onWorldMap(): boolean {
+    return this.app.view === 'world' || (!this.app.side && this.app.atlas.frame(this.app.view)?.space === 'world');
+  }
 
   private drawArt(viewKey: string): void {
-    const { app } = this, sameView = this.shown.split('|')[0] === viewKey.split('|')[0], frame = app.view === 'world' ? undefined : app.atlas.frame(app.view);
+    const { app } = this,
+      sameView = this.shown.split('|')[0] === viewKey.split('|')[0],
+      frame = app.view === 'world' ? undefined : app.atlas.frame(app.view);
     const art = this.groups.art;
     this.shown = viewKey;
     this.tiles.clear();
     art.innerHTML = '';
-    let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]], home: Box | undefined = frame?.bounds;
-    const image = (file: string, [w, h]: Point) => `<image href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
-    if (app.side) { // a second view is measured in its own pixels
+    let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]],
+      home: Box | undefined = frame?.bounds;
+    const image = (file: string, [w, h]: Point) =>
+      `<image href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+    if (app.side) {
+      // a second view is measured in its own pixels
       const [w, h] = app.second.sides.find((s) => s.id === app.side)?.size ?? [640, 400];
       bounds = [-w / 4, -h / 4, w * 1.25, h * 1.25];
       home = [0, 0, w, h];
       art.innerHTML = `<rect class="blank" x="${-w / 4}" y="${-h / 4}" width="${w * 1.5}" height="${h * 1.5}"/>`;
     } else if (this.onWorldMap()) {
-      if (app.background !== 'none') art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size);
+      if (app.background !== 'none')
+        art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size);
     } else if (frame?.space === 'picture' && frame.picture) {
       const pic = app.official.pictures[frame.picture.path];
       const size = frame.picture.size ?? pic?.size ?? [2400, 1266];
       bounds = [0, 0, size[0], size[1]];
       art.innerHTML = pic && app.detail === 'minimal' ? image(pic.file, size) : blank(bounds);
     } else if (frame) {
-      const [x0, y0, x1, y1] = frame.bounds ?? [-300, -300, 300, 300], pad = Math.max(x1 - x0, y1 - y0);
+      const [x0, y0, x1, y1] = frame.bounds ?? [-300, -300, 300, 300],
+        pad = Math.max(x1 - x0, y1 - y0);
       bounds = [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
       home = [x0, y0, x1, y1];
       art.innerHTML = blank(bounds);
     }
     // A layout under any other kind of picture shows that one, where there is one.
-    const own = app.view !== 'world' && !app.pixel && app.detail !== 'minimal' ? app.details[app.detail]?.[app.view] : undefined;
-    if (own) art.insertAdjacentHTML('beforeend', `<image href="${draw.esc(`${app.base}/data/${own.file}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`);
+    const own =
+      app.view !== 'world' && !app.pixel && app.detail !== 'minimal' ? app.details[app.detail]?.[app.view] : undefined;
+    if (own)
+      art.insertAdjacentHTML(
+        'beforeend',
+        `<image href="${draw.esc(`${app.base}/data/${own.file}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`,
+      );
     // A door can stand at the very edge of a layout: it stays in sight.
-    if (home && !app.side) for (const { view, at } of app.second.doors) if (view === app.view && at) home = [Math.min(home[0], at[0] - 12), Math.min(home[1], at[1] - 12), Math.max(home[2], at[0] + 12), Math.max(home[3], at[1] + 12)];
+    if (home && !app.side)
+      for (const { view, at } of app.second.doors)
+        if (view === app.view && at)
+          home = [
+            Math.min(home[0], at[0] - 12),
+            Math.min(home[1], at[1] - 12),
+            Math.max(home[2], at[0] + 12),
+            Math.max(home[3], at[1] + 12),
+          ];
     this.stage.setBounds(bounds, home);
     if (sameView) this.zoomed();
     // The whole world is a thin strip on a phone held upright, so it starts closer, on Forway and Sanbi.
-    else if (app.view === 'world' && this.svg.clientHeight > this.svg.clientWidth) this.stage.show([1300, 500, 2700, 1500], 0);
+    else if (app.view === 'world' && this.svg.clientHeight > this.svg.clientWidth)
+      this.stage.show([1300, 500, 2700, 1500], 0);
     else this.stage.fit();
   }
 
@@ -188,31 +285,51 @@ export class MapView {
   }
   /** The author's tracking map comes in tiles; only the ones on the screen are opened. */
   private drawTiles(): void {
-    const { sketch } = this.app.official, scale = this.app.world.size[0] / sketch.size[0], side = sketch.tile * scale;
+    const { sketch } = this.app.official,
+      scale = this.app.world.size[0] / sketch.size[0],
+      side = sketch.tile * scale;
     const { width, height } = this.svg.getBoundingClientRect();
-    const [x0, y0] = this.stage.toDrawing([0, 0]), [x1, y1] = this.stage.toDrawing([width, height]);
-    for (let y = 0; y * sketch.tile < sketch.size[1]; y++) for (let x = 0; x * sketch.tile < sketch.size[0]; x++) {
-      const id = `${x}-${y}`;
-      if (this.tiles.has(id) || x * side > x1 || (x + 1) * side < x0 || y * side > y1 || (y + 1) * side < y0) continue;
-      this.tiles.add(id);
-      this.groups.art.insertAdjacentHTML('beforeend', `<image href="${draw.esc(`${this.app.base}/data/sketch/${id}.webp`)}" x="${x * side}" y="${y * side}" width="${side}" height="${side}"/>`);
-    }
+    const [x0, y0] = this.stage.toDrawing([0, 0]),
+      [x1, y1] = this.stage.toDrawing([width, height]);
+    for (let y = 0; y * sketch.tile < sketch.size[1]; y++)
+      for (let x = 0; x * sketch.tile < sketch.size[0]; x++) {
+        const id = `${x}-${y}`;
+        if (this.tiles.has(id) || x * side > x1 || (x + 1) * side < x0 || y * side > y1 || (y + 1) * side < y0)
+          continue;
+        this.tiles.add(id);
+        this.groups.art.insertAdjacentHTML(
+          'beforeend',
+          `<image href="${draw.esc(`${this.app.base}/data/sketch/${id}.webp`)}" x="${x * side}" y="${y * side}" width="${side}" height="${side}"/>`,
+        );
+      }
   }
   private drawHandles(): void {
     const { app } = this;
-    this.groups.handles.innerHTML = app.selected && !app.armed && !(app.selected.startsWith('zones/') && app.hidden.has('zones'))
-      ? draw.handles(app.selected, app.atlas.get(app.selected), this.stage.view.k, app.corner) : '';
+    this.groups.handles.innerHTML =
+      app.selected && !app.armed && !(app.selected.startsWith('zones/') && app.hidden.has('zones'))
+        ? draw.handles(app.selected, app.atlas.get(app.selected), this.stage.view.k, app.corner)
+        : '';
   }
   private drawDraft(): void {
     const armed = this.app.armed;
-    this.groups.draft.innerHTML = armed?.kind === 'shape'
-      ? `<path class="draft" d="${draw.linePath(armed.points, armed.closed && armed.points.length > 2)}"/>` + armed.points.map((p) => `<g class="corner" transform="translate(${p[0]} ${p[1]})"><g class="fix"><circle r="5"/></g></g>`).join('')
-      : '';
+    this.groups.draft.innerHTML =
+      armed?.kind === 'shape'
+        ? `<path class="draft" d="${draw.linePath(armed.points, armed.closed && armed.points.length > 2)}"/>` +
+          armed.points
+            .map(
+              (p) => `<g class="corner" transform="translate(${p[0]} ${p[1]})"><g class="fix"><circle r="5"/></g></g>`,
+            )
+            .join('')
+        : '';
   }
 
   // ---- moving around
-  fit(): void { this.stage.fit(); }
-  zoom(closer: boolean): void { if (!this.step(closer)) this.stage.zoomBy(closer ? 1.6 : 1 / 1.6); }
+  fit(): void {
+    this.stage.fit();
+  }
+  zoom(closer: boolean): void {
+    if (!this.step(closer)) this.stage.zoomBy(closer ? 1.6 : 1 / 1.6);
+  }
   /** The Detailed View's pictures, while they follow the zoom as in the game. */
   private dynamic(): import('./details.ts').DetailLayer | null {
     const { view, detail, zooming } = this.app;
@@ -222,17 +339,21 @@ export class MapView {
   private step(closer: boolean): boolean {
     const towns = this.dynamic();
     if (!towns) return false;
-    const { width, height } = this.svg.getBoundingClientRect(), to = towns.step(this.stage.goal, closer, width, height);
+    const { width, height } = this.svg.getBoundingClientRect(),
+      to = towns.step(this.stage.goal, closer, width, height);
     this.stage.glide(to.at, to.k);
     return true;
   }
   /** Bring an item into view, close enough to see it. */
   goTo(key: Key): void {
-    const { app } = this, item = app.atlas.get(key);
+    const { app } = this,
+      item = app.atlas.get(key);
     if (!item) return;
-    const shape = draw.ringsOf(key, item), points = shape ? shape.rings.flat() : [spotOf(item)].filter((p): p is Point => !!p);
+    const shape = draw.ringsOf(key, item),
+      points = shape ? shape.rings.flat() : [spotOf(item)].filter((p): p is Point => !!p);
     if (!points.length) return;
-    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    const xs = points.map((p) => p[0]),
+      ys = points.map((p) => p[1]);
     let box: Box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
     if (box[2] - box[0] < NEVER) {
       const home = app.view === 'world' ? null : app.atlas.frame(app.view)?.bounds;
@@ -242,7 +363,9 @@ export class MapView {
     this.stage.show(box);
   }
   /** How far a finger reaches, in the map's own measure. */
-  reach(): number { return 22 / this.stage.view.k; }
+  reach(): number {
+    return 22 / this.stage.view.k;
+  }
   middle(): Point {
     const { width, height } = this.svg.getBoundingClientRect();
     return this.stage.toDrawing([width / 2, height / 2]);
@@ -251,8 +374,12 @@ export class MapView {
   // ---- presses and drags
   /** What is under a spot, best first: pins crowd each other, so the nearest one counts, not the one drawn last. */
   private under(at: Point): Key[] {
-    const box = this.svg.getBoundingClientRect(), { x, y, k } = this.stage.view;
-    const keys = document.elementsFromPoint(box.left + at[0] * k + x, box.top + at[1] * k + y).map((el) => el.closest<SVGGElement>('#map [data-key]')?.dataset.key).filter((key): key is Key => !!key);
+    const box = this.svg.getBoundingClientRect(),
+      { x, y, k } = this.stage.view;
+    const keys = document
+      .elementsFromPoint(box.left + at[0] * k + x, box.top + at[1] * k + y)
+      .map((el) => el.closest<SVGGElement>('#map [data-key]')?.dataset.key)
+      .filter((key): key is Key => !!key);
     const far = (key: Key): number => {
       const spot = spotOf(this.app.atlas.get(key)!);
       return spot && !key.startsWith('zones/') ? Math.hypot(spot[0] - at[0], spot[1] - at[1]) * k : 1000;
@@ -260,16 +387,42 @@ export class MapView {
     return [...new Set(keys)].sort((a, b) => far(a) - far(b));
   }
   private tap(at: Point, target: Element): void {
-    const { app } = this, armed = app.armed;
-    if (armed?.kind === 'spot') { armed.put(at); return; }
-    if (armed) { armed.points.push([Math.round(at[0] * 10) / 10, Math.round(at[1] * 10) / 10]); app.redraw(); return; }
-    if (app.picking) { app.pick(target.closest<SVGElement>('[data-ground]')?.dataset.ground ?? null); return; }
-    const corner = target.closest<SVGGElement>('[data-corner]'), between = target.closest<SVGGElement>('[data-between]');
-    if (corner) { app.corner = corner.dataset.corner!; app.redraw(); return; }
-    if (between) { this.addCorner(between.dataset.between!, null); return; }
-    const { left, top } = this.svg.getBoundingClientRect(), { x, y, k } = this.stage.view; // a door is under the layout's own drawing
-    const door = document.elementsFromPoint(left + at[0] * k + x, top + at[1] * k + y).map((el) => el.closest<SVGGElement>('#map [data-door]')).find(Boolean);
-    if (door) { app.enter(door.dataset.door!); return; }
+    const { app } = this,
+      armed = app.armed;
+    if (armed?.kind === 'spot') {
+      armed.put(at);
+      return;
+    }
+    if (armed) {
+      armed.points.push([Math.round(at[0] * 10) / 10, Math.round(at[1] * 10) / 10]);
+      app.redraw();
+      return;
+    }
+    if (app.picking) {
+      app.pick(target.closest<SVGElement>('[data-ground]')?.dataset.ground ?? null);
+      return;
+    }
+    const corner = target.closest<SVGGElement>('[data-corner]'),
+      between = target.closest<SVGGElement>('[data-between]');
+    if (corner) {
+      app.corner = corner.dataset.corner!;
+      app.redraw();
+      return;
+    }
+    if (between) {
+      this.addCorner(between.dataset.between!, null);
+      return;
+    }
+    const { left, top } = this.svg.getBoundingClientRect(),
+      { x, y, k } = this.stage.view; // a door is under the layout's own drawing
+    const door = document
+      .elementsFromPoint(left + at[0] * k + x, top + at[1] * k + y)
+      .map((el) => el.closest<SVGGElement>('#map [data-door]'))
+      .find(Boolean);
+    if (door) {
+      app.enter(door.dataset.door!);
+      return;
+    }
     const key = this.under(at)[0] ?? null;
     // Whatever moves there says what it is, when no pin is under it.
     if ((!key || key.startsWith('zones/')) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
@@ -278,18 +431,29 @@ export class MapView {
   }
 
   private grab(from: Point, target: Element): Drag | null {
-    const { app } = this, key = app.selected;
+    const { app } = this,
+      key = app.selected;
     if (!key || app.armed) return null;
     const between = target.closest<SVGGElement>('[data-between]');
     if (between) {
-      return { move: (to) => between.setAttribute('transform', `translate(${to[0]} ${to[1]})`), end: (to) => this.addCorner(between.dataset.between!, to), cancel: () => {} };
+      return {
+        move: (to) => between.setAttribute('transform', `translate(${to[0]} ${to[1]})`),
+        end: (to) => this.addCorner(between.dataset.between!, to),
+        cancel: () => {},
+      };
     }
     const corner = target.closest<SVGGElement>('[data-corner]');
     if (corner) {
       const id = corner.dataset.corner!;
       return {
-        move: (to) => { corner.setAttribute('transform', `translate(${to[0]} ${to[1]})`); this.preview(this.withCorner(id, to) ?? {}); },
-        end: (to) => { app.corner = id; app.atlas.commit(`Reshape ${key}`, this.withCorner(id, to) ?? {}); },
+        move: (to) => {
+          corner.setAttribute('transform', `translate(${to[0]} ${to[1]})`);
+          this.preview(this.withCorner(id, to) ?? {});
+        },
+        end: (to) => {
+          app.corner = id;
+          app.atlas.commit(`Reshape ${key}`, this.withCorner(id, to) ?? {});
+        },
         cancel: () => app.redraw(),
       };
     }
@@ -306,9 +470,12 @@ export class MapView {
     for (const [key, item] of Object.entries(items)) {
       const el = item && this.svg.querySelector(`[data-key="${CSS.escape(key)}"]`);
       if (!el || !item) continue;
-      const shape = draw.ringsOf(key, item), spot = spotOf(item);
-      if (shape) { const d = shape.closed ? draw.ringsPath(shape.rings) : draw.linePath(shape.rings[0], false); el.querySelectorAll('path').forEach((p) => p.setAttribute('d', d)); }
-      else if (spot) el.setAttribute('transform', `translate(${spot[0]} ${spot[1]})`);
+      const shape = draw.ringsOf(key, item),
+        spot = spotOf(item);
+      if (shape) {
+        const d = shape.closed ? draw.ringsPath(shape.rings) : draw.linePath(shape.rings[0], false);
+        el.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+      } else if (spot) el.setAttribute('transform', `translate(${spot[0]} ${spot[1]})`);
     }
     this.groups.handles.querySelectorAll('.corner--new').forEach((el) => el.remove());
   }
@@ -321,22 +488,35 @@ export class MapView {
   }
   /** The items after one corner of the selected shape goes to `to` (or away, with null). */
   private withCorner(id: string, to: Point | null): Record<Key, Item> | null {
-    const { atlas, selected } = this.app, item = selected ? atlas.get(selected) : undefined;
+    const { atlas, selected } = this.app,
+      item = selected ? atlas.get(selected) : undefined;
     if (!selected || !item) return null;
-    const [r, i] = id.split(',').map(Number), shape = draw.ringsOf(selected, item)!, next = to && this.place(to);
+    const [r, i] = id.split(',').map(Number),
+      shape = draw.ringsOf(selected, item)!,
+      next = to && this.place(to);
     if (selected.startsWith('zones/')) return reshapeZones(atlas.all('zones'), { point: shape.rings[r][i], to: next });
     const points = shape.rings[0].slice();
-    if (next) points[i] = next; else points.splice(i, 1);
+    if (next) points[i] = next;
+    else points.splice(i, 1);
     return points.length < (shape.closed ? 3 : 2) ? null : { [selected]: { ...item, points } };
   }
   private addCorner(id: string, to: Point | null): void {
-    const { app } = this, { atlas, selected } = app, item = selected ? atlas.get(selected) : undefined;
+    const { app } = this,
+      { atlas, selected } = app,
+      item = selected ? atlas.get(selected) : undefined;
     if (!selected || !item) return;
-    const [r, i] = id.split(',').map(Number), ring = draw.ringsOf(selected, item)!.rings[r], a = ring[i], b = ring[(i + 1) % ring.length];
+    const [r, i] = id.split(',').map(Number),
+      ring = draw.ringsOf(selected, item)!.rings[r],
+      a = ring[i],
+      b = ring[(i + 1) % ring.length];
     const at = this.place(to ?? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
     app.corner = `${r},${i + 1}`;
-    if (selected.startsWith('zones/')) atlas.commit(`Reshape ${selected}`, reshapeZones(atlas.all('zones'), { edge: [a, b], to: at }) ?? {});
-    else atlas.commit(`Reshape ${selected}`, { [selected]: { ...item, points: [...ring.slice(0, i + 1), at, ...ring.slice(i + 1)] } });
+    if (selected.startsWith('zones/'))
+      atlas.commit(`Reshape ${selected}`, reshapeZones(atlas.all('zones'), { edge: [a, b], to: at }) ?? {});
+    else
+      atlas.commit(`Reshape ${selected}`, {
+        [selected]: { ...item, points: [...ring.slice(0, i + 1), at, ...ring.slice(i + 1)] },
+      });
   }
   /** Remove the chosen corner. False when there is none. */
   removeCorner(): boolean {
@@ -345,15 +525,21 @@ export class MapView {
     const items = this.withCorner(app.corner, null);
     app.corner = null;
     if (items) app.atlas.commit(`Reshape ${app.selected}`, items);
-    else { app.say('That corner has to stay, or the shape would have no area.'); app.redraw(); }
+    else {
+      app.say('That corner has to stay, or the shape would have no area.');
+      app.redraw();
+    }
     return true;
   }
   /** Move the chosen corner or item by a step, with the arrow keys. */
   nudge(dx: number, dy: number): boolean {
-    const { app } = this, key = app.selected, item = key ? app.atlas.get(key) : undefined;
+    const { app } = this,
+      key = app.selected,
+      item = key ? app.atlas.get(key) : undefined;
     if (!key || !item) return false;
     if (app.corner) {
-      const [r, i] = app.corner.split(',').map(Number), p = draw.ringsOf(key, item)?.rings[r]?.[i];
+      const [r, i] = app.corner.split(',').map(Number),
+        p = draw.ringsOf(key, item)?.rings[r]?.[i];
       if (p) app.atlas.commit(`Reshape ${key}`, this.withCorner(app.corner, [p[0] + dx, p[1] + dy]) ?? {});
       return !!p;
     }
@@ -361,12 +547,14 @@ export class MapView {
     app.atlas.commit(`Move ${nameOf(app.atlas, key)}`, moveBy(app.atlas, key, dx, dy));
     return true;
   }
-  moveTo(key: Key, to: Point): void { this.app.atlas.commit(`Move ${nameOf(this.app.atlas, key)}`, moveTo(this.app.atlas, key, to)); }
-
+  moveTo(key: Key, to: Point): void {
+    this.app.atlas.commit(`Move ${nameOf(this.app.atlas, key)}`, moveTo(this.app.atlas, key, to));
+  }
 }
 
 /** Plain ground with squares, for a layout with no picture under it. */
-const blank = (b: Box): string => `<rect class="blank" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/><path class="grid" d="${grid(b)}"/>`;
+const blank = (b: Box): string =>
+  `<rect class="blank" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/><path class="grid" d="${grid(b)}"/>`;
 function grid([x0, y0, x1, y1]: Box): string {
   const step = 10 ** Math.floor(Math.log10((x1 - x0) / 3)) / 2 || 50;
   let d = '';

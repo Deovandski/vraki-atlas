@@ -7,23 +7,56 @@ import type { ViewData } from './pixel/view.ts';
 import { dice } from './pixel/canvas.ts';
 
 /** What strollers need of a city view, in its own pixels (640 x 400). */
-export interface Ground { walk: string[]; exits: { kind: string; at: Point }[]; embassy?: Point }
+export interface Ground {
+  walk: string[];
+  exits: { kind: string; at: Point }[];
+  embassy?: Point;
+}
 export function groundOf(view: Pick<ViewData, 'walk' | 'exits' | 'doors'>): Ground {
   const door = view.doors?.find((d) => d.to === 'embassy' || d.to === 'forway-palace');
-  return { walk: view.walk, exits: view.exits.map(({ kind, at }) => ({ kind, at })), ...(door && { embassy: door.at }) };
+  return {
+    walk: view.walk,
+    exits: view.exits.map(({ kind, at }) => ({ kind, at })),
+    ...(door && { embassy: door.at }),
+  };
 }
 
 export type Look = 'people' | 'wagon' | 'boat' | 'winga' | 'guard';
 /** Somebody at a moment. `high` is how far above the ground, `who` which of the people it is. */
-export interface Stroller { look: Look; who: number; at: Point; left: boolean; moves: boolean; high: number; there: number }
+export interface Stroller {
+  look: Look;
+  who: number;
+  at: Point;
+  left: boolean;
+  moves: boolean;
+  high: number;
+  there: number;
+}
 
-const CELL = 4, W = 160, H = 100;
+const CELL = 4,
+  W = 160,
+  H = 100;
 /** What a step costs on each kind of ground, on foot and by boat. Nothing else can be crossed. */
-const FOOT: Record<string, number> = { s: 1, p: 1, f: 2.5, o: 4 }, KEEL: Record<string, number> = { w: 1 };
+const FOOT: Record<string, number> = { s: 1, p: 1, f: 2.5, o: 4 },
+  KEEL: Record<string, number> = { w: 1 };
 const middle = (c: number): Point => [(c % W) * CELL + CELL / 2, Math.floor(c / W) * CELL + CELL / 2];
 
 /** One who walks from spot to spot. A way out of town is taken by a trader who will not be back. */
-interface Walker { look: Look; who: number; pace: number; off: Point; roll: () => number; path: Point[]; far: number[]; start: number; end: number; cell: number; stage: number; stop: Point; left: boolean }
+interface Walker {
+  look: Look;
+  who: number;
+  pace: number;
+  off: Point;
+  roll: () => number;
+  path: Point[];
+  far: number[];
+  start: number;
+  end: number;
+  cell: number;
+  stage: number;
+  stop: Point;
+  left: boolean;
+}
 
 export class Town {
   private cells: string;
@@ -35,107 +68,238 @@ export class Town {
   constructor(id: string, ground: Ground, people: number) {
     this.ground = ground;
     this.roll = dice(`town ${id}`);
-    this.cells = ground.walk.map((row) => row.replace(/(\d+)(\D)/g, (_, n: string, c: string) => c.repeat(Number(n)))).join('');
+    this.cells = ground.walk
+      .map((row) => row.replace(/(\d+)(\D)/g, (_, n: string, c: string) => c.repeat(Number(n))))
+      .join('');
     for (let i = 0; i < this.cells.length; i++) if (this.cells[i] === 's') this.streets.push(i);
-    if (!this.streets.length) for (let i = 0; i < this.cells.length; i++) if (this.cells[i] === 'f' || this.cells[i] === 'p') this.streets.push(i);
+    if (!this.streets.length)
+      for (let i = 0; i < this.cells.length; i++)
+        if (this.cells[i] === 'f' || this.cells[i] === 'p') this.streets.push(i);
     if (!this.streets.length) return;
-    const [least, most] = rules.town.walkers, count = Math.round(Math.min(most, Math.max(least, people / rules.town.a_walker_per)));
-    for (let i = 0; i < count; i++) this.walkers.push(this.somebody('people', dice(`${id} ${i}`), this.street(this.roll)));
+    const [least, most] = rules.town.walkers,
+      count = Math.round(Math.min(most, Math.max(least, people / rules.town.a_walker_per)));
+    for (let i = 0; i < count; i++)
+      this.walkers.push(this.somebody('people', dice(`${id} ${i}`), this.street(this.roll)));
     for (const { kind, at } of ground.exits) {
-      const boat = kind === 'boat', cell = this.near(at, boat ? KEEL : FOOT);
+      const boat = kind === 'boat',
+        cell = this.near(at, boat ? KEEL : FOOT);
       if (cell !== null) this.gates.push({ cell, boat });
     }
     // A trader on every other way in, and never more than four.
-    this.gates.slice(0, 8).forEach((gate, i) => { if (i % 2 === 0) this.walkers.push(this.somebody(gate.boat ? 'boat' : 'wagon', dice(`${id} trader ${i}`), gate.cell)); });
+    this.gates.slice(0, 8).forEach((gate, i) => {
+      if (i % 2 === 0)
+        this.walkers.push(this.somebody(gate.boat ? 'boat' : 'wagon', dice(`${id} trader ${i}`), gate.cell));
+    });
   }
   private somebody(look: Look, roll: () => number, cell: number): Walker {
-    const people = look === 'people', at = middle(cell);
-    return { look, who: Math.floor(roll() * 6), pace: rules.town.speed * (people ? 0.7 + roll() * 0.6 : 1.15), off: people ? [roll() * 3 - 1.5, roll() * 3 - 1.5] : [0, 0], roll, path: [at], far: [0], start: 0, end: people ? roll() * 6 : roll() * 25, cell, stage: 0, stop: at, left: roll() < 0.5 };
+    const people = look === 'people',
+      at = middle(cell);
+    return {
+      look,
+      who: Math.floor(roll() * 6),
+      pace: rules.town.speed * (people ? 0.7 + roll() * 0.6 : 1.15),
+      off: people ? [roll() * 3 - 1.5, roll() * 3 - 1.5] : [0, 0],
+      roll,
+      path: [at],
+      far: [0],
+      start: 0,
+      end: people ? roll() * 6 : roll() * 25,
+      cell,
+      stage: 0,
+      stop: at,
+      left: roll() < 0.5,
+    };
   }
-  private street(roll: () => number): number { return this.streets[Math.floor(roll() * this.streets.length)]; }
+  private street(roll: () => number): number {
+    return this.streets[Math.floor(roll() * this.streets.length)];
+  }
   /** The nearest ground that can be crossed, within a few steps. */
   private near([x, y]: Point, ground: Record<string, number>): number | null {
-    let best: number | null = null, least = 8 * 8;
-    const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
-    for (let j = Math.max(0, cy - 8); j <= Math.min(H - 1, cy + 8); j++) for (let i = Math.max(0, cx - 8); i <= Math.min(W - 1, cx + 8); i++) {
-      const d = (i - cx) ** 2 + (j - cy) ** 2;
-      if (d < least && this.cells[j * W + i] in ground) { least = d; best = j * W + i; }
-    }
+    let best: number | null = null,
+      least = 8 * 8;
+    const cx = Math.floor(x / CELL),
+      cy = Math.floor(y / CELL);
+    for (let j = Math.max(0, cy - 8); j <= Math.min(H - 1, cy + 8); j++)
+      for (let i = Math.max(0, cx - 8); i <= Math.min(W - 1, cx + 8); i++) {
+        const d = (i - cx) ** 2 + (j - cy) ** 2;
+        if (d < least && this.cells[j * W + i] in ground) {
+          least = d;
+          best = j * W + i;
+        }
+      }
     return best;
   }
   /** The cheapest way over the ground, or nothing. `to` says where it may end. */
   private way(from: number, to: (cell: number) => boolean, ground: Record<string, number>): number[] | null {
-    const cost = new Float32Array(W * H).fill(Infinity), came = new Int32Array(W * H).fill(-1), rows: number[][] = [[from]], done = new Uint8Array(W * H);
+    const cost = new Float32Array(W * H).fill(Infinity),
+      came = new Int32Array(W * H).fill(-1),
+      rows: number[][] = [[from]],
+      done = new Uint8Array(W * H);
     cost[from] = 0;
-    for (let r = 0; r < rows.length; r++) for (const at of rows[r] ?? []) { // sorted by cost, two rows a unit
-      if (done[at]) continue;
-      done[at] = 1;
-      if (to(at)) { const out = [at]; while (came[out[0]] >= 0) out.unshift(came[out[0]]); return out; }
-      const x = at % W, y = Math.floor(at / W);
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-        const nx = x + i, ny = y + j, n = ny * W + nx, step = ground[this.cells[n]];
-        if ((!i && !j) || nx < 0 || ny < 0 || nx >= W || ny >= H || !step || (i && j && (!ground[this.cells[y * W + nx]] || !ground[this.cells[ny * W + x]]))) continue;
-        const c = cost[at] + step * (i && j ? 1.414 : 1);
-        if (c < cost[n]) { cost[n] = c; came[n] = at; (rows[Math.max(r, Math.floor(c * 2))] ??= []).push(n); }
+    for (let r = 0; r < rows.length; r++)
+      for (const at of rows[r] ?? []) {
+        // sorted by cost, two rows a unit
+        if (done[at]) continue;
+        done[at] = 1;
+        if (to(at)) {
+          const out = [at];
+          while (came[out[0]] >= 0) out.unshift(came[out[0]]);
+          return out;
+        }
+        const x = at % W,
+          y = Math.floor(at / W);
+        for (let j = -1; j <= 1; j++)
+          for (let i = -1; i <= 1; i++) {
+            const nx = x + i,
+              ny = y + j,
+              n = ny * W + nx,
+              step = ground[this.cells[n]];
+            if (
+              (!i && !j) ||
+              nx < 0 ||
+              ny < 0 ||
+              nx >= W ||
+              ny >= H ||
+              !step ||
+              (i && j && (!ground[this.cells[y * W + nx]] || !ground[this.cells[ny * W + x]]))
+            )
+              continue;
+            const c = cost[at] + step * (i && j ? 1.414 : 1);
+            if (c < cost[n]) {
+              cost[n] = c;
+              came[n] = at;
+              (rows[Math.max(r, Math.floor(c * 2))] ??= []).push(n);
+            }
+          }
       }
-    }
     return null;
   }
   /** Where somebody goes next. False when there was no way, and they wait a little. */
   private next(w: Walker, now: number): void {
-    const people = w.look === 'people', boat = w.look === 'boat', ground = boat ? KEEL : FOOT;
-    let cells: number[] | null, wait = people ? 1 + w.roll() * 7 : 8 + w.roll() * 10;
+    const people = w.look === 'people',
+      boat = w.look === 'boat',
+      ground = boat ? KEEL : FOOT;
+    let cells: number[] | null,
+      wait = people ? 1 + w.roll() * 7 : 8 + w.roll() * 10;
     if (people) {
       // Somewhere not too far, so nobody crosses the whole town each time.
       let goal = this.street(w.roll);
-      for (let i = 0; i < 12; i++) { const c = this.street(w.roll), d = (p: number) => Math.hypot((p % W) - (w.cell % W), Math.floor(p / W) - Math.floor(w.cell / W)); if (d(c) < d(goal) && d(c) > 6 || d(goal) < 6) goal = c; }
+      for (let i = 0; i < 12; i++) {
+        const c = this.street(w.roll),
+          d = (p: number) => Math.hypot((p % W) - (w.cell % W), Math.floor(p / W) - Math.floor(w.cell / W));
+        if ((d(c) < d(goal) && d(c) > 6) || d(goal) < 6) goal = c;
+      }
       cells = this.way(w.cell, (c) => c === goal, ground);
-    } else if (w.stage === 0) { // in: a boat to the nearest pier or the shore, a wagon to a street in the middle
+    } else if (w.stage === 0) {
+      // in: a boat to the nearest pier or the shore, a wagon to a street in the middle
       const goal = boat ? -1 : this.streets.reduce((a, b) => (this.central(b, w.who) < this.central(a, w.who) ? b : a));
       cells = this.way(w.cell, boat ? (c) => this.moored(c) : (c) => c === goal, ground);
       w.stage = 1;
-    } else { // and out again, by any way there is
-      const gates = this.gates.filter((g) => g.boat === boat), gate = gates[Math.floor(w.roll() * gates.length)].cell;
+    } else {
+      // and out again, by any way there is
+      const gates = this.gates.filter((g) => g.boat === boat),
+        gate = gates[Math.floor(w.roll() * gates.length)].cell;
       cells = this.way(w.cell, (c) => c === gate, ground);
       w.stage = 0;
       wait = 6 + w.roll() * 20; // the next one takes a while
     }
-    if (!cells || cells.length < 2) { w.start = now; w.end = now + 3 + w.roll() * 5; w.path = [w.stop]; w.far = [0]; return; }
-    const path = cells.map((c, i): Point => { const [x, y] = middle(c); return i ? [x + w.off[0], y + w.off[1]] : w.stop; }), far = [0];
-    for (let i = 1; i < path.length; i++) far.push(far[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
-    Object.assign(w, { path, far, start: now, end: now + far[far.length - 1] / w.pace + wait, cell: cells[cells.length - 1], stop: path[path.length - 1] });
+    if (!cells || cells.length < 2) {
+      w.start = now;
+      w.end = now + 3 + w.roll() * 5;
+      w.path = [w.stop];
+      w.far = [0];
+      return;
+    }
+    const path = cells.map((c, i): Point => {
+        const [x, y] = middle(c);
+        return i ? [x + w.off[0], y + w.off[1]] : w.stop;
+      }),
+      far = [0];
+    for (let i = 1; i < path.length; i++)
+      far.push(far[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    Object.assign(w, {
+      path,
+      far,
+      start: now,
+      end: now + far[far.length - 1] / w.pace + wait,
+      cell: cells[cells.length - 1],
+      stop: path[path.length - 1],
+    });
   }
-  private central(c: number, who: number): number { return Math.abs((c % W) - W / 2 - (who - 2.5) * 8) + Math.abs(Math.floor(c / W) - H / 2); }
+  private central(c: number, who: number): number {
+    return Math.abs((c % W) - W / 2 - (who - 2.5) * 8) + Math.abs(Math.floor(c / W) - H / 2);
+  }
   /** Water with a pier or the town beside it. */
-  private moored(c: number): boolean { return [c - 1, c + 1, c - W, c + W].some((n) => 'ps'.includes(this.cells[n] ?? 'x')); }
+  private moored(c: number): boolean {
+    return [c - 1, c + 1, c - W, c + W].some((n) => 'ps'.includes(this.cells[n] ?? 'x'));
+  }
 
   /** Everybody at `now`, in seconds. The way to go is looked up for one of them at a time, so no frame waits long. */
   at(now: number): Stroller[] {
-    const out: Stroller[] = [], idle = this.walkers.find((w) => now >= w.end);
+    const out: Stroller[] = [],
+      idle = this.walkers.find((w) => now >= w.end);
     if (idle) this.next(idle, now);
     for (const w of this.walkers) {
-      const gone = (now - w.start) * w.pace, whole = w.far[w.far.length - 1], moves = gone < whole;
+      const gone = (now - w.start) * w.pace,
+        whole = w.far[w.far.length - 1],
+        moves = gone < whole;
       let i = 1;
       while (i < w.far.length - 1 && w.far[i] < gone) i++;
-      const a = w.path[Math.min(i, w.path.length) - 1], b = w.path[i] ?? a, t = moves ? (gone - w.far[i - 1]) / (w.far[i] - w.far[i - 1] || 1) : 1;
+      const a = w.path[Math.min(i, w.path.length) - 1],
+        b = w.path[i] ?? a,
+        t = moves ? (gone - w.far[i - 1]) / (w.far[i] - w.far[i - 1] || 1) : 1;
       if (Math.abs(b[0] - a[0]) > 0.5) w.left = b[0] < a[0];
       // A trader who has left town is out of sight until the next one comes.
-      const left = Math.min(1, gone / 14), stays = w.look === 'people' ? 1 : w.stage === 1 ? left : Math.min(1, Math.max(0, (whole - gone) / 14));
-      if (stays > 0) out.push({ look: w.look, who: w.who, at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], left: w.left, moves, high: 0, there: w.far.length > 1 ? stays : w.look === 'people' ? 1 : 0 });
+      const left = Math.min(1, gone / 14),
+        stays = w.look === 'people' ? 1 : w.stage === 1 ? left : Math.min(1, Math.max(0, (whole - gone) / 14));
+      if (stays > 0)
+        out.push({
+          look: w.look,
+          who: w.who,
+          at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+          left: w.left,
+          moves,
+          high: 0,
+          there: w.far.length > 1 ? stays : w.look === 'people' ? 1 : 0,
+        });
     }
     return out.sort((a, b) => a.at[1] - b.at[1]).concat(this.wingas(now));
   }
   private wingas(now: number): Stroller[] {
-    const home = this.ground.embassy, every = 9, long = 11, out: Stroller[] = [];
+    const home = this.ground.embassy,
+      every = 9,
+      long = 11,
+      out: Stroller[] = [];
     if (!home) return out;
     for (let n = Math.floor(now / every) - 1; n <= now / every; n++) {
       const t = (now - n * every) / long;
       if (t < 0 || t > 1) continue;
-      const roll = dice(`mail ${n}`), angle = roll() * 2 * Math.PI, comes = roll() < 0.5, u = comes ? 1 - t : t, far = 420 * u * u, away = Math.cos(angle) < 0;
-      out.push({ look: 'winga', who: 0, at: [home[0] + Math.cos(angle) * far, home[1] + Math.sin(angle) * far * 0.7], left: comes ? !away : away, moves: true, high: 60 * Math.min(1, u * 2.2), there: Math.min(1, (1 - u) * 4, u * 14) });
+      const roll = dice(`mail ${n}`),
+        angle = roll() * 2 * Math.PI,
+        comes = roll() < 0.5,
+        u = comes ? 1 - t : t,
+        far = 420 * u * u,
+        away = Math.cos(angle) < 0;
+      out.push({
+        look: 'winga',
+        who: 0,
+        at: [home[0] + Math.cos(angle) * far, home[1] + Math.sin(angle) * far * 0.7],
+        left: comes ? !away : away,
+        moves: true,
+        high: 60 * Math.min(1, u * 2.2),
+        there: Math.min(1, (1 - u) * 4, u * 14),
+      });
     }
     const turn = now * 0.45;
-    out.push({ look: 'guard', who: 0, at: [home[0] + Math.cos(turn) * 46, home[1] + Math.sin(turn) * 24], left: Math.sin(turn) > 0, moves: true, high: 48, there: 1 });
+    out.push({
+      look: 'guard',
+      who: 0,
+      at: [home[0] + Math.cos(turn) * 46, home[1] + Math.sin(turn) * 24],
+      left: Math.sin(turn) > 0,
+      moves: true,
+      high: 48,
+      there: 1,
+    });
     return out;
   }
 }

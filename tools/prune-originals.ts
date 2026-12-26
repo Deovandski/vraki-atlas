@@ -21,15 +21,21 @@ if (!fs.existsSync(DIST)) {
 }
 
 const walk = (dir: string): string[] =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const size = (files: string[]): number => files.reduce((n, f) => n + fs.statSync(f).size, 0);
 
 const files = walk(DIST);
 const before = size(files);
-const text = files.filter((f) => TEXT.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const text = files
+  .filter((f) => TEXT.test(f))
+  .map((f) => fs.readFileSync(f, 'utf8'))
+  .join('\n');
 // A picture counts as used if its file name appears in any text file, as is or URL-encoded
 // (src, srcset, data-full for the photo viewer, CSS backgrounds, scripts).
-const used = (name: string): boolean => text.includes(name) || text.includes(encodeURIComponent(name)) || text.includes(encodeURI(name));
+const used = (name: string): boolean =>
+  text.includes(name) || text.includes(encodeURIComponent(name)) || text.includes(encodeURI(name));
 
 let count = 0;
 let removed = 0;
@@ -42,4 +48,6 @@ if (fs.existsSync(ASSETS)) {
     count++;
   }
 }
-console.log(`prune-originals: removed ${count} unused picture${count === 1 ? '' : 's'} (${mb(removed)} MB); dist/ went from ${mb(before)} MB to ${mb(before - removed)} MB.`);
+console.log(
+  `prune-originals: removed ${count} unused picture${count === 1 ? '' : 's'} (${mb(removed)} MB); dist/ went from ${mb(before)} MB to ${mb(before - removed)} MB.`,
+);
