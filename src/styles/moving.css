@@ -12,3 +12,8 @@
 /* The weather of the town that is open, or of the place that is chosen, beside the date (sky.ts). */
 .atlas__clock .clock__weather { min-height: 40px; padding: 8px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .atlas__clock .clock__weather[hidden] { display: none; }
+/* How fast the days go by: slower, the pace itself (a press goes back to the usual one), and faster. */
+.clock__pace { display: flex; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.atlas__clock .clock__pace button { min-height: 38px; padding: 0 6px; border: 0; background: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.atlas__clock .clock__pace button:nth-child(odd) { width: 38px; padding: 0; font-size: 18px; line-height: 1; }
+.atlas__clock .clock__pace [aria-disabled="true"] { opacity: .35; cursor: default; }
