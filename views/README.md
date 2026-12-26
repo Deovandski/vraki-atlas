@@ -87,6 +87,22 @@ The castle is seven views, all for `guests`. The door is the castle on Sanbi's o
 
 The towers' other floors aren't drawn, because no floor plan shows them.
 
+## Tolerideme's castle
+
+`sides/tolerideme-castle.json` is the castle cut open from the front (`"seen": "cut"`), all its floors in one picture, the way the embassy is. Its `side` is `floor`, a word every reader knows already, and it has a `name` and no `n`, because it is the whole building. The door is the castle's own spot in the town, `tolerideme-the-tolerideme-castle`.
+
+| Floor | Spots, from the left | `access` |
+|---|---|---|
+| 7 | `lookout`, at the top of the tower | `staff` |
+| 6 | `loft` | `staff` |
+| 5 | `guards` | `staff` |
+| 4 | `farm-king`, `alcohol-king` | `guests` |
+| 3 | `scientist`, `courtroom` | `guests` |
+| 2 | `toilets`, `feast-table` | `guests` |
+| 1 | `front-door`, `fireplace`, `bar` | anyone |
+
+The hall on floor 1 and the brick outside follow the two pictures in the World Lore (Kingdoms.md › Tolerideme › Points Of Interests). There is no floor plan, so the other floors, and who may go where, are marked `proposed`. `stairs-1` to `stairs-5` and `ladder` each join two floors.
+
 ## Second views
 
 `sides/` holds what isn't a place's main view (Deovandski, 2026-12-24):
@@ -95,9 +111,9 @@ The towers' other floors aren't drawn, because no floor plan shows them.
 - **Bahyum's village** has no view of its own: it is the spot `bahyum-village` in `bahyum.json`, in the same picture as the castle.
 - **Every lighthouse on the world map** has a view of its own, close by: `<place>-lighthouse`, 19 of them. Six stand by villages that have no name yet (`unnamed-46-lighthouse`).
 
-The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy and the castle, above, are here too.
+The format is the same, with two more keys: `of` (the place's id; an `unnamed-` one has a layout in `drafts/layouts/` but no main view) and `side` (`inside`, `outside` or `lighthouse`). The embassy and the castles, above, are here too.
 
 - `frame.space` is `side` for the mountains: their positions are the picture's own, and can't be placed on the map. For a lighthouse it is `map`, the world map's units.
 - `points` are few and are not landmarks of the world map (`ref` is always null): the main door, the elevators between the levels, the lighthouse.
 - A reader that only knows `<id>.json` can leave out `doors`, `parent` and `enter`: nothing else in there points here.
-- They are drawn by `src/atlas/pixel/sides.ts`, `embassy.ts`, `palace.ts`, `castle.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).
+- They are drawn by `src/atlas/pixel/sides.ts`, `embassy.ts`, `palace.ts`, `castle.ts`, `tolerideme.ts` and `lighthouses.ts` from [drafts/sides.json](../drafts/sides.json).

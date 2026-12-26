@@ -201,7 +201,15 @@ test('a second view stays apart from the places, and says which place it is of',
 });
 
 test('a second view is drawn the same every time', () => {
-  for (const id of ['embassy', 'forway-palace', 'gandew-inside', 'sundeath-outside', 'likenia-lighthouse', ...castle]) {
+  for (const id of [
+    'embassy',
+    'forway-palace',
+    'gandew-inside',
+    'sundeath-outside',
+    'likenia-lighthouse',
+    'tolerideme-castle',
+    ...castle,
+  ]) {
     const a = sideOf(id),
       b = sideOf(id);
     assert.deepEqual(a.data, b.data);
@@ -336,6 +344,7 @@ test('in a view cut open, stairs and elevators say which floors they join, and n
     ['gandew-inside', [3, 2, 1, 0]],
     ['embassy', [7, 6, 5, 4, 3, 2, 1]],
     ['forway-palace', Array.from({ length: 23 }, (_, i) => 22 - i)],
+    ['tolerideme-castle', [7, 6, 5, 4, 3, 2, 1]],
   ] as [string, number[]][]) {
     const { points, floors = [] } = viewOf(id);
     assert.deepEqual(
@@ -345,7 +354,8 @@ test('in a view cut open, stairs and elevators say which floors they join, and n
     for (const p of points) {
       const at = floors.find((f) => f.y === p.at[1]);
       assert.ok(at && p.at[0] > at.x[0] && p.at[0] < at.x[1], `${id}: ${p.id} isn't on a floor`);
-      if (p.kind === 'stairs' && id === 'gandew-inside') assert.equal(p.floors?.length, 2, p.id);
+      if (p.kind === 'stairs' && (id === 'gandew-inside' || id === 'tolerideme-castle'))
+        assert.equal(p.floors?.length, 2, p.id);
       else if (p.kind === 'elevator' || p.kind === 'stairs') assert.equal(p.floors?.length, floors.length);
     }
     // Every floor can be reached from the lowest one that has a door.
@@ -445,6 +455,19 @@ test("Forway's stairs are one square well up the middle, with nothing in front o
     high.push(ground.y - top.y + 62); // the highest floor's room, the roof and its round top
   }
   assert.ok(Math.abs(high[1] / high[0] - 3) < 0.1, `it is ${(high[1] / high[0]).toFixed(2)} times as tall`);
+});
+
+test("Tolerideme's castle is entered at its own spot in the town, and anyone may come into its hall", () => {
+  const [town, inside] = [viewOf('tolerideme'), viewOf('tolerideme-castle')],
+    door = town.doors!.find((d) => d.to === 'tolerideme-castle')!,
+    spot = town.points.find((p) => p.id === door.point)!;
+  assert.equal(spot.ref, 'tolerideme-the-tolerideme-castle');
+  assert.deepEqual([door.access, inside.doors![0].access, inside.parent], [undefined, undefined, 'tolerideme']);
+  assert.deepEqual(
+    inside.floors!.filter((f) => !f.access).map((f) => f.id),
+    ['floor-1'],
+  );
+  assert.equal(inside.doors![0].at[1], inside.floors!.find((f) => f.n === 1)!.y);
 });
 
 test("a visitor can walk Sundeath's pathways from the main door to their far ends, and reach what is for them", () => {

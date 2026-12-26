@@ -10,6 +10,7 @@ import { lighthouseView } from './lighthouses.ts';
 import { insideEmbassy } from './embassy.ts';
 import { insidePalace } from './palace.ts';
 import { castleFloor, castleGrounds, towerFloor, walkOf, type Drawn } from './castle.ts';
+import { insideTolerideme } from './tolerideme.ts';
 import { access, floorsOf, joined, of, type Access, type Floor, type Second, type ViewDoor } from './inside.ts';
 import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
 
@@ -35,7 +36,7 @@ export function sideView(side: Side, second: Second, layout: Layout | undefined,
   const whose = side.shared ? { shared: side.shared } : { of: side.of };
   if (!side.shared && !layout) throw new Error(`drafts/sides.json: ${side.id} is a view of ${side.of}, which has no layout.`);
   if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout!, looks, scenery, side.coast); return { picture, data: { ...data, ...whose, side: side.side } }; }
-  const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[]) => Scene>)[side.id];
+  const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, 'tolerideme-castle': insideTolerideme, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[]) => Scene>)[side.id];
   if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
   const [W, H] = side.size ?? SIZE, c = new Canvas(W, H), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout!, floors);
   const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20, ...access(p.access), ...(floorsOf(p, floors) && { floors: floorsOf(p, floors) }) })), none = new Mask(W, H);
