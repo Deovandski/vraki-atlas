@@ -2,7 +2,21 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { KINDS, ROSE, WEEKS, clear, dayAt, fromWhere, placeClimate, placeWinds, regionYear, trend, wholeYear, windMap, type Spot } from '../src/atlas/climate.ts';
+import {
+  KINDS,
+  ROSE,
+  WEEKS,
+  clear,
+  dayAt,
+  fromWhere,
+  placeClimate,
+  placeWinds,
+  regionYear,
+  trend,
+  wholeYear,
+  windMap,
+  type Spot,
+} from '../src/atlas/climate.ts';
 import { makeWeather, type WeatherData } from '../src/atlas/weather.ts';
 
 const data = JSON.parse(fs.readFileSync(new URL('../weather/weather.json', import.meta.url), 'utf8')) as WeatherData,
