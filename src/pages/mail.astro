@@ -10,7 +10,7 @@ import '../styles/mail.css';
 import '../styles/moving.css';
 const { towns } = table();
 const { roads, air, stops } = network();
-const rests = stops.filter((s) => s.kind !== 'embassy' && s.kind !== 'outpost').sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
+const rests = stops.filter((s) => !['embassy', 'outpost', 'own-line'].includes(s.kind)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
 const waiting = rests.filter((s) => s.proposed).length;
 const groups = [{ label: 'Winga mail flies there', of: towns.filter((t) => t.at === t.id) }, { label: 'No embassy', of: towns.filter((t) => t.at !== t.id) }];
 const picks = [{ id: 'mail-from', label: 'From', first: 'sanbi' }, { id: 'mail-to', label: 'To', first: 'forway' }];
@@ -52,9 +52,9 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
               <path class="way" d={roads} />
               <path class="way way--air" d={air} />
               {stops.map((s) => (
-                <g class:list={['stop', `stop--${s.kind}`, s.proposed && 'is-proposed']} transform={`translate(${s.x} ${s.y})`} data-id={s.id} data-name={`${s.name}: ${STOP_KINDS[s.kind]}${s.proposed ? ', proposed' : ''}.`}>
+                <g class:list={['stop', `stop--${s.kind}`, s.proposed && 'is-proposed']} transform={`translate(${s.x} ${s.y})`} data-id={s.id} data-name={`${s.name}: ${s.is ?? STOP_KINDS[s.kind]}${s.proposed ? ', proposed' : ''}.`}>
                   <title>{s.name}</title>
-                  {s.kind === 'winga-rest' ? <path d="M0-24 24 0 0 24-24 0Z" /> : <circle r={s.kind === 'embassy' || s.kind === 'outpost' ? 30 : 19} />}
+                  {s.kind === 'winga-rest' ? <path d="M0-24 24 0 0 24-24 0Z" /> : <circle r={['embassy', 'outpost', 'own-line'].includes(s.kind) ? 30 : 19} />}
                 </g>
               ))}
             </svg>
@@ -69,6 +69,7 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
       <ul class="mail-key wings-key" aria-label="What the marks mean">
         <li><i class="stop--embassy"></i>Embassy</li>
         <li><i class="stop--outpost"></i>One Way Camp, an outpost of Forway</li>
+        {stops.some((s) => s.kind === 'own-line') && <li><i class="stop--own-line"></i>Bahyum, which only sends the castle’s mood to Tolerideme</li>}
         <li><i class="stop--village"></i>Rest stop at a place that is there already</li>
         <li><i class="stop--winga-rest"></i>Winga Rest, a new one only for Wingas</li>
         {waiting > 0 && <li><i class="is-proposed"></i>Proposed: it waits for Deovandski</li>}

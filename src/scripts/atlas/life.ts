@@ -255,7 +255,7 @@ export class LifeLayer {
                 { winga_mail: rules },
                 this.paths,
               )
-            : { posts: [], days: () => undefined, line: () => [] },
+            : { posts: [], days: () => undefined, line: () => [], own: [] },
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {

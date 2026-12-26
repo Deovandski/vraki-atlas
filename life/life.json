@@ -29,16 +29,18 @@
  "winga": {
   "to_forway": 0.3,
   "between": 0.01,
+  "own_line": 1,
   "leaves": [0.625, 0.6875],
   "aside": 5,
   "turns": 18,
   "rules": [
    {"id": "winga-embassies", "says": "Wingas fly back and forth between the embassies, and between Wingarest and One Way Camp in Hifuna.", "basis": "ruled", "source": "World Lore › Embassies & Guilds, Embassies; World Lore Q&A › Travel, Q20 and T16"},
-   {"id": "winga-way", "says": "They follow the main roads and the coast, and fly straight on a few ways of their own. They never fly over the open ocean or the open desert, where the Sunpathing Towers guide them.", "basis": "ruled", "source": "World Lore Q&A › Travel, T15 and T16"},
+   {"id": "winga-way", "says": "They follow the main roads and the coast, and fly straight on a few ways of their own, such as by the Half-Cruro Guest Hut to Tastyleaf. They never fly over the open ocean or the open desert, where the Sunpathing Towers guide them.", "basis": "ruled", "source": "World Lore Q&A › Travel, T15, T16 and T18 to T20"},
+   {"id": "winga-mood", "says": "The castle's mood has a way of its own, from Bahyum's village straight to Tolerideme.", "basis": "ruled", "source": "World Lore Q&A › Travel, T19"},
    {"id": "winga-leaves", "says": "They leave once a day, at Sunnulow.", "basis": "ruled", "source": "World Lore Q&A › Travel, Q19"},
    {"id": "winga-speed", "says": "A letter takes as many days as Winga mail takes in every game: winga_mail in HusbandOutWorld's content/travel.json, a day for every two road circles.", "basis": "ruled", "source": "World Lore Q&A › Travel, T13"},
    {"id": "winga-guard", "says": "Over every embassy, a guard on a Big Winga keeps watch.", "basis": "written", "source": "World Lore › Embassies & Guilds, Embassies"},
-   {"id": "winga-how-often", "says": "On three days out of ten, one leaves each embassy for Forway, and one comes back. Between two other embassies it is one day in a hundred.", "basis": "proposed"}
+   {"id": "winga-how-often", "says": "On three days out of ten, one leaves each embassy for Forway, and one comes back. Between two other embassies it is one day in a hundred. With the castle's mood one leaves every day, because Bahyum's tracker is updated daily.", "basis": "proposed"}
   ]
  },
  "trader": {

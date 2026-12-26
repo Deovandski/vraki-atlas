@@ -155,6 +155,24 @@ test('an outpost gets mail at its own place, straight through the air, and keeps
   assert.deepEqual([far.nearest('camp'), far.nearest('far')], ['wild', 'a']);
   assert.equal(far.net().filter((p) => p.air).length, 3);
 });
+test('a straight flight can go by a rest stop that is nowhere else on the map', () => {
+  const hut = { id: 'hut', kind: 'landmark' as const, name: 'A hut', by: ['hut'], x: 70, y: 200 },
+    legs = ['c', 'far'].map((b): Stretch => ({ id: `hut~${b}`, a: 'hut', b, on: 'air', roads: [], who: ['winga'] }));
+  const over = post(world, { winga_mail: { ...rules.winga_mail, rest_stops: [hut] } }, [...paths(roads), ...legs]);
+  assert.deepEqual(over.line('c', 'hut'), [
+    [70, 0],
+    [70, 200],
+  ]);
+  assert.deepEqual([over.circles('c', 'hut'), over.spot(hut)], [0, [70, 200]]);
+});
+test('a way of its own is counted and drawn, but the town at its end gets no other mail', () => {
+  const own_lines = [{ from: 'far', to: 'a', carries: 'the weather', for: 'a' }],
+    flight: Stretch = { id: 'a~far', a: 'a', b: 'far', on: 'air', roads: [], who: ['winga'], points: [[10, 100]] };
+  const own = post(world, { winga_mail: { ...rules.winga_mail, own_lines } }, [...paths(roads), flight]);
+  assert.deepEqual(own.own, [{ ...own_lines[0], circles: 1, days: 1 }]);
+  assert.deepEqual([own.days('far', 'a'), own.nearest('far')], [undefined, 'a']);
+  assert.deepEqual([own.net().filter((p) => p.air).length, mail.own], [2, []]);
+});
 test('a rest stop is a place, or the road circle it is built by', () => {
   assert.deepEqual(mail.spot({ id: 'far', kind: 'village', by: [2] }), [20, 200]);
   assert.deepEqual(mail.spot({ id: 'winga-rest-4', kind: 'winga-rest', by: [4] }), [40, 0]);

@@ -33,7 +33,7 @@ export interface Places {
   circles: Item[];
   roads: Road[];
   /** The towns that Winga mail flies to, and the days and the way of a letter between two of them (winga.ts). */
-  mail: Pick<Mail, 'posts' | 'days' | 'line'>;
+  mail: Pick<Mail, 'posts' | 'days' | 'line' | 'own'>;
   /** Cities a Flinga may fly around. */
   cities: string[];
   /** The roads with the most travellers (content/travel.json, main_roads). */
@@ -81,6 +81,7 @@ interface Post {
   chance: number;
   line: Point[];
   far: number[];
+  carries?: string;
 }
 /** How far along a line each of its corners is. */
 const along = (line: Point[]): number[] => {
@@ -154,6 +155,20 @@ export class Life {
           far: along(line),
         });
       }
+    // A way with letters of its own: the castle's mood, from Bahyum's village to Tolerideme.
+    for (const { from, to, days, carries } of places.mail.own) {
+      const line = places.mail.line(from, to);
+      this.posts.push({
+        id: `winga ${from} ${to}`,
+        from,
+        to,
+        days,
+        chance: winga.own_line,
+        line,
+        far: along(line),
+        carries,
+      });
+    }
   }
 
   /** The trips that are going on at some time of a day. */
@@ -235,7 +250,7 @@ export class Life {
         boat: false,
         there: smooth(Math.min(t, 1 - t) * p.days * 12),
         says: () =>
-          `A Winga with mail from ${name(p.from)} to ${name(p.to)}: ${day(Math.floor(now - trip.left) + 1)} of ${p.days}.`,
+          `A Winga with ${p.carries ?? 'mail'} from ${name(p.from)} to ${name(p.to)}: ${day(Math.floor(now - trip.left) + 1)} of ${p.days}.`,
       };
     }
   }

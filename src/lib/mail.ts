@@ -73,18 +73,22 @@ export function table(): MailTable {
 export interface WingaStop {
   id: string;
   name: string;
-  kind: RestStop['kind'] | 'embassy' | 'outpost';
+  kind: RestStop['kind'] | 'embassy' | 'outpost' | 'own-line';
   x: number;
   y: number;
   proposed: boolean;
+  /** What it is, when its kind doesn't say enough. */
+  is?: string;
 }
 export const STOP_KINDS: Record<WingaStop['kind'], string> = {
   embassy: 'embassy',
   outpost: 'outpost of Forway',
+  'own-line': 'a way of its own',
   village: 'rest stop, village',
   inn: 'rest stop, inn',
   lighthouse: 'rest stop',
   tower: 'rest stop',
+  landmark: 'rest stop',
   'winga-rest': 'rest stop, only for Wingas',
 };
 /** Every way of the Wingas as two lines to draw (by a road or the coast, and straight through the air), and every stop. */
@@ -104,7 +108,7 @@ export function network(): { roads: string; air: string; stops: WingaStop[] } {
       where = { name: '', kind: s.kind, x, y, proposed: s.status === 'proposed', id: s.id };
     if (s.kind === 'winga-rest') where.name = `Winga Rest by road circle ${s.by[0]}`;
     else if (s.kind === 'lighthouse') where.name = `Lighthouse of ${s.of ? call(s.of) : 'the coast'}`;
-    else where.name = call(s.id);
+    else where.name = s.name ?? call(s.id);
     return where;
   });
   const lands = mail.posts.map((id): WingaStop => {
@@ -112,5 +116,13 @@ export function network(): { roads: string; air: string; stops: WingaStop[] } {
       p = named.get(camp ?? id)!;
     return { id: p.id, name: p.name, kind: camp ? 'outpost' : 'embassy', x: p.x, y: p.y, proposed: false };
   });
-  return { roads: draw(false), air: draw(true), stops: [...rests, ...lands] };
+  // Where a way of its own starts, unless letters fly there anyway.
+  const owns = mail.own
+    .filter((l) => !mail.posts.includes(l.from))
+    .map((l): WingaStop => {
+      const p = named.get(l.from)!,
+        is = `${l.carries} flies from here to ${call(l.to)}, ${l.days} days`;
+      return { id: p.id, name: p.name, kind: 'own-line', x: p.x, y: p.y, proposed: false, is };
+    });
+  return { roads: draw(false), air: draw(true), stops: [...rests, ...owns, ...lands] };
 }
