@@ -1,5 +1,5 @@
 // Turns the items into SVG. Everything here is a string of markup; map.ts puts it on the page and listens to it.
-import { CLOSED, nameOf, spotOf, type View } from '../../atlas/actions.ts';
+import { CLOSED, nameOf, nameOfLayout, spotOf, type View } from '../../atlas/actions.ts';
 import { allGates, roadLine, smallRoadLine, type Gate } from '../../atlas/gates.ts';
 import {
   PARTS,
@@ -13,6 +13,8 @@ import {
   type Key,
   type Point,
 } from '../../atlas/model.ts';
+import { alone, standsIn, type Go } from '../../atlas/enter.ts';
+import type { Second } from '../../atlas/pixel/inside.ts';
 import { privateOnly, type Travel } from '../../atlas/travel.ts';
 import type { World } from './app.ts';
 
@@ -67,16 +69,25 @@ export interface Look {
   selected: Key | null;
   year: number | null;
   zoneBy: string;
+  /** The icons a press goes in at, while the Detailed View is on. */
+  ways?: ReadonlyMap<Key, Go>;
 }
 
 const at = ([x, y]: Point) => `transform="translate(${x} ${y})"`;
 const chosen = (look: Look, key: Key) => (look.selected === key ? ' is-selected' : '');
 
+const DOOR = '<path d="M-5 6V-3A5 5 0 0 1 5-3V6Z"/>';
+/** An icon that can be entered: a building is a door, and a town keeps its shape, larger, with a door in it. */
+const wayIn = (cls: string, inside: string): string =>
+  /landmark|place/.test(cls)
+    ? DOOR
+    : `<g transform="scale(1.4)">${inside || '<circle r="5"/>'}</g><path class="pin__door" d="M-2.6 4V-1.2A2.6 2.6 0 0 1 2.6-1.2V4Z"/>`;
 function pin(key: Key, item: Item, p: Point, cls: string, name: string, look: Look, inside = ''): string {
-  const official = inside || '<circle r="5"/>';
+  const way = look.ways?.has(key),
+    official = way ? wayIn(cls, inside) : inside || '<circle r="5"/>';
   return (
-    `<g class="pin ${cls}${chosen(look, key)}" data-key="${esc(key)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/>${official}` +
-    `<text x="9" y="4">${esc(name)}</text></g><title>${esc(name)}</title></g>`
+    `<g class="pin ${cls}${way ? ' pin--way' : ''}${chosen(look, key)}" data-key="${esc(key)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/>${official}` +
+    `<text x="${way ? 11 : 9}" y="4">${esc(name)}</text></g><title>${esc(name)}${way ? ': press to go in, hold to select' : ''}</title></g>`
   );
 }
 /** A named spot that is only there to read: it can't be picked or moved. */
@@ -84,7 +95,7 @@ export const name = (p: Point, words: string): string =>
   `<g class="pin pin--place pin--still" ${at(p)}><g class="fix"><circle r="5"/><text x="9" y="4">${esc(words)}</text></g></g>`;
 /** A door to another view of the same place: a press goes through it. */
 export const door = (p: Point, view: string, words: string): string =>
-  `<g class="pin pin--door" data-door="${esc(view)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/><path d="M-5 6V-3A5 5 0 0 1 5-3V6Z"/><text x="9" y="4">${esc(words)}</text></g><title>${esc(words)}: press to go through</title></g>`;
+  `<g class="pin pin--door" data-door="${esc(view)}" ${at(p)}><g class="fix"><circle class="hit" r="15"/>${DOOR}<text x="9" y="4">${esc(words)}</text></g><title>${esc(words)}: press to go through</title></g>`;
 
 export function zones(atlas: Atlas, look: Look): string {
   const colours = ZONE_COLOURS[look.zoneBy] ?? ZONE_COLOURS.kind;
@@ -138,7 +149,7 @@ export const smallRoads = (atlas: Atlas, world: World): string =>
     .map((r) => `<path class="road road--small road--${r.kind}" d="${linePath(smallRoadLine(atlas, r), false)}"/>`)
     .join('');
 
-export function places(atlas: Atlas, look: Look): Record<string, string> {
+export function places(atlas: Atlas, look: Look, second: Second): Record<string, string> {
   const out: Record<string, string> = { cities: '', villages: '', pois: '', landmarks: '', unnamed: '' };
   const group: Record<string, string> = {
     city: 'cities',
@@ -160,6 +171,9 @@ export function places(atlas: Atlas, look: Look): Record<string, string> {
   }
   for (const [key, p] of atlas.all('unnamed'))
     out.unnamed += pin(key, p, spotOf(p)!, 'pin--unnamed', '?', look, '<circle r="5"/>');
+  // A lighthouse stands by itself, with no road or town around it that leads there.
+  if (look.ways)
+    for (const s of alone(second)) out.pois += door(s.at, s.id, `${nameOfLayout(atlas, s.of)}: its lighthouse`);
   return out;
 }
 
@@ -185,7 +199,7 @@ const stands = (item: Item, year: number | null) =>
   year === null ||
   ((typeof item.from !== 'number' || item.from <= year) && (typeof item.to !== 'number' || item.to >= year));
 
-export function layout(atlas: Atlas, id: string, look: Look): string {
+export function layout(atlas: Atlas, id: string, look: Look, second: Second): string {
   const out: string[] = [],
     seen = new Set<unknown>();
   for (const part of PARTS) {
@@ -227,6 +241,11 @@ export function layout(atlas: Atlas, id: string, look: Look): string {
       );
     }
   }
+  if (look.ways)
+    for (const s of alone(second)) {
+      const spot = s.of === id && standsIn(atlas, id, s);
+      if (spot) out.push(door(spot, s.id, 'Its lighthouse'));
+    }
   // Landmarks of this place that its layout doesn't have yet, where the layout is measured on the world map.
   const space = atlas.frame(id)?.space;
   if (space === 'world')

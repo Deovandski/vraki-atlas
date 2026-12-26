@@ -21,6 +21,16 @@ Two views are joined by a door. A door has a spot in each view and an id that ne
 
 A game that doesn't know a kind of view yet leaves it out, together with the doors that lead to it. So new insides can be added before every game can show them.
 
+## In by the icon
+
+At first the Atlas had a list of maps beside the search box, with all 126 layouts in it. It is gone: "just let me enter into "enterable places" by clicking their icon on the world map inside the detailed view like the Sinoi game does" (Deovandski, 2026-12-26).
+
+So an icon with a door in it goes in with one press. The map comes closer to the town first, and then the town opens. The way back stands where the list was: World map › Sanbi › Castle grounds › First floor. Each step can be pressed, and the world map comes back at the spot where the reader left it.
+
+That raised a problem the game doesn't have. In the Atlas a press used to select a place, so that it could be moved. Now a place that opens is held to select it, or pressed with the right button. Everything else is still selected with one press.
+
+A list also hides what it doesn't have, and a map doesn't. Of the 41 points of interest, none had anything behind its icon. Two castles had no inside either. Those are now in the Add panel, where Deovandski can say what is inside, start a layout, or say that there is nothing to go into. About 175 inns, shops and other buildings are listed there too, city by city.
+
 ## Who may go where
 
 "We will build the pipeline to allow travel everywhere, but only certain people can go certain places" (Deovandski, 2026-12-25).

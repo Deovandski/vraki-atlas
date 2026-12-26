@@ -17,7 +17,9 @@ export interface Join { view: string; rooms: [string, string]; at: Point }
 /** What is different about a shared building in one of its towns. */
 export interface Town { view: string; town: string; general: string | null; basis: string }
 /** drafts/sides.json: the second views, what is in them, and how they join the main ones. */
-export interface Second { sides: Side[]; points: SidePoint[]; doors: Door[]; floors: Floor[]; rooms: Room[]; joins: Join[]; ways: Way[]; towns: Town[] }
+export interface Second { sides: Side[]; points: SidePoint[]; doors: Door[]; floors: Floor[]; rooms: Room[]; joins: Join[]; ways: Way[]; towns: Town[];
+  /** What has nothing to go into, by Deovandski's word (`places/<id>`): the Add panel stops asking about it (enter.ts). */
+  nothing?: { key: string; source: string }[] }
 
 /** The same as the views/ files say it. */
 export interface ViewDoor { id: string; point?: string; at: Point; to: string; arrive?: string; kind?: string; name?: string | null; tall?: number; access?: Access; basis: string }
