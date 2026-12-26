@@ -27,4 +27,4 @@ A district is a shape in a city’s layout, over its streets and houses. It chan
 
 The layer is off at first. Turned on, it colours the ground of each district and writes its name. A district can be picked, renamed and reshaped like a zone, and a corner that two districts share moves for both.
 
-Sanbi’s names are Deovandski’s. Its borders, and everything in Forway, Tolerideme and Freeish, are Claude’s proposals.
+Sanbi’s names are Deovandski’s, with borders drawn by Claude. The districts of Forway, Tolerideme and Freeish were Claude’s proposals, from hints in the books and the World Lore, and Deovandski approved them on 2026-12-26.
