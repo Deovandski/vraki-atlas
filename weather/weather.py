@@ -1,6 +1,6 @@
 """Vraki's weather, worked out from the date alone: the same steps, in the same order, as weather.js and weather.gd.
 
-    w = Weather(json.load(open('weather.json')))
+    w = Weather(json.load(open('weather.json')), json.load(open('ground.json')))   # only wind() needs the ground
     w.at(day, hunk, x, y, w.climate('coast'))   # {'kind', 'temp', 'humidity', 'wet', 'fog'}
     w.wind(day, hunk, x, y)                     # {'east', 'south', 'speed'} in km/h
 day = year * 365 + (day of the year - 1), as in HusbandOutWorld's tools/castle_mood.py; hunk 0 is Monnolow, 8 is noon."""
@@ -44,7 +44,8 @@ def mix(v, s):
 
 
 class Weather:
-    def __init__(self, data):
+    def __init__(self, data, ground=None):
+        self.ground = ground
         self.data, self.seed, self.mids, self.length = data, data['seed'], [], 0
         for d in data['days']:
             self.mids.append(self.length + d / 2)
@@ -132,7 +133,29 @@ class Weather:
         calm, gust = 1 + w['day'] * DAY[hunk], 1 + w['wet'] * max(0, self.fronts(t, x, y))
         east = (e * calm + w['swirl'] * (big(x, y + 60) - big(x, y - 60))) * gust
         south = (s * calm - w['swirl'] * (big(x + 60, y) - big(x - 60, y))) * gust
-        return {'east': east, 'south': south, 'speed': math.sqrt(east * east + south * south)}
+        return self.shaped(x, y, east, south)
+
+    def shaped(self, x, y, east, south):
+        step, high, land = self.ground['step'], self.ground['height'], self.data['land']
+
+        def read(rows, n, k, px, py):
+            a, b = max(0, min(len(high[0]) - 1, px / step)), max(0, min(len(high) - 1, py / step))
+            i, j = min(len(high[0]) - 2, math.floor(a)), min(len(high) - 2, math.floor(b))
+            p, q = (r[i * n + k] + (r[(i + 1) * n + k] - r[i * n + k]) * (a - i) for r in (rows[j], rows[j + 1]))
+            return p + (q - p) * (b - j)
+        free = math.sqrt(east * east + south * south)
+        if free == 0:
+            return {'east': east, 'south': south, 'speed': 0}
+        here, shade = read(high, 1, 0, x, y) / 10, 0
+        for k in range(1, 7):
+            there = read(high, 1, 0, x - east / free * step * k, y - south / free * step * k) / 10
+            shade = max(shade, (there - here) * (7 - k) / 7)
+        up = min(1, here / land['tall'])
+        low = (1 - up) * (1 - land['lee'] * min(1, shade / 4))
+        ee, es, se, ss = (read(self.ground['bend'], 4, k, x, y) / 100 for k in range(4))
+        e = low * (east + ee * east + se * south) + up * land['top'] * east
+        s = low * (south + es * east + ss * south) + up * land['top'] * south
+        return {'east': e, 'south': s, 'speed': math.sqrt(e * e + s * s)}
 
     def spell(self, t, x, y):
         w = self.data['warm_spell']
@@ -160,7 +183,7 @@ class Weather:
         mood = -0.4 * wet + 0.9165151389911680 * self.noise(71, x / 1600, y / 1600, t / 5)
         snap, cold = self.data['cold_snap'], smooth(min(1, max(0, (-0.5 - mood) * 2)))
         steady = c.get('steady', 1)
-        temp = mix(c['t'], s) + steady * 2.6 * mood + c['swing'] * DAY[hunk] + steady * mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
+        temp = mix(c['t'], s) + steady * 2.6 * mood + c['swing'] * DAY[(hunk + 16 - c.get('lag', 0)) % 16] + steady * mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
         if temp <= self.data['snow_at'] and kind in ('rain', 'storm'):
             kind = 'snow'
         return {'kind': kind, 'temp': temp, 'humidity': max(5, min(100, mix(c['h'], s) + 6 * wet)), 'wet': wet, 'fog': kind == 'fog' or bool(c.get('always_fog'))}

@@ -3,12 +3,14 @@
 // the same order: only whole-number hashing and + - * / and square roots, so every computer gets the same answer. A change to a
 // step goes in all three. No screen code: `npm test` runs it.
 //
-//   const W = makeWeather(data)   // data: weather/weather.json
+//   const W = makeWeather(data, ground)   // weather/weather.json and weather/ground.json; without the ground there is no wind()
 //   W.wind(day, hunk, x, y)     // {east, south, speed} in km/h
 //   W.at(day, hunk, x, y, W.place('sanbi', 'sanbi-bay'))     // {kind, temp, humidity, wet, fog} at one half timehunk
 //
 // day = year * 365 + (day of the year - 1), as the Bahyum-meter counts; hunk 0 is Monnolow (midnight), 8 is Sunnolow (noon), and
 // noon's weather is the day's. x and y are on the 4000 x 2000 world map.
+
+import type { Ground, Land } from './ground';
 
 export type Kind = 'clear' | 'cloudy' | 'rain' | 'storm' | 'fog' | 'snow';
 export interface Weather {
@@ -36,6 +38,8 @@ export interface ClimateData {
   degrees?: number[];
   percent?: number[];
   steady?: number;
+  /** How many half timehunks later than elsewhere the day warms up and cools down. */
+  lag?: number;
   always_fog?: boolean;
   every_day?: { weather: Kind; hunks: number[] };
 }
@@ -63,13 +67,14 @@ export interface WeatherData {
     wet: number;
     usual: { near: string; at: [number, number]; flow: [number, number][] }[];
   };
+  land: Land;
   climates: Record<string, ClimateData>;
   zones: Record<string, string[]>;
   places: Record<string, Partial<ClimateData> & { climate: string }>;
 }
 type Season = [number, number, number];
 
-export function makeWeather(data: WeatherData) {
+export function makeWeather(data: WeatherData, ground?: Ground) {
   const smooth = (f: number): number => f * f * (3 - 2 * f),
     ROOT3 = 1.7320508075688772;
   const bias = (x: number): number => {
@@ -210,18 +215,51 @@ export function makeWeather(data: WeatherData) {
     }
     return [east / all, south / all];
   };
-  // the wind: the usual one, and the air that goes round the rain, clockwise as on the half of a globe whose pole is in the south
-  const wind = (day: number, hunk: number, x: number, y: number): Wind => {
+  // what the mountains make of a wind (the numbers of src/atlas/ground.ts): it bends around them, hurries through the gaps, is weak
+  // behind them, and on the heights it blows as hard as the free air above
+  const shaped = (x: number, y: number, east: number, south: number): Wind => {
+    if (!ground) throw new Error('the wind needs weather/ground.json');
+    const { step, height: high, bend } = ground,
+      { lee, top, tall } = data.land;
+    const read = (rows: number[][], n: number, k: number, px: number, py: number): number => {
+      // straight between the four spots around
+      const a = Math.max(0, Math.min(high[0].length - 1, px / step)),
+        b = Math.max(0, Math.min(high.length - 1, py / step)),
+        i = Math.min(high[0].length - 2, Math.floor(a)),
+        j = Math.min(high.length - 2, Math.floor(b)),
+        p = rows[j][i * n + k] + (rows[j][(i + 1) * n + k] - rows[j][i * n + k]) * (a - i),
+        q = rows[j + 1][i * n + k] + (rows[j + 1][(i + 1) * n + k] - rows[j + 1][i * n + k]) * (a - i);
+      return p + (q - p) * (b - j);
+    };
+    const free = Math.sqrt(east * east + south * south);
+    if (free === 0) return { east, south, speed: 0 };
+    const here = read(high, 1, 0, x, y) / 10;
+    let shade = 0;
+    for (let k = 1; k <= 6; k++) {
+      const there = read(high, 1, 0, x - (east / free) * step * k, y - (south / free) * step * k) / 10;
+      shade = Math.max(shade, ((there - here) * (7 - k)) / 7);
+    }
+    const up = Math.min(1, here / tall),
+      low = (1 - up) * (1 - lee * Math.min(1, shade / 4)),
+      [ee, es, se, ss] = [0, 1, 2, 3].map((k) => read(bend, 4, k, x, y) / 100);
+    const e = low * (east + ee * east + se * south) + up * top * east,
+      s = low * (south + es * east + ss * south) + up * top * south;
+    return { east: e, south: s, speed: Math.sqrt(e * e + s * s) };
+  };
+  // the free air: the usual wind, and the air that goes round the rain, clockwise as on the half of a globe whose pole is in the south
+  const air = (day: number, hunk: number, x: number, y: number): [number, number] => {
     const t = day + hunk / 16,
       doy = ((day % length) + length) % length,
       [e, s] = usualWind(doy + hunk / 16, x, y);
     const big = (a: number, b: number): number => noise(11, (a - dx * t) / 1100, (b - dy * t) / 1100, t / (2 * S));
     const calm = 1 + data.wind.day * DAY[hunk],
       gust = 1 + data.wind.wet * Math.max(0, fronts(t, x, y));
-    const east = (e * calm + data.wind.swirl * (big(x, y + 60) - big(x, y - 60))) * gust,
-      south = (s * calm - data.wind.swirl * (big(x + 60, y) - big(x - 60, y))) * gust;
-    return { east, south, speed: Math.sqrt(east * east + south * south) };
+    return [
+      (e * calm + data.wind.swirl * (big(x, y + 60) - big(x, y - 60))) * gust,
+      (s * calm - data.wind.swirl * (big(x + 60, y) - big(x - 60, y))) * gust,
+    ];
   };
+  const wind = (day: number, hunk: number, x: number, y: number): Wind => shaped(x, y, ...air(day, hunk, x, y));
   // warm and cool spells: degrees above or below the lore's tables, over decades, and none in the years of Vols 1 to 3
   const spell = (t: number, x: number, y: number): number => {
     const w = data.warm_spell,
@@ -251,7 +289,7 @@ export function makeWeather(data: WeatherData) {
     const temp =
       mix(c.t, s) +
       steady * 2.6 * mood +
-      c.swing * DAY[hunk] +
+      c.swing * DAY[(hunk + 16 - (c.lag ?? 0)) % 16] +
       steady * mix(snap.months, s) * (snap.lift - snap.drop * cold) +
       spell(t, x, y);
     if (temp <= data.snow_at && (kind === 'rain' || kind === 'storm')) kind = 'snow';
@@ -269,5 +307,5 @@ export function makeWeather(data: WeatherData) {
     }
     return c;
   };
-  return { at, wind, usualWind, climate, place, zoneClimate, fronts, spell, length };
+  return { at, wind, air, usualWind, shaped, climate, place, zoneClimate, fronts, spell, length };
 }

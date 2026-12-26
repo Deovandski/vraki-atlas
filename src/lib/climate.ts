@@ -13,6 +13,7 @@ import {
   type Winds,
 } from '../atlas/climate';
 import { END, NOW, START } from '../atlas/factions';
+import type { Ground } from '../atlas/ground';
 import { makeWeather, type WeatherData } from '../atlas/weather';
 
 type Point = [number, number];
@@ -25,7 +26,8 @@ interface Zone {
 }
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 const data = read<WeatherData>('weather/weather.json'),
-  W = makeWeather(data);
+  ground = read<Ground>('weather/ground.json'),
+  W = makeWeather(data, ground);
 const world = read<{ places: { id: string; name: string; kind: string; x?: number; y?: number }[] }>(
   'public/data/world-map.json',
 );
@@ -90,6 +92,8 @@ export interface ClimateTable {
   towns: (Town & PlaceClimate & { winds: Winds[] })[];
   regions: (Region & { years: { mean: number; wet: number }[] })[];
   wind: WindMap;
+  /** The mountains, for the wind of one day. */
+  ground: Ground;
 }
 let made: ClimateTable | undefined;
 export function table(): ClimateTable {
@@ -107,5 +111,6 @@ export function table(): ClimateTable {
       return { ...r, years: Array.from({ length: SPAN }, (_, i) => regionYear(W, spots, LAST - SPAN + 1 + i)) };
     }),
     wind: windMap(W, LAST),
+    ground,
   });
 }

@@ -17,10 +17,12 @@ import {
   windMap,
   type Spot,
 } from '../src/atlas/climate.ts';
+import type { Ground } from '../src/atlas/ground.ts';
 import { makeWeather, type WeatherData } from '../src/atlas/weather.ts';
 
 const data = JSON.parse(fs.readFileSync(new URL('../weather/weather.json', import.meta.url), 'utf8')) as WeatherData,
-  W = makeWeather(data);
+  ground = JSON.parse(fs.readFileSync(new URL('../weather/ground.json', import.meta.url), 'utf8')) as Ground,
+  W = makeWeather(data, ground);
 const sanbi: Spot = { x: 2403, y: 1013, climate: W.climate('coast') },
   close = (a: number, b: number, by: number, what: string) =>
     assert.ok(Math.abs(a - b) <= by, `${what}: ${a} and ${b}`);
@@ -76,13 +78,19 @@ test('a wind rose holds all of the wind, and the year is its four seasons', () =
   assert.ok(year.speed <= Math.max(...seasons.map((w) => w.speed)));
 });
 test('the map of the winds says the same as a place’s own numbers', () => {
-  const map = windMap(W, 1039, 20, 1000),
-    at = 2 * map.across + 2, // x 2000, y 2000
-    own = placeWinds(W, 2000, 2000, 1039, 20);
+  const map = windMap(W, 1039);
   assert.equal(map.across * map.down, map.seasons[0].speed.length);
-  own.forEach((w, m) => {
-    close(map.seasons[m].speed[at], w.speed, 3, 'speed');
-    close(map.seasons[m].east[at], w.east, 4, 'east');
-    close(map.seasons[m].south[at], w.south, 4, 'south');
-  });
+  // the open sea, the top of the Fuhrair Mountains, and right behind them
+  for (const [x, y] of [
+    [2000, 1950],
+    [1300, 650],
+    [1100, 700],
+  ]) {
+    const at = (y / map.step) * map.across + x / map.step;
+    placeWinds(W, x, y, 1039).forEach((w, m) => {
+      close(map.seasons[m].speed[at], w.speed, 3, 'speed');
+      close(map.seasons[m].east[at], w.east, 3, 'east');
+      close(map.seasons[m].south[at], w.south, 3, 'south');
+    });
+  }
 });

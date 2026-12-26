@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { test } from 'node:test';
+import { makeGround, type Ground } from '../src/atlas/ground.ts';
 import { makeWeather, type Kind, type WeatherData } from '../src/atlas/weather.ts';
 
 const at = (file: string): URL => new URL(`../${file}`, import.meta.url);
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(at(file), 'utf8')) as T;
 const data = read<WeatherData>('weather/weather.json'),
-  W = makeWeather(data);
+  ground = read<Ground>('weather/ground.json'),
+  W = makeWeather(data, ground);
 type Example = [number, number, number, number, string, Kind, number, number, number, boolean, number, number];
 const { examples } = read<{ examples: Example[] }>('weather/examples.json');
 const story = read<{
@@ -40,7 +42,7 @@ test('the Python version gives the same weather', (t) => {
   const code = `import json, sys
 sys.path.insert(0, 'weather')
 from weather import Weather
-W = Weather(json.load(open('weather/weather.json', encoding='utf-8')))
+W = Weather(*(json.load(open(f'weather/{n}.json', encoding='utf-8')) for n in ('weather', 'ground')))
 for q in json.load(open('weather/examples.json', encoding='utf-8'))['examples']:
     w = W.at(q[0], q[1], q[2], q[3], W.climate(q[4]))
     assert w['kind'] == q[5] and w['fog'] == q[9] and all(abs(w[k] - q[i]) < 1e-6 for k, i in (('temp', 6), ('humidity', 7), ('wet', 8))), q
@@ -102,7 +104,7 @@ test('warm and cool spells last decades, even out over the centuries, and leave 
   assert.ok(most > 0.8 && most < 1.9, `most ${most}`);
   assert.ok(3000 / turns > 25, `${turns} turns`);
 });
-test('Endlessboil and Endlessfog are what Deovandski said: like Singapore, one 30% hotter, the other always foggy and with more rain', () => {
+test('Endlessboil and Endlessfog are what Deovandski said: like Singapore, one 30% hotter, the other always foggy and with more rain, and without the sun’s swing', () => {
   const usual = (climate: string) => {
     const c = W.climate(climate),
       noon: Kind[] = [];
@@ -111,10 +113,10 @@ test('Endlessboil and Endlessfog are what Deovandski said: like Singapore, one 3
       coldest = Infinity,
       foggy = 0;
     for (let d = 990 * 365; d < 1040 * 365; d++) {
-      const a = W.at(d, 3, 3350, 1530, c).temp,
+      const a = W.at(d, 3 + (c.lag ?? 0), 3350, 1530, c).temp,
         n = W.at(d, 8, 3350, 1530, c);
       low += a / 18250;
-      high += W.at(d, 9, 3350, 1530, c).temp / 18250;
+      high += W.at(d, 9 + (c.lag ?? 0), 3350, 1530, c).temp / 18250;
       coldest = Math.min(coldest, a);
       foggy += +n.fog;
       noon.push(n.kind);
@@ -124,10 +126,12 @@ test('Endlessboil and Endlessfog are what Deovandski said: like Singapore, one 3
   const near = (a: number, b: number, by: number, what: string) => assert.ok(Math.abs(a - b) < by, `${what}: ${a}`);
   const boil = usual('boil'),
     fog = usual('island');
-  near(fog.low, 25, 1, 'Endlessfog, low');
-  near(fog.high, 32, 1, 'Endlessfog, high');
-  near(boil.low, 25 * 1.3, 1.3, 'Endlessboil, low');
-  near(boil.high, 32 * 1.3, 1.3, 'Endlessboil, high');
+  // Fog keeps the sun out and the night warm: Singapore's nights, and less than half of its 7 degrees between night and day.
+  near(fog.low, 25.5, 1, 'Endlessfog, low');
+  near(fog.high - fog.low, 3, 0.5, 'Endlessfog, from night to day');
+  // Its lake heats Endlessboil, not the sun: 1.3 times Singapore on average, and closer together than Singapore's 25 to 32.
+  near((boil.low + boil.high) / 2, 28.5 * 1.3, 1, 'Endlessboil, on average');
+  near(boil.high - boil.low, 5.7, 0.5, 'Endlessboil, from night to day');
   near(boil.rain, 171, 15, 'Endlessboil, days of rain');
   assert.ok(fog.rain > 1.25 * boil.rain, `Endlessfog, days of rain: ${fog.rain}`);
   assert.equal(fog.foggy, 18250);
@@ -168,6 +172,28 @@ test('the wind keeps to the usual one over the years, is stronger in a storm, an
     assert.ok(far(east, usualEast) / days < 3.5 && far(south, usualSouth) / days < 3.5, `${x} ${y}`);
     assert.ok(speeds.storm[0] / speeds.storm[1] > (1.1 * speeds.calm[0]) / speeds.calm[1]);
   }
+});
+test('weather/ground.json is what the mountains of weather.json make', () => {
+  const made = makeGround(data.land);
+  assert.deepEqual({ step: ground.step, height: ground.height, bend: ground.bend }, made, 'run npm run weather');
+  assert.equal(ground.height.length, 2000 / ground.step + 1);
+  assert.ok(
+    ground.height.every((r, j) => r.length === 4000 / ground.step + 1 && ground.bend[j].length === r.length * 4),
+  );
+});
+test('mountains hold the wind back, turn it, and squeeze it through their gaps', () => {
+  const blow = (x: number, y: number, east: number, south: number) => W.shaped(x, y, east, south),
+    behind = blow(1100, 700, -14, -14).speed,
+    open = blow(3700, 1000, -14, -14).speed;
+  assert.ok(Math.abs(open - Math.sqrt(392)) < 1, `the open sea: ${open}`);
+  assert.ok(behind < 0.6 * open, `behind the Fuhrair Mountains: ${behind}`);
+  // the calm changes sides with the wind
+  assert.ok(blow(1100, 700, 14, 14).speed > 1.3 * behind);
+  assert.ok(blow(1300, 650, -14, -14).speed > 1.1 * open, 'the crest');
+  assert.ok(blow(1500, 430, -14, -8).speed > 1.1 * blow(3700, 1000, -14, -8).speed, 'the Flatland pass');
+  // before the range the air turns along it, to the north
+  const before = blow(1500, 750, -14, -14);
+  assert.ok(before.south / before.east > 1.1, `${before.east} ${before.south}`);
 });
 test('every zone has one climate, and every climate exists', () => {
   const zones = Object.values(data.zones).flat();
