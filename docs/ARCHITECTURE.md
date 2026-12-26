@@ -93,7 +93,7 @@ drafts/pictures/<type>/ ──┘                                               
 - **Drawn, unless someone made one:** `src/atlas/pixel/` draws the pixel picture from the layout. A picture in `drafts/pictures/<type>/` takes its place.
 - **The country around a town is read, not guessed:** `tools/scenery.ts` traces HusbandOutWorld's world map into `drafts/scenery.json` (what the ground is on every 2 x 2 map units), so a delta stays a delta. The editor draws the same pictures in the browser, and can't read a 48 megapixel map there, which is why the trace is a small file of its own.
 - **Committed, though it could be built:** the other repositories copy files and never run this one's code, and a pull request here shows each picture that changed. CI runs `npm run views -- --check`, so the folder can't fall behind the layouts.
-- **Pulled, not pushed:** HusbandOutWorld's own workflow looks here several times a day and keeps one pull request open. Sinoi the Fisherman does the same with HusbandOutWorld, and The Lenders of Vraki reads the newest ones at each build. That way no repository holds a key to another, and Deovandski sees every step before it lands.
+- **Pulled, not pushed:** HusbandOutWorld's own workflow looks here once a day and keeps one pull request open. Sinoi the Fisherman does the same with HusbandOutWorld, and The Lenders of Vraki reads the newest ones at each build. That way no repository holds a key to another, and Deovandski sees every step before it lands.
 - **What the games count on:** the ids of places, spots and exits, the framing, and the `format` number. The format is in [views/README.md](../views/README.md).
 
 ## Making the site readable by AI tools

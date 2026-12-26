@@ -1,0 +1,71 @@
+---
+// One spec: its flowchart, its spec sheet, its words and its reasons. All of it is src/content/specs/<id>.md.
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import FlowChart from '../../components/reusable/FlowChart.astro';
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, REPO_URL, url } from '../../lib/site';
+import { inline, paper, specsInOrder, type Spec } from '../../lib/specs';
+import '../../styles/tech-specs.css';
+
+export const getStaticPaths = (async () => {
+  const specs = await specsInOrder();
+  return specs.map((spec, i) => ({ params: { id: spec.id }, props: { spec, n: i + 1, of: specs.length, before: specs[i - 1], after: specs[i + 1] } }));
+}) satisfies GetStaticPaths;
+
+interface Props { spec: Spec; n: number; of: number; before?: Spec; after?: Spec }
+const { spec, n, of, before, after } = Astro.props;
+const { title, summary, chart, sheet, why, papers, see } = spec.data;
+const { Content } = await render(spec);
+const rows = [['Reads', sheet.reads], ['Writes', sheet.writes], ['Keeps in the browser', sheet.keeps], ['Checked by', sheet.checked]] as const;
+---
+<Base title={SITE_NAME} section={title} description={summary} noindex>
+  <article class="page specs">
+    <p class="specs-back"><a href={url('tech-specs/')}>Tech Specs</a> <span>{n} of {of}</span></p>
+    <h1>{title}</h1>
+    <p class="lede">{summary}</p>
+
+    <div class="specs-paper">
+      <FlowChart title={chart.title} across={chart.across} steps={chart.steps} />
+    </div>
+
+    <h2>Spec sheet</h2>
+    <table class="specs-table">
+      <tbody>
+        {rows.map(([label, text]) => text && <tr><th scope="row">{label}</th><td set:html={inline(text)} /></tr>)}
+        <tr>
+          <th scope="row">Code</th>
+          <td><ul class="specs-files">{sheet.code.map((f) => <li><a href={`${REPO_URL}/${f.endsWith('/') ? 'tree' : 'blob'}/main/${f}`}><code>{f}</code></a></li>)}</ul></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>How it works</h2>
+    <div class="specs-words"><Content /></div>
+
+    <h2>Why</h2>
+    <dl class="specs-why">
+      {why.map((w) => (
+        <>
+          <dt set:html={inline(w.what)} />
+          <dd><Fragment set:html={inline(w.because)} />{w.guess && <small>Worked out afterwards</small>}</dd>
+        </>
+      ))}
+    </dl>
+
+    {(papers.length > 0 || see) && (
+      <>
+        <h2>Read more</h2>
+        <ul>
+          {see && <li><a href={url(see.page)}>{see.name}</a>, where it can be seen</li>}
+          {papers.map(paper).map((p) => <li><a href={p.href}>{p.title}</a>, the chapter of the white paper</li>)}
+        </ul>
+      </>
+    )}
+
+    <nav class="specs-next" aria-label="Other specs">
+      {before && <a rel="prev" href={url(`tech-specs/${before.id}/`)}><small>Before</small>{before.data.title}</a>}
+      {after && <a rel="next" href={url(`tech-specs/${after.id}/`)}><small>Next</small>{after.data.title}</a>}
+    </nav>
+  </article>
+</Base>

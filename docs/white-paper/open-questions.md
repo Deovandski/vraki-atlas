@@ -8,6 +8,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 |---|---|
 | Which of the 3,771 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) |
+| What is on the floors above the hall in Tolerideme's castle? What is drawn there is a proposal | [05](05-going-inside.md) |
 | How many ruined rooms does Bahyum Castle have at least, and how rare is a brand-new room? | [06](06-places-that-never-stay-the-same.md) |
 | Does a straight flight count a road circle about every 100 km? | [09](09-roads-boats-and-mail.md) |
 | Is a steady good always sold at the ceiling price of its grant? | [10](10-trade-and-two-kinds-of-prices.md) |

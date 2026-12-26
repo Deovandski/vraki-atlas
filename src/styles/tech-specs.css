@@ -1,0 +1,54 @@
+/* The Tech Specs pages (src/pages/tech-specs/): the list, and one spec on a page. The flowcharts are
+   src/components/reusable/FlowChart.astro, on blueprint paper as on HusbandOutWorld's and Sinoi the Fisherman's specs. */
+.specs {
+  --fc-line: var(--share-accent);
+  --fc-node: var(--paper);
+  --fc-ink: var(--ink);
+  --fc-muted: var(--ink-soft);
+  --fc-accent: var(--share-accent);
+  --fc-decision: color-mix(in srgb, var(--accent) 22%, var(--paper));
+  --fc-warn: var(--accent-2);
+}
+.specs h2 { font-size: calc(24px * var(--scale)); margin: 36px 0 10px; }
+.specs-group { padding: 0; }
+.specs-paper {
+  margin: 22px 0 0; padding: 6px 18px 18px;
+  border: 1px solid var(--rule); border-radius: 12px;
+  background-color: var(--paper-2);
+  background-image: linear-gradient(color-mix(in srgb, var(--share-accent) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--share-accent) 12%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.specs-back { display: flex; gap: 14px; margin: 0 0 10px; font-size: calc(15px * var(--scale)); color: var(--ink-soft); }
+.specs-table { width: 100%; max-width: 54rem; margin: 14px 0; border-collapse: collapse; font-size: calc(16px * var(--scale)); line-height: 1.5; border: 1px solid var(--rule); }
+.specs-table th, .specs-table td { padding: 9px 14px; border-top: 1px solid var(--rule); text-align: start; vertical-align: top; }
+.specs-table th { width: 11rem; font-weight: 600; background: var(--paper-2); }
+.specs-files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.specs-stats { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.specs-stats li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper-2); }
+.specs-stats b { font-size: calc(28px * var(--scale)); line-height: 1; font-variant-numeric: tabular-nums; }
+.specs-stats span { font-size: calc(14px * var(--scale)); line-height: 1.35; color: var(--ink-soft); }
+.specs-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 10px; }
+.specs-list a { display: flex; gap: 14px; height: 100%; padding: 13px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper-2); text-decoration: none; line-height: 1.45; }
+.specs-list a:hover { border-color: var(--share-accent); }
+.specs-list a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.specs-list b { display: block; font-size: calc(18px * var(--scale)); }
+.specs-list a > span > span { font-size: calc(15px * var(--scale)); color: var(--ink-soft); }
+.specs-n { flex: none; font-size: calc(18px * var(--scale)); font-variant-numeric: tabular-nums; color: var(--share-accent); }
+.specs-words, .specs-why { max-width: 46rem; }
+.specs-words li { margin: 5px 0; }
+.specs-why { margin: 0; }
+.specs-why dt { font-weight: 600; margin-top: 14px; }
+.specs-why dd { margin: 2px 0 0; color: var(--ink-soft); }
+.specs-why small { display: inline-block; margin-inline-start: 8px; padding: 0 7px; border: 1px dashed var(--ink-soft); border-radius: 6px; font-size: calc(13px * var(--scale)); }
+.specs-next { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+.specs-next a { flex: 1 1 240px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; text-decoration: none; font-weight: 600; }
+.specs-next a:hover { border-color: var(--share-accent); }
+.specs-next a[rel="next"] { text-align: end; }
+.specs-next small { display: block; font-weight: 400; font-size: calc(13px * var(--scale)); color: var(--ink-soft); }
+@media (max-width: 560px) {
+  .specs-table tr, .specs-table th, .specs-table td { display: block; width: auto; }
+  .specs-table tr { border-top: 1px solid var(--rule); }
+  .specs-table tr:first-child { border-top: 0; }
+  .specs-table th, .specs-table td { border: 0; }
+  .specs-paper { padding-inline: 10px; }
+}

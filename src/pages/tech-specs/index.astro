@@ -1,0 +1,48 @@
+---
+// Tech Specs (Deovandski, 2026-12-26: "create an about page and tech specs pages"): the list, with a page for each spec
+// ([id].astro). Laid out like the Tech Specs of HusbandOutWorld and Sinoi the Fisherman. The text of each spec is a
+// Markdown file in src/content/specs/.
+import Base from '../../layouts/Base.astro';
+import { SITE_NAME, REPO_URL, url } from '../../lib/site';
+import { WHITE_PAPERS_URL } from '../../lib/sites';
+import { GROUPS, counted, specsInOrder } from '../../lib/specs';
+import '../../styles/tech-specs.css';
+const specs = await specsInOrder();
+const two = (n: number): string => String(n).padStart(2, '0');
+---
+<Base title={SITE_NAME} section="Tech Specs" description="How Vraki Atlas works, and why: a page for each part, with a flowchart, the files behind it and the reasons." noindex>
+  <article class="page specs">
+    <h1>Tech Specs</h1>
+    <p class="lede">How {SITE_NAME} works, and why it works that way. Each part has a page of its own: a flowchart, a spec sheet with the files behind it, and the reasons.</p>
+
+    <table class="specs-table">
+      <tbody>
+        <tr><th scope="row">Covers</th><td>The map editor, the rules it holds for every game, and this website</td></tr>
+        <tr><th scope="row">Kept current</th><td>A change to a part changes its spec in the same pull request. The build stops when a spec names a file that is gone.</td></tr>
+        <tr><th scope="row">Sources</th><td>The code, the READMEs beside the data, and the ideas log of the <a href={WHITE_PAPERS_URL}>white paper</a></td></tr>
+        <tr><th scope="row">Reasons</th><td>They come from what was written down at the time. One that was worked out afterwards says so.</td></tr>
+        <tr><th scope="row">This build</th><td><a href={url('debug/')}>Stats for nerds</a> has the live numbers, and the code is on <a href={REPO_URL}>GitHub</a></td></tr>
+      </tbody>
+    </table>
+
+    <ul class="specs-stats">
+      {counted().map((s) => <li><b>{s.n.toLocaleString('en')}</b><span>{s.label}</span></li>)}
+    </ul>
+
+    {GROUPS.map((g) => (
+      <section class="specs-group">
+        <h2>{g.title}</h2>
+        <ol class="specs-list">
+          {specs.map((s, i) => s.data.group === g.id && (
+            <li>
+              <a href={url(`tech-specs/${s.id}/`)}>
+                <span class="specs-n" aria-hidden="true">{two(i + 1)}</span>
+                <span><b>{s.data.title}</b><span>{s.data.summary}</span></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </article>
+</Base>
