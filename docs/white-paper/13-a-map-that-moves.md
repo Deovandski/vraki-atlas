@@ -44,7 +44,7 @@ At first the Wingas slept at night as well. A letter has a fixed number of days,
 
 So the bird rests and the letter doesn't. A Winga lands, somebody moves the letters to the pouch of a fresh one, and that one is off within the hour. The tired one stays behind for a few hours. It works the way the riders of the Pony Express did, who changed horses at every station. It also made the sum simpler: the letters go at one pace, day and night, and land on the day that the mail rule always said.
 
-One Winga carries several letters in its pouch. How many depends on what is written, and on what else is in there.
+One Winga carries several letters in the small pouch on its back. How many depends on what is written, and on what else is in there.
 
 The buttons that slow the days down or speed them up count for all of it. There is one limit. At five seconds a day somebody who kept up would shoot through the streets, so walking and rain follow the speed only part of the way.
 
