@@ -10,6 +10,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | [../src/atlas/weather.ts](../src/atlas/weather.ts) | The steps, for the Atlas and websites |
 | [weather.gd](weather.gd) | The same steps for Godot |
 | [weather.py](weather.py) | The same steps for Python |
+| [../src/atlas/sky.ts](../src/atlas/sky.ts), [../src/scripts/atlas/sky.ts](../src/scripts/atlas/sky.ts) | The clouds and the rain on the Atlas's own map and towns: the whole sky at one moment, and how it is drawn. Their look is Sinoi the Fisherman's |
 | [examples.json](examples.json) | 400 worked examples, for checking the steps in any other language. `npm run weather` writes them |
 | [story.json](story.json) | The 17 dated moments of Vols 1 to 3 that say what the weather is |
 
