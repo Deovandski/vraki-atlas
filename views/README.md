@@ -14,9 +14,9 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 | Key | What it is |
 |---|---|
 | `status` | `draft`, or `official` once Deovandski approves the layout |
-| `size` | The view's units, `[640, 400]` (Forway's palace: `[896, 560]`). Every position below is in them, x to the right and y down |
+| `size` | The view's units, `[640, 400]` (Forway's palace: `[896, 1160]`, taller than it is wide). Every position below is in them, x to the right and y down |
 | `frame` | From the layout to the view: `(point - from) x scale`. `space` is the layout's own (`drafts/layouts/README.md`) |
-| `pictures` | By type: `file`, `size` in the picture's own pixels, and `made`, `code` or `hand`. A larger picture covers the same 640 x 400 |
+| `pictures` | By type: `file`, `size` in the picture's own pixels, and `made`, `code` or `hand`. A larger picture covers the same units, in the same shape |
 | `points` | The layout's places: `id` (stable), `ref` (the landmark's id in `world-map.json`, where its name is), `kind`, `name`, `basis`, `at` (the middle of its foot) and `tall` (how high it is drawn, so a mark can stand on top) |
 | `exits` | The ways out, on the picture's border: `id`, `kind`, `leads` (ids of the places it goes to), `at` |
 | `lamps` | Where light comes from at night |
@@ -57,7 +57,9 @@ Gandew has four: one at its foot and one on each terrace, because nothing joins 
 
 The embassy is one view, `sides/embassy.json`, because every embassy has the same floor plan. It has `"shared": true` instead of `of`, and its `side` is `embassy`. A town's door leads to it (`"to": "embassy", "arrive": "front-door"`), and its front door leads `"back"`: out to the town it was entered from. `towns` lists the towns that have one, by their ids, and what is known of the one there (`general`: who runs it, or `null`).
 
-Forway has no embassy building. Its embassy is the lowest seven floors of the palace, so `sides/forway-palace.json` is a view of Forway's own (`of`), also with `side` `embassy`. Floors 1 to 7 have the same ids and names as the embassy's, 8 and 9 are for Sapphire adventurers and officials, and 0 is the research under the ground. It has ten floors, so its `size` is `[896, 560]`: larger than the others, in the same shape.
+Forway has no embassy building. Its embassy is the lowest seven floors of the palace, so `sides/forway-palace.json` is a view of Forway's own (`of`), also with `side` `embassy`. Floors 1 to 7 have the same ids and names as the embassy's, 8 to 14 are for Sapphire adventurers, 15 to 22 for kingdom and city officials, and 0 is the research under the ground. It is three times as tall as an embassy (Deovandski, 2026-12-26), so its `size` is `[896, 1160]`, an upright picture.
+
+**The stairs are one well in the middle of the building,** square, from the lowest floor to the highest, in the embassy and in the palace (Deovandski, 2026-12-26: "like a spiral shape. But with hard corners"). They are one point, `stairs`, on floor 1, and its `floors` lists every floor, like an elevator's. On every floor they are at the same x, and no spot is less than 50 units from it.
 
 **The spots of floors 1 to 7 are set in stone,** because the games open their own menus at them. The palace's have the same ids as the embassy's. Each keeps its id, its floor and its place in the row, and may only move a little along the floor. `npm test` stops on a change (`SET_IN_STONE` in `tools/test-views.ts`). From the left:
 
