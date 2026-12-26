@@ -2,6 +2,7 @@
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
+import { LAYERS } from '../../atlas/layers.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import { guildRides, noSharedBoat, privateOnly, tiesUpAt, tripCost } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
@@ -10,24 +11,6 @@ import { MISSING, counted } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import { esc } from './draw.ts';
 import type { MapView } from './map.ts';
-
-const LAYERS: [id: string, title: string, view: 'both' | 'world'][] = [
-  ['cities', 'Cities', 'world'],
-  ['villages', 'Villages', 'world'],
-  ['unnamed', 'Unnamed villages (?)', 'world'],
-  ['pois', 'Points of interest', 'world'],
-  ['landmarks', 'Landmarks in cities', 'world'],
-  ['roads', 'Roads and circles', 'both'],
-  ['zones', 'Zones', 'world'],
-  ['factions', 'Factions, by year', 'world'],
-  ['danger', 'Danger and encounters, by year', 'world'],
-  ['notes', 'Notes', 'both'],
-  ['flingas', 'Flingas', 'world'],
-  ['wingas', 'Wingas', 'world'],
-  ['traders', 'Traders', 'world'],
-  ['people', 'People in the towns', 'both'],
-  ['weather', 'Weather', 'both'],
-];
 
 export const option = (value: string, words: string, chosen: unknown) =>
   `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
@@ -191,9 +174,9 @@ export function layersPanel(app: App, el: HTMLElement): void {
     (app.side
       ? ''
       : `<section><h2>Show</h2>${LAYERS.filter(
-          ([id, , view]) => (world || view === 'both') && (onMap || id !== 'roads'),
+          ({ id, view }) => (world || view === 'both') && (onMap || id !== 'roads'),
         )
-          .map(([id, title]) => {
+          .map(({ id, title }) => {
             const n = id === 'zones' ? app.atlas.all('zones').length : 0;
             return id === 'zones' && !n
               ? ''

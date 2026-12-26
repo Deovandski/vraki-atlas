@@ -13,6 +13,7 @@ import {
   type Layout,
 } from '../../atlas/model.ts';
 import { AUTHOR } from '../../atlas/credits.ts';
+import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
 import { changeRows } from '../../atlas/words.ts';
 import { isPixel, standIn, type Kind } from '../../atlas/towns.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
@@ -81,8 +82,6 @@ async function start(): Promise<void> {
   // is over: Tab has moved to the next field, and a button pressed right after typing still gets its press.
   let due = false,
     pressing = false;
-  /** The two panels that colour the map by the year of the slider. */
-  const byYear = (id: string): boolean => id === 'factions' || id === 'danger';
   const flush = (): void => {
     if (due && !pressing) {
       due = false;
@@ -106,7 +105,7 @@ async function start(): Promise<void> {
     selected: null,
     corner: null,
     armed: null,
-    hidden: new Set(['zones', 'roads', 'factions', 'danger']),
+    hidden: hiddenLayers(),
     still: false,
     background: 'plain',
     detail: 'pixel',
@@ -133,7 +132,7 @@ async function start(): Promise<void> {
       return isPixel(app.kinds, app.detail);
     },
     get picking() {
-      return byYear(panel) && app.view === 'world' && !app.hidden.has(panel) && !app.armed;
+      return BY_YEAR.includes(panel) && app.view === 'world' && !app.hidden.has(panel) && !app.armed;
     },
     pick(ground) {
       if (panel === 'danger') perils?.pickSpot(app, ground);
@@ -197,10 +196,7 @@ async function start(): Promise<void> {
 
   // ---- what this browser remembers
   try {
-    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as {
-      hidden?: string[];
-      factions?: boolean;
-      danger?: boolean;
+    const look = JSON.parse(localStorage.getItem(LOOK) ?? '{}') as SavedLayers & {
       background?: string;
       detail?: string;
       zooming?: string;
@@ -208,9 +204,7 @@ async function start(): Promise<void> {
       still?: boolean;
     };
     app.still = !!look.still;
-    if (Array.isArray(look.hidden)) app.hidden = new Set(look.hidden);
-    if (!look.factions) app.hidden.add('factions'); // off until it's opened, also for a browser that remembers the layers from before it existed
-    if (!look.danger) app.hidden.add('danger');
+    app.hidden = hiddenLayers(look);
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
     if (look.zooming === 'dynamic') app.zooming = look.zooming;
     if (look.detail === 'none' || (look.detail && app.details[look.detail])) app.detail = look.detail;
@@ -237,9 +231,7 @@ async function start(): Promise<void> {
       localStorage.setItem(
         LOOK,
         JSON.stringify({
-          hidden: [...app.hidden],
-          factions: !app.hidden.has('factions'),
-          danger: !app.hidden.has('danger'),
+          ...savedLayers(app.hidden),
           background: app.background,
           detail: app.detail,
           zooming: app.zooming,
@@ -313,22 +305,26 @@ async function start(): Promise<void> {
     backers: later(() => game?.backersPanel),
     changes: panels.changesPanel,
   };
+  /** The layers whose script loads when they are first shown, or when their panel is opened. */
+  const loads: Record<string, () => void> = {
+    danger: () => withPerils(() => {}),
+    factions: () => withAges(() => {}),
+  };
   function openPanel(id: string, open = true): void {
     // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
-    if (id === 'factions') withAges(() => {});
-    if (id === 'danger') withPerils(() => {});
+    loads[id]?.();
     if (id === 'backers' && !game)
       import('./backers.ts').then((loaded) => {
         if (!game) Object.assign(actions, loaded.backerActions(app, go));
         game = loaded;
         app.redraw();
       }, notLoaded('The backers'));
-    // Each of the two colours the whole map, so opening one puts the other away.
-    if (byYear(id) && panel !== id) {
+    // Each of these colours the whole map, so opening one puts the others away.
+    if (BY_YEAR.includes(id) && panel !== id) {
       app.selected = null;
       app.corner = null;
+      for (const other of BY_YEAR) app.hidden.add(other);
       app.hidden.delete(id);
-      app.hidden.add(id === 'danger' ? 'factions' : 'danger');
       keepLook();
       if (app.view === 'world')
         app.say(
@@ -375,13 +371,11 @@ async function start(): Promise<void> {
   /** The list of maps: the world, then every place with a layout. */
   function drawViews(): void {
     const select = $<HTMLSelectElement>('#view');
-    const rows = atlas
-      .layouts()
-      .map((id) => ({
-        id,
-        name: act.nameOfLayout(atlas, id),
-        kind: String(atlas.get(keyOf(`layout:${id}/head`, id))?.kind),
-      }));
+    const rows = atlas.layouts().map((id) => ({
+      id,
+      name: act.nameOfLayout(atlas, id),
+      kind: String(atlas.get(keyOf(`layout:${id}/head`, id))?.kind),
+    }));
     const group = (title: string, kinds: string[]) => {
       const mine = rows
         .filter((r) => kinds.includes(r.kind))
@@ -435,7 +429,7 @@ async function start(): Promise<void> {
   }
   function drawTimeline(): void {
     const { year } = app.history,
-      on = app.view === 'world' && !(app.hidden.has('factions') && app.hidden.has('danger')),
+      on = app.view === 'world' && BY_YEAR.some((id) => !app.hidden.has(id)),
       at = fac.YEARS.findLastIndex((y) => y <= year);
     timeline.hidden = !on;
     root.classList.toggle('has-timeline', on);
@@ -785,8 +779,7 @@ async function start(): Promise<void> {
     if (name === 'layer') {
       if (input.checked) app.hidden.delete(value);
       else app.hidden.add(value);
-      if (value === 'factions') withAges(() => {});
-      if (value === 'danger') withPerils(() => {});
+      loads[value]?.();
     } else if (name === 'side') {
       app.side = value || null;
       app.selected = null;
@@ -922,8 +915,7 @@ async function start(): Promise<void> {
     const units = app.view !== 'world' && atlas.frame(app.view)?.space === 'local' ? ' m' : '';
     where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
   };
-  if (!app.hidden.has('factions')) withAges(() => {});
-  if (!app.hidden.has('danger')) withPerils(() => {});
+  for (const [id, load] of Object.entries(loads)) if (!app.hidden.has(id)) load();
   if (narrow()) root.classList.remove('is-open');
   root.classList.add('is-ready');
   const asked = decodeURIComponent(location.hash.slice(1));
