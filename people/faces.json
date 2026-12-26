@@ -1,0 +1,132 @@
+{
+ "format": 1,
+ "status": "draft",
+ "_about": [
+  "What faces are put together from: colours, and how common each part is. The parts themselves are drawn in src/people/face-parts.ts, and src/people/face.ts picks them. After an edit run `npm run faces`.",
+  "Nobody is added or changed: a face is worked out from who somebody is in made/, so they have the same one in every game. Skin, hair, eyes, nose and build come from the parents where they are known.",
+  "A list such as [\"thin\", 25] is a part and how common it is beside the others.",
+  "What the World Lore says about races and clothes is in 'lore'. Everything else, the numbers above all, is proposed.",
+  "A colour is six hexadecimal digits. The first skin is the lightest."
+ ],
+ "lore": [
+  {"says": "Darfaries and Wozefaries have hair and eyes of many colours, lighter for women and darker for men.", "source": "World Lore › Races"},
+  {"says": "Darfaries, Wozefaries and Sorefaries have red veins, pointed ears and bottom teeth that stick out, a Wozefaries' less than a Darfaries'.", "source": "World Lore › Races, and its illustrations"},
+  {"says": "Sanbi wears fish leather, and sailor bandanas are common.", "source": "World Lore › Kingdoms, Sanbi"},
+  {"says": "Freeish wears white, with accents and embroidery in other colours.", "source": "World Lore › Kingdoms, Freeish"},
+  {"says": "Gandew dresses for the cold, on the threatening side of things.", "source": "World Lore › Kingdoms, Gandew"},
+  {"says": "Tolerideme is colourful, and a hat shows somebody's work or life.", "source": "World Lore › Kingdoms, Tolerideme"},
+  {"says": "Sundeath is Egyptian in style.", "source": "World Lore › City, Sundeath"},
+  {"says": "In Forway most people change their hair with nari gels.", "source": "World Lore › City, Forway"}
+ ],
+ "skins": ["f4d3b4", "eab893", "d99f6e", "c08350", "a0663f", "7f4d32", "5f3a2a"],
+ "hair": {
+  "black": "2b2430", "dark": "4a3128", "brown": "7a4a2c", "chestnut": "8f4a2a", "red": "b0502c", "blond": "d5a24a", "straw": "e6c877",
+  "blue": "2f55a0", "navy": "2a3560", "violet": "4b3a78", "purple": "a765bd", "lilac": "c79ad8", "mint": "7ccf86", "green": "3f7d52", "teal": "3f9aa0", "rose": "df7f9c", "wine": "7a2f45", "white": "dcd8e0"
+ },
+ "eyes": {"brown": "4a2f22", "dark": "2c2026", "hazel": "7a5a2a", "green": "3c7a4c", "blue": "3d6fae", "grey": "6b7280", "violet": "6b4aa8", "teal": "2f8f92", "red": "a3352f", "gold": "b8862c"},
+ "grey": "b9b4bd",
+ "ages": {"human": [42, 82], "darfaries": [125, 225], "wozefaries": [44, 84]},
+ "races": {
+  "human": {
+   "ears": "human", "veins": false, "teeth": false,
+   "builds": [["thin", 26], ["plain", 40], ["round", 16], ["broad", 18]],
+   "hair": {
+    "m": [["black", 30], ["dark", 28], ["brown", 20], ["chestnut", 8], ["red", 5], ["blond", 7], ["straw", 2]],
+    "f": [["black", 28], ["dark", 26], ["brown", 20], ["chestnut", 10], ["red", 6], ["blond", 7], ["straw", 3]]
+   },
+   "eyes": [["brown", 48], ["dark", 18], ["hazel", 14], ["green", 9], ["blue", 7], ["grey", 4]]
+  },
+  "darfaries": {
+   "ears": "pointed", "veins": true, "teeth": true,
+   "builds": [["giant", 60], ["lean", 40]],
+   "hair": {
+    "m": [["blue", 20], ["navy", 20], ["black", 16], ["violet", 14], ["green", 10], ["wine", 10], ["dark", 10]],
+    "f": [["purple", 20], ["lilac", 16], ["mint", 14], ["teal", 14], ["rose", 12], ["white", 10], ["straw", 8], ["blue", 6]]
+   },
+   "eyes": [["violet", 20], ["green", 20], ["teal", 16], ["gold", 16], ["red", 14], ["blue", 14]]
+  },
+  "wozefaries": {
+   "ears": "pointed", "veins": true, "teeth": true,
+   "builds": [["small", 1]],
+   "hair": {
+    "m": [["navy", 20], ["blue", 16], ["green", 14], ["violet", 14], ["black", 14], ["wine", 12], ["dark", 10]],
+    "f": [["mint", 22], ["rose", 16], ["lilac", 16], ["teal", 14], ["purple", 12], ["straw", 12], ["white", 8]]
+   },
+   "eyes": [["violet", 24], ["teal", 20], ["green", 18], ["blue", 14], ["gold", 12], ["red", 12]]
+  }
+ },
+ "noses": [["small", 45], ["long", 27], ["wide", 28]],
+ "cuts": [["plain", 50], ["narrow", 27], ["wide", 23]],
+ "styles": {
+  "m": [["short", 22], ["slick", 12], ["fringe", 14], ["shaggy", 13], ["wild", 9], ["curly", 9], ["shaved", 7], ["bob", 4], ["tail", 6], ["bun", 3], ["mohawk", 1]],
+  "f": [["long", 20], ["bob", 15], ["braid", 15], ["tail", 14], ["bun", 11], ["curly", 9], ["shaggy", 6], ["wild", 4], ["fringe", 4], ["short", 2]]
+ },
+ "beards": [["none", 42], ["stubble", 14], ["moustache", 12], ["goatee", 11], ["full", 14], ["sideburns", 7]],
+ "old_men": [["thinning", 60], ["bald", 40]],
+ "no_hat": ["curly", "wild", "mohawk", "bun", "shaggy"],
+ "homes": {
+  "Sanbi Region": "sanbi", "Tolerideme Region": "tolerideme", "Freeish Region": "freeish", "Gandew Region": "gandew",
+  "sundeath": "sundeath", "flatland": "flatland", "forway": "forway"
+ },
+ "folks": {
+  "sanbi": {
+   "skins": [2, 10, 24, 28, 20, 11, 5],
+   "clothes": [["leather", 78], ["vest", 12], ["plain", 10]],
+   "colours": [["2f5f9e", "8fc1e0"], ["2f7d86", "e0c98a"], ["4b5a3f", "b9a06a"], ["28406f", "d9a441"], ["5b7f9c", "f0e4cf"], ["7a4038", "e0b56a"], ["3f6f5c", "cfe0b0"]],
+   "hat": 0.34, "hats": [["bandana", 80], ["headband", 14], ["straw", 6]],
+   "hat_colours": [["b8402f", "f0e4cf"], ["2f5f9e", "f0e4cf"], ["2f7d86", "f0e4cf"], ["d08a2e", "f0e4cf"], ["3b3346", "f0e4cf"]],
+   "paint": 0.07
+  },
+  "freeish": {
+   "skins": [9, 17, 22, 20, 15, 11, 6],
+   "clothes": [["linen", 84], ["vest", 8], ["plain", 8]],
+   "colours": [["efe6d8", "b8402f"], ["f2ead9", "3f7d52"], ["ece2d4", "3a6ea5"], ["f0e8da", "c9882e"], ["e8dfd3", "7a4a86"], ["efe6d8", "2f7d86"]],
+   "hat": 0.24, "hats": [["straw", 62], ["headband", 24], ["bandana", 14]],
+   "hat_colours": [["d9b45f", "b8402f"], ["cfa552", "3f7d52"], ["e0c078", "3a6ea5"], ["c99a4a", "3b3346"]]
+  },
+  "tolerideme": {
+   "skins": [17, 25, 22, 13, 10, 8, 5],
+   "clothes": [["stripes", 56], ["vest", 30], ["plain", 14]],
+   "colours": [["c0403a", "3b2a33"], ["d08a2e", "7a3a2a"], ["3f7d52", "e0c98a"], ["8a4a86", "e8c86a"], ["3a6ea5", "e6dcc8"], ["c9596b", "f0e0c8"], ["5f7a34", "e8d49a"]],
+   "hat": 0.62, "hats": [["wide", 36], ["flat", 26], ["cap", 18], ["straw", 14], ["feather", 6]],
+   "hat_colours": [["b8402f", "e8c86a"], ["5b4a3a", "d08a2e"], ["3f5f3f", "e0c98a"], ["6b3f6e", "e8c86a"], ["2f4f7a", "e6dcc8"], ["3b3346", "c0403a"]]
+  },
+  "gandew": {
+   "skins": [16, 24, 28, 18, 9, 4, 1],
+   "clothes": [["fur", 74], ["plain", 14], ["robe", 12]],
+   "colours": [["4b3a86", "e8bd4e"], ["7fb0d0", "b8402f"], ["8a5a34", "e8bd4e"], ["3b3f55", "c9a86a"], ["7a2f35", "e8bd4e"], ["b98a3c", "6b3a28"]],
+   "hat": 0.18, "hats": [["hood", 58], ["headband", 26], ["cap", 16]],
+   "hat_colours": [["6b4a34", "e6d3a3"], ["3b3f55", "e6d3a3"], ["7a2f35", "e6d3a3"], ["8a8078", "e6d3a3"]],
+   "paint": 0.12
+  },
+  "flatland": {
+   "skins": [18, 24, 24, 16, 10, 6, 2],
+   "clothes": [["robe", 62], ["vest", 20], ["plain", 18]],
+   "colours": [["d86fc0", "6a1f2c"], ["8a4aa0", "e8c86a"], ["3f8f92", "f0e0c8"], ["d0703a", "5a2a2a"], ["4a5aa0", "e6b0c8"], ["5f9a54", "f0e4c0"]],
+   "hat": 0.2, "hats": [["wrap", 40], ["headband", 34], ["bandana", 26]],
+   "hat_colours": [["d0a05a", "7a3a2a"], ["8a4aa0", "e8c86a"], ["3f8f92", "f0e0c8"], ["c9596b", "f0e0c8"]]
+  },
+  "sundeath": {
+   "skins": [0, 4, 16, 27, 28, 17, 8],
+   "clothes": [["beads", 72], ["robe", 14], ["plain", 14]],
+   "colours": [["efe6d2", "2f6fa8"], ["ead9b8", "2f8f86"], ["f0e8da", "b8402f"], ["d9b98a", "3a3f7a"], ["e8dcc0", "7a4a86"]],
+   "hat": 0.4, "hats": [["wrap", 80], ["headband", 20]],
+   "hat_colours": [["f0e8da", "2f6fa8"], ["e0c078", "2f8f86"], ["efe6d2", "b8402f"], ["c9a06a", "3a3f7a"]]
+  },
+  "forway": {
+   "skins": [13, 19, 20, 17, 14, 11, 6],
+   "clothes": [["plain", 34], ["vest", 26], ["stripes", 14], ["robe", 14], ["linen", 12]],
+   "colours": [["2f4f7a", "e6dcc8"], ["3b3346", "d0a05a"], ["7a4a86", "f0e0c8"], ["2f7d86", "f0e4cf"], ["b8583a", "3b2a33"], ["5f7a34", "e8d49a"]],
+   "hat": 0.26, "hats": [["flat", 28], ["wide", 18], ["cap", 18], ["bandana", 18], ["headband", 18]],
+   "hat_colours": [["3b3346", "d0a05a"], ["5b4a3a", "e0c98a"], ["2f4f7a", "e6dcc8"], ["7a3a44", "e8c86a"]]
+  }
+ },
+ "gear": {
+  "pearl": {"strap": "8a6644", "steel": "9a97a6", "gem": "d9d2c5", "scar": 0.03, "patch": 0, "helmet": 0},
+  "amethyst": {"strap": "6e4a34", "steel": "9a97a6", "gem": "9b6bd0", "scar": 0.1, "patch": 0.01, "helmet": 0.04},
+  "aquamarine": {"strap": "5a4436", "steel": "a7a6b6", "gem": "4fb7b3", "scar": 0.2, "patch": 0.03, "helmet": 0.16},
+  "sapphire": {"strap": "4a3a44", "steel": "c9c8d6", "gem": "3f6fd1", "scar": 0.3, "patch": 0.05, "helmet": 0.18}
+ },
+ "extras": {"freckles": 0.16, "earrings_f": 0.34, "earrings_m": 0.1, "glasses": 0.03, "glasses_old": 0.12},
+ "moods": {"cheerful": "glad", "warm": "glad", "gloomy": "cross", "quick-tempered": "cross", "vengeful": "cross"}
+}

@@ -22,6 +22,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
+| The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Shown on the Adventurers and People pages. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |

@@ -10,10 +10,11 @@
   "scripts": {
     "data": "node tools/data.ts",
     "dev": "node tools/data.ts && astro dev",
-    "test": "node --test tools/test-atlas.ts tools/test-views.ts tools/test-towns.ts tools/test-facts.ts tools/test-people.ts tools/test-adventurers.ts",
+    "test": "node --test tools/test-atlas.ts tools/test-views.ts tools/test-towns.ts tools/test-facts.ts tools/test-people.ts tools/test-adventurers.ts tools/test-faces.ts",
     "views": "node tools/views.ts",
     "facts": "node tools/facts.ts",
     "people": "node tools/people.ts",
+    "faces": "node tools/faces.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/stats.ts",
     "preview": "node tools/i18n.ts serve",

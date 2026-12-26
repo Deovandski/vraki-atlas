@@ -68,3 +68,8 @@
 .people-moves thead th { color: var(--ink-soft); font-size: calc(14px * var(--scale)); font-weight: 600; }
 .people-moves .chosen { background: var(--paper-2); }
 @media (max-width: 760px) { .people-map text { font-size: 64px; } } /* people-moves.ts knows both sizes: change both */
+/* The faces of adventurers */
+.people-face { image-rendering: pixelated; border-radius: 8px; }
+.people-one > .people-face { float: inline-end; margin: 0 0 10px 16px; }
+.people-list .faced { grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; align-content: center; }
+.people-list .faced .people-face { grid-row: 1 / 3; }

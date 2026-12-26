@@ -1,5 +1,7 @@
 // The People page: opens a region's file and shows a year of it. It saves nothing and sends nothing.
 import { RACES, alive, at, badge, childrenOf, isGrown, living, movesOf, unpack, type Move, type People, type Person } from '../people/file.ts';
+import { rankIn, type Rank } from '../people/adventurers.ts';
+import { Faces, openParts, paint, type Look, type Parts } from '../people/face.ts';
 import { movesPanel, type Spot } from './people-moves.ts';
 
 interface Known { id: string; badge: string; gender: string; race: string; born: number; homes: [number, string][]; region?: string; trades?: [number, string][]; mother?: string; father?: string; partner?: string; lore: string }
@@ -11,6 +13,30 @@ const root = $('people'), from = Number(root.dataset.from), to = Number(root.dat
 let people: People, kids: number[][], known: Known[] = [], order: number[] = [], year = Number(slider.value), shown = PAGE, one: number | string | null = null;
 /** The Moves side of the page: every move of the region, and where the places lie on the map. */
 let moving = false, moves: Move[] = [], spots: Record<string, Spot> = {};
+
+/** The faces of adventurers. Their file is fetched once, after the people, and a list without faces comes first. */
+interface FaceFacts { ranks: Rank[]; by: Record<string, Partial<Look>>; lore: Record<string, string> }
+let parts: Parts | null = null, facts: FaceFacts | null = null, faces: Faces | null = null;
+async function openFaces(): Promise<void> {
+  if (!parts || !facts) {
+    const [file, more] = await Promise.all([fetch(`${root.dataset.files}faces.vpfc`), fetch(`${root.dataset.files}faces.json`)]);
+    if (!file.ok || !file.body || !more.ok) return;
+    facts = (await more.json()) as FaceFacts;
+    parts = openParts(new Uint8Array(await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
+  }
+  faces = new Faces(people, parts.rules);
+}
+/** Somebody's face in this year, or as they last looked, when they are an adventurer then. */
+function face(i: number, px: number): HTMLCanvasElement | null {
+  if (!parts || !facts || !faces || faces.people !== people) return null;
+  const p = people.all[i], y = Math.min(year, p.died - 1), rank = facts.ranks[rankIn(people, p, y, facts.ranks)], look = rank && faces.look(i, y, rank.id, facts.by[`${people.tables.region}/${i}`]);
+  if (!look) return null;
+  const c = document.createElement('canvas'), size = parts.size, rgb = paint(look, parts), at = c.getContext('2d')!, image = at.createImageData(c.width = size, c.height = size);
+  for (let k = 0; k < size * size; k++) { image.data.set(rgb.subarray(k * 3, k * 3 + 3), k * 4); image.data[k * 4 + 3] = 255; }
+  at.putImageData(image, 0, 0); c.className = 'people-face'; c.style.width = c.style.height = `${px}px`;
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Pixel art of ${badge(people, p, y)}, ${rank.name} adventurer`);
+  return c;
+}
 
 const plural = (n: number, a: string, b: string) => `${n.toLocaleString('en')} ${n === 1 ? a : b}`;
 const kind = (female: boolean, grown: boolean) => (grown ? (female ? 'Woman' : 'Man') : female ? 'Girl' : 'Boy');
@@ -65,7 +91,7 @@ function matches(): number[] {
 /** The moves of the last years, up to the year on the slider. */
 const lately = (): Move[] => moves.filter((m) => m.year <= year && m.year > year - Number(span.value));
 const toTop = () => $('p-one').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-const row = (key: number | string, name: string, line: string) => { const b = el('button', '', name, el('small', '', line)) as HTMLButtonElement; b.type = 'button'; b.setAttribute('aria-current', String(one === key)); b.onclick = () => { show(key); if (matchMedia('(max-width: 760px)').matches) toTop(); }; return el('li', '', b); };
+const row = (key: number | string, name: string, line: string) => { const pic = typeof key === 'number' ? face(key, 48) : null, b = el('button', pic ? 'faced' : '', ...(pic ? [pic] : []), name, el('small', '', line)) as HTMLButtonElement; pic?.setAttribute('aria-hidden', 'true'); b.type = 'button'; b.setAttribute('aria-current', String(one === key)); b.onclick = () => { show(key); if (matchMedia('(max-width: 760px)').matches) toTop(); }; return el('li', '', b); };
 function listMoves(): void {
   const wants = wanted(), place = home.value, found = lately().filter((m) => (!place || m.from === Number(place) || m.to === Number(place)) && wants(m.who, m.year)).reverse();
   $('p-count').textContent = `${plural(found.length, 'move', 'moves')} from ${year - Number(span.value) + 1} to ${year} A.G.`;
@@ -91,6 +117,7 @@ const generation = (title: string, who: HTMLElement[]): HTMLElement[] => (who.le
 
 function person(i: number): Node[] {
   const p = people.all[i], t = people.tables, name = t.names[at(p.names, Math.max(year, p.born))], grown = isGrown(p, year), out: Node[] = [], up = (who: number[]) => [...new Set(who.flatMap((q) => [people.all[q].mother, people.all[q].father]).filter((q) => q >= 0))];
+  const pic = face(i, 144); if (pic) out.push(pic);
   out.push(el('h2', '', badge(people, p, Math.min(year, p.died - 1))));
   if (t.meanings[name]) out.push(el('p', 'people-what', `The name means “${t.meanings[name]}”.`));
   const trade = t.trades[at(p.trades, year)];
@@ -119,7 +146,8 @@ function person(i: number): Node[] {
 function knownPerson(k: Known): Node[] {
   const by = (id?: string) => known.find((x) => x.id === id), cards = (all: (Known | undefined)[]) => all.filter((x) => x !== undefined).map((x) => { const b = el('button', 'people-card', x.badge, el('small', '', `Born in ${x.born}`)) as HTMLButtonElement; b.type = 'button'; b.onclick = () => show(x.id); return b; });
   const place = knownAt(k) ? people.tables.places.find((p) => p.id === now(k.homes))?.name : '', more = el('a', '', 'What the lore says') as HTMLAnchorElement; more.href = `https://www.husbandoutworld.com/lore/characters/#${k.lore}`;
-  return [el('h2', '', k.badge), el('p', 'people-what', `${year - k.born >= 0 ? `${year - k.born} years old` : `Born in ${k.born}`}. ${kind(k.gender === 'f', year - k.born >= 18)}, ${k.race.toLowerCase()}.${now(k.trades) ? ` ${now(k.trades)}.` : ''}${place ? ` Lives in ${place}.` : ''}`), el('p', 'people-what', 'A known person: written by hand, only from the lore. ', more),
+  const drawn = facts?.lore[k.lore], pic = drawn ? [Object.assign(document.createElement('img'), { className: 'people-face', src: `${root.dataset.files}faces/${drawn}.png`, alt: `Pixel art of ${k.badge}`, width: 144, height: 144 })] : [];
+  return [...pic, el('h2', '', k.badge), el('p', 'people-what', `${year - k.born >= 0 ? `${year - k.born} years old` : `Born in ${k.born}`}. ${kind(k.gender === 'f', year - k.born >= 18)}, ${k.race.toLowerCase()}.${now(k.trades) ? ` ${now(k.trades)}.` : ''}${place ? ` Lives in ${place}.` : ''}`), el('p', 'people-what', 'A known person: written by hand, only from the lore. ', more),
     ...generation('Parents', cards([by(k.mother), by(k.father)])), ...generation('Partner', cards(known.filter((x) => x.id === k.partner || x.partner === k.id))), ...generation('Children', cards(known.filter((x) => x.mother === k.id || x.father === k.id)))];
 }
 function show(key: number | string): void {
@@ -157,6 +185,7 @@ function go(y: number): void {
   year = Math.min(to, Math.max(from, Math.round(y))); slider.value = String(year); yearBox.value = String(year); shown = PAGE;
   cancelAnimationFrame(waiting); waiting = requestAnimationFrame(again);
 }
+find.value = new URLSearchParams(location.search).get('find') ?? '';
 slider.oninput = () => go(Number(slider.value));
 yearBox.onchange = () => go(Number(yearBox.value) || year);
 $('p-less').onclick = () => go(year - 5);
@@ -171,6 +200,7 @@ async function start(): Promise<void> {
   const [, there, when, who, also] = location.hash.match(/^#([a-z-]+)\/(\d+)\/([\w-]+?)(\/moves)?$/) ?? [];
   if (there && [...region.options].some((o) => o.value === there)) region.value = there;
   await open(region.value);
+  openFaces().then(() => { if (faces) again(); }).catch(() => {}); // the page works without them
   if (when) { year = Math.min(to, Math.max(from, Number(when))); slider.value = yearBox.value = String(year); }
   if (who === 'moves') return turn(true);
   const n = Number(who); await turn(!!also, who && known.some((k) => k.id === who) ? who : who && people.all[n] ? n : somebody());

@@ -1,15 +1,17 @@
 // The adventurers among the people of Vraki: who is one in a year, and which rank they have by then. The rules are in
 // people/adventurers.json. No page in here: the website and the tests read it, and a game copies rankIn(), which is
 // four lines in any language.
+import type { Look } from './face.ts';
 import { at, badge, isGrown, living, type People, type Person } from './file.ts';
 
 export interface Rank { id: string; name: string; tier: number; trade: string; after: number; does: string; basis: string; source: string }
 export interface Said { id: string; says: string; basis: string; source: string }
 export interface Quest { id: string; name: string; rank: string; where: string }
-/** Somebody famous whom the lore already has. */
-export interface OfLore { id: string; badge: string; born?: number; rank?: string; says: string; lore: string; basis: string; source: string }
-/** Somebody famous among the made people: who they are by number, and what they're known for by a year. */
-export interface Famous { id: string; region: string; who: number; badge: string; year: number; rank: string; says: string; event?: string; basis: string; source: string }
+/** Somebody famous whom the lore already has. `face` is their whole look, after the illustration. */
+export interface OfLore { id: string; badge: string; born?: number; rank?: string; says: string; lore: string; basis: string; source: string; face?: Look }
+/** Somebody famous among the made people: who they are by number, and what they're known for by a year. `face` is what
+ *  somebody chose by hand about their look; the rest is worked out as for everybody. */
+export interface Famous { id: string; region: string; who: number; badge: string; year: number; rank: string; says: string; event?: string; basis: string; source: string; face?: Partial<Look> }
 export interface Rules {
   format: number; status: string; ranks: Rank[]; facts: Said[]; famous: { lore: OfLore[]; made: Famous[] }; quests: Quest[]; quests_source: string; local: { at: string; quests: string[]; source: string }[];
   notices: { id: string; name: string; costs: number; does: string; basis: string; source: string }[];
@@ -29,6 +31,9 @@ export function rankIn({ tables: t }: People, p: Person, year: number, ranks: Ra
   while (rank < most && year - since >= ranks[rank + 1].after) rank++;
   return rank;
 }
+
+/** What was chosen by hand about somebody's face. */
+export const faceOf = (rules: Rules, region: string, who: number): Partial<Look> | undefined => rules.famous.made.find((f) => f.region === region && f.who === who)?.face;
 
 /** Everybody in the region who is an adventurer in a year: [who, rank]. */
 export function adventurers(people: People, year: number, ranks: Rank[]): [number, number][] {

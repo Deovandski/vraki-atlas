@@ -57,10 +57,11 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
     </div>
 
     <h2 id="adv-famous">Famous ones</h2>
-    <p>Every game knows them. First the ones already in the lore.</p>
+    <p>Every game knows them. First the ones already in the lore, drawn after the illustrations by Mitsukiven and Feiourm.</p>
     <ul class="adv-ranks adv-famous">
       {rules.famous.lore.map((f) => (
         <li class={`adv-rank ${f.rank ?? 'none'}`}>
+          {f.face && <img class="adv-face" src={url(`data/people/faces/${f.id}.png`)} alt={`Pixel art of ${f.badge}`} width="96" height="96" loading="lazy" />}
           <h3><a href={`https://www.husbandoutworld.com/lore/characters/#${f.lore}`}>{f.badge}</a></h3>
           <p>{f.says}</p>
           <p><small>{[rank(f.rank), f.born && `born ${f.born} A.G.`].filter(Boolean).join(', ')}</small> <b class={`adv-basis ${f.basis}`}>{f.basis}</b></p>
@@ -71,12 +72,16 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
     <ul class="adv-ranks adv-famous">
       {rules.famous.made.map((f) => (
         <li class={`adv-rank ${f.rank}`}>
+          <img class="adv-face" src={url(`data/people/faces/${f.id}.png`)} alt={`Pixel art of ${f.badge}`} width="96" height="96" loading="lazy" />
           <h3><a href={url(`people/#${f.region}/${f.year}/${f.who}`)}>{f.badge}</a></h3>
           <p>{f.says}</p>
           <p><small>{f.year} A.G., {rank(f.rank)}</small> <b class={`adv-basis ${f.basis}`}>{f.basis}</b></p>
         </li>
       ))}
     </ul>
+
+    <h2 id="adv-faces">Faces</h2>
+    <p>Every adventurer has a face, and the same one in every game. It comes from who they are: skin, hair, eyes, nose and build from the parents, clothes from where they grew up, armour and the stone at the collar from their rank. They turn grey with the years. The <a href={url('people/?find=adventurer')}>People page</a> shows all of them, in any year.</p>
 
     {lists.map((l) => (
       <section aria-labelledby={`adv-${l.id}`}>
