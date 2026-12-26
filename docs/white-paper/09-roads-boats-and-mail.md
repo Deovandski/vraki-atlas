@@ -34,6 +34,7 @@ Letters fly with a Winga, from embassy to embassy. Every game that has mail had 
 - Days are rounded up, and no letter takes less than one.
 - An answer has to fly back, so it takes twice as long.
 - Nobody knows what a letter says before it lands.
+- Wingas leave once a day, at Sunnulow, in the middle of the afternoon (Deovandski, 2026-12-26). In volume 3 the embassy in Sanbi does it that way.
 
 | Letter | Days there | Days until the answer |
 |---|---|---|
@@ -46,4 +47,29 @@ The rule could be tested on the books. In volume 3 a letter goes from Sanbi to F
 
 Counting turned out to have a trap. Two roads can share a circle outside a town, and a letter can change roads there without going into the town. A program that counts from town to town gets a day too much on some pairs. So the days between every two embassies, and the nearest embassy of every other place, are worked out once and published. A game only has to look them up.
 
-Two things are still open: at what hour Wingas leave, and whether weather can delay them.
+## The way a Winga flies
+
+At first the rule only counted circles, so a letter to Triangle crossed the open ocean, because that was the fewest. Deovandski looked at the map with the moving Wingas and corrected it: "they do not travel over open ocean, or on open desert (use the sunpathing towers to guide the winga)", and "Wingas follow the main roads as well as there is rest stops along the way" (2026-12-26).
+
+- **The open ocean** needed a border. A Winga flies about 130 km a day, so open ocean is any road circle farther from land than that. The rule was tried with 115 km too, and gave the same days.
+- **The open desert** was already right. The roads through it pass the seven Sunpathing Towers, so a Winga that keeps to the road keeps to the towers.
+- **Hifuna** is a place people stay away from, so no Winga flies through it either. That is a proposal.
+
+Of the 136 pairs of embassies, 31 got slower. Triangle, on its own peninsula, changed the most:
+
+| Letter | Days before | Days now |
+|---|---|---|
+| Sanbi to Forway | 3 | 3 |
+| Sanbi to Triangle | 5 | 8 |
+| Forway to Triangle | 7 | 11 |
+| Freeish to Triangle | 7 | 17 |
+
+The nearest embassy of a place didn't change. Somebody walks or sails to it, and they may cross the ocean.
+
+Where the Wingas rest on the way isn't settled. A Winga flies two circles a day, so a stop at least every second circle would give it a place to sleep every night. Inns, lighthouses, villages and the Sunpathing Towers cover about two thirds of the stops that takes.
+
+## Storms
+
+A storm or snow on the way holds a letter up for a day, and each one costs a day of its own (Deovandski, 2026-12-26). The weather comes from the date (chapter 11), so every game would get the same delay on the same day.
+
+Tried on 30 years of drafted weather, before the ways changed, a letter from Sanbi to Forway was on time about four times out of five. The letter in volume 3 still took its three days. No game adds these days yet, because the weather itself is still a draft.
