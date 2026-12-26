@@ -1,0 +1,7 @@
+/* The Trade page (src/pages/trade.astro), on top of adventurers.css. A region's colour is its sea or its land. */
+.trade .adv-rank.freeish { --gem: #6aa84f; }
+.trade .adv-rank.gandew { --gem: #c58b3b; }
+.trade .adv-rank.sanbi { --gem: #3f8fd1; }
+.trade .adv-rank.tolerideme { --gem: #9b6bd0; }
+.trade .home { font-weight: 700; color: var(--share-accent); }
+.trade td { white-space: nowrap; }
