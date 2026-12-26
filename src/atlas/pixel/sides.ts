@@ -17,7 +17,9 @@ import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.t
 export interface Side { id: string; of?: string; shared?: true; side: 'inside' | 'outside' | 'lighthouse' | 'embassy' | 'grounds' | 'floor' | 'tower'; basis: string; seen?: 'front' | 'cut'; at?: Point; coast?: Point; size?: Point;
   /** For a view that is one floor of a building: its number and name, and the view around it. */
   n?: number; name?: string; parent?: string; access?: Access }
-export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point; to?: Point; access?: Access }
+export interface SidePoint { side: string; id: string; kind: string; name: string | null; basis: string; at: Point; to?: Point; access?: Access;
+  /** One stairwell through every floor, like the elevators. A stair between two floors has `to` instead. */
+  floors?: 'all' }
 export interface SideData extends ViewData { of?: string; shared?: true; side: string; n?: number; name?: string; access?: Access; towns?: Record<string, Record<string, string | null>> }
 interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: ViewData['exits']; tall: Record<string, number>; walk?: string[] }
 

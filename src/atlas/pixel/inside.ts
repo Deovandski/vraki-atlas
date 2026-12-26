@@ -44,10 +44,10 @@ export function joined(doors: ViewDoor[], floors: ViewFloor[], ways: ViewWay[]):
 export const round = ([x, y]: Point): Point => [Math.round(x), Math.round(y)];
 export const access = (a: Access | undefined): { access?: Access } => (a ? { access: a } : {});
 
-/** The floors a point joins: the two ends of a stair, and every floor for the elevators. */
+/** The floors a point joins: the two ends of a stair, and every floor for the elevators and a stairwell. */
 export function floorsOf(p: SidePoint, floors: Floor[]): string[] | undefined {
   if (!floors.length) return undefined;
-  if (p.kind === 'elevator') return [...floors].sort((a, b) => a.n - b.n).map((f) => f.id);
+  if (p.kind === 'elevator' || p.floors === 'all') return [...floors].sort((a, b) => a.n - b.n).map((f) => f.id);
   if (!p.to) return undefined;
   const ends = [p.at, p.to].map(([, y]) => floors.find((f) => f.y === y));
   if (ends.some((f) => !f)) throw new Error(`drafts/sides.json: ${p.id} of ${p.side} doesn't start and end on a floor.`);
