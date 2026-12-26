@@ -52,6 +52,15 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
   5. One pull request for the official map there, and one for the drafts here. Backers get one in The-Lenders-of-Vraki, after `node tools/backers.ts` there.
 - **Never invent a place or a name.** A proposal is marked `"basis": "proposed"`.
 
+## The white paper
+Deovandski, 2026-12-26: "let's take the opportunity to do a white paper on the Atlas itself and have all this research that we do over time be put into the writers room page that links to a new page "white papers" on the HusbandOutWorld website for anybody that wants to read." So [docs/white-paper/](docs/white-paper/README.md) holds the research, the same way as The Lenders of Vraki's and Sinoi the Fisherman's.
+- **Research and rulings go in the paper in the same pull request as the thing they change:** in the chapter it belongs to, or in a new chapter with the next free number and a line in the README's table. An answered question leaves `open-questions.md`.
+- **Every idea gets a row** in a file in `docs/white-paper/ideas/`, kept or cut, with why: Deovandski's own words, *(inferred)* where Claude worked it out, or **Why: ask Deo**.
+- **Only Deovandski decides.** "Decided" needs his word or his approval.
+- **The chapters are read by everybody on husbandoutworld.com,** which copies them by itself (`tools/white_papers.py` there). So they hold no spoilers: nothing after 1039 A.G., and nothing that is Behind The Scenes there. Write for somebody who has never seen the code: what was asked, what was tried, what was measured, what was chosen.
+- **A chapter starts with** `# 01. Title`, then `*Status: …*`, then a short paragraph that says what it's about. A picture is linked where it lives (`views/`), or goes in `docs/white-paper/img/` with its date, and has real alt text.
+- **Check it:** `node tools/ideas-log.ts --check` (CI): the log's tables, how each chapter starts, and every link inside the paper.
+
 ## How the editor works
 - **`src/atlas/`** has no screen code and is tested by `npm test`. `model.ts` keeps the official map, the changes on top of it and undo; every item is keyed `<list>/<id>` (`places/forway`, `layout:forway/ways/street-1`). `actions.ts` is what a press does, `words.ts` says it in words, `factions.ts` is who holds what in a year and what changes about it, `backers.ts` is the same for the game's backers, `apply.ts` writes a saved file into the sources, and `pixel/` draws a layout as a city view.
 - **The saved file holds changes only**, field by field, with the commit they were made on, so it still applies when the map has moved on. A change to its shape needs a new `version` in `model.ts`, and old files must keep opening.

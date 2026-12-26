@@ -1,0 +1,57 @@
+# 05. Going inside
+
+*Status: decided, 2026-12-24 to 2026-12-26.*
+
+Some places can't be shown from above. Gandew is inside a mountain, an embassy has floors, a castle has rooms. This chapter is about stacking views, and about who may walk through which door.
+
+![An embassy in pixel art, cut open to show its seven floors: the hall with its desks at the bottom, libraries and offices above it, Wingas near the top, and one stairwell up the middle.](../../views/sides/pixel/embassy.png)
+
+## One place, several views
+
+The idea came with the first mountain city: "I think we need to actually propose two views" (Deovandski, 2026-12-24). One from the outside, and then one from the inside. It grew from there into a stack: the world map, the town, the building, the floor, and back.
+
+There are 30 second views. Nineteen are lighthouses, because every lighthouse on the map got one. The others are the inside of Gandew, the outside of Sundeath, an embassy, Forway's palace, and seven views of Sanbi Castle.
+
+## Doors
+
+Two views are joined by a door. A door has a spot in each view and an id that never changes. A program checks two rules each time:
+
+1. Every door leads to a view that exists.
+2. Every door has its other side, so there is always a way back.
+
+A game that doesn't know a kind of view yet leaves it out, together with the doors that lead to it. So new insides can be added before every game can show them.
+
+## Who may go where
+
+"We will build the pipeline to allow travel everywhere, but only certain people can go certain places" (Deovandski, 2026-12-25).
+
+The Atlas says what is true about a door. It never says what a game does about it.
+
+| Word | Who may pass |
+|---|---|
+| public | Anyone |
+| badge | Whoever has a Forway badge |
+| citizens | People of that town |
+| guests | Whoever is invited |
+| staff | People who work there |
+| danger | Anyone who is brave enough |
+| closed | Nobody |
+
+In one game a guard may turn the player away at a staff door. In another, a thief may get through it. Both are right about the door.
+
+## One embassy for every town
+
+Many towns have an embassy, and the lore says they are built alike. So there is one view that all of them share. Whoever walks out of it comes back to the town they came from. A new embassy costs one line.
+
+Its floors came from asking. The World Lore had a question mark for two of them, and Deovandski filled both in. Forway's own embassy is the lowest floors of its palace, so those two drawings share the code that draws a floor, and a change to one is a change to the other.
+
+Where the desks stand on those floors is settled: "make sure this is set in stone as to where things are at" (Deovandski, 2026-12-26). The games open their menus at these spots, so a desk that moved would take a menu with it.
+
+## Learning a building by drawing it
+
+- **Gandew** has its elevators in the middle of the mountain, and stairs scattered around "like a shopping mall".
+- **Sundeath** has two main tunnels, not the web of them that a first draft had.
+- **The palace** has to be three times as tall as an embassy. Its stairs go up the middle, "like a spiral shape. But with hard corners".
+- **Sanbi Castle** follows Deovandski's own floor plans. Its rooms were laid out together with Sinoi the Fisherman, the first game that needed them.
+
+Each of these was wrong at first, and each was found by looking at a picture. A drawing is a good way to ask a question.

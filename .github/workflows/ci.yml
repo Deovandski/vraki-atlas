@@ -36,6 +36,8 @@ jobs:
       # HusbandOutWorld and the games copy views/, so it has to be what the layouts give.
       - name: The city views are up to date
         run: npm run views -- --check
+      - name: The white paper's chapters, ideas log and links
+        run: node tools/ideas-log.ts --check
       - name: Copy the official map and build the site
         run: npm run build
       # The games copy facts/. This comes after the build, which brings the official map its points and zones are on.
