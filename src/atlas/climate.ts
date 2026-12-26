@@ -27,8 +27,9 @@ export interface Day {
   humidity: number;
 }
 export function dayAt(W: Maker, { x, y, climate }: Spot, day: number): Day {
-  const a = W.at(day, COLD, x, y, climate).temp,
-    b = W.at(day, WARM, x, y, climate).temp,
+  const lag = climate.lag ?? 0,
+    a = W.at(day, COLD + lag, x, y, climate).temp,
+    b = W.at(day, WARM + lag, x, y, climate).temp,
     noon = W.at(day, NOON, x, y, climate);
   return { low: Math.min(a, b), high: Math.max(a, b), kind: noon.kind, humidity: noon.humidity };
 }

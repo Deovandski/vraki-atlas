@@ -38,6 +38,8 @@ export interface ClimateData {
   degrees?: number[];
   percent?: number[];
   steady?: number;
+  /** How many half timehunks later than elsewhere the day warms up and cools down. */
+  lag?: number;
   always_fog?: boolean;
   every_day?: { weather: Kind; hunks: number[] };
 }
@@ -287,7 +289,7 @@ export function makeWeather(data: WeatherData, ground?: Ground) {
     const temp =
       mix(c.t, s) +
       steady * 2.6 * mood +
-      c.swing * DAY[hunk] +
+      c.swing * DAY[(hunk + 16 - (c.lag ?? 0)) % 16] +
       steady * mix(snap.months, s) * (snap.lift - snap.drop * cold) +
       spell(t, x, y);
     if (temp <= data.snow_at && (kind === 'rain' || kind === 'storm')) kind = 'snow';

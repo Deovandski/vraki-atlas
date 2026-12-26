@@ -34,8 +34,8 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 4. In Adrian there are cold snaps (Deovandski, 2026-12-26): the coldest spells go deeper, the other days are a little milder, and the month keeps the lore's average. Sanbi sees some snow on about 12 days a year.
 5. Over the decades there are slow warm and cool spells (Deovandski, 2026-12-26): a region runs up to about 1 ºC warmer or cooler, and over the centuries they even out. 1038 and 1039, the years of Vols 1 to 3, have none, so the books still match. They only move the temperature; how often it rains stays the same.
 6. Two places have a climate of their own, from Deovandski (2026-12-26), measured against Singapore from 1991 to 2020 (25 to 32 ºC all year, rain on 171 days, 82% humidity):
-   - **Endlessboil** "is constant warmth. Like Singapore, but 30% hotter": 32 to 41 ºC all year, and as much rain as Singapore.
-   - **Endlessfog**, its island and the waters around it, "is Singapore weather, plus always foggy, and more rainy": 25 to 32 ºC, fog that never lifts, and rain at noon on about 238 days. It rains every day in the Sonnu, as the World Lore says.
+   - **Endlessboil** "is constant warmth. Like Singapore, but 30% hotter": 33 to 40 ºC all year, 1.3 times Singapore on average, and as much rain as Singapore. A boiling lake heats it more than the sun does, so day and night are closer together than in Singapore.
+   - **Endlessfog**, its island and the waters around it, "is Singapore weather, plus always foggy, and more rainy": 25 to 29 ºC, fog that never lifts, and rain at noon on about 238 days. The fog keeps most of the sun out by day and the warmth in by night, so the days are cooler than in Singapore, the nights are as warm, and the day warms up and cools down a half timehunk later (`lag`). It rains every day in the Sonnu, as the World Lore says.
 7. The wind (Deovandski, 2026-12-26: "add wind direction average and speed for weather") is the usual wind of the place and the season, blended from 18 points in `wind.usual`, plus the air that goes round the rain. It is strongest in the afternoon and in the rain. The numbers are proposed.
 8. The mountains (Deovandski, 2026-12-26: "I think for the winds you're not taking into account the mountains and how that affects the terrain") then shape that wind. High ground lets less air through, so the air turns along a range and hurries through its gaps, such as the Flatland pass; what can't go around goes over the top. That part is worked out once, in ground.json. Two things depend on the day's own wind: it is weak behind a mountain, on whichever side that is that day, and on the heights it blows as hard as the free air above.
 
@@ -51,6 +51,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | The Buhraies Plains' cliffs, and Gandew Mountain's 6 km | Deovandski's drawing for HusbandOutWorld (issue #435), and the World Lore (2 km in Land.md, 6 km in Kingdoms.md) |
 | Where the other mountains run | The world map's picture |
 | How high the other mountains are, and how much all of them change the wind | Proposed |
+| Fog makes the days cooler and keeps the nights warm | Research, in the [white paper](../docs/white-paper/11-weather-from-the-date.md); how much is proposed |
 | The exact odds, how much more it rains in Endlessfog than in Singapore, the wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
 
 ## Changing it

@@ -255,7 +255,7 @@ func at(day: int, hunk: int, x: float, y: float, c: Dictionary) -> Dictionary:
 	var snap: Dictionary = data.cold_snap
 	var cold := smooth(clampf((-0.5 - mood) * 2.0, 0.0, 1.0))
 	var steady := float(c.get("steady", 1.0))
-	var temp := mix(c.t, s) + steady * 2.6 * mood + float(c.swing) * DAY[hunk] + steady * mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
+	var temp := mix(c.t, s) + steady * 2.6 * mood + float(c.swing) * DAY[(hunk + 16 - int(c.get("lag", 0))) % 16] + steady * mix(snap.months, s) * (float(snap.lift) - float(snap.drop) * cold) + spell(t, x, y)
 	if temp <= float(data.snow_at) and kind in ["rain", "storm"]:
 		kind = "snow"
 	return {"kind": kind, "temp": temp, "humidity": clampf(mix(c.h, s) + 6.0 * wet, 5.0, 100.0), "wet": wet, "fog": kind == "fog" or bool(c.get("always_fog", false))}

@@ -183,7 +183,7 @@ class Weather:
         mood = -0.4 * wet + 0.9165151389911680 * self.noise(71, x / 1600, y / 1600, t / 5)
         snap, cold = self.data['cold_snap'], smooth(min(1, max(0, (-0.5 - mood) * 2)))
         steady = c.get('steady', 1)
-        temp = mix(c['t'], s) + steady * 2.6 * mood + c['swing'] * DAY[hunk] + steady * mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
+        temp = mix(c['t'], s) + steady * 2.6 * mood + c['swing'] * DAY[(hunk + 16 - c.get('lag', 0)) % 16] + steady * mix(snap['months'], s) * (snap['lift'] - snap['drop'] * cold) + self.spell(t, x, y)
         if temp <= self.data['snow_at'] and kind in ('rain', 'storm'):
             kind = 'snow'
         return {'kind': kind, 'temp': temp, 'humidity': max(5, min(100, mix(c['h'], s) + 6 * wet)), 'wet': wet, 'fog': kind == 'fog' or bool(c.get('always_fog'))}
