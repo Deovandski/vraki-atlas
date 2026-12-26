@@ -19,10 +19,10 @@ export type Point = [number, number];
 export type Item = Record<string, unknown> & { id: string | number };
 export type Key = string;
 
-export const PARTS = ['ground', 'districts', 'ways', 'walls', 'buildings', 'places', 'exits'] as const;
+export const PARTS = ['ground', 'districts', 'ways', 'walls', 'buildings', 'places', 'exits', 'gates'] as const;
 export type Part = (typeof PARTS)[number];
 /** Parts whose items are one spot ("at") instead of a line or an area ("points"). */
-export const SPOTS: readonly string[] = ['places', 'exits'];
+export const SPOTS: readonly string[] = ['places', 'exits', 'gates'];
 /** The lists of drafts/factions.json that can change. */
 export const HISTORY = ['factions', 'holds', 'events', 'bases'] as const;
 export const BASES = ['drawn', 'stated', 'proposed'] as const;
@@ -509,6 +509,9 @@ export function moveSpot(atlas: Atlas, key: Key, to: Point): Record<Key, Item> {
   const place = ref && atlas.get(ref);
   const space = atlas.frame(l.place)?.space;
   if (place && space === 'world') out[ref] = { ...place, x: to[0], y: to[1] };
+  // A gate and the way out on the same spot are one opening in the wall, so they move together.
+  if (l.part === 'gates')
+    for (const [k, e] of atlas.all(`layout:${l.place}/exits`)) if (same(e.at, item.at)) out[k] = { ...e, at: to };
   if (place && space === 'picture') out[ref] = { ...place, cx: to[0], cy: to[1] };
   return out;
 }

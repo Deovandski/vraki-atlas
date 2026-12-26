@@ -59,6 +59,13 @@
   {"id": "road-4", "ref": null, "kind": "road", "name": null, "at": [1309.4, 1535.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["ganyrami"]},
   {"id": "road-5", "ref": null, "kind": "road", "name": null, "at": [1203.1, 1535.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["cocona-island", "triangle", "whiteland"]}
  ],
+ "gates": [
+  {"id": "east-gate", "kind": "road", "name": "East gate", "at": [1331, 1396], "joins": ["freeish~196"], "way": "street-6", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "north-gate", "kind": "road", "name": "North gate", "at": [1185, 1386], "joins": ["freeish~184"], "way": "street-5", "from": null, "to": null, "basis": "proposed", "source": "Claude's proposal"},
+  {"id": "south-east-gate", "kind": "road", "name": "South-east gate", "at": [1276, 1487], "joins": ["freeish~209"], "way": "street-13", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "south-harbour", "kind": "dock", "name": "South harbour", "at": [1199, 1468], "joins": ["freeish~224"], "way": "street-7", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The drawn boat line lands here"},
+  {"id": "west-gate", "kind": "road", "name": "West gate", "at": [1070, 1460], "joins": ["freeish~208"], "way": "street-1", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [
   {"year": 1039, "count": 70000, "basis": "stated", "source": "content/world-map.json"}
  ],

@@ -3,6 +3,7 @@
  "default": { "html": 40, "css": 20, "js": 30, "eager": 3 },
  "_index": [
   "The editor.",
+  "42 since the gates (2026-12-26): the roads end at them, so the code that finds a road's gate is there from the start.",
   "41 since Master reset in Settings (2026-12-26): its button, and starting over when another tab was reset (1 KB on every page). What it does loads when it is pressed.",
   "40 since the Mail page's map (2026-12-26): it uses the editor's own Wingas and weather, so the code both need is a file of its own, which packs a little less tightly.",
   "39 since the danger by year and what moves on the map came together (2026-12-26): each fitted in 38 alone, and both load their own scripts (danger 6 KB, life 7 KB) only when they are first shown.",
@@ -13,5 +14,5 @@
   "The pictures on the map load after the map, with their own script.",
   "The drawing itself (13 KB) loads only when the pixel picture is first turned on."
  ],
- "pages": { "index.html": { "js": 41 } }
+ "pages": { "index.html": { "js": 42 } }
 }

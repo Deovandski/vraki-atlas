@@ -19,6 +19,10 @@
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [2410.0, 39.3], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tastyleaf"]},
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [2310.0, 32.7], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]}
  ],
+ "gates": [
+  {"id": "one-way-camp-east-side", "kind": "road", "name": "One Way Camp, east side", "at": [2368, 62], "joins": ["hifuna~3"], "way": null, "from": null, "to": null, "basis": "proposed", "source": "Claude's proposal"},
+  {"id": "one-way-camp-west-side", "kind": "road", "name": "One Way Camp, west side", "at": [2344, 60], "joins": ["hifuna~1"], "way": null, "from": null, "to": null, "basis": "proposed", "source": "Claude's proposal"}
+ ],
  "people": [],
  "notes": [
   "Nothing drawn yet but its camp.",

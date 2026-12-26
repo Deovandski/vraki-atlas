@@ -44,6 +44,10 @@
   {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [2790.0, 659.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["sanbi", "waterfall"]},
   {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [3149.0, 330.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["tastyleaf"]}
  ],
+ "gates": [
+  {"id": "guest-hut-landing", "kind": "dock", "name": "Guest Hut landing", "at": [3026, 521], "joins": ["cruro~70"], "way": null, "from": null, "to": null, "basis": "stated", "source": "The Half-Cruro Guest Hut, where the guild ties up its boat"},
+  {"id": "west-landing", "kind": "dock", "name": "West landing", "at": [2966, 568], "joins": ["cruro~75"], "way": null, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. Where the drawn line from the west ends, between tribes 4 and 5"}
+ ],
  "people": [
   {"year": 1039, "count": 7000, "basis": "stated", "source": "content/world-map.json"}
  ],

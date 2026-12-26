@@ -50,6 +50,9 @@
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [363.9, 1070.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["blood", "gandew", "sweetlake"]},
   {"id": "road-3", "ref": null, "kind": "road", "name": null, "at": [379.8, 1070.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["midridge"]}
  ],
+ "gates": [
+  {"id": "main-door", "kind": "road", "name": "Main door", "at": [375.7, 1070.6], "joins": ["sundeath~141", "sundeath~154", "sundeath~309"], "way": null, "from": null, "to": null, "basis": "stated", "source": "content/world-map.json and City.md"}
+ ],
  "people": [
   {"year": 1039, "count": 15000, "basis": "stated", "source": "content/world-map.json"}
  ],

@@ -53,6 +53,11 @@
   {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [2333.0, 300.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["wingarest"]},
   {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [2267.1, 302.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["waterfall"]}
  ],
+ "gates": [
+  {"id": "north-bridge", "kind": "road", "name": "North bridge", "at": [2245, 210], "joins": ["tolerideme~13"], "way": "main-street-1", "bends": {"13": [[2212, 189], [2232, 190], [2245, 199]]}, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The painted road comes down to the causeway"},
+  {"id": "south-east-quay", "kind": "dock", "name": "South-east quay", "at": [2303, 289], "joins": ["tolerideme~37"], "way": "street-15", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "south-quay", "kind": "dock", "name": "South quay", "at": [2263, 299], "joins": ["tolerideme~36"], "way": "main-street-1", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [
   {"year": 1039, "count": 70000, "basis": "stated", "source": "content/world-map.json"}
  ],

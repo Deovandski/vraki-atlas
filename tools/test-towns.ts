@@ -21,16 +21,30 @@ const atlas = new Atlas(
 const near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) <= by, `${a} is not within ${by} of ${b}`);
 
 test("a city's picture lies on the city, at its size on the map", () => {
-  const view = JSON.parse(fs.readFileSync(path.resolve(drafts, '../../views/forway.json'), 'utf8')) as {
-    frame: { from: [number, number]; scale: number };
-  };
-  const town = townOf(atlas, 'forway', { ...view.frame, size: [640, 400] })!;
-  near(town.at[0], 1760, 40);
-  near(town.at[1], 820, 40);
-  near(town.size[0], 640 / view.frame.scale, 0.01);
+  for (const [id, x, y] of [
+    ['forway', 1760, 820],
+    ['sanbi', 2430, 975],
+  ] as const) {
+    const view = JSON.parse(fs.readFileSync(path.resolve(drafts, `../../views/${id}.json`), 'utf8')) as {
+      frame: { from: [number, number]; scale: number };
+    };
+    const town = townOf(atlas, id, { ...view.frame, size: [640, 400] })!;
+    near(town.at[0], x, 40);
+    near(town.at[1], y, 40);
+    near(town.size[0], 640 / view.frame.scale, 0.01);
+  }
 });
-test("Sanbi's picture, measured on its own city map, lands on Sanbi", () => {
-  const town = townOf(atlas, 'sanbi', { from: [0, 0], scale: 1, size: [2400, 1266] })!;
+test('a layout measured on a city picture lands where that picture fits the map', () => {
+  // Sanbi's own frame until 2026-12-26, when its streets were traced from the world map.
+  const drawn = {
+    ...read('sanbi'),
+    frame: { space: 'picture', on_map: [0.07957, -0.03843, 2377.84, 0.02139, 0.10703, 880.92] },
+  } as unknown as Layout;
+  const town = townOf(new Atlas({ world: { places, unnamed: [], circles: [] }, layouts: [drawn] }, 'test'), 'sanbi', {
+    from: [0, 0],
+    scale: 1,
+    size: [2400, 1266],
+  })!;
   near(town.at[0], 2401, 100);
   near(town.at[1], 1012, 100);
   assert.ok(town.size[0] > 100 && town.size[0] < 400, String(town.size));

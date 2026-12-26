@@ -3,6 +3,7 @@
 // the same thing in every game, and a day can be opened again. No screen code: src/scripts/atlas/life.ts draws it.
 import rules from '../../life/life.json' with { type: 'json' };
 import { MONTHS, YEAR, dateOf } from './clock.ts';
+import type { WayIn } from './gates.ts';
 import type { Item, Point } from './model.ts';
 import { dice } from './pixel/canvas.ts';
 import type { Post as Mail } from './winga.ts';
@@ -29,6 +30,8 @@ interface Road {
 export interface Places {
   /** Where a place is on the world map, or nothing when it isn't on it. */
   spot: (id: string) => Point | null;
+  /** The way into a town from a road circle, by its gate (gates.ts), or nothing when the road ends at its dot. */
+  wayIn?: (town: string, circle: number) => WayIn | null;
   name: (id: string) => string;
   circles: Item[];
   roads: Road[];
@@ -135,10 +138,19 @@ export class Life {
             .map((g) => g.name),
         });
       };
-      // From a town to a circle, the way is that circle's; between two circles it is by boat when either is on the water.
-      const by = [wet[0], ...wet.slice(1).map((w, i) => w || wet[i]), wet[wet.length - 1]];
-      way(road.from, road.to, [a, ...at, b], by);
-      way(road.to, road.from, [b, ...at.slice().reverse(), a], by.slice().reverse());
+      // From a town to a circle, the way is that circle's, or its gate's; between two circles it is by boat when either is
+      // on the water.
+      const end = (town: string, dot: Point, n: number): { line: Point[]; by: boolean[] } => {
+        const gate = places.wayIn?.(town, ids[n]),
+          line = gate?.points ?? [dot];
+        return { line, by: line.map(() => (gate ? !gate.land : wet[n])) };
+      };
+      const first = end(road.from, a, 0),
+        last = end(road.to, b, ids.length - 1);
+      const line = [...first.line.slice().reverse(), ...at, ...last.line],
+        by = [...first.by, ...wet.slice(1).map((w, i) => w || wet[i]), ...last.by];
+      way(road.from, road.to, line, by);
+      way(road.to, road.from, line.slice().reverse(), by.slice().reverse());
     }
     for (const from of places.mail.posts)
       for (const to of places.mail.posts) {

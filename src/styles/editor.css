@@ -91,6 +91,8 @@
 .pin--landmark { fill: #ffa04d; }
 .pin--unnamed { fill: #cfd6d8; }
 .pin--exit { fill: #9dff8a; }
+.pin--gate { fill: #ffffff; }
+.pin--dock { fill: #8fd0ff; }
 .pin--door { fill: #e3b5ff; }
 .pin--still { pointer-events: none; }
 .pin--note { fill: #fff27a; }
@@ -98,6 +100,8 @@
 #map .pin--circle text { font-size: 11px; }
 /* Labels and small pins wait until the map is close enough (data-close, map.ts). */
 #map:is([data-close="0"], [data-close="1"]) :is(.pin--village, .pin--poi, .pin--unnamed, .pin--circle):not(.is-selected) text,
+#map:is([data-close="0"], [data-close="1"]):not(.in-layout) .pin--gate,
+#map:is([data-close="2"], [data-close="3"]):not(.in-layout) .pin--gate text,
 #map[data-close="2"] :is(.pin--unnamed, .pin--circle, .pin--landmark):not(.is-selected) text,
 #map[data-close="3"] .pin--landmark:not(.is-selected) text,
 #map:is([data-close="0"], [data-close="1"]) .pin--landmark:not(.is-selected),
@@ -106,6 +110,8 @@
 #map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
 .road { fill: none; stroke: rgba(16, 24, 28, .6); stroke-width: 2; pointer-events: none; }
 .road--private { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 5; }
+.road--small { stroke: #ffe7a3; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.road--small.road--boat { stroke: #bfe6ff; }
 .zone path { fill-opacity: .38; stroke: #fff; stroke-width: 1.2; cursor: pointer; }
 .zone:hover path { fill-opacity: .5; }
 .zone.is-selected path { fill-opacity: .6; stroke: #ff2e88; stroke-width: 3; }

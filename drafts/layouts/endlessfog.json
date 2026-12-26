@@ -108,6 +108,10 @@
   {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [3082.6, 1335.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["newland", "sanbi", "sandwich", "tastyleaf", "triangle"]},
   {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [3167.0, 1434.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["endlessboil"]}
  ],
+ "gates": [
+  {"id": "centre-pier", "kind": "dock", "name": "Centre pier", "at": [3100, 1385], "joins": ["endlessfog~190"], "way": null, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The three drawn boat lines meet here, beside the statue"},
+  {"id": "south-east-pier", "kind": "dock", "name": "South-east pier", "at": [3141, 1398], "joins": ["endlessfog~206"], "way": "street-4", "from": null, "to": null, "basis": "proposed", "source": "Claude's proposal"}
+ ],
  "people": [
   {"year": 1039, "count": 17000, "basis": "stated", "source": "content/world-map.json"}
  ],

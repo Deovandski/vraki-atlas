@@ -6,7 +6,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 
 | Question | Chapter |
 |---|---|
-| Which of the 3,760 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
+| Which of the 3,771 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) |
 | How many ruined rooms does Bahyum Castle have at least, and how rare is a brand-new room? | [06](06-places-that-never-stay-the-same.md) |
 | Does a straight flight count a road circle about every 100 km? | [09](09-roads-boats-and-mail.md) |
@@ -14,3 +14,5 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | How often does it rain in each climate, and how warm is the desert? | [11](11-weather-from-the-date.md) |
 | Are the bandits' levels right in the years before and after 1039 A.G.? They are worked out | [12](12-danger-on-the-road.md) |
 | How many traders, Wingas and Flingas should be on the map, and how often does one leave? | [13](13-a-map-that-moves.md) |
+| Where are the villages Sanbi West, Sanbi SouthWest and Sanbi SouthEast? They are named, and no map shows them | [14](14-where-roads-meet-streets.md) |
+| Does a small road to a village take a traveller days, and how many? | [14](14-where-roads-meet-streets.md) |

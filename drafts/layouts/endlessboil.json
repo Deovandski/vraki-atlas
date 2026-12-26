@@ -20,6 +20,9 @@
  "exits": [
   {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [3246.0, 1470.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["endlessfog"]}
  ],
+ "gates": [
+  {"id": "north-west-landing", "kind": "dock", "name": "North-west landing", "at": [3282, 1549], "joins": ["endlessboil~213"], "way": null, "from": null, "to": null, "basis": "proposed", "source": "Claude's proposal"}
+ ],
  "people": [],
  "notes": [
   "Nothing drawn yet but its camp and the Boiling Lake."

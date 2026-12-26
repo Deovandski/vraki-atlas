@@ -85,6 +85,12 @@
   {"id": "road-5", "ref": null, "kind": "road", "name": null, "at": [1819.7, 916.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["triangle"]},
   {"id": "road-6", "ref": null, "kind": "road", "name": null, "at": [1677.0, 896.6], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["fork-point"]}
  ],
+ "gates": [
+  {"id": "north-east-gate", "kind": "road", "name": "North-east gate", "at": [1844, 794], "joins": ["forway~99"], "way": "street-3", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The spoke drawn towards Bahyum"},
+  {"id": "north-west-gate", "kind": "road", "name": "North-west gate", "at": [1727, 804], "joins": ["forway~98"], "way": "street-15", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The spoke Deovandski drew towards Flatland"},
+  {"id": "south-east-gate", "kind": "road", "name": "South-east gate", "at": [1837, 902], "joins": ["forway~112", "forway~123"], "way": "street-7", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The spoke drawn towards Sanbi; the way to the Triangle boat leaves by it too"},
+  {"id": "south-west-gate", "kind": "road", "name": "South-west gate", "at": [1690, 912], "joins": ["forway~111"], "way": "street-11", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png. The spoke drawn towards Deltacross; the Fork Point road shares it"}
+ ],
  "people": [
   {"year": 1039, "count": 100000, "basis": "stated", "source": "content/world-map.json"}
  ],

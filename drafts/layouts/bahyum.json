@@ -43,6 +43,9 @@
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [2030.0, 300.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["tolerideme"]},
   {"id": "village-1", "ref": null, "kind": "village", "name": null, "at": [1937, 362], "from": null, "to": null, "basis": "stated", "source": "the nearby village is to the east of the castle: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33); its own draft is bahyum-village.json", "leads": ["bahyum-village"]}
  ],
+ "gates": [
+  {"id": "castle-turning", "kind": "road", "name": "Castle turning", "at": [2004, 370], "joins": ["bahyum~27", "bahyum~35"], "way": "main-road-2", "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [],
  "notes": []
 }

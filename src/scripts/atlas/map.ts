@@ -39,6 +39,7 @@ export class MapView {
       'factions',
       'danger',
       'layout',
+      'small-roads',
       'roads',
       'landmarks',
       'unnamed',
@@ -82,7 +83,8 @@ export class MapView {
     on('factions', () => (world ? (this.ages?.factions(app) ?? '') : ''));
     on('danger', () => (world ? (this.perils?.(app) ?? '') : ''));
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? (this.ages?.flags(app) ?? '') : '';
-    on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look) : ''));
+    on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look, app.view) : ''));
+    on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
     const spots = world ? draw.places(app.atlas, look) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
     groups.layout.innerHTML = world || app.side ? '' : draw.layout(app.atlas, app.view, look);

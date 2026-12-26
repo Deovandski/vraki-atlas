@@ -1,10 +1,12 @@
 // Turns the items into SVG. Everything here is a string of markup; map.ts puts it on the page and listens to it.
 import { CLOSED, nameOf, spotOf, type View } from '../../atlas/actions.ts';
+import { allGates, roadLine, smallRoadLine, type Gate } from '../../atlas/gates.ts';
 import {
   PARTS,
   SPOTS,
   keyOf,
   layoutList,
+  same,
   splitKey,
   type Atlas,
   type Item,
@@ -98,20 +100,23 @@ export function zones(atlas: Atlas, look: Look): string {
     .join('');
 }
 
-/** The roads and lanes, dashed where only private boats go. */
-export function roads(atlas: Atlas, world: World, travel: Travel, look: Look): string {
-  const spot = (key: Key) => {
-    const it = atlas.get(key);
-    return it ? spotOf(it) : null;
-  };
-  const lines = [...world.routes, ...world.lanes].map((r) => {
-    const points = [
-      spot(keyOf('places', r.from)),
-      ...r.ids.map((id) => spot(keyOf('circles', id))),
-      spot(keyOf('places', r.to)),
-    ].filter((p): p is Point => !!p);
-    return `<path class="road${privateOnly(travel, r) ? ' road--private' : ''}" d="${linePath(points, false)}"/>`;
-  });
+/** A gate, or a dock, as an opening in a wall. */
+const GATE = '<path d="M-7 6V-1A7 7 0 0 1 7-1V6H3V-1A3 3 0 0 0-3-1V6Z"/>';
+const gateClass = (g: Item) => `pin--gate${g.kind === 'dock' ? ' pin--dock' : ''}`;
+
+/** The roads and lanes, from gate to gate, dashed where only private boats go. `inside` is the town whose layout is open:
+ *  its own gates are drawn there, where they can be moved. */
+export function roads(atlas: Atlas, world: World, travel: Travel, look: Look, inside: View): string {
+  const lines = [...world.routes, ...world.lanes].map(
+    (r) =>
+      `<path class="road${privateOnly(travel, r) ? ' road--private' : ''}" d="${linePath(roadLine(atlas, r), false)}"/>`,
+  );
+  const gates = allGates(atlas)
+    .filter(([key]) => layoutList(splitKey(key).list)?.place !== inside)
+    .map(
+      ([, g]: [string, Gate]) =>
+        `<g class="pin ${gateClass(g)} pin--still" ${at(g.at)}><g class="fix">${GATE}<text x="10" y="4">${esc(g.name)}</text></g></g>`,
+    );
   const dots = atlas
     .all('circles')
     .map(([key, c]) =>
@@ -125,8 +130,13 @@ export function roads(atlas: Atlas, world: World, travel: Travel, look: Look): s
         `<circle r="4.5" fill="${world.looks[String(c.look)] ?? '#fff'}"/>`,
       ),
     );
-  return lines.join('') + dots.join('');
+  return lines.join('') + dots.join('') + gates.join('');
 }
+/** The small roads to the villages that no road between towns reaches. */
+export const smallRoads = (atlas: Atlas, world: World): string =>
+  (world.small_roads ?? [])
+    .map((r) => `<path class="road road--small road--${r.kind}" d="${linePath(smallRoadLine(atlas, r), false)}"/>`)
+    .join('');
 
 export function places(atlas: Atlas, look: Look): Record<string, string> {
   const out: Record<string, string> = { cities: '', villages: '', pois: '', landmarks: '', unnamed: '' };
@@ -184,6 +194,8 @@ export function layout(atlas: Atlas, id: string, look: Look): string {
       if (!stands(it, look.year)) continue;
       if (SPOTS.includes(part)) {
         if (!Array.isArray(it.at)) continue;
+        // A gate stands for the way out on the same spot.
+        if (part === 'exits' && atlas.all(`layout:${id}/gates`).some(([, g]) => same(g.at, it.at))) continue;
         const place = typeof it.ref === 'string' ? atlas.get(keyOf('places', it.ref)) : undefined;
         const n = place?.n ? `${String(place.n)}. ` : '';
         out.push(
@@ -191,10 +203,10 @@ export function layout(atlas: Atlas, id: string, look: Look): string {
             key,
             it,
             it.at as Point,
-            part === 'exits' ? 'pin--exit' : 'pin--place',
+            part === 'exits' ? 'pin--exit' : part === 'gates' ? gateClass(it) : 'pin--place',
             n + nameOf(atlas, key, it),
             look,
-            part === 'exits' ? '<path d="M-6 6 0-7 6 6Z"/>' : undefined,
+            part === 'exits' ? '<path d="M-6 6 0-7 6 6Z"/>' : part === 'gates' ? GATE : undefined,
           ),
         );
         continue;

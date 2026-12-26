@@ -87,6 +87,10 @@
   {"id": "road-2", "ref": null, "kind": "boat", "name": null, "at": [2345.8, 525.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["wingarest"]},
   {"id": "road-3", "ref": null, "kind": "boat", "name": null, "at": [2388.5, 675.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["cruro", "sanbi"]}
  ],
+ "gates": [
+  {"id": "lower-docks", "kind": "dock", "name": "Lower Docks", "at": [2373, 662], "joins": ["waterfall~88"], "way": "street-14", "from": null, "to": null, "basis": "stated", "source": "content/world-map.json and City.md"},
+  {"id": "upper-docks", "kind": "dock", "name": "Upper Docks", "at": [2318, 536], "joins": ["waterfall~55", "waterfall~61"], "way": "street-40", "from": null, "to": null, "basis": "stated", "source": "content/world-map.json and City.md"}
+ ],
  "people": [
   {"year": 1039, "count": 31000, "basis": "stated", "source": "content/world-map.json"}
  ],

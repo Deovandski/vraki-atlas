@@ -42,6 +42,10 @@
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [535.0, 275.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland", "sundeath"]},
   {"id": "road-2", "ref": null, "kind": "road", "name": null, "at": [242.0, 275.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sunland"]}
  ],
+ "gates": [
+  {"id": "left-gate", "kind": "road", "name": "Left gate", "at": [242, 254], "joins": ["gandew~285"], "way": null, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
+  {"id": "right-gate", "kind": "road", "name": "Right gate", "at": [537, 254], "joins": ["gandew~24"], "way": null, "from": null, "to": null, "basis": "drawn", "source": "Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+ ],
  "people": [
   {"year": 1039, "count": 43000, "basis": "stated", "source": "content/world-map.json"}
  ],

@@ -14,9 +14,9 @@ Every item in a layout says where it came from. Counted on 2026-12-26:
 
 | Basis | Items | What it means |
 |---|---|---|
-| Drawn | 841 | On Deovandski's maps and sketches |
-| Stated | 256 | Said in the World Lore or the novels |
-| Proposed | 3,760 | Claude's suggestion, to check or move |
+| Drawn | 885 | On Deovandski's maps and sketches |
+| Stated | 241 | Said in the World Lore or the novels |
+| Proposed | 3,771 | Claude's suggestion, to check or move |
 
 So about three in four items are a suggestion. The editor shows them as such, and they become official one at a time.
 
