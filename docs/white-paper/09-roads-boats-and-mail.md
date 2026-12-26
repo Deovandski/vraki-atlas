@@ -44,6 +44,6 @@ Letters fly with a Winga, from embassy to embassy. Every game that has mail had 
 
 The rule could be tested on the books. In volume 3 a letter goes from Sanbi to Forway, and the dates in the text give three days, the same as the rule.
 
-Counting turned out to have a trap. Two roads can share a circle outside a town, and a letter can change roads there without going into the town. A program that counts from town to town gets a day too much on some pairs. So the days between every two of the 72 towns are worked out once and published, and a game only has to look them up.
+Counting turned out to have a trap. Two roads can share a circle outside a town, and a letter can change roads there without going into the town. A program that counts from town to town gets a day too much on some pairs. So the days between every two embassies, and the nearest embassy of every other place, are worked out once and published. A game only has to look them up.
 
 Two things are still open: at what hour Wingas leave, and whether weather can delay them.

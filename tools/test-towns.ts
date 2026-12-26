@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { Atlas, type Item, type Layout } from '../src/atlas/model.ts';
-import { counted, fade, townOf } from '../src/atlas/towns.ts';
+import { counted, fade, isPixel, standIn, townOf, type Kind } from '../src/atlas/towns.ts';
 import { closest, crowded, gameUnit, openAt, seenAt, stepTo, type Lies } from '../src/atlas/zoom.ts';
 
 const drafts = path.resolve(import.meta.dirname, '..', 'drafts', 'layouts'), read = (id: string) => JSON.parse(fs.readFileSync(path.join(drafts, `${id}.json`), 'utf8')) as Layout;
@@ -38,6 +38,15 @@ test('the places without a picture of a kind are counted', () => {
   const sanbi = { file: '', from: [0, 0] as [number, number], scale: 1, size: [1, 1] as [number, number] };
   assert.deepEqual(counted(atlas, { minimal: { sanbi } }, 'minimal'), { have: ['sanbi'], of: 3 });
   assert.equal(counted(atlas, {}, 'pixel').have.length, 3);
+});
+test('a kind that goes over the pixel pictures shows those until it has its own', () => {
+  const kinds: Kind[] = [{ id: 'pixel', name: 'Drawn' }, { id: 'by-hand', name: 'By hand', over: 'pixel' }, { id: 'oil', name: 'Oil' }];
+  const picture = (file: string) => ({ file, from: [0, 0] as [number, number], scale: 1, size: [1, 1] as [number, number] }), details = { pixel: { sanbi: picture('a'), forway: picture('b') }, 'by-hand': { sanbi: picture('c') } };
+  const all = standIn(details, kinds);
+  assert.deepEqual([all['by-hand'].sanbi.file, all['by-hand'].forway.file, all.pixel.sanbi.file], ['c', 'b', 'a']);
+  assert.deepEqual(counted(atlas, all, 'by-hand'), { have: ['sanbi'], of: 3 });
+  assert.deepEqual(standIn({ pixel: details.pixel }, kinds)['by-hand'].sanbi.stand, true);
+  assert.deepEqual(['pixel', 'by-hand', 'oil', 'none'].map((k) => isPixel(kinds, k)), [true, true, false, false]);
 });
 
 // ---- Dynamic: the zoom of The Lenders of Vraki
