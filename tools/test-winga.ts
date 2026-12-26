@@ -6,14 +6,14 @@ import { post, wrongDays, type MailRules, type MailWorld } from '../src/atlas/wi
 
 const town = (id: string, x: number, more = {}) => ({ id, name: id, kind: 'village', x, y: 0, ...more });
 const world: MailWorld = {
-  scale: { km_per_px: 1 },
   places: [town('a', 0), town('b', 60), town('c', 70), town('close', 21), town('far', 20, { y: 200 }), town('beyond', 900, { off_map: true }),
-    town('a-embassy', 0, { kind: 'landmark', in: 'a' }), town('forway', 80)],
+    town('forway', 80),
+    ...['a', 'b', 'c'].map((id) => town(`${id}-embassy`, 0, { kind: 'landmark', in: id }))],
   circles: [1, 2, 3, 4, 5, 6].map((id) => ({ id, x: id * 10, y: 0 })),
   // The two roads share circle 3, so a letter from b to c changes roads there and never goes to a.
   routes: [{ from: 'a', to: 'b', ids: [1, 2, 3, 4, 5] }, { from: 'a', to: 'c', ids: [1, 2, 3, 6] }, { from: 'c', to: 'forway', ids: [] }],
 };
-const rules: MailRules = { off_road: { join_km: 45 }, winga_mail: { circles_per_day: 2, min_days: 1, same_town_days: 0, same_town_answer_days: 1, off_road_km_per_day: 100, price: 1, max_weight: 4, since: 680, leaves: 'Sunnulow', keeps: [], examples: [['a', 'b', 5, 3], ['a', 'c', 4, 9]] } };
+const rules: MailRules = { winga_mail: { circles_per_day: 2, min_days: 1, same_town_days: 0, same_town_answer_days: 1, price: 1, max_weight: 4, since: 680, leaves: 'Sunnulow', keeps: [], examples: [['a', 'b', 5, 3], ['a', 'c', 4, 9]], nearest_examples: [['far', 'a'], ['close', 'b']] } };
 const mail = post(world, rules);
 
 test('two circles a day, rounded up, both ways the same', () => {
@@ -28,13 +28,17 @@ test('a letter takes a day at least, and in the same town it is there at once', 
   assert.deepEqual([mail.circles('c', 'forway'), mail.days('c', 'forway')], [0, 1]);
   assert.deepEqual([mail.days('a', 'a-embassy'), mail.answer('a', 'a')], [0, 1]);
 });
-test('a place on no road counts from its nearest circle, and by the distance when that is far', () => {
-  assert.deepEqual([mail.circles('close', 'a'), mail.days('close', 'a')], [2, 1]);
-  assert.equal(mail.days('far', 'a'), 3); // 2 circles are a day, and 200 km are two more
-  assert.equal(mail.days('close', 'far'), 3); // the same circle for both: half a day and two
+test('a place with no embassy has its mail at the nearest one, and no Winga flies there', () => {
+  assert.deepEqual([mail.days('a', 'close'), mail.answer('close', 'a')], [undefined, undefined]);
+  // From circle 2: a is 2 circles away, c 3 and b 4.
+  assert.deepEqual([mail.circles('close', 'a'), mail.nearest('close'), mail.nearest('far'), mail.nearest('b'), mail.nearest('b-embassy')], [2, 'a', 'a', 'b', 'b']);
 });
-test('nobody has counted the way past the edge of the map', () => {
-  assert.equal(mail.days('a', 'beyond'), undefined);
-  assert.deepEqual([mail.towns.includes('beyond'), mail.towns.includes('a-embassy'), mail.embassies], [false, false, ['a', 'forway']]);
+test('when two embassies are as many circles away, the nearer one on the map keeps the mail', () => {
+  const even = post({ ...world, routes: [{ from: 'b', to: 'close', ids: [5] }, { from: 'close', to: 'a', ids: [2] }] }, rules);
+  assert.deepEqual([even.circles('close', 'a'), even.circles('close', 'b'), even.nearest('close')], [1, 1, 'a']);
 });
-test('an example that no longer fits is noticed', () => assert.equal(wrongDays(mail, rules.winga_mail).length, 1));
+test('there is no mail past the edge of the map', () => {
+  assert.deepEqual([mail.days('a', 'beyond'), mail.nearest('beyond')], [undefined, undefined]);
+  assert.deepEqual([mail.towns.includes('beyond'), mail.towns.includes('a-embassy'), mail.embassies], [false, false, ['a', 'b', 'c', 'forway']]);
+});
+test('an example that no longer fits is noticed', () => assert.equal(wrongDays(mail, rules.winga_mail).length, 2));

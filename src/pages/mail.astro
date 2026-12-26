@@ -8,14 +8,14 @@ import { SERIES_URL, SITE_NAME, url } from '../lib/site';
 import '../styles/adventurers.css';
 import '../styles/mail.css';
 const { towns } = table();
-const groups = [{ label: 'With an embassy', of: towns.filter((t) => t.embassy) }, { label: 'Other places', of: towns.filter((t) => !t.embassy) }];
+const groups = [{ label: 'With an embassy', of: towns.filter((t) => t.at === t.id) }, { label: 'No embassy', of: towns.filter((t) => t.at !== t.id) }];
 const picks = [{ id: 'mail-from', label: 'From', first: 'sanbi' }, { id: 'mail-to', label: 'To', first: 'forway' }];
 const decides = ['What people write to each other, and what comes of it.', 'Whether a Winga can get lost or be caught on the way.', 'What a kingdom’s own private Wingas carry and cost.'];
 ---
-<Base title={SITE_NAME} section="Mail" description="Winga mail for every game: what a letter costs, how many days it takes between any two places in Vraki, and what every game keeps." noindex>
+<Base title={SITE_NAME} section="Mail" description="Winga mail for every game: what a letter costs, how many days it takes between any two embassies in Vraki, and what every game keeps." noindex>
   <article class="page adventurers mail" id="mail" data-table={url('mail.json')}>
     <h1>Winga mail</h1>
-    <p class="lede">How long a letter takes to fly between two places. It is the same in every game, so nobody knows the news before the Winga lands.</p>
+    <p class="lede">How long a letter takes to fly from one embassy to another. It is the same in every game, so nobody knows the news before the Winga lands. A letter for a place with no embassy waits at the nearest one.</p>
     {!rule && <p>The rule isn’t in the official map’s copy yet. It shows here at the first build after it is.</p>}
     {rule && <Fragment>
       <h2 id="how-long">How long it takes</h2>
@@ -34,7 +34,7 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
         <svg id="mail-map" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true"></svg>
       </div>
       <ul class="mail-key" aria-label="What the colours mean">{BANDS.map((b) => <li><i class={`band-${b.id}`}></i>{b.label}</li>)}</ul>
-      <p class="mail-note">A number is a town with an embassy, and how many days a letter takes to get there. Press a place on the map to send the letter there.</p>
+      <p class="mail-note">A number is a town with an embassy, and how many days a letter takes to get there. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. Press a place on the map to send the letter there.</p>
       <div class="adv-table" id="mail-table"></div>
 
       <h2>What every game keeps</h2>
@@ -49,11 +49,11 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
       <ul>{decides.map((d) => <li>{d}</li>)}</ul>
 
       <h2>For a game</h2>
-      <p>The days between every two places are one file on the lore’s website: <a href={`${SERIES_URL}data/winga-mail.json`}><code>/data/winga-mail.json</code></a>. A game looks its days up there. The rule itself is in HusbandOutWorld’s <code>content/travel.json</code>, beside the travel rules, and it is changed there.</p>
+      <p>The days between every two embassies, and the nearest embassy of every other place, are one file on the lore’s website: <a href={`${SERIES_URL}data/winga-mail.json`}><code>/data/winga-mail.json</code></a>. A game looks its days up there. The rule itself is in HusbandOutWorld’s <code>content/travel.json</code>, beside the travel rules, and it is changed there.</p>
       <ul>
         <li>The way is the one with the fewest road circles, by land or water alike. Where two roads share a circle, the letter changes roads.</li>
-        <li>A place on no road counts from its nearest road circle. When that is far, the flight there counts too, at {rule.off_road_km_per_day} km a day.</li>
-        <li>Lands past the edge of the map have no days, because nobody has counted the way there.</li>
+        <li>The nearest embassy is the one with the fewest road circles on the way, and the nearer one on the map when two have as many. A place on no road counts from its nearest road circle.</li>
+        <li>Lands past the edge of the map have no mail, because nobody has counted the way there.</li>
       </ul>
     </Fragment>}
   </article>
