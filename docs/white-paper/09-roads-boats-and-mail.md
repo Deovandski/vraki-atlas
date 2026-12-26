@@ -71,7 +71,7 @@ A Winga flies two circles a day, so it needs a stop at least every second circle
 
 - **Old Fuhrair** lies up in the mountains. Wingas "will fly straight into Old Fuhrair", and from there to Broken Tip and to Flatland, instead of up the mountain road.
 - **Triangle** is reached "over land instead of sea", resting at Sandwich and Otherside.
-- **Cruro** is left out: no Winga flies through it.
+- **Cruro** was left out at first: no Winga flew through it.
 - **One Way Camp** in Hifuna has no embassy, but it has a flight of its own to and from Wingarest, "so that camp can receive/send messages".
 
 A straight flight has no road circles to count. So it counts as if it had one about every 100 km, the usual gap between two. That is a proposal.
@@ -83,7 +83,25 @@ A straight flight has no road circles to count. So it counts as if it had one ab
 | Freeish to Old Fuhrair | 7 | 10 |
 | Sanbi to Tastyleaf | 8 | 13 |
 
-Tastyleaf pays for the change at Cruro: its letters now follow the east coast. There were no rest stops there, so six are proposed.
+Tastyleaf paid for the change at Cruro: its letters followed the long east coast, where there wasn't a single rest stop. Six were proposed. Seeing them on the map, Deovandski took that whole way out again, and drew two new ones on the picture:
+
+- **To Tastyleaf** they fly from Wingarest, with a stop at the Great Cluster, an old mountain of mud houses where Wingas live, and one in Cruro, at the guest hut of the Half-Cruro guild. The guest hut moved for it, to "the most properous 'island' in the cruro land". The tribe there has a "close connection" with the guild, "which is their job to maintain this winga rest stop in order to connect to Tastyleaf".
+- **To Endlessfog** they take "a more direct route" from Otherside, "with a stop by the lighthouse in the way", instead of the sea lane.
+- **To Tolerideme and Waterfall** they leave the road from Forway at a small village and fly straight over the lake to Tofame, and from there by Totame or Topame. No letter goes past Bahyum anymore.
+- **From Bahyum to Tolerideme** there is one more way, "in the most direct manner", and it isn't for letters. The castle there has moods, and a village next to it keeps track of them. Tolerideme's embassy and kingdom want "to know the current castle mood and prep for it".
+
+| Letter | Along the roads | Now |
+|---|---|---|
+| Sanbi to Tastyleaf | 13 | 10 |
+| Waterfall to Tastyleaf | 14 | 7 |
+| Wingarest to Tastyleaf | 16 | 5 |
+| Triangle to Endlessfog | 7 | 6 |
+| Forway to Tolerideme | 7 | 5 |
+| Forway to Tastyleaf | 16 | 11 |
+
+The castle's mood takes 3 days to Tolerideme, so what lands there is the mood of three days ago. That is the same delay as for everybody else.
+
+That makes 41 rest stops. The two legs past the Great Cluster are each longer than a day's flight, with no stop in between.
 
 ## One list of paths
 
@@ -95,7 +113,7 @@ Three things were changed in that idea before it was built, and he agreed ("Arch
 - **Danger is looked up, not written on the path.** The bandits change with the years (chapter 12), so a stretch says which ground it crosses, and the year gives the level.
 - **A rule about a place stays one rule.** "No shared boat to Cruro" is written once, and every stretch it touches is marked by itself, so a new road can't be forgotten.
 
-The list has 410 stretches, and Wingas may use 260 of them. No trip and no letter changed its days when the counting moved over to it.
+The list has 422 stretches, and Wingas may use 227 of them. No trip and no letter changed its days when the counting moved over to it.
 
 ## Storms
 
