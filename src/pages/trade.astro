@@ -1,22 +1,37 @@
 ---
 // The Trade page: what the four regions trade, who has the comparative advantage in it, and what every game keeps.
-// All of it is trade/trade.json.
+// All of it is trade/trade.json, except the numbers of travel, which are HusbandOutWorld's (tools/data.ts copies them).
 import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
-import { priceIn, type Trade } from '../trade/trade';
+import { isSteady, priceIn, priceOf, steadyIn, updatesBetween, type Trade } from '../trade/trade';
+import { kingdomRoute, tripCost, type Travel } from '../atlas/travel';
+import { END, NOW, START } from '../atlas/factions';
 import type { Said } from '../people/adventurers';
 import { SITE_NAME, url } from '../lib/site';
 import '../styles/adventurers.css';
 import '../styles/trade.css';
 const trade = JSON.parse(fs.readFileSync('trade/trade.json', 'utf8')) as Trade;
+const travel = JSON.parse(fs.readFileSync('public/data/travel.json', 'utf8')) as Travel & { food: { per_day: number }; nights: { tiers: { id: string; price: number }[] } };
+const world = JSON.parse(fs.readFileSync('public/data/world-map.json', 'utf8')) as { places: { id: string; name: string }[]; routes: { from: string; to: string; circles: number; via?: string }[] };
 const named = (id: string): string => trade.regions.find((r) => r.id === id)?.name ?? id;
+const place = (id: string): string => world.places.find((p) => p.id === id)?.name ?? id;
+// The kingdom routes, in the order the travel rules list them, and beside them what the same trip costs in a private wagon.
+const trips = travel.fares!.main_roads.map(([a, b]) => world.routes.find((r) => kingdomRoute(travel, r) && [r.from, r.to].includes(a) && [r.from, r.to].includes(b))!)
+  .map((r) => ({ ends: `${place(r.from)} to ${place(r.to)}`, ...tripCost(travel, r)! }));
+const alone = travel.ways!.find((w) => w.id === 'private')!;
+const { prices } = trade;
+const centuries = updatesBetween(prices, START, END).filter((y) => y >= START), century = prices.since + Math.floor((NOW - prices.since) / prices.years) * prices.years;
+const steady = [
+  ...prices.services.map((s) => ({ ...s, price: priceOf(s, travel) })),
+  ...trade.goods.filter(isSteady).map((g) => ({ ...g, basis: prices.rules.find((r) => r.id === 'basics')!.basis })),
+];
 const lists: { id: string; title: string; about: string; items: Said[] }[] = [
   { id: 'law', title: 'The law', about: 'Forway decides who may make a good for trade.', items: trade.law },
-  { id: 'moves', title: 'What moves a price', about: 'How much, and when, is up to each game.', items: trade.moves },
+  { id: 'moves', title: 'What moves a price', about: 'This is for everything that isn’t steady. How much, and when, is up to each game.', items: trade.moves },
   { id: 'limits', title: 'What every game keeps', about: '', items: trade.limits },
 ];
 ---
-<Base title={SITE_NAME} section="Trade" description="Trade between the four regions of Vraki for every game: the goods, who has the comparative advantage, what the way costs, and the law." noindex>
+<Base title={SITE_NAME} section="Trade" description="Trade between the four regions of Vraki for every game: the goods, who has the comparative advantage, what barely changes in price, what travel costs, and the law." noindex>
   <article class="page adventurers trade">
     <h1>Trade</h1>
     <p class="lede">What the four regions trade, and who makes it best. This is where every game starts. Each game makes its own market inside it, and what a player changes stays in their own game.</p>
@@ -37,22 +52,48 @@ const lists: { id: string; title: string; about: string; items: Said[] }[] = [
       ))}
     </div>
 
+    <h2 id="prices">Two kinds of prices</h2>
+    <p>Basic goods and services are <b>steady</b>: they cost the same for about {prices.years} years. Everything else may <b>move</b> with the market.</p>
+    <ul class="adv-list">{prices.rules.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}{s.source && <small>{s.source}</small>}</span></li>)}</ul>
+
+    <h2 id="steady">Steady prices, century by century</h2>
+    <p>In Pearls. The novels are in the <b>{century}s</b>, and those are the prices the lore gives. The other centuries go up or down from there by a tenth each.</p>
+    <div class="adv-table">
+      <table class="steady">
+        <caption>{prices.services.length} services and {trade.goods.filter(isSteady).length} goods, at home</caption>
+        <thead><tr><th scope="col">What barely changes</th><th scope="col">For one</th>{centuries.map((y) => <th scope="col" class:list={{ now: y === century }}>{y}s</th>)}<th scope="col">Steady is</th></tr></thead>
+        <tbody>{steady.map((s) => (
+          <tr><th scope="row">{s.name}</th><td>{s.unit}</td>{centuries.map((y) => <td class:list={{ now: y === century }}>{steadyIn(prices, s.price, y).toLocaleString('en')}</td>)}<td><b class={`adv-basis ${s.basis}`}>{s.basis}</b></td></tr>
+        ))}</tbody>
+      </table>
+    </div>
+
+    <h2 id="travel">What travel costs</h2>
+    <p>A seat on the Shared Wagon or the Shared Boat costs {travel.fares!.main} Pearls a circle on a kingdom route and {travel.fares!.other} on every other road, for each traveller. A circle is a day. A Private Wagon or Boat costs {alone.fare} times that, and {alone.escort} Pearls a circle for its escort. The numbers are in <a href="https://www.husbandoutworld.com/lore/map/">HusbandOutWorld’s travel rules</a>, whose travel planner counts any trip. To see another road here, press one of its circles on <a href={url('')}>the map</a>.</p>
+    <div class="adv-table">
+      <table>
+        <caption>The kingdom routes, for one traveller, in Pearls. Food (about {travel.food.per_day} a day), inns, ferries and elevators come on top.</caption>
+        <thead><tr><th scope="col">Road</th><th scope="col">Days</th><th scope="col">Shared</th><th scope="col">Private</th></tr></thead>
+        <tbody>{trips.map((t) => <tr><th scope="row">{t.ends}</th><td>{t.days}</td><td>{t.shared}</td><td>{t.alone}</td></tr>)}</tbody>
+      </table>
+    </div>
+
     <h2 id="goods">Goods</h2>
-    <p>The usual price in each region, in Pearls. <b class="home">★</b> marks a region with the comparative advantage. Everywhere else, the price has the way from the nearest one in it.</p>
+    <p>The usual price in each region, in Pearls. A good marked <b class="steady-mark">steady</b> keeps it for about {prices.years} years; the others move around it. <b class="home">★</b> marks a region with the comparative advantage. Everywhere else, the price has the way from the nearest one in it.</p>
     <div class="adv-table">
       <table>
         <caption>{trade.goods.length} goods, from Deovandski’s spreadsheet of prices and the World Lore</caption>
         <thead><tr><th scope="col">Good</th><th scope="col">For one</th>{trade.regions.map((r) => <th scope="col">{r.name}</th>)}</tr></thead>
         <tbody>{trade.goods.map((g) => (
           <tr>
-            <th scope="row">{g.name}{g.season && <small> in {g.season}</small>}</th><td>{g.unit === 'each' ? 'Sayna' : g.unit}</td>
+            <th scope="row">{g.name}{g.season && <small> in {g.season}</small>}{isSteady(g) && <> <b class="steady-mark">steady</b></>}</th><td>{g.unit === 'each' ? 'Sayna' : g.unit}</td>
             {trade.regions.map((r) => <td class:list={{ home: g.holders.includes(r.id) }}>{g.holders.includes(r.id) && <span role="img" aria-label="Has the advantage">★ </span>}{priceIn(trade, g, r.id).toLocaleString('en')}</td>)}
           </tr>
         ))}</tbody>
       </table>
     </div>
 
-    <h2>The way</h2>
+    <h2>Carrying goods</h2>
     <div class="adv-table">
       <table>
         <caption>Carrying one unit between two regions, in Pearls</caption>

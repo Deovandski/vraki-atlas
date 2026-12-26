@@ -5,3 +5,5 @@
 .trade .adv-rank.tolerideme { --gem: #9b6bd0; }
 .trade .home { font-weight: 700; color: var(--share-accent); }
 .trade td { white-space: nowrap; }
+.trade .now { background: var(--paper-2); font-weight: 700; }
+.steady-mark { display: inline-block; padding: 0 7px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper-2); font: 600 calc(13px * var(--scale))/1.5 var(--sans); }

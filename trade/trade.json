@@ -8,6 +8,9 @@
   "Money is in Pearls. 'price' is the usual price at home, for one 'unit'.",
   "'holders' are the regions that have the advantage in a good. 'makers' are the trades of people/trades.json that live from it (proposed).",
   "'costs' of a route are for one unit: first for tier 1 (cheap goods), then for tier 2 (common goods).",
+  "'prices' is the economy's two halves: basic goods and services barely change in price, and everything else may move.",
+  "A good's 'prices' says which half it is in: steady or moving. 'services' lists the services that are steady. They are 'priced' by HusbandOutWorld's content/travel.json where it has the number, and never copied here.",
+  "The prices in this file are the ones of the years from 'since' on. 'rise' says what a steady price does every 'years' years.",
   "An id never changes. The rest is in README.md."
  ],
  "regions": [
@@ -17,24 +20,24 @@
   {"id": "tolerideme", "name": "Tolerideme", "exports": "Domar Carbey, Wood People and Wingas.", "basis": "written", "source": "World Lore › Economy, Economical Regions"}
  ],
  "goods": [
-  {"id": "greenbread", "name": "Greenbread", "price": 1, "unit": "kg", "tier": 1, "holders": ["freeish"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Flora"},
-  {"id": "fanchaki", "name": "Fanchaki", "price": 12, "unit": "kg", "tier": 2, "holders": ["freeish"], "makers": ["Large farm owner", "Medium farm owner", "Butcher"], "basis": "written", "source": "World Lore › Economy, Comparative Advantage; price from Formulas - Economy (spreadsheet), Fauna"},
-  {"id": "black-honey", "name": "Black Honey", "price": 24, "unit": "L", "tier": 2, "holders": ["freeish"], "makers": ["Honey gatherer", "Region merchant", "Local merchant"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Beast; Beasts, Sweet Sting"},
-  {"id": "copper", "name": "Copper", "price": 375, "unit": "kg", "tier": 2, "holders": ["freeish"], "makers": ["Ore miner", "Ore smelter"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Ore"},
-  {"id": "sayna", "name": "Tamed Sayna", "price": 100, "unit": "each", "tier": 2, "holders": ["gandew", "freeish"], "makers": ["Travelling merchant", "Region merchant", "Hunter"], "basis": "written", "source": "World Lore › Fauna, Sayna; Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Fauna"},
-  {"id": "iron", "name": "Iron Ore", "price": 32, "unit": "kg", "tier": 2, "holders": ["gandew", "freeish", "sanbi"], "makers": ["Ore miner", "Ore smelter", "Artisan blacksmith", "Blacksmith"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Ore"},
-  {"id": "wooly-cheese", "name": "Wooly Cheese", "price": 61, "unit": "kg", "tier": 2, "holders": ["gandew"], "makers": ["Artisan cheesemaker", "Cheesemaker", "Wooly herder manager", "Wooly herder"], "basis": "written", "source": "World Lore › Fauna, Wooly; price from Formulas - Economy (spreadsheet), Fauna"},
-  {"id": "chitin", "name": "Chitin", "price": 22, "unit": "kg", "tier": 2, "holders": ["gandew"], "makers": ["Hunter", "Tanner", "Artisan blacksmith"], "basis": "written", "source": "World Lore › Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Ore"},
-  {"id": "purplebread", "name": "Purplebread", "price": 18, "unit": "kg", "tier": 1, "holders": ["gandew"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Flora"},
-  {"id": "dried-fish", "name": "Dried Fish", "price": 18, "unit": "kg", "tier": 2, "holders": ["sanbi"], "makers": ["Fisherman", "Fruit and herb dryer", "Butcher"], "basis": "written", "source": "World Lore › Kingdoms, Sanbi, Economy; price from Formulas - Economy (spreadsheet), Fauna"},
-  {"id": "lonllow", "name": "Lonllow", "price": 10, "unit": "kg", "tier": 1, "holders": ["sanbi"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "World Lore › City, Endlessfog, Economy; price from Formulas - Economy (spreadsheet), Flora"},
-  {"id": "tastyleaf", "name": "Tastyleaf Leaves", "price": 20, "unit": "kg", "tier": 1, "holders": ["sanbi"], "season": "Fall", "makers": ["Fruit and herb dryer", "Lumberjack", "Region merchant"], "basis": "written", "source": "World Lore › City, Tastyleaf, Economy; price from Formulas - Economy (spreadsheet), Flora"},
-  {"id": "tenderthrough", "name": "Tenderthrough", "price": 4, "unit": "kg", "tier": 1, "holders": ["sanbi", "freeish"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "World Lore › Flora, Tenderthrough; price from Formulas - Economy (spreadsheet), Flora"},
-  {"id": "fost-stone", "name": "Fost Stone", "price": 15, "unit": "kg", "tier": 2, "holders": ["tolerideme", "sanbi"], "makers": ["Ore miner", "Quarryman", "Wood and stone worker"], "basis": "written", "source": "World Lore › Kingdoms, Tolerideme, Economy; price from Formulas - Economy (spreadsheet), Ore"},
-  {"id": "domar-flour", "name": "Domar Flour", "price": 6, "unit": "kg", "tier": 1, "holders": ["tolerideme"], "makers": ["Miller", "Large farm owner", "Medium farm owner", "Farmer"], "basis": "written", "source": "World Lore › Flora, Domar Carbey; price from Formulas - Economy (spreadsheet), Flora"},
-  {"id": "beer", "name": "Domar Beer", "price": 7, "unit": "L", "tier": 1, "holders": ["tolerideme"], "makers": ["Brewer", "Innkeeper", "Local merchant"], "basis": "written", "source": "World Lore › Economy, Comparative Advantage; price from Formulas - Economy (spreadsheet), Flora"},
-  {"id": "wood-people", "name": "Wood People", "price": 5, "unit": "kg", "tier": 2, "holders": ["tolerideme"], "makers": ["Lumberjack", "Hunter", "Wood and stone worker"], "basis": "written", "source": "World Lore › Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Beast"},
-  {"id": "winga", "name": "Winga", "price": 7, "unit": "kg", "tier": 2, "holders": ["tolerideme", "freeish", "sanbi"], "makers": ["Winga tamer", "Hunter", "Butcher"], "basis": "written", "source": "World Lore › Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Fauna"}
+  {"id": "greenbread", "name": "Greenbread", "price": 1, "prices": "steady", "unit": "kg", "tier": 1, "holders": ["freeish"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Flora"},
+  {"id": "fanchaki", "name": "Fanchaki", "price": 12, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["freeish"], "makers": ["Large farm owner", "Medium farm owner", "Butcher"], "basis": "written", "source": "World Lore › Economy, Comparative Advantage; price from Formulas - Economy (spreadsheet), Fauna"},
+  {"id": "black-honey", "name": "Black Honey", "price": 24, "prices": "moving", "unit": "L", "tier": 2, "holders": ["freeish"], "makers": ["Honey gatherer", "Region merchant", "Local merchant"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Beast; Beasts, Sweet Sting"},
+  {"id": "copper", "name": "Copper", "price": 375, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["freeish"], "makers": ["Ore miner", "Ore smelter"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Ore"},
+  {"id": "sayna", "name": "Tamed Sayna", "price": 100, "prices": "moving", "unit": "each", "tier": 2, "holders": ["gandew", "freeish"], "makers": ["Travelling merchant", "Region merchant", "Hunter"], "basis": "written", "source": "World Lore › Fauna, Sayna; Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Fauna"},
+  {"id": "iron", "name": "Iron Ore", "price": 32, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["gandew", "freeish", "sanbi"], "makers": ["Ore miner", "Ore smelter", "Artisan blacksmith", "Blacksmith"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Ore"},
+  {"id": "wooly-cheese", "name": "Wooly Cheese", "price": 61, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["gandew"], "makers": ["Artisan cheesemaker", "Cheesemaker", "Wooly herder manager", "Wooly herder"], "basis": "written", "source": "World Lore › Fauna, Wooly; price from Formulas - Economy (spreadsheet), Fauna"},
+  {"id": "chitin", "name": "Chitin", "price": 22, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["gandew"], "makers": ["Hunter", "Tanner", "Artisan blacksmith"], "basis": "written", "source": "World Lore › Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Ore"},
+  {"id": "purplebread", "name": "Purplebread", "price": 18, "prices": "steady", "unit": "kg", "tier": 1, "holders": ["gandew"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "Formulas - Economy (spreadsheet), Flora"},
+  {"id": "dried-fish", "name": "Dried Fish", "price": 18, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["sanbi"], "makers": ["Fisherman", "Fruit and herb dryer", "Butcher"], "basis": "written", "source": "World Lore › Kingdoms, Sanbi, Economy; price from Formulas - Economy (spreadsheet), Fauna"},
+  {"id": "lonllow", "name": "Lonllow", "price": 10, "prices": "steady", "unit": "kg", "tier": 1, "holders": ["sanbi"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "World Lore › City, Endlessfog, Economy; price from Formulas - Economy (spreadsheet), Flora"},
+  {"id": "tastyleaf", "name": "Tastyleaf Leaves", "price": 20, "prices": "moving", "unit": "kg", "tier": 1, "holders": ["sanbi"], "season": "Fall", "makers": ["Fruit and herb dryer", "Lumberjack", "Region merchant"], "basis": "written", "source": "World Lore › City, Tastyleaf, Economy; price from Formulas - Economy (spreadsheet), Flora"},
+  {"id": "tenderthrough", "name": "Tenderthrough", "price": 4, "prices": "steady", "unit": "kg", "tier": 1, "holders": ["sanbi", "freeish"], "makers": ["Large farm owner", "Medium farm owner", "Small farm owner", "Farmer"], "basis": "written", "source": "World Lore › Flora, Tenderthrough; price from Formulas - Economy (spreadsheet), Flora"},
+  {"id": "fost-stone", "name": "Fost Stone", "price": 15, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["tolerideme", "sanbi"], "makers": ["Ore miner", "Quarryman", "Wood and stone worker"], "basis": "written", "source": "World Lore › Kingdoms, Tolerideme, Economy; price from Formulas - Economy (spreadsheet), Ore"},
+  {"id": "domar-flour", "name": "Domar Flour", "price": 6, "prices": "steady", "unit": "kg", "tier": 1, "holders": ["tolerideme"], "makers": ["Miller", "Large farm owner", "Medium farm owner", "Farmer"], "basis": "written", "source": "World Lore › Flora, Domar Carbey; price from Formulas - Economy (spreadsheet), Flora"},
+  {"id": "beer", "name": "Domar Beer", "price": 7, "prices": "steady", "unit": "L", "tier": 1, "holders": ["tolerideme"], "makers": ["Brewer", "Innkeeper", "Local merchant"], "basis": "written", "source": "World Lore › Economy, Comparative Advantage; price from Formulas - Economy (spreadsheet), Flora"},
+  {"id": "wood-people", "name": "Wood People", "price": 5, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["tolerideme"], "makers": ["Lumberjack", "Hunter", "Wood and stone worker"], "basis": "written", "source": "World Lore › Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Beast"},
+  {"id": "winga", "name": "Winga", "price": 7, "prices": "moving", "unit": "kg", "tier": 2, "holders": ["tolerideme", "freeish", "sanbi"], "makers": ["Winga tamer", "Hunter", "Butcher"], "basis": "written", "source": "World Lore › Economy, Economical Regions; price from Formulas - Economy (spreadsheet), Fauna"}
  ],
  "routes": [
   {"from": "freeish", "to": "gandew", "costs": [28, 40], "basis": "written", "source": "Formulas - Economy (spreadsheet), Distance Cost Calculator"},
@@ -44,6 +47,36 @@
   {"from": "gandew", "to": "tolerideme", "costs": [34, 48], "basis": "written", "source": "Formulas - Economy (spreadsheet), Distance Cost Calculator"},
   {"from": "sanbi", "to": "tolerideme", "costs": [9, 12], "basis": "written", "source": "Formulas - Economy (spreadsheet), Distance Cost Calculator"}
  ],
+ "prices": {
+  "rules": [
+   {"id": "inflation", "says": "Forway has a strong control over inflation, so that it stays very small and steady.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
+   {"id": "expected", "says": "People expect a basic good or service to cost what it costs, and prices are set by that. A lot of them barely change.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
+   {"id": "fares", "says": "What the Shared Wagon and the Shared Boat cost stays the same, and is updated about every 100 years.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
+   {"id": "two-halves", "says": "Other prices can be more dynamic, so that Forway isn't seen as too oppressive.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
+   {"id": "stability", "says": "Comparative advantage keeps the prices, the economy and the whole system stable.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
+   {"id": "basics", "says": "What is steady is what everybody eats and drinks every day, and the services nobody can do without. What only some people buy moves.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "one-price", "says": "A good is steady everywhere or moving everywhere. It never has a steady price and a market price side by side, because then people buy it at one to sell it at the other.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "tenth", "says": "Every 100 years a steady price goes up by a tenth, counted in whole Pearls. That is about 0.1% a year.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q1"},
+   {"id": "same-day", "says": "All steady prices are updated together, at the gathering in the Forway Palace in the first Paulin of a century.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q3"},
+   {"id": "at-ceiling", "says": "A steady good is sold at the ceiling price of its grant. The quota makes sure there is enough of it.", "basis": "proposed", "source": ""},
+   {"id": "tax-money", "says": "When a steady good costs more to make than it sells for, Forway pays the rest with tax money.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q4"},
+   {"id": "short-year", "says": "In a bad year a steady good keeps its price. There is less of it: a smaller portion, or it sells out.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q5"}
+  ],
+  "since": 1000,
+  "years": 100,
+  "rise": 0.1,
+  "services": [
+   {"id": "seat-kingdom", "name": "Shared Wagon or Boat, a kingdom route", "unit": "circle", "priced": "fares.main", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore › Economy, Fares by the Circle"},
+   {"id": "seat-other", "name": "Shared Wagon or Boat, any other road", "unit": "circle", "priced": "fares.other", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore › Economy, Fares by the Circle"},
+   {"id": "winga-letter", "name": "Winga letter to any embassy", "unit": "letter", "priced": "winga_mail.price", "basis": "written", "source": "World Lore › Embassies & Guilds, Cross-Kingdom Courier Services"},
+   {"id": "deltacross-person", "name": "Deltacross ferry, a person", "unit": "passage", "priced": "crossings.deltacross_ferry.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "deltacross-wagon", "name": "Deltacross ferry, a wagon", "unit": "passage", "priced": "crossings.deltacross_ferry.wagon", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "waterfall-elevator", "name": "Waterfall elevator", "unit": "person", "priced": "crossings.waterfall_elevator.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "road-food", "name": "Food on the road", "unit": "day", "priced": "food.per_day", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "pearl-inn", "name": "Pearl-tier inn", "unit": "night", "priced": "nights.tiers.pearl.price", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "nari-stone", "name": "Nari Stone", "unit": "stone", "price": 50, "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"}
+  ]
+ },
  "law": [
   {"id": "needs-advantage", "says": "Nobody may mass-produce a good for trade unless their region has the comparative advantage in it.", "basis": "written", "source": "World Lore › Laws and Treaties, Prosperity Treaty, Section 6"},
   {"id": "fine", "says": "Whoever does it anyway loses the goods and pays a hefty fine, a share of what the kingdom earns.", "basis": "written", "source": "World Lore › Laws and Treaties, Prosperity Treaty, Section 6"},
@@ -67,14 +100,15 @@
  ],
  "limits": [
   {"id": "only-granted", "says": "A good is traded in bulk only out of a region that has the advantage in it, or an exemption.", "basis": "written", "source": "World Lore › Laws and Treaties, Prosperity Treaty, Section 6"},
-  {"id": "under-ceiling", "says": "No price goes above the ceiling: twice the usual price.", "basis": "proposed", "source": ""},
+  {"id": "under-ceiling", "says": "No moving price goes above the ceiling: twice the usual price.", "basis": "proposed", "source": ""},
   {"id": "carried", "says": "Away from home, a good costs its price at home plus the way there.", "basis": "written", "source": "Formulas - Economy (spreadsheet)"},
   {"id": "forway-grants", "says": "Only Forway gives, renews and takes away a grant, and one lasts five years.", "basis": "written", "source": "World Lore › Laws and Treaties, Prosperity Treaty, Section 6"},
+  {"id": "steady-keeps", "says": "A steady price is the same every day. Only the other prices move.", "basis": "ruled", "source": "Deovandski, 2026-12-26"},
   {"id": "no-hifuna", "says": "Hifuna belongs to no region, so it has no advantage in anything.", "basis": "written", "source": "World Lore › Economy, Economical Regions"},
   {"id": "start-here", "says": "A game starts with the holders on this page. What a player changes after that stays in their own game.", "basis": "ruled", "source": "Deovandski, 2026-12-26"}
  ],
  "free": [
-  {"id": "prices", "says": "The price of a day, and how fast it moves."},
+  {"id": "prices", "says": "The price of a day for what isn't steady, and how fast it moves."},
   {"id": "events", "says": "What happens to a harvest, a mine or a road, and when."},
   {"id": "winning", "says": "How somebody wins a grant, what it costs, and how high the quota is."},
   {"id": "amounts", "says": "How much is made, stored and sold."},
