@@ -56,7 +56,7 @@ It changes only the lines it has to: places, circles and zones in the HusbandOut
 drafts/layouts/  ->  views/  ->  HusbandOutWorld content/city-views/  ->  Sinoi the Fisherman, The Lenders of Vraki
 ```
 
-A merge here is enough. HusbandOutWorld looks for new layouts and views several times a day and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there, and The Lenders of Vraki reads the newest ones at each build. A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
+A merge here is enough. HusbandOutWorld looks for new layouts and views once a day, at 3:39 AM in Chicago, and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there at the next 3:39 AM, and The Lenders of Vraki reads the newest ones at each build. To have something sooner, start the City views workflow by hand in either repository (Actions › Run workflow). A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
 
 - **Move something:** edit the layout (here in the browser, then `tools/apply.ts`), and `npm run views` draws its picture again.
 - **Add a pixel picture by Mitsukiven and Feiourm, or another type of background** (oil painting, for example): [drafts/pictures/README.md](drafts/pictures/README.md).
