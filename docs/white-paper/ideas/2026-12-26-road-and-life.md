@@ -8,4 +8,8 @@
 | 2026-12-26 | The levels of 1039 A.G. are never copied into the Atlas | Claude | Proposed | One source: they are the official map's *(inferred)* | [12](../12-danger-on-the-road.md) |
 | 2026-12-26 | Flingas, Wingas and traders move on the map | Deovandski | Decided | "to make the world feel alive" | [13](../13-a-map-that-moves.md) |
 | 2026-12-26 | Where they are is worked out from the date | Claude | Proposed | Nothing has to be stored or kept in step *(inferred)* | [13](../13-a-map-that-moves.md) |
-| 2026-12-26 | The people in the streets go by real seconds, not by the date | Claude | Proposed | They are only there to look at, so no game has to agree on them *(inferred)* | [13](../13-a-map-that-moves.md) |
+| 2026-12-26 | The people in the streets go by real seconds, not by the date | Claude | Replaced | Deovandski wants everything on the map's clock. Which people are out still isn't worked out from the date *(inferred)* | [13](../13-a-map-that-moves.md) |
+| 2026-12-26 | Everything that moves follows the map's clock | Deovandski | Decided | "synch up all elements on screen like winga, flinga, merchants to the time" | [13](../13-a-map-that-moves.md) |
+| 2026-12-26 | Traders stop at a road circle for the night, and leave again at sunrise | Claude | Proposed | A circle a day with a night at each is the travel rule already. That they leave at sunrise is new *(inferred)* | [13](../13-a-map-that-moves.md) |
+| 2026-12-26 | Wingas rest at night, and fly faster by day so that no letter is late | Claude | Proposed | The mail rule says how many days a letter takes, and that has to stay true *(inferred)* | [13](../13-a-map-that-moves.md) |
+| 2026-12-26 | Most people go home at dusk, and Flingas fly on | Claude | Proposed | A town at midnight looked as busy as at noon, and a Flinga never lands *(inferred)* | [13](../13-a-map-that-moves.md) |

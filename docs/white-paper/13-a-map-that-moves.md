@@ -27,7 +27,22 @@ From far away everything is a black dot. Closer, a dot becomes a small drawing, 
 
 When the map is close enough to show a town's picture (chapter 04), the life moves into it. Traders come in by the ways out of town that the picture's file lists, and by boat where the way is water. The people walk mostly on the squares the file marks as streets. Where no street goes they cut across open ground, but never over a roof or through water. A large town shows up to 70 of them, and the smallest at least four.
 
-The people in the streets are the one exception to the rule above. They go by real seconds and not by the date, because they are only there to look at. No game has to agree on who is crossing a square.
+Who exactly is crossing a square isn't worked out from the date. Those people are only there to look at, and no game has to agree on them. How many are out does follow the clock, as the next part says.
+
+## Everybody on one clock
+
+At first the people in the streets went by real seconds. So did the rain. That was fine until the map got a day and a night (chapter 15): then a street was as busy at midnight as at noon, and Wingas and traders went on through the dark as if nothing had changed. Deovandski asked to "synch up all elements on screen like winga, flinga, merchants to the time" (2026-12-26).
+
+Now the hour matters to everybody:
+
+- **Traders** set out at sunrise and are at the next road circle by sunset. That is the travel rule that was there already: a circle a day, and a night at each. A small campfire shows where they sleep, and a boat's crew sleeps on deck.
+- **Wingas** leave at the start of the day and rest at night where there is a stop on the way.
+- **Flingas** never land, so they fly on.
+- **People** go home at dusk. Few are left in the streets at midnight.
+
+The Wingas needed the most thought. A letter has a fixed number of days, and a rest must not make it late. So a Winga that sleeps has to fly a little faster by day. For each trip the Atlas weighs every night: is there a stop close to where the Winga would be at dusk, and how much would it have to hurry to use it? On 307 ways, with 6,614 nights, they sleep through about four in five. Most of the others are the first night, because a letter leaves in the morning and the first stop is often too close to stop at.
+
+The buttons that slow the days down or speed them up count for all of it. There is one limit. At five seconds a day somebody who kept up would shoot through the streets, so walking and rain follow the speed only part of the way.
 
 ## How much is enough
 

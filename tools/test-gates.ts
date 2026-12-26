@@ -84,7 +84,7 @@ test('a trader stops at the gate, and only the last piece to a dock is by boat',
     wayIn: (t, c) => wayIn(at, t, c),
     name: (id) => id,
     circles: at.all('circles').map(([, c]) => c),
-    mail: { posts: [], days: () => undefined, line: () => [], own: [] },
+    mail: { posts: [], days: () => undefined, line: () => [], own: [], rests: [] },
     cities: [],
     main: [['west', 'east']],
     size: [100, 100],
@@ -96,7 +96,8 @@ test('a trader stops at the gate, and only the last piece to a dock is by boat',
   assert.ok(seen.length > 0);
   for (const m of seen) {
     assert.ok(m.at[0] >= 20 && m.at[0] <= 80, 'nobody walks past a gate');
-    assert.equal(m.boat, m.at[0] > 60, `${m.at}`);
+    // At the last circle itself they camp on land, and board as they set off.
+    if (m.at[0] !== 60 || m.rests) assert.equal(m.boat, m.at[0] > 60, `${m.at}`);
   }
 });
 test('what is wrong with the gates is said in words', () => {

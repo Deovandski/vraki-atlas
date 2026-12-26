@@ -42,6 +42,10 @@ On Forway's clock, with the flat line of the sea as the horizon:
 | Forway | 4:54 to 19:06 | 6:57 to 17:03 | 5:56 to 18:04 |
 | Gandew | 6:44 to 20:16 | 8:08 to 18:52 | 7:26 to 19:33 |
 
+## Drawing it
+
+The Atlas draws the light and not the sun and the moon themselves, because its Time Keeper shows them already (Deovandski, 2026-12-26). A town's picture has the light of its own spot, with its lamps and campfires cut out of the dark. Inside a building or a mountain it draws nothing.
+
 ## One clock
 
 Every game and the Time Keeper keep Forway's time. Only the light differs from place to place. A game that shows one town at a time can take the light of that town, or keep its own sunrise and sunset; nothing here changes a rule of any game.

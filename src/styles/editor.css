@@ -76,9 +76,13 @@
 .atlas__zoom button { width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; display: grid; place-items: center; background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .atlas__banner { position: absolute; z-index: 2; top: 12px; inset-inline: 12px 68px; margin-inline: auto; width: fit-content; max-width: calc(100% - 80px); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--paper); box-shadow: 0 4px 18px rgba(0, 0, 0, .4); font-weight: 600; }
 .atlas__foot { position: absolute; z-index: 1; inset: auto 0 0; pointer-events: none; }
-/* The Time Keeper and the Bahyum-meter, HusbandOutWorld's own (widgets.ts), over the words at the foot. They bring their
+/* The Time Keeper, over the words at the foot, and the Bahyum-meter, HusbandOutWorld's own (widgets.ts). They bring their
    own styles, so the editor's buttons (at the top) leave theirs alone. */
 .atlas__widgets { display: flex; align-items: end; gap: 10px; width: fit-content; padding: 0 12px 8px; --time-keeper-size: 4.6rem; --castle-mood-size: 6.4rem; --card: var(--paper); --time-keeper-accent: var(--gold, #b98a22); }
+/* The meter lies over the map: its script puts it above the castle. */
+.atlas__meter { position: absolute; inset: 0 auto auto 0; z-index: 1; width: auto; padding: 0; pointer-events: none; }
+.atlas__meter > div { position: absolute; }
+.atlas__meter:has([aria-expanded="true"]) { z-index: 45; }
 .atlas__widgets > div { display: grid; justify-items: center; gap: 4px; pointer-events: auto; }
 .atlas__widgets > [hidden] { display: none; }
 .atlas__widgets > div > span { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: .8em; line-height: 1.5; font-weight: 600; white-space: nowrap; }

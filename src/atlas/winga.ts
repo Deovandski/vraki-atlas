@@ -88,6 +88,8 @@ export interface Post {
   net(): { from: Spot; to: Spot; air: boolean }[];
   /** The ways that only some letters take, and how long they are. No other letter for a town without an embassy flies there. */
   own: (OwnLine & { circles: number; days: number })[];
+  /** Where on a way a Winga can rest: over the rest stops, and in the towns with an embassy. */
+  rests: Spot[];
   /** Where a rest stop is. */
   spot(stop: RestStop): Spot;
   /** Days one way, or undefined where a place gets no mail. */
@@ -243,6 +245,7 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
       return [...pieces.values()];
     },
     own,
+    rests: [...rule.rest_stops.flatMap((s) => s.by), ...posts].flatMap((id) => (spots.has(id) ? [spots.get(id)!] : [])),
     spot: (s) =>
       s.x === undefined || s.y === undefined ? spots.get(s.kind === 'winga-rest' ? s.by[0] : s.id)! : [s.x, s.y],
     days,

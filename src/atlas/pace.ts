@@ -11,3 +11,7 @@ export const nextPace = (now: number, by: 1 | -1): number =>
 export const paceOf = (saved: unknown): number => (PACES.includes(saved as number) ? (saved as number) : PACE);
 /** "20 s a day", "5 min a day" */
 export const paceWords = (pace: number): string => `${pace < 120 ? `${pace} s` : `${pace / 60} min`} a day`;
+
+/** Wings, feet and rain go faster and slower with the days, but never so fast that they flicker or so slow that they
+ *  stand still: how many seconds of theirs go by in `passed` real ones. */
+export const beat = (passed: number, pace: number): number => passed * Math.min(2, Math.max(0.4, PACE / pace));

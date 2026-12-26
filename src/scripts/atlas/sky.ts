@@ -7,14 +7,16 @@ import { covers } from '../../atlas/actions.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
 import { CELL, PAST, STEP, Sky, lookOf, weatherWords, type Moment } from '../../atlas/sky.ts';
 import { makeWeather, type Climate, type Kind, type Weather, type WeatherData } from '../../atlas/weather.ts';
+import { beat } from '../../atlas/pace.ts';
 import type { App } from './app.ts';
 import type { Seen } from './details.ts';
 import type { Painter } from './life.ts';
+import { sceneOf, type SceneHost } from './scene.ts';
 
 const data = rules as unknown as WeatherData,
   W = makeWeather(data);
 /** What it needs from the page around it, as LifeHost does (life.ts). */
-export type SkyHost = Pick<App, 'atlas' | 'world' | 'view' | 'selected' | 'details' | 'detail'>;
+export type SkyHost = SceneHost & Pick<App, 'selected' | 'pace'>;
 /** The clouds are drawn this much smaller than the screen, so they are made of pixels like the towns under them. */
 const COARSE = 3;
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
@@ -66,7 +68,8 @@ export class Weathers implements Painter {
   private words: HTMLElement;
   private day = NaN;
   private time = 0;
-  /** Seconds the rain has fallen, and what is left of the last flash. They stand still while the map does. */
+  /** Seconds the rain has fallen, faster when the days go by faster, and what is left of the last flash, which always
+   *  takes the same time. They stand still while the map does. */
   private seconds = 0;
   private flash = { left: 0, at: [0, 0] as Point };
   /** Over a town: how much there is of each weather, easing from the last one to the next. */
@@ -105,7 +108,7 @@ export class Weathers implements Painter {
       { view, selected } = this.app;
     this.time = now;
     this.day = day;
-    if (gone > 0) this.seconds += gone;
+    if (gone > 0) this.seconds += beat(gone, this.app.pace);
     const wide = pen.canvas.clientWidth,
       high = pen.canvas.clientHeight;
     if (view === 'world') this.world(pen, seen, day, to, wide, high, gone);
@@ -211,25 +214,19 @@ export class Weathers implements Painter {
     gone: number,
   ): void {
     const here = this.of(id, day),
-      { over, app } = this;
-    if (!here) return;
+      { over, app } = this,
+      scene = sceneOf(app);
+    if (!here || scene.inside) return;
     const { weather, always } = here;
-    // With no picture of the town showing, a place may still lie on the world map.
-    const art = app.details[app.detail]?.[id];
-    if (!art && app.atlas.frame(id)?.space === 'world') this.keepOn(pen, to([0, 0]), to(app.world.size));
-    if (art)
-      this.keepOn(
-        pen,
-        to(art.from as Point),
-        to([art.from[0] + art.size[0] / art.scale, art.from[1] + art.size[1] / art.scale]),
-      );
+    this.keepOn(pen, to(scene.from), to(scene.to));
     if (over.town !== id || !gone) {
       over.town = id;
       over.parts = new Map([[weather.kind, 1]]);
     }
+    const eases = beat(gone, app.pace) / 3;
     if (!over.parts.has(weather.kind)) over.parts.set(weather.kind, 0);
     for (const [kind, part] of over.parts) {
-      const next = clamp(part + (kind === weather.kind ? gone : -gone) / 3);
+      const next = clamp(part + (kind === weather.kind ? eases : -eases));
       if (next > 0 || kind === weather.kind) over.parts.set(kind, next);
       else over.parts.delete(kind);
     }
@@ -247,7 +244,7 @@ export class Weathers implements Painter {
         }
       },
       1,
-      [-this.seconds * 9 - seen.x0 * seen.k, -this.seconds * 5 - seen.y0 * seen.k],
+      [-day * 180 - seen.x0 * seen.k, -day * 100 - seen.y0 * seen.k],
     );
     let most: [Kind, number] = ['clear', 0];
     for (const part of over.parts) if (part[1] > most[1]) most = part;

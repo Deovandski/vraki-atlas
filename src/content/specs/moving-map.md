@@ -8,7 +8,7 @@ chart:
   steps:
     - { kind: start, icon: "📅", title: "A date and a time" }
     - { icon: "🎲", title: "Did one leave on that road that day?", text: "dice that the date decides" }
-    - { icon: "🛤️", title: "How far is it by now?", text: "one road circle a day" }
+    - { icon: "🛤️", title: "How far is it by now?", text: "one road circle a day, and a rest at night" }
     - { kind: decision, title: "How close is the map?", branches: [
         { label: "Far", steps: [{ title: "A black dot" }] },
         { label: "Closer", steps: [{ title: "A small sprite" }] },
@@ -18,10 +18,11 @@ sheet:
   writes: "The sprites in `life/pixel/`"
   keeps: "Whether it was stopped, in `vraki-atlas-look`"
   checked: "`tools/test-life.ts` and `npm run life -- --check`"
-  code: ["life/README.md", "src/atlas/life.ts", "src/atlas/clock.ts", "src/atlas/strolls.ts", "src/scripts/atlas/life.ts", "src/scripts/atlas/sky.ts"]
+  code: ["life/README.md", "src/atlas/life.ts", "src/atlas/clock.ts", "src/atlas/pace.ts", "src/atlas/strolls.ts", "src/scripts/atlas/life.ts", "src/scripts/atlas/sky.ts"]
 why:
   - { what: "Nothing is remembered", because: "Where a trader is on day four of a trip is a sum. The same date shows the same traders in the same places, wherever it is opened." }
   - { what: "Dots from afar, drawings close by", because: "Deovandski, 2026-12-26: “since the world is so vast, we could start with simple black dots representing movement, which then zoom in to reveal detailed animations at different levels”." }
+  - { what: "Everybody goes by the same clock", because: "Deovandski, 2026-12-26: “synch up all elements on screen like winga, flinga, merchants to the time”. So traders and Wingas rest at night, and the streets empty at dusk." }
   - { what: "One loop for everything that moves", because: "It can be stopped in one place, and it rests when the page is hidden.", guess: true }
 papers: [a-map-that-moves]
 see: { page: "", name: "The map" }
@@ -29,6 +30,8 @@ see: { page: "", name: "The map" }
 
 Traders follow the roads and sea lanes. Wingas fly between the embassies and take as long as the mail rule says. Flingas go from one spot to the next in fourteen days, because the lore gives them no route.
 
-When the map is close enough to show a town, people walk in its streets, on the squares that the city view marks as walkable. They are the one exception: they go by real seconds and not by the date, because they are only there to look at.
+When the map is close enough to show a town, people walk in its streets, on the squares that the city view marks as walkable. Most of them go home at dusk. Who is out isn’t worked out from the date, because they are only there to look at.
 
-It starts paused for whoever has asked their device for less motion, and everybody can stop it, or make the days go by faster or slower. How many there are, and how often one leaves, is proposed.
+The days that a trip takes never change. A trader walks from sunrise to sunset and sleeps at a road circle. A Winga sleeps at a stop when there is one close to where it is at dusk, and then flies a little faster by day, so that no letter comes late.
+
+It starts paused for whoever has asked their device for less motion, and everybody can stop it, or make the days go by faster or slower. That counts for everything on the map, though people and rain follow it only part of the way, or they would race. How many there are, and how often one leaves, is proposed, and so are the nights of the Wingas and of the towns.

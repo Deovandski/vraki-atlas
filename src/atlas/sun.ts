@@ -1,7 +1,8 @@
 // Where the sun and the moon are over a spot of the map, from the day alone. No screen code: src/scripts/atlas/
 // daylight.ts draws it. The numbers, and where each comes from, are in daylight/daylight.json, and the steps are
 // explained in daylight/README.md. Angles are in degrees.
-import type { Point } from './model.ts';
+import rules from '../../daylight/daylight.json' with { type: 'json' };
+import type { Item, Point } from './model.ts';
 import { YEAR, dateOf } from './clock.ts';
 
 export interface SunRules {
@@ -91,6 +92,12 @@ export class Sun {
       noon = 0.5 - ((x - this.noon) * this.across) / 360;
     return [noon - half, noon + half];
   }
+}
+
+/** The sun and the moon over the world map, by the clock of the place in daylight.json. */
+export function sunOver(world: { size: Point; places: Item[]; scale: { km_per_px: number } }): Sun {
+  const home = world.places.find((p) => p.id === rules.clock.place);
+  return new Sun(rules, Number(home?.x ?? world.size[0] / 2), world.size[1], world.scale.km_per_px);
 }
 
 const ease = (n: number): number => {

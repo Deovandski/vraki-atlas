@@ -1,24 +1,24 @@
 // The moving things over the map: Flingas, Wingas, traders and the people in the towns, on a canvas over the SVG.
 // Far away each is a black dot, closer by a small sprite, and then a larger one with more in it. Loaded after the map
 // (map.ts). Who is where is src/atlas/life.ts (the world, from the date) and src/atlas/strolls.ts (a town).
-import { covers, nameOf } from '../../atlas/actions.ts';
+import { covers, nameOf, placeSpot } from '../../atlas/actions.ts';
 import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../../atlas/clock.ts';
 import { NOW } from '../../atlas/factions.ts';
 import { wayIn } from '../../atlas/gates.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
-import { PACE, PACES, nextPace, paceWords } from '../../atlas/pace.ts';
-import { Town, type Ground, type Stroller } from '../../atlas/strolls.ts';
+import { PACE, PACES, beat, nextPace, paceWords } from '../../atlas/pace.ts';
+import { Town, type Ground, type Hour, type Stroller } from '../../atlas/strolls.ts';
+import { night, sunOver, type Sun } from '../../atlas/sun.ts';
 import { post, type MailRules, type MailWorld, type Stretch } from '../../atlas/winga.ts';
 import type { App } from './app.ts';
+import type { Lamp } from './daylight.ts';
 import type { Seen } from './details.ts';
 import { grounds } from './grounds.ts';
+import { sceneOf, type SceneHost } from './scene.ts';
 
 /** What it needs from the page around it: the editor's App has all of it, and the Mail page's map (mail-sky.ts) has only this. */
-export type LifeHost = Pick<
-  App,
-  'atlas' | 'world' | 'travel' | 'base' | 'view' | 'detail' | 'hidden' | 'still' | 'pace' | 'side' | 'say' | 'keepLook'
->;
+export type LifeHost = SceneHost & Pick<App, 'travel' | 'base' | 'hidden' | 'still' | 'pace' | 'say' | 'keepLook'>;
 interface Sheet {
   file: string;
   w: number;
@@ -54,6 +54,16 @@ const DOT = 0.8,
 /** A town's people come out once a dot of its picture is this large on the screen, in pixels. */
 const ALIVE = 0.75;
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
+/** The lamps of a picture on the screen: its corner is at a spot there, and each of its pixels is `dot` wide. */
+export const lampsAt = (lamps: Point[], [x0, y0]: Point, dot: number, on: Element): Lamp[] => {
+  const reach = 24 * dot;
+  return lamps.flatMap(([x, y]) => {
+    const at: Point = [x0 + x * dot, y0 + y * dot];
+    return at[0] > -reach && at[1] > -reach && at[0] < on.clientWidth + reach && at[1] < on.clientHeight + reach
+      ? [{ at, reach }]
+      : [];
+  });
+};
 
 export class LifeLayer {
   /** The moment that is shown: a Vraki day, with the time behind the point. */
@@ -77,8 +87,13 @@ export class LifeLayer {
   private towns = new Map<string, { ground: Ground; town: Town } | 'coming' | 'none'>();
   private frame = 0;
   private last = 0;
-  /** Seconds that have gone by here: the towns go by these, whatever the date does. */
+  /** What wings and feet go by: seconds that are a little longer or shorter when the days are (pace.ts). */
   private seconds = 0;
+  /** What the towns go by: seconds of the usual pace, so a day has as many of them however fast it goes by. */
+  private strolls = 0;
+  private sun: Sun;
+  /** The fires of the traders who camp on the screen. */
+  private fires: Lamp[] = [];
   private drawn: { at: Point; r: number; says: () => string }[] = [];
 
   /** `map` is what the moving things lie over. */
@@ -87,6 +102,7 @@ export class LifeLayer {
     this.close = close;
     this.seen = seen;
     this.lying = lying;
+    this.sun = sunOver(app.world);
     // The novels' year, on today's date: in 1039 A.G. the Flingas stayed for the winter.
     const { month, date, time } = dateOf(dayOnEarth(new Date()));
     this.day = dayOf(NOW, month, date) + time;
@@ -249,7 +265,7 @@ export class LifeLayer {
   draw(): void {
     const { app } = this;
     this.life = null;
-    this.box.hidden = !!app.side;
+    this.box.hidden = !!app.side && sceneOf(app).inside;
     if (this.index) {
       const { atlas } = app,
         zones = atlas.all('zones'),
@@ -263,6 +279,7 @@ export class LifeLayer {
         rules = (app.travel as Partial<MailRules>).winga_mail;
       this.life = new Life({
         spot,
+        sun: (day, at) => this.sun.risesAndSets(day, at),
         wayIn: (town, circle) => wayIn(atlas, town, circle),
         circles,
         roads: [...app.world.routes, ...app.world.lanes],
@@ -281,7 +298,7 @@ export class LifeLayer {
                 { winga_mail: rules },
                 this.paths,
               )
-            : { posts: [], days: () => undefined, line: () => [], own: [] },
+            : { posts: [], days: () => undefined, line: () => [], own: [], rests: [] },
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {
@@ -302,7 +319,9 @@ export class LifeLayer {
   /** Paints once, and goes on by itself while it plays. */
   look(): void {
     const { hidden, side } = this.app,
-      on = !side && ([...Object.values(LAYERS), PEOPLE].some((id) => !hidden.has(id)) || this.painters.size > 0);
+      on =
+        !(side && sceneOf(this.app).inside) &&
+        ([...Object.values(LAYERS), PEOPLE].some((id) => !hidden.has(id)) || this.painters.size > 0);
     this.canvas.hidden = !on;
     if (!this.index) {
       if (on) this.open();
@@ -321,7 +340,8 @@ export class LifeLayer {
     const seen = this.seen(),
       passed = this.playing && this.last ? Math.min(0.1, (time - this.last) / 1000) : 0;
     this.last = this.playing ? time : 0;
-    this.seconds += passed;
+    this.seconds += beat(passed, this.app.pace);
+    this.strolls += (passed * PACE) / this.app.pace;
     this.day += passed / this.app.pace;
     this.paint(seen);
     if (this.playing) this.look();
@@ -339,6 +359,7 @@ export class LifeLayer {
     pen.clearRect(0, 0, w, h);
     pen.imageSmoothingEnabled = false;
     this.drawn = [];
+    this.fires = [];
     const to = ([x, y]: Point): Point => [(x - seen.x0) * seen.k, (y - seen.y0) * seen.k],
       paint = (place: Painter['place']) => {
         for (const p of this.painters)
@@ -419,24 +440,56 @@ export class LifeLayer {
       pen.fill();
     }
     let reach = 14;
+    const camps = m.kind === 'trader' && m.rests && !m.boat;
+    if (camps) this.fires.push({ at: [x, y], reach: 7 + 9 * near * (k >= LARGER ? 3 : k >= LARGE ? 2 : 1) });
     if (near > 0) {
       const large = k >= LARGE,
         by = k >= LARGER ? 2 : 1,
         name = m.kind === 'trader' ? (m.boat ? 'boat' : 'wagon') : m.kind,
         s = this.index!.types.pixel[large ? name : `${name}-small`],
         left = m.to[0] < 0;
-      const beat = this.seconds + (m.id.length * 7 + m.id.charCodeAt(m.id.length - 1)) * 0.37,
-        frame = Math.floor(beat * (big ? 7 : m.kind === 'winga' ? 11 : 6)),
-        high = m.kind === 'trader' ? 0 : s.h * by * (big ? 0.95 : 0.7);
+      const step = this.seconds + (m.id.length * 7 + m.id.charCodeAt(m.id.length - 1)) * 0.37,
+        frame = m.rests ? 0 : Math.floor(step * (big ? 7 : m.kind === 'winga' ? 11 : 6)),
+        high = m.kind === 'trader' ? 0 : s.h * by * (big ? 0.95 : 0.7) * Math.max(0.55, m.up);
       this.shadow([x, y], s.w * by * (m.kind === 'trader' ? 0.42 : 0.24), there * near);
       pen.globalAlpha = there * near;
       this.sprite(large ? name : `${name}-small`, frame, [x, y - high], by, left, m.kind === 'trader');
+      if (camps) this.fire([x + (left ? -1 : 1) * ((s.w * by) / 2 + 3 * by), y], by * (large ? 1.6 : 1));
       reach = Math.max(reach, (s.w * by) / 2);
       this.drawn.push({ at: [x, y - high - (m.kind === 'trader' ? (s.h * by) / 2 : 0)], r: reach, says: m.says });
     } else this.drawn.push({ at: [x, y], r: reach, says: m.says });
   }
 
+  /** A small campfire, its foot on a spot. */
+  private fire([x, y]: Point, by: number): void {
+    const { pen } = this,
+      high = Math.floor(this.seconds * 6) % 2;
+    const dot = (colour: string, i: number, j: number, w: number, h: number) => {
+      pen.fillStyle = colour;
+      pen.fillRect(Math.round(x + i * by), Math.round(y - j * by), Math.ceil(w * by), Math.ceil(h * by));
+    };
+    dot('#733e39', -2, 1, 5, 1);
+    dot('#f77622', -1, 3 + high, 3, 2 + high);
+    dot('#fee761', 0, 2, 1, 1);
+  }
+
   // ---- the towns
+  /** What shines in the towns and on the roads that are on the screen, for the night (daylight.ts). */
+  lamps(seen: Seen): Lamp[] {
+    const out = [...this.fires];
+    for (const { id, at, size } of this.lying()) {
+      const dot = (size[0] * seen.k) / 640,
+        x0 = (at[0] - size[0] / 2 - seen.x0) * seen.k,
+        y0 = (at[1] - size[1] / 2 - seen.y0) * seen.k;
+      if (dot >= ALIVE * 0.6) out.push(...lampsAt(this.groundOf(id)?.lamps ?? [], [x0, y0], dot, this.canvas));
+    }
+    return out;
+  }
+  private groundOf(id: string): Ground | null {
+    this.townOf(id);
+    const known = this.towns.get(id);
+    return typeof known === 'object' ? known.ground : null;
+  }
   private townOf(id: string): Town | null {
     const own = grounds.get(id),
       known = this.towns.get(id);
@@ -482,8 +535,18 @@ export class LifeLayer {
     const dot = w / 640,
       coming = clamp((dot - ALIVE) / 0.2),
       name = nameOf(this.app.atlas, keyOf(`layout:${id}/head`, id));
-    for (const s of this.townOf(id)?.at(this.seconds) ?? [])
+    for (const s of this.townOf(id)?.at(this.strolls, this.hour(at, id)) ?? [])
       this.stroller(s, [x0 + s.at[0] * dot, y0 + s.at[1] * dot], dot, coming, name);
+  }
+  /** The time of day in a town. `at` is where it is on the map that is open, which isn't always the world's. */
+  private hour(at: Point, id: string): Hour {
+    const { app, day, sun } = this,
+      spot = app.view === 'world' ? at : (placeSpot(app.atlas, id) ?? [app.world.size[0] / 2, app.world.size[1] / 2]);
+    return {
+      day,
+      sun: sun.risesAndSets(day, spot) ?? [0.25, 0.75],
+      dark: night(sun.seen(sun.sun(day), spot).height),
+    };
   }
   private stroller(s: Stroller, [x, y]: Point, dot: number, coming: number, town: string): void {
     const { pen } = this,

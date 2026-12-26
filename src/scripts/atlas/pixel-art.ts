@@ -6,7 +6,7 @@ import { pixelView } from '../../atlas/pixel/view.ts';
 import type { App } from './app.ts';
 import { groundOf } from '../../atlas/strolls.ts';
 import { door, name } from './draw.ts';
-import { grounds } from './grounds.ts';
+import { grounds, lampsOf } from './grounds.ts';
 
 /** A layout as it is now, with the changes made here. */
 function layoutNow(atlas: Atlas, id: string): Layout {
@@ -47,7 +47,8 @@ export async function drawTown(
     picture: { w, h, px },
     data,
   } = second ? sideView(second, app.second, town, app.looks, around!) : pixelView(town, app.looks, around, app.second);
-  if (!second) grounds.set(id, groundOf(data));
+  if (second) lampsOf.set(second.id, data.lamps);
+  else grounds.set(id, groundOf(data));
   const canvas = document.createElement('canvas'),
     { from, scale } = second ? { from: [0, 0] as Point, scale: 1 } : data.frame;
   canvas.width = w;
