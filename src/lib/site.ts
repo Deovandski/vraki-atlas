@@ -40,6 +40,7 @@ export const NAV: { href: string; label: string }[] = [
   { href: url(), label: 'Map' },
   { href: url('facts/'), label: 'Facts' },
   { href: url('people/'), label: 'People' },
+  { href: url('adventurers/'), label: 'Adventurers' },
   { href: url('guide/'), label: 'Guide' },
   { href: REPO_URL, label: 'GitHub' },
 ];

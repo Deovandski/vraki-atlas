@@ -1,0 +1,86 @@
+---
+// The Adventurers page: who the adventurers of Vraki are, what they do, how one disappears, and what every game keeps.
+// All of it is people/adventurers.json, and the numbers are counted from the people at each build.
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+import Base from '../layouts/Base.astro';
+import { adventurers, type Rules, type Said } from '../people/adventurers';
+import { unpack } from '../people/file';
+import { SITE_NAME, url } from '../lib/site';
+import '../styles/adventurers.css';
+const YEAR = 1015;
+const rules = JSON.parse(fs.readFileSync('people/adventurers.json', 'utf8')) as Rules;
+const regions = fs.readdirSync('people/made').sort().map((f) => {
+  const people = unpack(new Uint8Array(zlib.gunzipSync(fs.readFileSync(`people/made/${f}`)))), all = adventurers(people, YEAR, rules.ranks);
+  return { name: people.tables.name, by: rules.ranks.map((_, r) => all.filter(([, x]) => x === r).length) };
+});
+const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
+const total = rules.ranks.map((_, r) => sum(regions.map((x) => x.by[r])));
+const places = JSON.parse(fs.readFileSync('public/data/world-map.json', 'utf8')) as { places: { id: string; name: string }[] };
+const named = (id: string): string => places.places.find((p) => p.id === id)?.name ?? id;
+const WHERE: Record<string, string> = { town: 'in a town', wild: 'out in the wild', road: 'on the road', anywhere: 'anywhere' };
+const lists: { id: string; title: string; about: string; items: Said[] }[] = [
+  { id: 'facts', title: 'What is true', about: '', items: rules.facts },
+  { id: 'how', title: 'How somebody disappears', about: 'The same for adventurers and for ordinary people who owe money.', items: rules.vanishing.how },
+  { id: 'found', title: 'What gives them away', about: '', items: rules.vanishing.gives_away },
+  { id: 'limits', title: 'What every game keeps', about: '', items: rules.limits },
+];
+---
+<Base title={SITE_NAME} section="Adventurers" description="The adventurers of Vraki for every game: their ranks, their quests, how one disappears, and what every version keeps." noindex>
+  <article class="page adventurers">
+    <h1>Adventurers</h1>
+    <p class="lede">They are among the <a href={url('people/')}>people of Vraki</a> already. This page says what is true about them for every game. Each game makes its own quests and journeys inside it.</p>
+    <ul class="adv-key" aria-label="Whose word a line is">
+      <li><b class="adv-basis written">written</b> it is in the lore</li>
+      <li><b class="adv-basis ruled">ruled</b> Deovandski said so</li>
+      <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
+    </ul>
+
+    <h2>Ranks</h2>
+    <div class="adv-ranks">
+      {rules.ranks.map((r, i) => (
+        <section class={`adv-rank ${r.id}`} aria-labelledby={`rank-${r.id}`}>
+          <h3 id={`rank-${r.id}`}>{r.name}</h3>
+          <p class="adv-number">{total[i]}<small> in {YEAR} A.G.</small></p>
+          <p>{r.does}</p>
+          <p><small>{r.after ? `After ${r.after} years of service (proposed)` : 'Where everybody starts (proposed)'}</small></p>
+        </section>
+      ))}
+    </div>
+    <div class="adv-table">
+      <table>
+        <caption>Adventurers in {YEAR} A.G., by region</caption>
+        <thead><tr><th scope="col">Region</th>{rules.ranks.map((r) => <th scope="col">{r.name}</th>)}<th scope="col">All</th></tr></thead>
+        <tbody>{regions.map((x) => <tr><th scope="row">{x.name}</th>{x.by.map((n) => <td>{n}</td>)}<td>{sum(x.by)}</td></tr>)}</tbody>
+      </table>
+    </div>
+
+    {lists.map((l) => (
+      <section aria-labelledby={`adv-${l.id}`}>
+        <h2 id={`adv-${l.id}`}>{l.title}</h2>
+        {l.about && <p>{l.about}</p>}
+        <ul class="adv-list">{l.items.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}{s.source && <small>{s.source}</small>}</span></li>)}</ul>
+      </section>
+    ))}
+
+    <h2>Quests</h2>
+    <div class="adv-ranks">
+      {rules.ranks.map((r) => (
+        <section class={`adv-rank ${r.id}`} aria-label={`From ${r.name} up`}>
+          <h3>From {r.name}</h3>
+          <ul>{rules.quests.filter((q) => q.rank === r.id).map((q) => <li>{q.name} <small>{WHERE[q.where]}</small></li>)}</ul>
+        </section>
+      ))}
+    </div>
+    <p><small>{rules.quests_source}</small></p>
+    <h3>Only at one embassy</h3>
+    <ul>{rules.local.map((l) => <li><b>{named(l.at)}:</b> {l.quests.join(', ')} <small>{l.source}</small></li>)}</ul>
+
+    <h2>Posting one</h2>
+    <ul class="adv-list">{rules.notices.map((n) => <li><b class="adv-cost">{n.costs.toLocaleString('en')} {n.costs === 1 ? 'Pearl' : 'Pearls'}</b><span><b>{n.name}.</b> {n.does}<small>{n.source}</small></span></li>)}</ul>
+
+    <h2>What each game decides</h2>
+    <ul>{rules.free.map((f) => <li>{f.says}</li>)}</ul>
+    <p><a href={url('people/')}>To the people</a></p>
+  </article>
+</Base>

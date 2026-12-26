@@ -1,0 +1,30 @@
+/* The Adventurers page (src/pages/adventurers.astro). A rank's colour is its gem's. */
+.adventurers { max-width: 1000px; }
+.adventurers section { padding: 0; margin: 0; }
+.adventurers h2 { margin-top: 36px; }
+.adventurers small { font-size: calc(14px * var(--scale)); color: var(--ink-soft); }
+.adv-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.adv-basis { display: inline-block; min-width: 5.4em; padding: 1px 8px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper-2); font: 600 calc(14px * var(--scale))/1.5 var(--sans); text-align: center; }
+.adv-basis.ruled { border-color: var(--share-accent); }
+.adv-basis.proposed { border: 1px dashed var(--accent-2); background: none; }
+.adv-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.adventurers .adv-rank { padding: 12px 14px; border: 1px solid var(--rule); border-top: 5px solid var(--gem); border-radius: 9px; background: var(--paper-2); }
+.adv-rank.pearl { --gem: #d9d2c5; }
+.adv-rank.amethyst { --gem: #9b6bd0; }
+.adv-rank.aquamarine { --gem: #4fb7b3; }
+.adv-rank.sapphire { --gem: #3f6fd1; }
+.adv-rank h3 { margin: 0 0 4px; }
+.adv-rank p { margin: 0 0 6px; }
+.adv-rank ul { margin: 0; padding-inline-start: 1.1em; }
+.adv-number { font: 700 calc(26px * var(--scale))/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.adv-number small { font-weight: 400; }
+.adv-table { overflow-x: auto; margin-top: 16px; }
+.adv-table table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.adv-table caption { text-align: start; color: var(--ink-soft); padding-bottom: 4px; }
+.adv-table th, .adv-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: end; }
+.adv-table th:first-child { text-align: start; }
+.adv-list { margin: 0; padding: 0; list-style: none; }
+.adv-list li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 12px; align-items: start; padding: 9px 0; border-top: 1px solid var(--rule); }
+.adv-list small { display: block; }
+.adv-cost { text-align: end; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .adv-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .adv-list .adv-basis { justify-self: start; } .adv-cost { text-align: start; } }
