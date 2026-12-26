@@ -1,0 +1,72 @@
+{
+ "_about": "The people of the Tolerideme Region: how many live in each place, of which race, and what they do there. The fields are explained in people/README.md. What the lore says is marked (Lore) in 'why'; the rest is made up for the games, and Deovandski approved it.",
+ "id": "tolerideme",
+ "name": "Tolerideme Region",
+ "approved": "2026-12-25",
+ "alive": 10000,
+ "names": "tolerideme",
+ "habits": {
+  "renamed": 0,
+  "_renamed": "Out of 100 grown people, how many change their name at least once. Nobody here does: there's no \"maybe\" and no exceptions (Lore).",
+  "grandparent": 14,
+  "_grandparent": "Out of 100 children, how many get a grandparent's first name.",
+  "badge": 70,
+  "_badge": "Out of 100 families, how many are in a guild at the start. The makers of beer and spirits work from generations of guild recipes (Lore).",
+  "_partners": "There is no marriage here, but both parents must raise their child together, by law (Lore). So a partner here is the other parent, and the child is in the guild of one of the two."
+ },
+ "vices": {"fine food": 3, "drink": 2, "stealing": 0.3, "Steen": 0.5, "duels": 0.2, "showing off": 1.4},
+ "kinds": {
+  "city": {"Farmer": 0.35, "Small farm owner": 0.4, "Large farm owner": 0.6, "Fisherman": 0.8, "Ore miner": 0.3, "Quarryman": 0.4, "Lumberjack": 0.4, "Hunter": 0.4},
+  "farm village": {"Farmer": 2.6, "Small farm owner": 2.8, "Fisherman": 0.8, "City guard": 0.15, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0.5, "Construction manager": 0.3, "Maid": 0.1, "Street cleaner": 0, "Ore miner": 0.2, "Ore smelter": 0, "Paper crafter": 0.2, "Ink crafter": 0.2, "Common courtesan": 0, "Classy courtesan": 0},
+  "hunting town": {"Hunter": 7, "Butcher": 3.5, "Tanner": 3.5, "Blacksmith": 1.6, "Artisan blacksmith": 1.5, "Farmer": 0.15, "Small farm owner": 0.2, "Medium farm owner": 0.3, "Large farm owner": 0.3, "Fisherman": 0.4, "Lumberjack": 1.5, "Pearl adventurer": 1.6, "Ore miner": 0.3, "City guard": 0.8},
+  "wood village": {"City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Street cleaner": 0, "Common courtesan": 0, "Classy courtesan": 0, "Lumberjack": 12, "Wood and stone worker": 4, "Hunter": 2.5, "Small farm owner": 0.5, "Farmer": 0.5, "Fisherman": 0.4, "City guard": 0.3, "Maid": 0.1, "Ore miner": 0, "Ore smelter": 0, "Construction manager": 0.3, "Paper crafter": 0.3, "Ink crafter": 0.2}
+ },
+ "places": [
+  {"id": "tolerideme", "name": "Tolerideme", "badge": "Tolerideme", "people": 4583, "races": {"human": 94, "darfaries": 5, "wozefaries": 1}, "like": "city", "trades": {"Brewer": 1.3, "Miller": 0.3, "Farmer": 3.6, "Small farm owner": 3, "Medium farm owner": 3, "Large farm owner": 3, "Lumberjack": 2.5, "Quarryman": 1.5, "Teacher": 1.3, "Fisherman": 0.3, "Hunter": 0.3, "Common courtesan": 1.5}, "has": ["brewery", "mill"], "leans": ["honest", "careful", "stubborn"], "why": "Humans, some Darfaries, rarely a Wozefaries or Sorefaries (Lore). Farmers, and the Alcohol District."},
+  {"id": "waterfall", "name": "Waterfall", "badge": "Waterfall", "people": 2029, "races": {"human": 91, "darfaries": 6, "wozefaries": 3}, "names": {"tolerideme": 50, "sanbi": 50}, "like": "city", "trades": {"Miller": 2, "Elevator hand": 2, "Finger cake baker": 2, "Boat repairer": 2, "Fisherman": 0.3, "Innkeeper": 2, "Farmer": 0.2, "Small farm owner": 0.3}, "has": ["mill", "elevator", "cake factory"], "leans": ["lazy", "stubborn"], "why": "Mostly humans, some Darfaries, few Wozefaries or Sorefaries (Lore). Mills, docks, elevators and finger cakes."},
+  {"id": "wingarest", "name": "Wingarest", "badge": "Wingarest", "people": 288, "races": {"human": 93, "darfaries": 7}, "like": "hunting town", "trades": {"Winga tamer": 40, "Pearl adventurer": 0.5, "Hunter": 0.4, "Butcher": 0.7, "Teacher": 0, "City guard": 0.1, "City guard captain": 0, "Region merchant": 0, "Blacksmith": 0.6, "Fisherman": 2.5, "Lumberjack": 1.5, "Common courtesan": 0, "Classy courtesan": 0}, "leans": ["lazy", "content", "warm"], "why": "Mostly humans, some Darfaries (Lore). Wingas, and nobody hurries for anything."},
+  {"id": "broken-redtree", "name": "Broken Redtree", "badge": "Broken-Tree", "people": 100, "races": {"human": 96, "darfaries": 3, "wozefaries": 1}, "like": "wood village", "trades": {"Travelling merchant": 3}, "leans": ["honest", "careful", "stubborn"], "why": "North of Tolerideme, behind a wall of Wood People. Its badge says Broken-Tree (Lore). Laramy, Honati and Dalila are from here."},
+  {"id": "bahyum-village", "name": "Bahyum", "badge": "Bahyum", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Pearl adventurer": 2, "Innkeeper": 2}, "leans": ["brave", "superstitious"], "why": "The village next to Bahyum's castle (Lore)."},
+  {"id": "tobame", "name": "Tobame", "badge": "Tobame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "tocame", "name": "Tocame", "badge": "Tocame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "todame", "name": "Todame", "badge": "Todame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "tofame", "name": "Tofame", "badge": "Tofame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "togame", "name": "Togame", "badge": "Togame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6, "Innkeeper": 3}, "leans": ["honest", "careful", "stubborn"], "why": "To Bed Inn is nearby, on the boat route to Waterfall (Lore)."},
+  {"id": "tohame", "name": "Tohame", "badge": "Tohame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "tojame", "name": "Tojame", "badge": "Tojame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "tolame", "name": "Tolame", "badge": "Tolame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "tomame", "name": "Tomame", "badge": "Tomame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "toname", "name": "Toname", "badge": "Toname", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "topame", "name": "Topame", "badge": "Topame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "torame", "name": "Torame", "badge": "Torame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "tosame", "name": "Tosame", "badge": "Tosame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "Under Tolerideme's protection, like an extension of the kingdom (Lore)."},
+  {"id": "totame", "name": "Totame", "badge": "Totame", "people": 100, "races": {"human": 97, "darfaries": 3}, "like": "farm village", "trades": {"Farmer": 1.2, "Fisherman": 0.6}, "leans": ["honest", "careful", "stubborn"], "why": "The Fallen Tree's old headquarters, until Forway took it over (Lore)."},
+  {"id": "forway", "name": "Forway", "badge": "Forway", "people": 1500, "races": {"human": 91, "darfaries": 6, "wozefaries": 3}, "like": "city", "trades": {"Region merchant": 2.5, "Local merchant": 1.4, "Maid": 1.8, "City guard": 1.4, "Teacher": 2, "Paper crafter": 2.5, "Ink crafter": 2.5, "Fisherman": 0.3, "Farmer": 0.6, "Common courtesan": 2, "Classy courtesan": 2, "Waste manager": 1.5}, "has": ["lighthouse"], "leans": ["honest", "careful", "stubborn"], "why": "The people in Forway who come from this region. Mixed, a big city where people are called by their trade (Lore)."}
+ ],
+ "tradeGuilds": [
+  {"place": "waterfall", "guilds": ["Elevator"], "trades": ["Elevator hand"], "of100": 40},
+  {"place": "waterfall", "guilds": ["Finger-Cake-Maker"], "trades": ["Finger cake baker"], "of100": 40},
+  {"place": "wingarest", "guilds": ["Sleepy-Jona"], "trades": ["Tailor", "Artisan tailor", "Wood and stone worker"], "of100": 50}
+ ],
+ "familyGuilds": {
+ "_about": "A family's guild is a first and a second word, such as Green-Apple. Family names don't exist, so this is what a family shares. Delete a word and its guilds go.",
+ "first": [
+  "Black", "Blue", "Brown", "Green", "Grey", "Pink", "Red", "White", "Yellow", "Big", "Bent", "Bitter", "Broken", "Burnt",
+  "Clean", "Cold", "Cracked", "Crooked", "Damp", "Dirty", "Dry", "Empty", "Fat", "First", "Flat", "Fresh", "Full", "Golden",
+  "Half", "Hard", "Heavy", "Hidden", "Hot", "Last", "Lazy", "Long", "Loose", "Lost", "Loud", "Lucky", "Naked", "New",
+  "Old", "Open", "Proud", "Quick", "Quiet", "Raw", "Round", "Rusty", "Salty", "Sharp", "Short", "Shy", "Slippery", "Slow",
+  "Small", "Smelly", "Smoked", "Soft", "Sour", "Spicy", "Stinky", "Strong", "Stubborn", "Sunny", "Sweet", "Thick", "Thin", "Three",
+  "Tiny", "Tired", "Torn", "Ugly", "Warm", "Wet", "Wild", "Windy"
+ ],
+ "second": [
+  "Apple", "Bacon", "Bagel", "Barley", "Barn", "Biscuit", "Breakfast", "Brew", "Brick", "Bun", "Butter", "Buttock", "Cabbage", "Cake",
+  "Cask", "Cellar", "Cheek", "Cheese", "Chin", "Cork", "Corner", "Cream", "Crumb", "Crust", "Cup", "Custard", "Dimple", "Dinner",
+  "Dough", "Dumpling", "Feast", "Flour", "Fork", "Funnel", "Glass", "Grain", "Gravy", "Gut", "Ham", "Hay", "Hiccup", "Hop",
+  "Jam", "Keg", "Ladle", "Loaf", "Lunch", "Malt", "Measure", "Mill", "Muffin", "Mug", "Mustard", "Nap", "Napkin", "Noodle",
+  "Oat", "Onion", "Oven", "Pancake", "Pantry", "Pastry", "Pickle", "Pint", "Plate", "Porridge", "Potato", "Pudding", "Radish", "Roast",
+  "Ruler", "Sack", "Sauce", "Sausage", "Scoop", "Slice", "Soup", "Spirit", "Stove", "Supper", "Syrup", "Table", "Thigh", "Toast",
+  "Tray", "Turnip", "Waffle", "Waist", "Wheat", "Yeast"
+ ],
+ "never": ["Big-Gyut", "Blue-Glass", "Broken-Tree", "Half-Cruro", "Tough-Hammer", "Strong-Leg", "Long-Blue", "Rich-Flower", "Whoop-Ass", "Dirt-Lover", "White-Bell", "Black-Dove", "Cliff-Jumper", "Tea-Drinkers", "Black-Gold", "Two-Hearts", "Big-Rock", "Sand-Sea", "Hot-Skin", "300kg-Club"]
+ }
+}

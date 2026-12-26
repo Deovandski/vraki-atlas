@@ -1,0 +1,64 @@
+{
+ "_about": "The people of the Gandew Region: how many live in each place, of which race, and what they do there. The fields are explained in people/README.md. What the lore says is marked (Lore) in 'why'; the rest is made up for the games, and Deovandski approved it.",
+ "id": "gandew",
+ "name": "Gandew Region",
+ "approved": "2026-12-25",
+ "alive": 10000,
+ "names": "gandew",
+ "habits": {
+  "renamed": 2,
+  "_renamed": "Out of 100 grown people, how many change their name at least once.",
+  "grandparent": 18,
+  "_grandparent": "Out of 100 children, how many get a grandparent's first name.",
+  "badge": 60,
+  "_badge": "Out of 100 families, how many are in a guild at the start.",
+  "_partners": "In the city of Gandew, two people whose duel ends in a draw mate for life (Lore), so nobody there looks for somebody new after the other dies ('again': 0).",
+  "_cliff": "Two Darfaries may have a Wozefaries, and rarely a Sorefaries (Lore). In the city of Gandew those babies are thrown off the Goodbye Cliff and brought up in Flatland. Only the ones who live through it are in the list."
+ },
+ "vices": {"duels": 3, "gambling": 1.5, "Steen": 0.4, "fine food": 0.8},
+ "kinds": {
+  "city": {"Farmer": 0.35, "Small farm owner": 0.4, "Large farm owner": 0.6, "Fisherman": 0.8, "Ore miner": 0.3, "Quarryman": 0.4, "Lumberjack": 0.4, "Hunter": 0.4},
+  "road village": {"Innkeeper": 5, "Stable hand": 3, "Stable hand manager": 3, "Egua rider": 3, "Travelling merchant": 2.5, "Road maintainer": 3, "Farmer": 1.2, "City guard": 0.3, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Street cleaner": 0, "Ore miner": 0.1, "Ore smelter": 0, "Common courtesan": 0, "Classy courtesan": 0},
+  "mining town": {"Ore miner": 14, "Ore smelter": 4, "Quarryman": 4, "Blacksmith": 1.5, "Innkeeper": 1.8, "Bard": 1.5, "Farmer": 0.2, "Small farm owner": 0.2, "Medium farm owner": 0, "Large farm owner": 0, "Fisherman": 0.1, "Boat repairer": 0, "Maid": 0.4, "Teacher": 0, "Fruit and herb dryer": 0.2, "Paper crafter": 0.2, "Ink crafter": 0.2, "Pearl adventurer": 1.5},
+  "mountain town": {"Wooly herder": 7, "Wooly herder manager": 5, "Cheesemaker": 4, "Artisan cheesemaker": 4, "Blacksmith": 3, "Artisan blacksmith": 3, "Ore miner": 3, "Ore smelter": 3, "Butcher": 1.6, "Tailor": 1.4, "Farmer": 0.5, "Small farm owner": 0.4, "Medium farm owner": 0.4, "Large farm owner": 0.3, "Fisherman": 0, "Boat repairer": 0, "Lumberjack": 0.1, "Hunter": 0.6, "Fruit and herb dryer": 0.4, "Common courtesan": 0, "Classy courtesan": 0},
+  "desert town": {"Fisherman": 0.05, "Boat repairer": 0, "Lumberjack": 0.1, "Hunter": 0.7, "Travelling merchant": 2, "Local merchant": 1.4, "Wood and stone worker": 1.2}
+ },
+ "places": [
+  {"id": "low-gandew", "name": "Low Gandew", "badge": "Low-Gandew", "in": "gandew", "people": 1500, "races": {"darfaries": 100}, "like": "mountain town", "trades": {"Innkeeper": 2, "Local merchant": 1.5, "Ore miner": 1.5, "Wooly herder": 0.7}, "again": 0, "throws": "flatland", "leans": ["proud", "brave", "discreet"], "why": "The foot of the city, sandy, dry and hot. Visitors who aren't Darfaries end up here (Lore)."},
+  {"id": "mid-gandew", "name": "Medium Gandew", "badge": "Mid-Gandew", "in": "gandew", "people": 1200, "races": {"darfaries": 100}, "like": "mountain town", "trades": {"Farmer": 2.5, "Small farm owner": 2, "Wooly herder": 1.3}, "again": 0, "throws": "flatland", "leans": ["proud", "brave", "discreet"], "why": "The middle of the city, warm and dry. Badges say Mid-Gandew (Lore)."},
+  {"id": "high-gandew", "name": "High Gandew", "badge": "High-Gandew", "in": "gandew", "people": 783, "races": {"darfaries": 100}, "like": "mountain town", "trades": {"Artisan blacksmith": 2, "City guard": 1.5, "City guard captain": 2, "Ore miner": 0.5}, "again": 0, "throws": "flatland", "leans": ["proud", "brave", "discreet"], "why": "The top of the city, covered in snow, with the Grand Hall (Lore)."},
+  {"id": "flatland", "name": "Flatland", "badge": "Flatland", "people": 2835, "races": {"human": 14, "wozefaries": 86}, "names": {"gandew": 64, "freeish": 9, "tolerideme": 9, "sanbi": 9, "sundeath": 9}, "like": "desert town", "trades": {"Innkeeper": 4, "Maid": 3, "Ore miner": 4, "Quarryman": 2.5, "Bard": 2, "Common courtesan": 12, "Classy courtesan": 12, "Farmer": 0.2, "Small farm owner": 0.3}, "vices": {"the courtesans' houses": 4, "nari gels": 1.5, "stealing": 1.5}, "leans": ["discreet", "warm"], "why": "Mostly Wozefaries, some Sorefaries and a few humans, some from Sundeath (Lore). Springs, bathhouses and Amethyst mines. Most of its Wozefaries were born here, some landed here from the Goodbye Cliff."},
+  {"id": "sundeath", "name": "Sundeath", "badge": "Sundeath", "people": 1215, "races": {"human": 91, "darfaries": 3, "wozefaries": 6}, "names": {"sundeath": 100}, "like": "desert town", "trades": {"Farmer": 1.8, "Small farm owner": 1.5, "Fruit and herb dryer": 2.5, "Pearl adventurer": 2, "Amethyst adventurer": 2, "Innkeeper": 1.8, "Artisan tailor": 1.5, "Quarryman": 2, "Common courtesan": 0.3, "Classy courtesan": 0.3}, "vices": {"duels": 0.2, "showing off": 2}, "leans": ["discreet", "superstitious"], "why": "Mostly humans, some Darfaries, Wozefaries and Sorefaries (Lore). Farms, desert goods, perfume and adventurers."},
+  {"id": "old-fuhrair", "name": "Old Fuhrair", "badge": "Old-Fuhrair", "people": 664, "races": {"human": 36, "darfaries": 62, "wozefaries": 2}, "names": {"gandew": 70, "freeish": 10, "tolerideme": 10, "sanbi": 10}, "like": "mining town", "trades": {"City guard": 0.6}, "vices": {"gambling": 8, "drink": 2, "get-rich plans": 2}, "leans": ["greedy", "reckless"], "why": "More Darfaries than humans, and gambling everywhere (Lore). The mines are under the city."},
+  {"id": "fuhrair", "name": "Fuhrair", "badge": "Fuhrair", "people": 203, "races": {"human": 46, "darfaries": 50, "wozefaries": 4}, "names": {"gandew": 70, "freeish": 10, "tolerideme": 10, "sanbi": 10}, "like": "mining town", "trades": {"Hunter": 4, "Pearl adventurer": 2, "Amethyst adventurer": 3, "Ore miner": 0.6, "City guard": 0, "City guard captain": 0, "Region merchant": 0, "Common courtesan": 0, "Classy courtesan": 0}, "vices": {"gambling": 3, "stealing": 3}, "leans": ["reckless", "cold"], "why": "The cold ruins above, where few people stay (Lore)."},
+  {"id": "broken-tip", "name": "Broken Tip", "badge": "Broken-Tip", "people": 100, "races": {"human": 70, "wozefaries": 30}, "names": {"gandew": 70, "sundeath": 30}, "like": "road village", "trades": {"Farmer": 0.8, "Fisherman": 0}, "leans": ["discreet", "proud"], "why": "Near Flatland. Its bandits were flattened around 775 A.G. (Lore), so only the village is counted."},
+  {"id": "forway", "name": "Forway", "badge": "Forway", "people": 1500, "races": {"human": 30, "darfaries": 40, "wozefaries": 30}, "names": {"gandew": 90, "sundeath": 10}, "like": "city", "trades": {"Region merchant": 2.5, "Local merchant": 1.4, "Maid": 1.8, "City guard": 1.4, "Teacher": 2, "Paper crafter": 2.5, "Ink crafter": 2.5, "Fisherman": 0.3, "Farmer": 0.6, "Common courtesan": 2, "Classy courtesan": 2, "Waste manager": 1.5}, "has": ["lighthouse"], "leans": ["proud", "brave", "discreet"], "why": "The people in Forway who come from this region. Mixed (Lore): here also Gandew people who live among other races."}
+ ],
+ "tradeGuilds": [
+  {"place": "gandew", "guilds": ["Tough-Hammer"], "trades": ["City guard", "City guard captain"], "of100": 25},
+  {"place": "flatland", "guilds": ["Sand-Sea"], "trades": ["Hunter", "Egua rider", "Pearl adventurer"], "of100": 14},
+  {"place": "flatland", "guilds": ["Hot-Skin"], "trades": ["Innkeeper", "Common courtesan", "Classy courtesan"], "of100": 14},
+  {"place": "old-fuhrair", "guilds": ["Big-Rock"], "trades": ["Ore miner"], "of100": 12}
+ ],
+ "familyGuilds": {
+ "_about": "A family's guild is a first and a second word, such as Green-Anvil. Family names don't exist, so this is what a family shares. Delete a word and its guilds go.",
+ "first": [
+  "Black", "Blue", "Brown", "Green", "Grey", "Pink", "Red", "White", "Yellow", "Big", "Bent", "Bitter", "Broken", "Burnt",
+  "Clean", "Cold", "Cracked", "Crooked", "Damp", "Dirty", "Dry", "Empty", "Fat", "First", "Flat", "Fresh", "Full", "Golden",
+  "Half", "Hard", "Heavy", "Hidden", "Hot", "Last", "Lazy", "Long", "Loose", "Lost", "Loud", "Lucky", "Naked", "New",
+  "Old", "Open", "Proud", "Quick", "Quiet", "Raw", "Round", "Rusty", "Salty", "Sharp", "Short", "Shy", "Slippery", "Slow",
+  "Small", "Smelly", "Smoked", "Soft", "Sour", "Spicy", "Stinky", "Strong", "Stubborn", "Sunny", "Sweet", "Thick", "Thin", "Three",
+  "Tiny", "Tired", "Torn", "Ugly", "Warm", "Wet", "Wild", "Windy"
+ ],
+ "second": [
+  "Anvil", "Ash", "Avalanche", "Beam", "Blade", "Blanket", "Blizzard", "Boulder", "Bronze", "Brow", "Bull", "Cactus", "Camel", "Cave",
+  "Chain", "Chisel", "Cliff", "Coal", "Copper", "Crater", "Dune", "Dust", "Echo", "Ember", "Fist", "Flame", "Flint", "Forge",
+  "Frost", "Furnace", "Gate", "Gravel", "Grip", "Hail", "Heat", "Helmet", "Hoist", "Ice", "Iron", "Jaw", "Knuckle", "Lava",
+  "Lizard", "Milk", "Mine", "Mirage", "Mountain", "Neck", "Nugget", "Oasis", "Pass", "Peak", "Pebble", "Pickaxe", "Pillar", "Quartz",
+  "Ridge", "Rock", "Rubble", "Sand", "Scar", "Scorpion", "Shadow", "Shield", "Shoulder", "Slope", "Smoke", "Snow", "Spark", "Spring",
+  "Star", "Steam", "Steel", "Storm", "Summit", "Sun", "Sword", "Thunder", "Tongs", "Torch", "Tower", "Tunnel", "Valley", "Vulture",
+  "Wall", "Wind", "Wool", "Wrist"
+ ],
+ "never": ["Big-Gyut", "Blue-Glass", "Broken-Tree", "Half-Cruro", "Tough-Hammer", "Strong-Leg", "Long-Blue", "Rich-Flower", "Whoop-Ass", "Dirt-Lover", "White-Bell", "Black-Dove", "Cliff-Jumper", "Tea-Drinkers", "Black-Gold", "Two-Hearts", "Big-Rock", "Sand-Sea", "Hot-Skin", "Hidden-Soreno", "Red-Winga", "Pharaohs"]
+ }
+}

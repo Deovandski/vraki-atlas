@@ -1,0 +1,91 @@
+{
+ "_about": "The people of the Freeish Region: how many live in each place, of which race, and what they do there. The fields are explained in people/README.md. What the lore says is marked (Lore) in 'why'; the rest is made up for the games, and Deovandski approved it.",
+ "id": "freeish",
+ "name": "Freeish Region",
+ "approved": "2026-12-25",
+ "alive": 10000,
+ "names": "freeish",
+ "habits": {
+  "renamed": 4,
+  "_renamed": "Out of 100 grown people, how many change their name at least once. Everybody who comes to live in Ganyrami does.",
+  "grandparent": 10,
+  "_grandparent": "Out of 100 children, how many get a grandparent's first name.",
+  "badge": 60,
+  "_badge": "Out of 100 families, how many are in a guild at the start. A couple from the same village gets a guild for free if they want one (Lore)."
+ },
+ "vices": {"Steen": 2.5, "drink": 1.6, "fine food": 0.5, "nari gels": 0.7, "Magina": 1.3},
+ "kinds": {
+  "city": {"Farmer": 0.35, "Small farm owner": 0.4, "Large farm owner": 0.6, "Fisherman": 0.8, "Ore miner": 0.3, "Quarryman": 0.4, "Lumberjack": 0.4, "Hunter": 0.4},
+  "harbour city": {"Fisherman": 2.4, "Boat repairer": 2.5, "Farmer": 0.35, "Small farm owner": 0.4, "Large farm owner": 0.6, "Ore miner": 0.1, "Quarryman": 0.3, "Lumberjack": 0.5, "Hunter": 0.4, "Wooly herder": 0.4, "Wooly herder manager": 0.4, "Fruit and herb dryer": 1.8},
+  "farm town": {"Farmer": 2.4, "Small farm owner": 2.4, "Medium farm owner": 2, "Fisherman": 0.5, "City guard": 0.5, "Region merchant": 0.3, "Maid": 0.3, "Ore miner": 0.3},
+  "fishing village": {"Fisherman": 4, "Boat repairer": 3, "Small farm owner": 1.3, "City guard": 0.15, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Construction manager": 0.3, "Maid": 0.1, "Street cleaner": 0, "Ore miner": 0, "Ore smelter": 0, "Paper crafter": 0.2, "Ink crafter": 0.2, "Common courtesan": 0, "Classy courtesan": 0},
+  "farm village": {"Farmer": 2.6, "Small farm owner": 2.8, "Fisherman": 0.8, "City guard": 0.15, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0.5, "Construction manager": 0.3, "Maid": 0.1, "Street cleaner": 0, "Ore miner": 0.2, "Ore smelter": 0, "Paper crafter": 0.2, "Ink crafter": 0.2, "Common courtesan": 0, "Classy courtesan": 0},
+  "road village": {"Innkeeper": 5, "Stable hand": 3, "Stable hand manager": 3, "Egua rider": 3, "Travelling merchant": 2.5, "Road maintainer": 3, "Farmer": 1.2, "City guard": 0.3, "City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Street cleaner": 0, "Ore miner": 0.1, "Ore smelter": 0, "Common courtesan": 0, "Classy courtesan": 0},
+  "hunting town": {"Hunter": 7, "Butcher": 3.5, "Tanner": 3.5, "Blacksmith": 1.6, "Artisan blacksmith": 1.5, "Farmer": 0.15, "Small farm owner": 0.2, "Medium farm owner": 0.3, "Large farm owner": 0.3, "Fisherman": 0.4, "Lumberjack": 1.5, "Pearl adventurer": 1.6, "Ore miner": 0.3, "City guard": 0.8},
+  "wood village": {"City guard captain": 0, "Region merchant": 0, "Artisan blacksmith": 0, "Artisan tailor": 0, "Large farm owner": 0, "Street cleaner": 0, "Common courtesan": 0, "Classy courtesan": 0, "Lumberjack": 12, "Wood and stone worker": 4, "Hunter": 2.5, "Small farm owner": 0.5, "Farmer": 0.5, "Fisherman": 0.4, "City guard": 0.3, "Maid": 0.1, "Ore miner": 0, "Ore smelter": 0, "Construction manager": 0.3, "Paper crafter": 0.3, "Ink crafter": 0.2}
+ },
+ "places": [
+  {"id": "carbeyland", "name": "Carbeyland", "badge": "Carbeyland", "in": "freeish", "people": 330, "races": {"human": 95, "wozefaries": 5}, "like": "farm town", "has": ["foodshare"], "leans": ["proud", "stubborn"], "why": "One of the two villages called Carbeyland. Each says it is the original (Lore)."},
+  {"id": "other-carbeyland", "name": "Carbeyland (the other)", "badge": "Carbeyland", "in": "freeish", "people": 330, "races": {"human": 95, "wozefaries": 5}, "like": "farm town", "has": ["foodshare"], "leans": ["proud", "stubborn"], "why": "The other Carbeyland, which says the same (Lore). Both have the same badge."},
+  {"id": "the-mill", "name": "The Mill", "badge": "The-Mill", "in": "freeish", "people": 330, "races": {"human": 95, "wozefaries": 5}, "like": "farm town", "trades": {"Miller": 3}, "has": ["foodshare", "mill"], "leans": ["warm", "superstitious"], "why": "The center of water-powered milling (Lore)."},
+  {"id": "big-gyut", "name": "Big Gyut", "badge": "Big-Gyut", "in": "freeish", "people": 330, "races": {"human": 95, "wozefaries": 5}, "like": "farm town", "has": ["foodshare"], "leans": ["warm", "superstitious"], "why": "Named after a farmer with an oversized Gyut (Lore). Clodoveu, Marcus and Wilson are from here."},
+  {"id": "sweet-siguash", "name": "Sweet Siguash", "badge": "Sweet-Siguash", "in": "freeish", "people": 320, "races": {"human": 95, "wozefaries": 5}, "like": "farm town", "has": ["foodshare"], "leans": ["warm", "superstitious"], "why": "The first to plant Siguash en masse (Lore)."},
+  {"id": "peaceful-life", "name": "Peaceful Life", "badge": "Peaceful-Life", "in": "freeish", "people": 330, "races": {"human": 95, "wozefaries": 5}, "like": "farm town", "has": ["foodshare"], "leans": ["content", "warm"], "why": "In the middle of the other villages, so beasts rarely come (Lore)."},
+  {"id": "farplace", "name": "Farplace", "badge": "Farplace", "in": "freeish", "people": 240, "races": {"human": 94, "wozefaries": 6}, "like": "hunting town", "has": ["foodshare"], "leans": ["brave", "proud", "loyal"], "why": "It was, and is, far from everything (Lore). Counted here with the hunters of the outskirts."},
+  {"id": "treetop", "name": "Treetop", "badge": "Treetop", "in": "freeish", "people": 260, "races": {"human": 94, "wozefaries": 6}, "like": "hunting town", "has": ["foodshare"], "leans": ["brave", "proud", "loyal"], "why": "Its hunters attack from the treetops (Lore)."},
+  {"id": "endland", "name": "Endland", "badge": "Endland", "in": "freeish", "people": 240, "races": {"human": 95, "wozefaries": 5}, "like": "harbour city", "has": ["foodshare"], "leans": ["warm", "superstitious"], "why": "Close to the water (Lore)."},
+  {"id": "crossroads", "name": "Crossroads", "badge": "Crossroads", "in": "freeish", "people": 240, "races": {"human": 94, "wozefaries": 6}, "names": {"freeish": 70, "sanbi": 15, "tolerideme": 15}, "like": "hunting town", "trades": {"Innkeeper": 2, "Travelling merchant": 2}, "has": ["foodshare"], "leans": ["brave", "proud", "loyal"], "why": "The first village people fleeing Sanbi or Tolerideme would see (Lore), so a few of its names come from there."},
+  {"id": "lishies-eater", "name": "Lishies Eater", "badge": "Lishies-Eater", "in": "freeish", "people": 200, "races": {"human": 94, "wozefaries": 6}, "like": "hunting town", "has": ["foodshare"], "leans": ["brave", "proud", "loyal"], "why": "The oldest village of the bunch (Lore)."},
+  {"id": "governor-state", "name": "Governor State", "badge": "Freeish", "in": "freeish", "people": 45, "races": {"human": 100}, "like": "city", "trades": {"City guard": 6, "City guard captain": 6, "Maid": 6, "Farmer": 0, "Fisherman": 0.3, "Hunter": 0, "Common courtesan": 0, "Classy courtesan": 0}, "leans": ["warm", "superstitious"], "why": "A private island where the elected leader's staff live and work (Lore). The only place whose badge says Freeish."},
+  {"id": "blood", "name": "Blood", "badge": "Blood", "people": 1506, "races": {"human": 79, "darfaries": 3, "wozefaries": 18}, "like": "hunting town", "trades": {"Quarryman": 3, "Artisan blacksmith": 1.5, "Paper crafter": 2, "Teacher": 0.6}, "has": ["brewery"], "vices": {"drink": 1.5, "duels": 2}, "leans": ["brave", "proud", "discreet"], "why": "Mostly humans, a handful of Darfaries, a few Wozefaries and tons of Sorefaries (Lore). Hunters, butchers, blacksmiths and quarries."},
+  {"id": "deltacross", "name": "Deltacross", "badge": "Deltacross", "people": 1141, "races": {"human": 92, "wozefaries": 8}, "names": {"freeish": 76, "sanbi": 8, "tolerideme": 8, "gandew": 8}, "like": "harbour city", "trades": {"Innkeeper": 3, "Egua rider": 4, "Stable hand": 3, "Stable hand manager": 3, "Fisherman": 0.2, "Bard": 1.5}, "leans": ["content", "superstitious"], "why": "Mostly humans, some Wozefaries, many of them older and richer (Lore). Everything turns around the crossing."},
+  {"id": "sweetlake", "name": "Sweetlake", "badge": "Sweetlake", "people": 502, "races": {"human": 84, "darfaries": 2, "wozefaries": 14}, "like": "hunting town", "trades": {"Pearl adventurer": 2, "Amethyst adventurer": 2.5, "Boat repairer": 1.5, "Teacher": 0, "City guard": 0.3, "Quarryman": 0.3}, "has": ["hives", "brewery"], "vices": {"drink": 1.5}, "leans": ["brave", "reckless"], "why": "Like Blood, with more adventurers (Lore). Black Honey, mead and boats."},
+  {"id": "ganyrami", "name": "Ganyrami", "badge": "Ganyrami", "people": 456, "races": {"human": 86, "darfaries": 4, "wozefaries": 10}, "names": {"freeish": 40, "sanbi": 20, "tolerideme": 20, "gandew": 20}, "like": "city", "trades": {"Hunter": 3, "Lumberjack": 2.5, "Fruit and herb dryer": 2.5, "Local merchant": 1.8, "City guard": 0, "City guard captain": 0, "Teacher": 0.2, "Region merchant": 0, "Maid": 0.2}, "newNames": true, "families": 0, "vices": {"stealing": 4}, "leans": ["discreet", "sly"], "why": "All kinds of people, and nobody talks about the past. They give themselves new names, badges are rare and no guild is based here (Lore)."},
+  {"id": "winga-beak", "name": "Winga Beak", "badge": "Winga-Beak", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "fishing village", "has": ["lighthouse"], "leans": ["warm", "superstitious"], "why": "Off Deltacross, with a Forway lighthouse (Lore)."},
+  {"id": "cocona-island", "name": "Cocona Island", "badge": "Cocona-Island", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "fishing village", "trades": {"Innkeeper": 2.5}, "has": ["lighthouse"], "leans": ["warm", "superstitious"], "why": "Where the Ganyrami water meets the ocean, with a lighthouse and an inn. It looks almost like Cliffbay (Lore)."},
+  {"id": "cliffbay", "name": "Cliffbay", "badge": "Cliffbay", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "fishing village", "has": ["lighthouse"], "leans": ["warm", "superstitious"], "why": "Where the Ganyrami water meets the ocean, with a lighthouse. It looks almost like Cocona Island (Lore)."},
+  {"id": "ganyrami-bay", "name": "Ganyrami Bay", "badge": "Ganyrami-Bay", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "fishing village", "has": ["lighthouse"], "leans": ["warm", "superstitious"], "why": "A small village with a lighthouse (Lore)."},
+  {"id": "likenia", "name": "Likenia", "badge": "Likenia", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "fishing village", "has": ["lighthouse"], "leans": ["warm", "superstitious"], "why": "West of Northpoint, with a lighthouse. Its founder was nearly the Lishies' food (Lore)."},
+  {"id": "jack-wood", "name": "Jack Wood", "badge": "Jack-Wood", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "road village", "trades": {"Lumberjack": 2}, "leans": ["warm", "superstitious"], "why": "Its first people robbed travellers. Now its inn is the good one (Lore)."},
+  {"id": "banhia", "name": "Banhia", "badge": "Banhia", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "road village", "trades": {"Innkeeper": 2}, "leans": ["warm", "superstitious"], "why": "Lots of small restaurants on the road between Forway and Deltacross (Lore)."},
+  {"id": "lakeeye", "name": "Lakeeye", "badge": "Lakeeye", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "farm village", "leans": ["warm", "superstitious"], "why": "Southeast of Forway. Emelia is from here (Lore)."},
+  {"id": "new-freeish", "name": "New Freeish", "badge": "New-Freeish", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "farm village", "trades": {"Construction worker": 2}, "leans": ["warm", "superstitious"], "why": "It floods every spring, so every house stands off the ground (Lore)."},
+  {"id": "minala", "name": "Minala", "badge": "Minala", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "farm village", "trades": {"Fisherman": 2.5, "Construction worker": 2}, "leans": ["warm", "superstitious"], "why": "Between two rivers. It floods every spring, so every house stands off the ground (Lore)."},
+  {"id": "fieras-hut", "name": "Fiera’s Hut", "badge": "Fieras-Hut", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "road village", "leans": ["generous", "warm"], "why": "People who stayed to help strangers, as old Fiera did, and bake her pies (Lore)."},
+  {"id": "fork-point", "name": "Fork Point", "badge": "Fork-Point", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "farm village", "trades": {"Fisherman": 2}, "leans": ["content", "patient"], "why": "For people who wanted a peaceful life near two rivers (Lore)."},
+  {"id": "old-village", "name": "Old Village", "badge": "Old-Village", "people": 100, "races": {"human": 100}, "like": "farm village", "leans": ["warm", "superstitious"], "why": "A really old village in the middle of nowhere (Lore)."},
+  {"id": "rebula", "name": "Rebula", "badge": "Rebula", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "wood village", "leans": ["warm", "superstitious"], "why": "Deep in the forest, with walls. Nailah, Severino and Vitor live here (Lore)."},
+  {"id": "midridge", "name": "Midridge", "badge": "Midridge", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "fishing village", "trades": {"Boat repairer": 0.6}, "leans": ["warm", "superstitious"], "why": "A good place for people who love fishing (Lore)."},
+  {"id": "byblood", "name": "Byblood", "badge": "Byblood", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "road village", "trades": {"Boat repairer": 3, "Fisherman": 1.5}, "leans": ["warm", "superstitious"], "why": "The shore of Sweetlake on the Blood side, where the boats cross (Lore)."},
+  {"id": "bysun", "name": "Bysun", "badge": "Bysun", "people": 100, "races": {"human": 96, "wozefaries": 4}, "like": "road village", "trades": {"Boat repairer": 3, "Fisherman": 1.5}, "leans": ["warm", "superstitious"], "why": "The shore of Sweetlake on the Sundeath side, where the boats cross (Lore)."},
+  {"id": "forway", "name": "Forway", "badge": "Forway", "people": 1500, "races": {"human": 93, "darfaries": 1, "wozefaries": 6}, "like": "city", "trades": {"Region merchant": 2.5, "Local merchant": 1.4, "Maid": 1.8, "City guard": 1.4, "Teacher": 2, "Paper crafter": 2.5, "Ink crafter": 2.5, "Fisherman": 0.3, "Farmer": 0.6, "Common courtesan": 2, "Classy courtesan": 2, "Waste manager": 1.5}, "has": ["lighthouse"], "leans": ["warm", "superstitious"], "why": "The people in Forway who come from this region. Mixed, a big city where people are called by their trade (Lore)."}
+ ],
+ "tradeGuilds": [
+  {"place": "big-gyut", "guilds": ["Gyut-Farming"], "trades": ["Farmer", "Small farm owner", "Medium farm owner", "Large farm owner"], "of100": 18},
+  {"place": "peaceful-life", "guilds": ["Greenbread-Farming"], "trades": ["Farmer", "Small farm owner", "Medium farm owner", "Large farm owner"], "of100": 18},
+  {"place": "freeish", "guilds": ["Two-Hearts"], "trades": ["Pearl adventurer", "Amethyst adventurer", "Aquamarine adventurer", "Sapphire adventurer"], "of100": 12},
+  {"place": "deltacross", "guilds": ["Calm-Water-Resort"], "trades": ["Pearl adventurer", "Amethyst adventurer", "Aquamarine adventurer", "Sapphire adventurer"], "of100": 15},
+  {"place": "sweetlake", "guilds": ["Bloody-Honey"], "trades": ["Honey gatherer"], "of100": 45}
+ ],
+ "familyGuilds": {
+ "_about": "A family's guild is a first and a second word, such as Green-Acorn. Family names don't exist, so this is what a family shares. Delete a word and its guilds go.",
+ "first": [
+  "Black", "Blue", "Brown", "Green", "Grey", "Pink", "Red", "White", "Yellow", "Big", "Bent", "Bitter", "Broken", "Burnt",
+  "Clean", "Cold", "Cracked", "Crooked", "Damp", "Dirty", "Dry", "Empty", "Fat", "First", "Flat", "Fresh", "Full", "Golden",
+  "Half", "Hard", "Heavy", "Hidden", "Hot", "Last", "Lazy", "Long", "Loose", "Lost", "Loud", "Lucky", "Naked", "New",
+  "Old", "Open", "Proud", "Quick", "Quiet", "Raw", "Round", "Rusty", "Salty", "Sharp", "Short", "Shy", "Slippery", "Slow",
+  "Small", "Smelly", "Smoked", "Soft", "Sour", "Spicy", "Stinky", "Strong", "Stubborn", "Sunny", "Sweet", "Thick", "Thin", "Three",
+  "Tiny", "Tired", "Torn", "Ugly", "Warm", "Wet", "Wild", "Windy"
+ ],
+ "second": [
+  "Acorn", "Antler", "Arrow", "Axe", "Bark", "Bean", "Berry", "Blossom", "Bow", "Bramble", "Branch", "Bud", "Bush", "Cart",
+  "Claw", "Clover", "Creek", "Drumstick", "Fang", "Fence", "Fern", "Field", "Flower", "Forest", "Frog", "Fruit", "Fur", "Garden",
+  "Goose", "Gourd", "Grass", "Harvest", "Hide", "Hill", "Honey", "Hoof", "Horn", "Hut", "Log", "Meadow", "Melon", "Moss",
+  "Mud", "Mushroom", "Nest", "Nut", "Owl", "Path", "Paw", "Peel", "Petal", "Pie", "Pit", "Plow", "Pond", "Quiver",
+  "Rabbit", "Rain", "Rake", "River", "Roof", "Root", "Sap", "Seed", "Snout", "Soil", "Spear", "Sprout", "Squirrel", "Stem",
+  "Stew", "Stick", "Stump", "Swamp", "Thorn", "Toad", "Trail", "Trap", "Trunk", "Tusk", "Twig", "Vine", "Wagon", "Wasp",
+  "Well", "Wing", "Wood", "Worm"
+ ],
+ "never": ["Big-Gyut", "Blue-Glass", "Broken-Tree", "Half-Cruro", "Tough-Hammer", "Strong-Leg", "Long-Blue", "Rich-Flower", "Whoop-Ass", "Dirt-Lover", "White-Bell", "Black-Dove", "Cliff-Jumper", "Tea-Drinkers", "Black-Gold", "Two-Hearts", "Big-Rock", "Sand-Sea", "Hot-Skin", "Red-Bone", "Blood-Tribe"]
+ }
+}
