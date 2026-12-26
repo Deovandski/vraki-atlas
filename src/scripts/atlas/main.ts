@@ -5,6 +5,7 @@ import { Atlas, HISTORY, checkFile, keyOf, layoutList, splitKey, type Item, type
 import { AUTHOR } from '../../atlas/credits.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
+import type { Travel } from '../../atlas/travel.ts';
 import { NONE } from '../../atlas/pixel/inside.ts';
 import type { App, Official, World } from './app.ts';
 import { esc } from './draw.ts';
@@ -29,7 +30,7 @@ async function start(): Promise<void> {
     if (!res.ok) throw new Error(`${file}: ${res.status}`);
     return res.json() as Promise<T>;
   };
-  const [official, world, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'),
+  const [official, world, travel, drafts] = await Promise.all([get<Official>('index.json'), get<World>('world-map.json'), get<Travel>('travel.json'),
     get<{ zones: { zones: Item[] }; layouts: Layout[]; unplaced: Item[]; backers: Item[]; details: App['details']; pixel?: Looks; second?: App['second']; factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] } }>('drafts.json')]);
   const atlas = new Atlas({ world, zones: drafts.zones, layouts: drafts.layouts, unplaced: drafts.unplaced, factions: drafts.factions, backers: drafts.backers }, official.commit);
 
@@ -44,7 +45,7 @@ async function start(): Promise<void> {
     return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
   };
   const app: App = {
-    atlas, world, official, base, view: 'world', selected: null, corner: null, armed: null,
+    atlas, world, travel, official, base, view: 'world', selected: null, corner: null, armed: null,
     hidden: new Set(['zones', 'roads', 'factions']), background: 'plain', detail: 'pixel', details: drafts.details, second: drafts.second ?? NONE, side: null, looks: drafts.pixel ?? { places: {}, things: {} }, zoneBy: 'kind', year: null,
     history: { year: fac.NOW, show: 'all', faction: null, ground: null, event: null, world: drafts.factions?.world ?? [] },
     game: { backer: null, lane: '' },

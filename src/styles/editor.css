@@ -102,6 +102,7 @@
 #map[data-close="0"] :is(.pin--village, .pin--poi, .pin--unnamed) .fix { transform: scale(calc(var(--inv) * .7)); }
 #map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
 .road { fill: none; stroke: rgba(16, 24, 28, .6); stroke-width: 2; pointer-events: none; }
+.road--private { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 5; }
 .zone path { fill-opacity: .38; stroke: #fff; stroke-width: 1.2; cursor: pointer; }
 .zone:hover path { fill-opacity: .5; }
 .zone.is-selected path { fill-opacity: .6; stroke: #ff2e88; stroke-width: 3; }
