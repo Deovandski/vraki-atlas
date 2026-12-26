@@ -3,6 +3,8 @@
  "default": { "html": 40, "css": 20, "js": 30, "eager": 3 },
  "_index": [
   "The editor.",
+  "45 since the districts (2026-12-26): their shapes and names are drawn with the rest of the map, on the world map too.",
+  "44 since places open by their icons (2026-12-26): which icon goes in, the way back out and coming closer first. The list of what can't be entered loads after the map.",
   "42 since the gates (2026-12-26): the roads end at them, so the code that finds a road's gate is there from the start.",
   "41 since Master reset in Settings (2026-12-26): its button, and starting over when another tab was reset (1 KB on every page). What it does loads when it is pressed.",
   "40 since the Mail page's map (2026-12-26): it uses the editor's own Wingas and weather, so the code both need is a file of its own, which packs a little less tightly.",
@@ -14,5 +16,5 @@
   "The pictures on the map load after the map, with their own script.",
   "The drawing itself (13 KB) loads only when the pixel picture is first turned on."
  ],
- "pages": { "index.html": { "js": 42 } }
+ "pages": { "index.html": { "js": 45 } }
 }

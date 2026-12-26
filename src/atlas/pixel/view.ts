@@ -6,11 +6,14 @@ import type { Item, Layout, Point } from '../model.ts';
 import { Canvas, Mask, dice, walk } from './canvas.ts';
 import { cavern, terraces } from './mountain.ts';
 import { NONE, access, around, joined, of, round, type Access, type Joined, type Second, type ViewDoor } from './inside.ts';
-import { COUNTRY, WATERS, drift, farms, field, ofKind, paintWater, peak, range, giants, reeds, rock, woods, type Peak } from './nature.ts';
+import { COUNTRY, WATERS, drift, carbey, farms, field, ofKind, paintWater, peak, range, giants, reeds, rock, woods, type Peak } from './nature.ts';
 import { shortcut } from './roads.ts';
 import { LETTERS, WET, type Ground, type Scenery } from './scenery.ts';
 import { ROOFS, SPRITES, TREES, boat, ruins, tree, type Roof } from './sprites.ts';
+import { flower, sweetSting, type Yard } from './landmarks.ts';
 import { lanes, nearest, pack, small } from './town.ts';
+import { gates } from './gates.ts';
+import { groundOf, paintYard } from './yards.ts';
 
 /** The picture, in its own pixels: wide enough for a computer's screen in a game drawn at 1x, scrolled on a phone. */
 export const SIZE: Point = [640, 400];
@@ -25,6 +28,8 @@ export interface Look {
   houses?: number; wild?: number;
   /** How far from a major road the town reaches, in pixels. */
   reach?: number;
+  /** How many Sweet Stings fly around the nests the layout draws, and big flowers grow there. */
+  swarm?: number; flowers?: number;
   /** How much of the land near the town is fields. */
   farms?: number;
   /** How much more of the world map shows at the picture's edges (0: the same scale everywhere). */
@@ -54,10 +59,10 @@ export interface Look {
   /** The town is inside a mountain: rock all round its streets, and the desert in front of its doors. Roads close together share one. */
   cave?: boolean;
 }
-export interface Thing { draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number }
+export interface Thing { /** The middle of its yard, in the layout's units, when that isn't the place's own spot. */ middle?: Point; draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number }
 export interface Looks { places: Record<string, Look>; things: Record<string, Thing> }
 
-type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number };
+type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number; /** A wall with a gate on every road through it. */ gated?: boolean; /** What a field grows, when it isn't left to chance. */ crop?: string };
 type Spot = Item & { kind: string; at: Point; ref?: string | null; name?: string | null; basis?: string; leads?: string[]; access?: Access };
 export interface ViewPoint { id: string; ref: string | null; kind: string; name: string | null; basis: string; at: Point; tall: number; access?: Access; floors?: string[] }
 export interface ViewData extends Joined {
@@ -114,6 +119,9 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   // Streets the layout draws: the major roads.
   const ways = front ? [] : kinds('ways', 'main-street', 'main-road', 'ring-road', 'street', 'trail', 'lane', 'quay'), lines = ways.map((s) => all(s.closed ? [...s.points, s.points[0]] : s.points));
   const spots = ((layout.places as Spot[] | undefined) ?? []).map((p) => ({ p, at: t(p.at) }));
+  const dressOf = (p: Spot) => { const special = thingOf(p) ?? looks.things[String(p.id)], word = BY_WORD.find(([r]) => r.test(String(p.id)))?.[1], name = special?.draw ?? BY_KIND[p.kind] ?? word ?? 'inn'; return { special, name, sprite: SPRITES[name] }; };
+  // The ground a great building keeps to itself. It stays where the map puts it, and the rest makes room.
+  const yards = spots.flatMap(({ p, at }) => { const { special, sprite } = dressOf(p); return sprite.yard ? [{ p, ...groundOf(sprite.yard, round(special?.middle ? t(special.middle) : at), W, H) }] : []; }), kept = yards.reduce((m, y) => m.or(y.all), blank());
   const majors = ways.filter((s) => s.kind !== 'trail' && s.kind !== 'main-road' && !look.bare?.includes(s.id as string)), core = majors.reduce((m, s) => m.or(line(s)), blank());
 
   // Water: the world map's, and what the layout draws that the map doesn't have (a lake dug by people, a moat). A river or
@@ -135,6 +143,8 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const built = list('buildings').reduce((m, b) => { const [x, y] = middle(all(b.points)); return m.dot(x, y, local ? 15 : 9, local ? 12 : 7); }, blank());
   const firm = area([...kinds('ground', 'island'), ...kinds('districts', 'tribe-land', 'level')]).or(built).or(local ? core.grow(6) : blank()).or(local ? spots.filter(({ p }) => !WATERSIDE(p)).reduce((m, { at }) => m.dot(at[0], at[1], 14, 11), blank()) : blank());
   water = water.not(local ? smooth(firm, 13) : firm);
+  // A canal dug through ground that the map has as sea is a canal there too.
+  const dug = kinds('ground', 'island').length ? cut.and(firm) : blank(); sea = sea.not(dug); water = water.or(dug);
   const sewers = kinds('ground', 'water').filter((s) => thingOf(s)?.draw === 'sewage').map((s) => blank().area(all(s.points)).grow(3)); for (const m of sewers) water = water.or(m);
 
   // Ground that was under what is dry now, or that the map hides under a drawing of the town.
@@ -166,6 +176,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   // The public ways through a town that is closed to visitors: wider than its other streets.
   const open = of(second.ways, id).map((s) => ({ ...s, points: all(s.points) }));
   street = street.or(roads); for (const s of open) street = street.or(blank().line(s.points, s.width));
+  for (const y of yards) street = street.or(y.road).not(y.all).or(y.bridges);
   let planks = blank(); for (const s of kinds('ways', ...PLANKS)) planks = planks.or(line(s));
   if (look.bridges !== false) planks = planks.or(street.and(water)); else planks = planks.or(roads.and(water).not(core.grow(2)));
   street = street.not(water).not(planks);
@@ -174,13 +185,15 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const levels = kinds('districts', 'level').map((s) => all(s.points).map((p) => p[1])), f = { from: Math.max(...(levels[0] ?? [0])) - 4, to: Math.min(...(levels[1] ?? [0])) + 6 };
   let cliff = cliffs, falling = blank();
   if (look.falls) { cliff = full.where((x, y) => y > f.from + 8 * Math.sin(x / 17) + 10 * Math.sin(x / 47) && y < f.to + 9 * Math.sin(x / 23) + 6 * Math.sin(x / 9)).not(water); falling = water.where((_x, y) => y > f.from - 26 && y < f.to + 12); }
+  // Fields the author drew: the town leaves them alone.
+  const sown = area(kinds('districts', 'field').filter((s) => s.crop)).not(street.grow(2));
   const grid = city && majors.length > 0 && look.houses !== 0 && !front, rough = drift(`${id} outline`), reach = look.reach ?? 34;
   let town = blank(), alleys = blank(), front2 = 0;
   if (grid) {
     const near = nearest(majors.map((s) => all(s.closed ? [...s.points, s.points[0]] : s.points)), W, H), ribbon = outRoads.length && !gate ? roads.far() : null;
     town = full.where((x, y) => { const i = y * W + x, r = reach * (0.45 + 0.8 * rough(x * 1.4, y * 1.4) + 0.35 * rough(x * 4 + 900, y * 4)); return near.far[i] < r || (ribbon !== null && ribbon[i] < 13 && near.far[i] < r + 42); });
     town = town.grow(15).shrink(15).or(town);
-    town = town.not(water.grow(2)).not(cliff.grow(1)); if (levels.length) town = town.and(area(kinds('districts', 'level')).shrink(2));
+    town = town.not(water.grow(2)).not(cliff.grow(1)).not(sown.grow(1)); if (levels.length) town = town.and(area(kinds('districts', 'level')).shrink(2));
     alleys = lanes(town.shrink(1), near, 16, 39).not(street.grow(1));
     if (look.cave) { const door = Math.min(H - 34, Math.max(...exits.map((e) => t(((layout.exits as Spot[]).find((q) => q.id === e.id) as Spot).at)[1])) + 2), doors = exits.map((e) => e.at[0]).sort((a, b) => a - b), hole = blank(); if (!gate) doors.forEach((x, n) => { if (n && x - doors[n - 1] < 90) hole.area([[doors[n - 1] - 6, door - 44], [x + 6, door - 44], [x + 6, door], [doors[n - 1] - 6, door]]); }); if (gate) hole.area([[gate[0] - 37, door - 44], [gate[0] + 37, door - 44], [gate[0] + 37, door - 20], [gate[0] + 28, door - 18], [gate[0] + 28, door], [gate[0] - 28, door], [gate[0] - 28, door - 18], [gate[0] - 37, door - 20]]); const hall = town.grow(6).or(gate ? hole : roads.grow(5).or(hole)); cliff = full.where((_x, y) => y < door).not(hall); town = town.where((_x, y) => y < door - 6); alleys = alleys.and(town); front2 = door; }
   } else if (!front) town = ways.reduce((m, s) => (s.kind === 'trail' || s.kind === 'main-road' ? m : m.or(line(s))), blank()).grow(5).not(water);
@@ -194,9 +207,9 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     if (look.cave) cavern(c, cliff, front2, roll); else rock(c, cliff, roll, look.falls ? undefined : ['7d6440', '6c5636', '8c7048', 'a08858', '4e3e28']);
   }
   const fields = area(kinds('districts', 'field')), greens = area(kinds('ground', 'green', 'courtyard'));
-  const keepOut = street.grow(3).or(planks.grow(3)).or(water.grow(5)).or(cliff.grow(2)).or(town.grow(2)).or(spots.reduce((m, { at }) => m.dot(at[0], at[1] - 6, 24, 20), blank())).or(kinds('districts', 'village', 'bandit-camp', 'cruro-camp', 'tribe-land').reduce((m, s) => m.area(all(s.points)), blank()).grow(6)).or(built.grow(4));
+  const keepOut = street.grow(3).or(planks.grow(3)).or(water.grow(5)).or(cliff.grow(2)).or(town.grow(2)).or(fields.grow(2)).or(spots.reduce((m, { at }) => m.dot(at[0], at[1] - 6, 24, 20), blank())).or(kinds('districts', 'village', 'bandit-camp', 'cruro-camp', 'tribe-land').reduce((m, s) => m.area(all(s.points)), blank()).grow(6)).or(built.grow(4));
   const share = look.farms ?? (grid && !['desert', 'mountain', 'snow', 'ash'].includes(look.land ?? 'forest') ? 0.55 : 0), farmed = share > 0 ? farms(c, kindAt('gsf').not(keepOut), town.far(), 62, share, id) : blank();
-  for (const s of kinds('districts', 'field')) field(c, blank().area(all(s.points)).not(water).not(street.grow(3)), pick(FIELDS));
+  for (const s of kinds('districts', 'field')) if (s.crop === 'carbey') carbey(c, blank().area(all(s.points)).not(water).not(street.grow(2)), roll); else field(c, blank().area(all(s.points)).not(water).not(street.grow(3)), pick(FIELDS));
   c.fill(town, land.floor[0]); c.speckle(town, [land.floor[1], land.floor[2]], 0.05, [1, 3], roll); { const rim = town.not(town.shrink(1)).where((x, y) => (x + y) % 2 === 0); for (let i = 0; i < rim.on.length; i++) if (rim.on[i]) c.dot(i % W, (i / W) | 0, COUNTRY[LETTERS[ground[i]] as Ground].base); }
   for (const s of kinds('ground', 'green')) { const m = blank().area(all(s.points)); c.fill(m, '63c74d'); c.speckle(m, ['4c9a45'], 0.08, [1, 3], roll); }
   for (const s of kinds('ground', 'courtyard')) { const m = blank().area(all(s.points)); c.fill(m.grow(1), '8b9bb4'); c.fill(m.where((x, y) => (((x >> 2) + (y >> 2)) & 1) === 0), 'c0cbdc'); }
@@ -221,14 +234,16 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     const inner = m;
     roofAt = (x, y) => (inner.at(x, y) ? ROOFS[pick([q.roofs[which(x, y)], q.roofs[which(x, y)], look.roofs?.[0] ?? 'slate'])] : pick(roofsOf(look.roofs)));
   }
+  for (const y of yards) water = water.or(y.water); town = town.not(kept); alleys = alleys.not(kept);
   c.fill(alleys, land.floor[2]); c.speckle(alleys, [land.road[1]], 0.3, [1, 2], roll);
   c.fill(street.grow(1).not(water).not(planks), land.edge); c.fill(street, land.road[0]); c.speckle(street, [land.road[1], land.road[2]], 0.05, [1, 2], roll);
+  for (const y of yards) paintYard(c, y, roll);
   for (const s of kinds('ways', 'terrace')) { const m = line(s).not(street).not(water); c.fill(m, '9a7350'); c.fill(m.not(m.shrink(1)), '5e4130'); }
   for (const s of kinds('ways', 'cliff-walk')) { const m = line(s); c.fill(m.grow(1), '5e4130'); c.fill(m, 'e4c49a'); street = street.or(m); planks = planks.not(m); }
   for (const s of kinds('ways', 'stairs')) { const m = line(s, 4); c.fill(m.grow(1), '7d5a3e'); c.fill(m, 'ead4aa'); steps(c, all(s.points), 1); street = street.or(m); }
   c.fill(planks.grow(1).where((x, y) => planks.at(x, y - 1)), '3f2832'); board(c, planks);
   for (const s of kinds('ways', 'elevator')) { const p = all(s.points); c.line(p.map(([x, y]) => [x + 2, y + 1] as Point), '3f2832'); c.line(p, 'ead4aa'); const [x, y] = p[(p.length / 2) | 0]; c.box(x - 3, y - 3, x + 3, y + 3, '733e39'); c.box(x - 2, y - 2, x + 2, y + 1, 'fee761'); }
-  for (const s of kinds('districts', 'badge-line')) walk(all([...s.points, s.points[0]]), 1, (x, y) => { if (((x + y) | 0) % 5 < 3) c.dot(x, y, 'fee761'); });
+  if (!kinds('walls', ...WALLS).some((s) => s.gated)) for (const s of kinds('districts', 'badge-line')) walk(all([...s.points, s.points[0]]), 1, (x, y) => { if (((x + y) | 0) % 5 < 3) c.dot(x, y, 'fee761'); });
 
   // What stands on it. Everything goes in one list, drawn from the back to the front.
   const stand: { x: number; y: number; draw: () => void }[] = [], taken: [number, number, number][] = [], lamps: Point[] = [];
@@ -237,11 +252,12 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const wallAt = () => pick(look.walls ?? ['ffffff', 'ead4aa']);
   const walls = kinds('walls', ...WALLS), walled = walls.reduce((m, s) => m.or(line(s, 6)), blank());
   for (const s of walls) wall(all(s.closed ? [...s.points, s.points[0]] : s.points), s.kind, street, (x, y, draw) => stand.push({ x, y, draw: () => draw(c) }));
+  for (const s of walls) if (s.gated) for (const g of gates(all(s.closed ? [...s.points, s.points[0]] : s.points), street, s.kind)) { lamps.push(...g.lamps); for (const d of g.stand) stand.push({ x: d.x, y: d.y, draw: () => d.draw(c) }); }
 
   const places = spread(spots.map(({ p, at }) => {
-    const special = thingOf(p) ?? looks.things[String(p.id)], word = BY_WORD.find(([r]) => r.test(String(p.id)))?.[1], name = special?.draw ?? BY_KIND[p.kind] ?? word ?? 'inn';
-    return { p, at, special, name, sprite: SPRITES[name], shoreside: WATERSIDE(p) };
-  }), water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined));
+    const mine = yards.find((y) => y.p === p);
+    return { p, at: mine ? [mine.at[0], mine.at[1] + mine.yard.up] as Point : at, ...dressOf(p), shoreside: WATERSIDE(p) };
+  }), water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined), walls.filter((s) => s.gated).flatMap((s) => { const out: Point[] = []; walk(all(s.closed ? [...s.points, s.points[0]] : s.points), 3, (x, y) => out.push([x, y])); return out; }));
   // The doors to its other views: one of its places, one of the layout's own buildings, or a doorway that is drawn here.
   const doors: ViewDoor[] = of(second.doors, id).map((d) => {
     if (d.point) {
@@ -267,7 +283,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     if (name === 'tent' && /camp/.test(String(p.id))) for (const [i, j] of [[-19, 5], [18, 7], [-9, 15], [10, -10]]) if (!water.at(x + i, y + j)) put(x + i, y + j, 13, () => SPRITES.tent.draw(c, x + i, y + j, dress));
     points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall, ...access(p.access) });
   }
-  plaza = plaza.not(water).not(street); c.fill(plaza, land.floor[2]); c.speckle(plaza, [land.road[1]], 0.12, [1, 2], roll);
+  plaza = plaza.not(water).not(street).not(kept); c.fill(plaza, land.floor[2]); c.speckle(plaza, [land.road[1]], 0.12, [1, 2], roll);
 
   // Districts that are drawn as what's in them.
   for (const s of kinds('districts', 'village', 'bandit-camp', 'cruro-camp', 'tribe-land')) {
@@ -275,7 +291,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     for (let i = 0; i < n * 7; i++) { const x = Math.round(cx + (roll() - 0.5) * (tribe ? 130 : 62)), y = Math.round(cy + (roll() - 0.5) * (tribe ? 120 : 44)); if ((tribe && !deep.at(x, y)) || !free(x, y, 11) || street.at(x, y) || wetNear(water, x, y, 8)) continue; const k = s.kind === 'village' ? 'house' : s.kind === 'bandit-camp' ? 'tent' : 'hut', r = roofAt(x, y); put(x, y, 14, () => SPRITES[k].draw(c, x, y, { roof: r, wall: 'b8956a', w: 9, floors: 1, lamps })); }
   }
   // Houses: where the layout draws them, and packed into the blocks of a town that only has its major roads drawn.
-  function free(x: number, y: number, wide: number): boolean { return x > 9 && x < W - 9 && y > 14 && y < H - 4 && !taken.some(([u, v, w]) => Math.abs(x - u) < (w + wide) / 2 && Math.abs(y - v) < (w > 13 ? w * 0.62 : 9)); }
+  function free(x: number, y: number, wide: number): boolean { return x > 9 && x < W - 9 && y > 14 && y < H - 4 && !kept.at(x, y) && !taken.some(([u, v, w]) => Math.abs(x - u) < (w + wide) / 2 && Math.abs(y - v) < (w > 13 ? w * 0.62 : 9)); }
   for (const b of list('buildings')) {
     if (b.kind === 'ruin' || b.kind === 'ruined-house') { const [x, y] = middle(all(b.points)).map(Math.round); if (free(x, y, 15) && !wetNear(water, x, y, 8)) put(x, y, 17, () => ruins(c, x, y, `${id} ${String(b.id)}`, look.land === 'snow')); continue; }
     const [mx, my] = middle(all(b.points)), special = thingOf(b), big = special ?? (['castle', 'gateway', 'watchtower'].includes(b.kind) ? {} : undefined), k = special?.draw ?? (b.kind === 'home' && look.land === 'snow' ? 'snow-house' : b.kind === 'stilt-house' ? 'stilt' : b.kind === 'to-go-restaurant' ? 'stall' : b.kind === 'shop' ? 'hall' : b.kind in SPRITES ? b.kind : 'house');
@@ -293,7 +309,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   if (look.ruins) extra(look.ruins, 1, 1, (x, y) => put(x, y, 17, () => ruins(c, x, y, `${id} ${x} ${y}`, cold)), 16);
   if (look.cottages) extra(look.cottages, 1, 1, (x, y) => { const r = roofAt(x, y); put(x, y, 13, () => (cold ? SPRITES['snow-house'] : SPRITES.house).draw(c, x, y, { roof: r, wall: 'b8956a', w: 10, floors: 1, chimney: true, lamps })); }, 13);
   if (grid) {
-    const space = town.shrink(1).not(alleys).not(street.grow(1)).not(plaza).not(planks.grow(1)).not(decks.grow(2)).not(water.grow(2)).not(walled).not(greens).not(fields).not(taken.reduce((m, [x, y, w]) => m.dot(x, y - 5, (w >> 1) + 1, 7), blank()));
+    const space = town.shrink(1).not(alleys).not(street.grow(1)).not(plaza).not(planks.grow(1)).not(decks.grow(2)).not(water.grow(2)).not(walled).not(kept.grow(2)).not(greens).not(fields).not(taken.reduce((m, [x, y, w]) => m.dot(x, y - 5, (w >> 1) + 1, 7), blank()));
     const { homes: rows, gardens } = pack(space, town.far(true), look.houses ?? 1, id), dark = (w: string) => (w === 'ffffff' || w === 'c0cbdc' ? '9fadc2' : 'b8956a');
     for (const h of rows) { const roof = roofAt(h.x, h.y), w = wallAt(), turned = roll() < 0.24; stand.push({ x: h.x, y: h.y, draw: () => small(c, h.x, h.y, h.w, h.tall, roof, w, dark(w), turned) }); }
     const kindsHere = TREES[look.trees ?? ({ desert: 'desert', mountain: 'rock', snow: 'snow', swamp: 'swamp', ash: 'ash' } as Record<string, string>)[look.land ?? 'forest'] ?? 'plains'];
@@ -302,12 +318,19 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   if (tiers) { // houses along the back of every tier, tall ones as on the world map
     for (const [n, s] of kinds('districts', 'level').entries()) { const m = blank().area(all(s.points)); for (let x = 12; x < W - 12; x += 1) { let y = 0; while (y < H && !m.at(x, y)) y++; if (y >= H) continue; const Y = y + 7 + ((roll() * 3) | 0); if (!m.at(x - 5, Y) || !m.at(x + 5, Y) || !free(x, Y, 11) || roll() < 0.1) continue; const roof = roofAt(x, Y), floors = 1 + ((roll() * 2.4) | 0); put(x, Y, 11, () => SPRITES.tower.draw(c, x, Y, { roof, wall: 'ead4aa', w: 9, floors, lamps })); x += n ? 3 : 4; } }
   }
+  // Around the nests of the Sweet Stings: flowers as tall as a person, and the stings themselves in the air, over everything.
+  const nests = stand.length && (look.swarm || look.flowers) ? [...list('buildings').filter((b) => b.kind === 'sting-nest').map((b) => middle(all(b.points))), ...places.filter((p) => p.name === 'sting-nest').map((p) => p.at)] : [];
+  if (nests.length) {
+    const own = dice(`${id} stings`), aloft: Point[] = [], by = (far: number): Point => { const [x, y] = nests[(own() * nests.length) | 0], a = own() * 2 * Math.PI, d = far * Math.sqrt(0.08 + 0.92 * own()); return [Math.round(x + d * Math.cos(a)), Math.round(y + d * 0.7 * Math.sin(a))]; };
+    for (let n = 0, turn = 0; n < (look.flowers ?? 0) && turn < 4000; turn++) { const [x, y] = by(34), k = (own() * 5) | 0; if (!free(x, y, 6) || wetNear(water, x, y, 6) || street.at(x, y)) continue; n++; put(x, y, 6, () => flower(c, x, y, k)); }
+    for (let turn = 0; aloft.length < (look.swarm ?? 0) && turn < 4000; turn++) { const [x, y] = by(74), high = 16 + ((own() * 16) | 0), left = own() < 0.5; if (x < 14 || x > W - 14 || y < 44 || y > H - 8 || aloft.some(([u, v]) => Math.abs(u - x) < 26 && Math.abs(v - y + high) < 16) || points.some(({ at: [u, v] }) => Math.abs(u - x) < 22 && Math.abs(v - 10 - y + high) < 20)) continue; aloft.push([x, y - high]); stand.push({ x, y: H + y, draw: () => sweetSting(c, x, y, high, left) }); }
+  }
   // Lamp posts along the streets, so the town isn't dark at night.
   if (city) lines.forEach((p) => walk(p, 74, (x0, y0, ux, uy) => { const x = Math.round(x0 - uy * 4), y = Math.round(y0 + ux * 4); if (x > 6 && y > 12 && x < W - 6 && y < H - 4 && free(x, y, 6) && !water.at(x, y) && !street.at(x, y) && !planks.at(x, y)) { stand.push({ x, y, draw: () => post(c, x, y) }); lamps.push([x, y - 5]); } }));
 
   // Mountains and trees, where nothing else is.
   if (!front) {
-    const seen = points.reduce((m, { at: [x, y], tall }) => { for (let j = -tall - 4; j < 6; j += 2) m.dot(x, y + j, 15, 3); return m; }, blank()), busy = street.grow(2).or(town.grow(2)).or(planks.grow(2)).or(decks.grow(2)).or(water.grow(1)).or(built).or(seen).or(walled.grow(3)).or(taken.reduce((m, [x, y, w]) => m.dot(x, y - 6, (w >> 1) + 1, 9), blank())).or(farmed.grow(1)).or(fields.grow(3)).or(greens.grow(2)).or(kinds('districts', 'level').concat(walls.filter((s) => s.closed && s.kind === 'palisade' && look.paths === false)).reduce((m, s) => m.area(all(s.points)), blank()).grow(4));
+    const seen = points.reduce((m, { at: [x, y], tall }) => { for (let j = -tall - 4; j < 6; j += 2) m.dot(x, y + j, 15, 3); return m; }, blank()), busy = street.grow(2).or(town.grow(2)).or(planks.grow(2)).or(decks.grow(2)).or(water.grow(1)).or(built).or(kept.grow(3)).or(seen).or(walled.grow(3)).or(taken.reduce((m, [x, y, w]) => m.dot(x, y - 6, (w >> 1) + 1, 9), blank())).or(farmed.grow(1)).or(fields.grow(3)).or(greens.grow(2)).or(kinds('districts', 'level').concat(walls.filter((s) => s.closed && s.kind === 'palisade' && look.paths === false)).reduce((m, s) => m.area(all(s.points)), blank()).grow(4));
     const hills: Peak[] = range(kindAt('mki').not(water), letter, busy, id, look.peaks ?? 1, look.snow ?? false), covered = blank();
     for (const p of hills) { stand.push({ x: p[0], y: p[1], draw: () => peak(c, p) }); for (let j = 0; j < p[2]; j += 2) covered.dot(p[0], p[1] - j, (p[2] - j) * 0.8 + 1, 2); }
     for (const [x, y] of giants(W, H, (x, y) => letter(Math.max(0, Math.min(W - 1, x)), Math.min(H - 1, y)) === 'h' && !points.some(({ at: [u, v] }) => Math.abs(u - x) < 74 && y > v - 40 && y < v + 82) && !busy.at(x, Math.min(H - 1, y)) && !busy.at(x - 9, y - 3) && !busy.at(x + 9, y - 3), id)) { stand.push({ x, y, draw: () => SPRITES['hifuna-tree'].draw(c, x, y, { roof: ROOFS.bark, wall: 'ffffff' } as never) }); taken.push([x, y, 26]); }
@@ -319,7 +342,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   if (look.fog) fogs(c, look.fog, id);
 
   // What it costs to walk there.
-  const letters = cells({ street: street.or(alleys), planks: planks.or(decks), water, blocked: tiers ? tiers.walls : cliff.or(walled), floor: tiers ? tiers.floors : town.or(plaza) });
+  const letters = cells({ street: yards.reduce((m, y) => m.or(y.paving), street.or(alleys)), planks: planks.or(decks), water, blocked: tiers ? tiers.walls : cliff.or(walled).or(yards.filter((y) => !y.yard.moat).reduce((m, y) => m.or(y.all), blank())), floor: tiers ? tiers.floors : town.or(plaza) });
   return { picture: c, data: { format: 1, id, status: String(layout.status ?? 'draft'), ...around(layout, second), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, ...joined(doors, [], open.map(({ view: _, ...w }) => ({ id: w.id, name: w.name, ...access(w.access), points: w.points.map(round), width: w.width, basis: w.basis }))), lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
 }
 
@@ -385,11 +408,19 @@ function fogs(c: Canvas, thick: number, word: string): void {
   }
 }
 
+/** Moves a place off the ground another one keeps to itself, and out from behind its tower. */
+function aside(owner: { at: Point; sprite: { tall: number; yard?: Yard } }, p: { at: Point; sprite: { wide: number; tall: number } }): boolean {
+  const { rx, ry, up } = owner.sprite.yard!, tall = Math.max(20, p.sprite.tall), dx = p.at[0] - owner.at[0], dy = p.at[1] - tall / 2 - (owner.at[1] - up), a = rx + p.sprite.wide / 2 + 5, b = ry + tall / 2 + 5, k = Math.hypot(dx / a, dy / b);
+  if (k < 1) { const far = 1 / Math.max(k, 0.05) + 0.02; p.at = [owner.at[0] + (k < 0.05 ? a : dx * far), p.at[1] + dy * (far - 1)]; return true; }
+  const clear = 14 + p.sprite.wide / 2; if (dy < 0 && owner.at[1] - p.at[1] < owner.sprite.tall && owner.sprite.tall > 2 * ry && Math.abs(dx) < clear) { p.at = [owner.at[0] + (dx < 0 ? -clear - 1 : clear + 1), p.at[1]]; return true; }
+  return false;
+}
 /** Moves the places apart until each can be pressed by itself, and off the water's edge. */
-function spread<T extends { at: Point; sprite: { wide: number; tall: number }; shoreside: boolean }>(places: T[], water: Mask, planks: Mask, W: number, H: number, only?: Mask): T[] {
+function spread<T extends { at: Point; sprite: { wide: number; tall: number; yard?: Yard }; shoreside: boolean }>(places: T[], water: Mask, planks: Mask, W: number, H: number, only?: Mask, rampart: Point[] = []): T[] {
   const dry = water.not(planks).grow(4), wetFar = water.not(planks), step = only?.shrink(4), out = places.map((p) => ({ ...p, at: [...p.at] as Point }));
   let crowded = false; // no room left on the ground: a house may stand on a deck over the water
   const move = (p: (typeof out)[number]) => {
+    if (p.sprite.yard) return;
     p.at = [Math.max(24, Math.min(W - 24, p.at[0])), Math.max(46, Math.min(H - 14, p.at[1]))];
     if (crowded && !p.shoreside && !step) return;
     const [x, y] = p.at.map(Math.round);
@@ -398,17 +429,26 @@ function spread<T extends { at: Point; sprite: { wide: number; tall: number }; s
       find: for (let r = 1; r < (p.shoreside || step ? 60 : 22); r++) for (let i = 0; i < 32; i++) { const X = Math.round(x + r * Math.cos((i * Math.PI) / 16)), Y = Math.round(y + r * Math.sin((i * Math.PI) / 16)); if (fits(X, Y)) { p.at = [X, Y]; break find; } }
     }
   };
-  out.forEach(move);
+  // Off a wall with gates, on the side where most of it already is.
+  const clear = (p: (typeof out)[number]) => {
+    if (!rampart.length || p.sprite.yard || p.shoreside) return;
+    const half = p.sprite.wide / 2 + 5, tall = p.sprite.tall, hits = (X: number, Y: number) => rampart.some(([x, y]) => Math.abs(x - X) < half && y > Y - tall * 0.8 && y < Y + 12), [x, y] = p.at;
+    if (!hits(x, y)) return;
+    for (let r = 1; r < 40; r++) for (let i = 0; i < 24; i++) { const X = x + r * Math.cos((i * Math.PI) / 12), Y = y + r * Math.sin((i * Math.PI) / 12); if (!hits(X, Y) && !out.some((q) => q !== p && Math.abs(q.at[0] - X) < 25 && Math.abs(q.at[1] - Y) < 24)) { p.at = [X, Y]; return; } }
+  };
+  out.forEach(move); out.forEach(clear);
   for (let turn = 0; turn < 80; turn++) {
     let moved = false; crowded = turn > 44;
     for (let i = 0; i < out.length; i++) for (let j = 0; j < i; j++) {
-      const a = out[i], b = out[j], needX = Math.max(25, (a.sprite.wide + b.sprite.wide) / 2 + 3), dx = a.at[0] - b.at[0], dy = a.at[1] - b.at[1], low = dy > 0 ? a : b, needY = Math.max(24, Math.min(46, low.sprite.tall + 4));
+      const a = out[i], b = out[j];
+      if (a.sprite.yard || b.sprite.yard) { if (aside(...(a.sprite.yard ? [a, b] : [b, a]) as [typeof a, typeof a])) moved = true; continue; }
+      const needX = Math.max(25, (a.sprite.wide + b.sprite.wide) / 2 + 3), dx = a.at[0] - b.at[0], dy = a.at[1] - b.at[1], low = dy > 0 ? a : b, needY = Math.max(24, low.sprite.tall > 56 ? low.sprite.tall + 4 : Math.min(46, low.sprite.tall + 4));
       if (Math.abs(dx) >= needX || Math.abs(dy) >= needY) continue;
       moved = true;
       const px = needX - Math.abs(dx), py = needY - Math.abs(dy);
       if (px <= py) { const s = dx < 0 || (dx === 0 && i % 2) ? -1 : 1; a.at[0] += (s * px) / 2 + s * 0.6; b.at[0] -= (s * px) / 2 + s * 0.6; } else { const s = dy < 0 ? -1 : 1; a.at[1] += (s * py) / 2 + s * 0.6; b.at[1] -= (s * py) / 2 + s * 0.6; }
     }
-    out.forEach(move);
+    out.forEach(clear); out.forEach(move);
     if (!moved) break;
   }
   for (const p of out) p.at = [Math.round(p.at[0]), Math.round(p.at[1])];

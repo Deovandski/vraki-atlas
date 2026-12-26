@@ -4,15 +4,15 @@
 
 Every named place in Vraki has a picture of it from above, which a game can show and walk around in. This chapter tells how the pictures are made, why no image generator is involved, and how the illustrators' own art takes their place.
 
-![Forway from above in pixel art: a round city packed with small roofs, a ring of water around its middle, a dark tower in the centre, and roads leaving in every direction.](../../views/pixel/forway.png)
+![Forway from above in pixel art: a round city packed with small roofs, a wall with a gate on every road around its middle, a dark palace inside a round moat in the centre, and roads leaving in every direction.](../../views/pixel/forway.png)
 
 ## Drawn by a program, from the layout
 
 The pictures are 640 by 400 pixels. A program reads the layout of a town and draws it: ground, water, walls, streets, houses, trees. It uses no image model, and it doesn't roll dice that nobody can repeat. The same layout always gives the same picture, pixel for pixel.
 
-That sounds like a detail, but the whole thing rests on it. When a street moves, one picture changes and 71 don't, so a person can look at the one that did.
+That sounds like a detail, but the whole thing rests on it. When a street moves, one picture changes and the others don't, so a person can look at the one that did.
 
-There are 102 pictures: one for each of the 72 named places, and 30 second views (chapter 05).
+There are 101 pictures: 71 of the named places, and 30 second views (chapter 05). Bahyum and the village beside it share one.
 
 ## The country around it
 
@@ -23,6 +23,16 @@ Now the world map itself is traced: coasts, rivers, forests and mountains. The c
 ## Packed like a real city
 
 The layouts hold only the major roads (chapter 03). The program fills each block between them with smaller streets and houses, close together, as on an architect's city plan. A block near the centre gets more roofs than one at the wall.
+
+## The buildings everybody knows
+
+At first a castle was a castle: the program had one drawing, and every kingdom got it. Deovandski looked at Sanbi and wanted "the actual sanbi castle". So the famous buildings have drawings of their own, made from the pictures the series already has. Sanbi Castle has its ring wall, its long house and its striped towers. Tolerideme's is a tall brick house with white stone bands and a round tower up its front.
+
+A great building also keeps some ground to itself. Forway's palace has its moat right at its foot, with a bridge to each quarter of the city, and the houses make room for it. Farther out, a wall follows the badge line. The program puts a gate wherever a street crosses that wall, so a street that moves takes its gate along.
+
+![Tolerideme from above in pixel art: a town on a round peninsula, with strips of pink fields between its streets, a blue channel through the middle of each strip, and a tall brick castle in the centre.](../../views/pixel/tolerideme.png)
+
+Tolerideme shows what the program can't guess. Between its streets lie farms of pink Domar Carbey, each with a valley in the middle that people dug for the water. Deovandski's tracking map has them as pink strips with a blue line, so they were traced from it by colour, and the houses stay off them.
 
 ## A picture is half of it
 

@@ -16,6 +16,7 @@ import { AUTHOR } from '../../atlas/credits.ts';
 import { isDistrict } from '../../atlas/districts.ts';
 import { PACE, paceOf } from '../../atlas/pace.ts';
 import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
+import { trail, waysIn } from '../../atlas/enter.ts';
 import { changeRows } from '../../atlas/words.ts';
 import { isPixel, standIn, type Kind } from '../../atlas/towns.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
@@ -91,11 +92,26 @@ async function start(): Promise<void> {
   };
   let ages: typeof import('./history.ts') | undefined,
     game: typeof import('./backers.ts') | undefined,
-    perils: typeof import('./danger.ts') | undefined;
+    perils: typeof import('./danger.ts') | undefined,
+    shut: typeof import('./shut.ts') | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
     return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
   };
+  /** What is open, for the address: Back and Forward of the browser go through the places, and a link opens one. */
+  const address = (): string => {
+    if (app.view === 'world') return '';
+    const first = app.pixel ? panels.firstSide(app) : null;
+    return `#${app.view}${app.side === first ? '' : `/${app.side ?? 'layout'}`}`;
+  };
+  const openAddress = (): void => {
+    const [view, side] = decodeURIComponent(location.hash.slice(1)).split('/');
+    app.open(
+      view || 'world',
+      side === 'layout' ? null : app.second.sides.some((s) => s.id === side) ? side : undefined,
+    );
+  };
+  const noWays: App['ways'] = new Map();
   const app: App = {
     atlas,
     world,
@@ -133,6 +149,9 @@ async function start(): Promise<void> {
     get pixel() {
       return isPixel(app.kinds, app.detail);
     },
+    get ways() {
+      return app.detail === 'none' ? noWays : waysIn(atlas, app.second);
+    },
     get picking() {
       return BY_YEAR.includes(panel) && app.view === 'world' && !app.hidden.has(panel) && !app.armed;
     },
@@ -150,16 +169,26 @@ async function start(): Promise<void> {
       app.redraw();
       if (key && how.go) map.goTo(key);
     },
-    open(view) {
+    goIn(go) {
+      const side = app.second.sides.find((s) => s.id === go.view),
+        place = go.place ?? side?.of ?? go.view;
+      const enter = (): void => {
+        app.open(place, side?.id);
+        if (narrow()) root.classList.remove('is-open');
+      };
+      if (app.view === 'world') map.comeTo(place, enter);
+      else enter();
+    },
+    open(view, side) {
       if (view !== 'world' && !atlas.frame(view)) view = 'world';
       app.view = view;
       app.selected = null;
       app.corner = null;
       app.armed = null;
       app.year = null;
-      app.side = app.pixel ? panels.firstSide(app) : null;
-      const hash = view === 'world' ? '' : `#${view}`;
-      if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
+      if (view !== 'world' && side && !app.pixel) app.detail = 'pixel';
+      app.side = !app.pixel ? null : side === undefined || view === 'world' ? panels.firstSide(app) : side;
+      if (location.hash !== address()) history.pushState(null, '', location.pathname + location.search + address());
       if (panel === 'selected') panel = 'layers';
       app.redraw();
       app.say(
@@ -173,11 +202,8 @@ async function start(): Promise<void> {
     enter(view, place) {
       if (view === 'back') view = app.view; // out of a building many towns have, to the town it was entered from
       const side = app.second.sides.find((s) => s.id === view);
-      if (!app.pixel) app.detail = 'pixel';
-      app.open(place ?? side?.of ?? (side ? app.view : view));
-      app.side = side?.id ?? null;
+      app.open(place ?? side?.of ?? (side ? app.view : view), side?.id ?? null);
       if (narrow()) root.classList.remove('is-open');
-      app.say(side ? sideWords(side.id) : `The layout of ${act.nameOfLayout(atlas, view)}.`);
     },
     arm(armed) {
       app.armed = armed;
@@ -304,7 +330,7 @@ async function start(): Promise<void> {
     app.say(`${what} could not be loaded. Check your connection and try again.`);
   const views: Record<string, (app: App, el: HTMLElement) => void> = {
     layers: panels.layersPanel,
-    add: panels.addPanel,
+    add: (app, el) => panels.addPanel(app, el, shut?.shutPlaces),
     selected: panels.selectedPanel,
     factions: later(() => ages?.historyPanel),
     danger: later(() => perils?.dangerPanel),
@@ -342,6 +368,9 @@ async function start(): Promise<void> {
     draw();
   }
   function draw(): void {
+    // Selecting something or another side is no step of its own, so Back doesn't stop at it.
+    if (location.hash !== address()) history.replaceState(null, '', location.pathname + location.search + address());
+    drawTrail(); // first, because it can make the map smaller
     map.draw();
     const el = $('#panel'),
       active = document.activeElement as HTMLInputElement | null,
@@ -358,14 +387,15 @@ async function start(): Promise<void> {
     }
     $('#panel').setAttribute('aria-labelledby', `tab-${panel}`);
     $('#n-changes').textContent = String(changeRows(atlas).length || '');
-    $('#n-waiting').textContent = String(atlas.all('unplaced').length + atlas.all('unnamed').length || '');
+    $('#n-waiting').textContent = String(
+      atlas.all('unplaced').length + atlas.all('unnamed').length + (shut?.count(app) ?? 0) || '',
+    );
     const undo = $<HTMLButtonElement>('[data-do="undo"]'),
       redo = $<HTMLButtonElement>('[data-do="redo"]');
     undo.disabled = !atlas.canUndo;
     redo.disabled = !atlas.canRedo;
     undo.title = atlas.canUndo ? `Undo: ${atlas.canUndo}` : 'Nothing to undo';
     redo.title = atlas.canRedo ? `Redo: ${atlas.canRedo}` : 'Nothing to redo';
-    drawViews();
     drawTimeline();
     const banner = $('#banner');
     banner.hidden = !app.armed;
@@ -374,28 +404,41 @@ async function start(): Promise<void> {
       $('[data-do="finish"]').hidden = app.armed.kind !== 'shape';
     }
   }
-  /** The list of maps: the world, then every place with a layout. */
-  function drawViews(): void {
-    const select = $<HTMLSelectElement>('#view');
-    const rows = atlas.layouts().map((id) => ({
-      id,
-      name: act.nameOfLayout(atlas, id),
-      kind: String(atlas.get(keyOf(`layout:${id}/head`, id))?.kind),
-    }));
-    const group = (title: string, kinds: string[]) => {
-      const mine = rows
-        .filter((r) => kinds.includes(r.kind))
-        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      return mine.length
-        ? `<optgroup label="${title}">${mine.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</optgroup>`
-        : '';
-    };
-    const markup = `<option value="world">World map</option>${group('Cities', ['city'])}${group('Villages', ['village', 'poi'])}${group('Unnamed villages', ['unnamed'])}`;
-    if (select.dataset.markup !== markup) {
-      select.innerHTML = markup;
-      select.dataset.markup = markup;
-    }
-    select.value = app.view;
+  /** The way back out, in the bar while a place is open: the world map, the place, and what is open in it. */
+  function drawTrail(): void {
+    const el = $('#trail'),
+      steps = trail(atlas, app.second, app.view, app.side),
+      markup = [
+        '<button type="button" data-do="world">World map</button>',
+        ...steps.map(({ name }, i) =>
+          i < steps.length - 1
+            ? `<button type="button" data-do="step" value="${i}">${esc(name)}</button>`
+            : `<span aria-current="page">${esc(name)}</span>`,
+        ),
+      ].join('<i aria-hidden="true">›</i>');
+    el.hidden = !steps.length;
+    if (el.dataset.markup === markup) return;
+    el.innerHTML = markup;
+    el.dataset.markup = markup;
+  }
+  /** One step of it: from a floor to the castle, from a town to the world map. */
+  function stepOut(): void {
+    const back = trail(atlas, app.second, app.view, app.side).at(-2);
+    if (back) app.open(back.view, back.side);
+    else app.open('world');
+  }
+  /** Shows something of the list of what can't be entered: each press goes to the next one, when several are the same. */
+  function showShut(keys: Key[]): void {
+    const key = keys[(keys.indexOf(app.selected ?? '') + 1) % keys.length],
+      l = layoutList(splitKey(key).list),
+      view = l?.place ?? 'world';
+    if (app.view !== view || app.side) app.open(view, null);
+    if (l?.part === 'head' || !atlas.has(key)) return;
+    const { kind } = atlas.get(key)!,
+      layer = { city: 'cities', village: 'villages', landmark: 'landmarks' }[String(kind)] ?? 'pois';
+    if (!l) app.hidden.delete(key.startsWith('unnamed/') ? 'unnamed' : layer);
+    app.select(key, { go: true, panel: false });
+    app.say(`${act.nameOf(atlas, key)} can’t be entered yet.`);
   }
 
   // ---- the year slider
@@ -479,6 +522,20 @@ async function start(): Promise<void> {
     },
     world: () => app.open('world'),
     open: (id) => app.open(id),
+    'go-in': (key) => {
+      const go = app.ways.get(key) ?? waysIn(atlas, app.second).get(key);
+      if (go) app.goIn(go);
+    },
+    step: (n) => {
+      const step = trail(atlas, app.second, app.view, app.side)[Number(n)];
+      if (step) app.open(step.view, step.side);
+    },
+    'show-shut': (keys) => showShut(keys.split(' ')),
+    'shut-in': (city) => {
+      panels.add.city = panels.add.city === city ? '' : city;
+      app.redraw();
+    },
+    nothing: (keys) => shut?.sayInside(app, keys.split(' '), shut.NOTHING),
     side: (id) => {
       const [view, place] = id.split('/').reverse();
       app.enter(view, place);
@@ -769,6 +826,7 @@ async function start(): Promise<void> {
     const input = e.target as HTMLInputElement,
       { name, value } = input;
     if (panel === 'add') {
+      if (name === 'inside') return shut?.sayInside(app, input.dataset.keys!.split(' '), value);
       if (name === 'marker-name') return panels.nameUnnamed(app, input);
       if (name in panels.add) panels.add[name as 'name'] = value;
       if (name === 'type') {
@@ -787,11 +845,7 @@ async function start(): Promise<void> {
       else app.hidden.add(value);
       loads[value]?.();
     } else if (name === 'side') {
-      app.side = value || null;
-      app.selected = null;
-      app.corner = null;
-      app.armed = null;
-      viewSaid();
+      app.open(app.view, value || null);
     } else if (name === 'zoneBy') app.zoneBy = value;
     else if (name === 'year') {
       const y = parseInt(value, 10);
@@ -800,8 +854,7 @@ async function start(): Promise<void> {
     keepLook();
     app.redraw();
   });
-  $<HTMLSelectElement>('#view').addEventListener('change', (e) => app.open((e.target as HTMLSelectElement).value));
-  addEventListener('popstate', () => app.open(decodeURIComponent(location.hash.slice(1)) || 'world'));
+  addEventListener('popstate', openAddress);
 
   // ---- find a place
   const find = $<HTMLInputElement>('#find'),
@@ -883,6 +936,8 @@ async function start(): Promise<void> {
           app.redraw();
         } else if (!map.removeCorner()) remove();
       } else if (e.key === 'Enter' && app.armed?.kind === 'shape') actions.finish('');
+      else if (e.key === 'Enter' && !app.armed && app.selected && app.ways.has(app.selected))
+        actions['go-in'](app.selected);
     },
     { capture: true },
   );
@@ -898,7 +953,8 @@ async function start(): Promise<void> {
       else if (app.picking) {
         if (panel === 'factions' && !app.history.ground) app.history.faction = null;
         app.pick(null);
-      } else app.select(null);
+      } else if (app.selected || app.view === 'world') app.select(null);
+      else stepOut();
     }
     if (typing || !(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
@@ -922,15 +978,25 @@ async function start(): Promise<void> {
     where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
   };
   for (const [id, load] of Object.entries(loads)) if (!app.hidden.has(id)) load();
+  import('./shut.ts').then(
+    (loaded) => {
+      shut = loaded;
+      app.redraw();
+    },
+    () => {
+      /* the map works without that list */
+    },
+  );
   if (narrow()) root.classList.remove('is-open');
   root.classList.add('is-ready');
-  const asked = decodeURIComponent(location.hash.slice(1));
-  if (asked && atlas.frame(asked)) app.open(asked);
+  if (atlas.frame(decodeURIComponent(location.hash.slice(1)).split('/')[0])) openAddress();
   else draw();
   app.say(
     trouble ||
       (atlas.changes().length
         ? 'The changes from last time are here.'
-        : 'Press something to select it. Drag it to move it.'),
+        : app.detail === 'none'
+          ? 'Press something to select it. Drag it to move it.'
+          : 'Press a place to go in. Hold it to select it, then drag it to move it.'),
   );
 }

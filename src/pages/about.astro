@@ -1,0 +1,87 @@
+---
+// The About page (Deovandski, 2026-12-26: "On the about page have a summary of the different websites tied to this
+// project and cards to them. Also link to the writers room on the HusbandOutWorld website directly"). The websites are
+// listed once, in src/lib/sites.ts.
+import { Image } from 'astro:assets';
+import FlowChart from '../components/reusable/FlowChart.astro';
+import Base from '../layouts/Base.astro';
+import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
+import { AUTHOR_SITE, SERIES, SITES, WHITE_PAPERS_URL, WRITERS_ROOM } from '../lib/sites';
+import { REPO_URL, SITE_NAME, url } from '../lib/site';
+import '../styles/about.css';
+---
+<Base title={SITE_NAME} section="About" description="What Vraki Atlas is, and the other websites of the project: the series, the games, the campaign and the tools." noindex>
+  <article class="page about">
+    <h1>About</h1>
+    <p class="lede">{SITE_NAME} is the workbench behind the world of <cite>A Husband Out of This World</cite>, a light novel series by {AUTHOR}. The world map is edited here, and what is true about the world in every game is written down here.</p>
+    <p>One world is shared by a light novel, two games, a campaign for the table and a few tools. When a town moves, it has to move in all of them. So each fact has one home, and every website reads it from there.</p>
+
+    <FlowChart
+      class="about-chart"
+      title="How a change reaches every website"
+      across
+      steps={[
+        { kind: 'start', icon: '✏️', title: SITE_NAME, text: `${AUTHOR} changes the map` },
+        { icon: '✅', title: 'Check', text: 'what changed is read, then approved' },
+        { kind: 'store', icon: '📖', title: 'HusbandOutWorld', text: 'the official map and lore' },
+        { kind: 'end', icon: '🎮', title: 'The games and the campaign', text: 'take the new version' },
+      ]}
+    />
+
+    <h2>The websites</h2>
+    <a class="about-card about-card--wide" href={SERIES.href}>
+      <Image src={SERIES.picture!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 520px" loading="lazy" />
+      <span class="about-words">
+        <small>{SERIES.kind}</small>
+        <b>{SERIES.name}</b>
+        <span>{SERIES.about}</span>
+        <span class="about-atlas">{SERIES.atlas}</span>
+      </span>
+    </a>
+    <a class="about-card about-card--wide about-card--room" href={WRITERS_ROOM.href}>
+      <Image src={WRITERS_ROOM.picture!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 520px" loading="lazy" />
+      <span class="about-words">
+        <small>{WRITERS_ROOM.kind}</small>
+        <b>{WRITERS_ROOM.name}</b>
+        <span>{WRITERS_ROOM.about}</span>
+        <span class="about-atlas">{WRITERS_ROOM.spoilers}</span>
+      </span>
+    </a>
+    <ul class="about-cards">
+      {SITES.map((s) => (
+        <li>
+          <a class="about-card" href={s.href}>
+            {s.picture && <Image src={s.picture} alt="" widths={[360, 720]} sizes="(max-width: 760px) 100vw, 350px" loading="lazy" />}
+            <span class="about-words">
+              <small>{s.kind}</small>
+              <b>{s.name}</b>
+              <span>{s.about}</span>
+              {s.atlas && <span class="about-atlas">{s.atlas}</span>}
+              {s.spoilers && <span class="about-atlas">{s.spoilers}</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a class="about-card about-card--plain" href={AUTHOR_SITE.href}>
+          <span class="about-words">
+            <small>{AUTHOR_SITE.kind}</small>
+            <b>{AUTHOR_SITE.name}</b>
+            <span>{AUTHOR_SITE.about}</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+
+    <h2>Who makes it</h2>
+    <p>The world, its map and its names are {AUTHOR}’s, with illustrations by {ILLUSTRATORS}. The Atlas itself was built with Claude, an AI by Anthropic, under {AUTHOR}’s direction. The <a href={`${REPO_URL}/blob/main/AI-DISCLOSURE.md`}>AI disclosure</a> says who did what.</p>
+
+    <h2>Read more</h2>
+    <ul class="about-more">
+      <li><a href={url('guide/')}>Guide</a>: how to use the Atlas.</li>
+      <li><a href={url('tech-specs/')}>Tech Specs</a>: how the Atlas works, with a flowchart for each part.</li>
+      <li><a href={WHITE_PAPERS_URL}>White Papers</a>, on HusbandOutWorld: the research, what was tried, and why things are the way they are.</li>
+      <li><a href={REPO_URL}>The source on GitHub</a>.</li>
+    </ul>
+  </article>
+</Base>

@@ -53,7 +53,7 @@ export const PART_KINDS: Record<string, string[]> = {
     'tunnel',
     'quay',
   ],
-  buildings: ['house', 'shop', 'inn', 'castle', 'embassy', 'factory', 'lighthouse'],
+  buildings: ['house', 'shop', 'inn', 'castle', 'embassy', 'factory', 'lighthouse', 'sting-nest'],
   places: [
     'landmark',
     'inn',

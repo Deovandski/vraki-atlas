@@ -20,7 +20,11 @@
 .atlas button.danger { color: var(--danger); }
 .atlas button.small { padding: 4px 9px; min-height: 34px; font-size: .9em; flex: none; }
 .atlas input::placeholder { color: var(--ink-soft); }
-.atlas__bar select { max-width: 13em; min-width: 0; }
+/* The way back out of a place, in the bar. */
+.trail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
+.trail[hidden] { display: none; }
+.trail i { color: var(--ink-soft); font-style: normal; }
+.trail span { font-weight: 650; padding: 0 4px; }
 .count:not(:empty) { display: inline-block; min-width: 1.6em; padding: 0 .4em; margin-inline-start: 5px; border-radius: 99px; background: var(--share-accent); color: var(--paper); font-size: .8em; font-weight: 650; text-align: center; }
 
 .find { position: relative; flex: 1; min-width: 0; }
@@ -102,6 +106,9 @@
 .pin--dock { fill: #8fd0ff; }
 .pin--door { fill: #e3b5ff; }
 .pin--still { pointer-events: none; }
+/* A press on one of these goes in. */
+#map .pin__door { fill: #10181c; stroke: none; pointer-events: none; }
+.pin--way:is(.pin--landmark, .pin--place) { fill: #e3b5ff; }
 .pin--note { fill: #fff27a; }
 #map .pin--city text { font-size: 15px; }
 #map .pin--circle text { font-size: 11px; }
@@ -113,6 +120,9 @@
 #map[data-close="3"] .pin--landmark:not(.is-selected) text,
 #map:is([data-close="0"], [data-close="1"]) .pin--landmark:not(.is-selected),
 #map:is([data-close="0"], [data-close="1"]) .district .zone__name,
+#map:is([data-close="0"], [data-close="1"]):not(.in-layout) .pin--door,
+#map:is([data-close="2"], [data-close="3"]):not(.in-layout) .pin--door text,
+#map[data-close="0"] .pin__door,
 #map[data-close="0"] .zone__name { display: none; }
 #map[data-close="0"] :is(.pin--village, .pin--poi, .pin--unnamed) .fix { transform: scale(calc(var(--inv) * .7)); }
 #map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
@@ -155,7 +165,8 @@
   .atlas__panel { flex: none; height: 0; padding-block: 0; visibility: hidden; }
   .atlas.is-open .atlas__panel { height: 40dvh; padding-block: 4px 20px; visibility: visible; }
   .atlas__bar { padding: 6px 8px; gap: 6px; }
-  .atlas__bar select { max-width: 8.5em; }
+  .atlas__bar { flex-wrap: wrap; }
+  .trail { flex-basis: 100%; }
   .atlas__bar button { padding-inline: 8px; }
   .atlas input, .atlas select, .atlas textarea { font-size: 16px !important; } /* smaller makes an iPhone zoom in */
   .atlas__banner { inset-inline: 8px 60px; max-width: none; }
