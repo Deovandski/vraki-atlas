@@ -39,7 +39,7 @@
   {"id": "road-6", "kind": "road", "leads": ["fork-point"], "at": [14, 386]}
  ],
  "doors": [
-  {"id": "palace", "point": "forway-forway-castle", "at": [330, 221], "to": "forway-palace", "arrive": "front-door", "access": "badge", "basis": "stated"}
+  {"id": "palace", "point": "forway-forway-castle", "at": [330, 221], "to": "forway-palace", "arrive": "front-door", "basis": "stated"}
  ],
  "walk": [
   "45os84o6x23os",
