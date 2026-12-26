@@ -57,10 +57,12 @@ const SIDE_WORDS = {
   },
   embassy: { what: 'the inside of its embassy', open: 'See the inside of its embassy', pick: 'Inside its embassy' },
   palace: { what: 'the inside of its palace', open: 'See the inside of its palace', pick: 'Inside its palace' },
+  castle: { what: 'the inside of its castle', open: 'See the inside of its castle', pick: 'Inside its castle' },
   grounds: { what: 'the grounds of its castle', open: 'Go through the castle gate', pick: 'The castle: its grounds' },
 } as const;
 /** An embassy that one town has for itself is Forway's: the lowest floors of the palace. */
 export function wordsOf(s: Side): { what: string; open: string; pick: string } {
+  if (s.side === 'floor' && s.seen === 'cut') return SIDE_WORDS.castle;
   if (s.side === 'floor' || s.side === 'tower') {
     const name = s.name ?? s.id;
     return { what: `its castle, ${name}`, open: `See its castle: ${name}`, pick: `The castle: ${name}` };
