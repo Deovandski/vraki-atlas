@@ -10,6 +10,7 @@ import * as bk from '../src/atlas/backers.ts';
 import * as fac from '../src/atlas/factions.ts';
 import { Atlas, checkFile, pictureToWorld, reshapeZones, type Item, type Layout, type Point, type Sources } from '../src/atlas/model.ts';
 import { drawnBy } from '../src/atlas/credits.ts';
+import { noSharedBoat, privateOnly } from '../src/atlas/travel.ts';
 import { changeRows } from '../src/atlas/words.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -297,4 +298,11 @@ test('a city map credits both illustrators, and the drafts name Deovandski', () 
   }
   assert.equal(drawnBy({ space: 'world' }), 'Deovandski');
   assert.equal(drawnBy({ space: 'picture' }), 'Mitsukiven and Feiourm');
+});
+
+test('only private boats take a road that starts or ends where no Shared Boat goes', () => {
+  const travel = { private_only: { places: ['aldemeri', 'cruro'] } };
+  assert.deepEqual([noSharedBoat(travel, 'cruro'), noSharedBoat(travel, 'sanbi')], [true, false]);
+  assert.deepEqual([['sanbi', 'cruro'], ['cruro', 'tastyleaf'], ['sanbi', 'tastyleaf']].map(([from, to]) => privateOnly(travel, { from, to })), [true, true, false]);
+  assert.equal(privateOnly({}, { from: 'sanbi', to: 'cruro' }), false, 'rules from before the ruling');
 });

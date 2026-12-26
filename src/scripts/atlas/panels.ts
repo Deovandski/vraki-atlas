@@ -3,6 +3,7 @@
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
+import { noSharedBoat, privateOnly } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Side } from '../../atlas/pixel/sides.ts';
 import { MISSING, counted } from '../../atlas/towns.ts';
@@ -189,13 +190,14 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     fields.push(field('Name', text('name', it.name), true), field('Kind', `<select name="kind" id="f-kind">${Object.entries(act.PLACE_KINDS).map(([k, w]) => option(k, w, it.kind)).join('')}</select>`));
     if (it.kind === 'landmark') fields.push(field('Number', text('n', it.n)), field('City', `<select name="in" id="f-in">${option('', 'None', it.in)}${cities(app).map(([c, n]) => option(c, n, it.in)).join('')}</select>`, true));
     if (it.kind === 'city') fields.push(field('People', number('pop', it.pop)), `<label class="check"><input type="checkbox" name="ruins"${it.ruins ? ' checked' : ''}><span>Only ruins now</span></label>`);
+    if (noSharedBoat(app.travel, id)) fields.push('<p class="quiet field--wide">No Shared Boat goes here, only private boats. To change that, say so in the note.</p>');
   } else if (list === 'unnamed') {
     what = 'Village with no name yet';
     fields.push(field('Give it a name', text('naming', ''), true));
   } else if (list === 'circles') {
     what = 'Road circle';
     fields.push(field('Road colour', `<select name="look" id="f-look">${Object.keys(app.world.looks).map((c) => option(c, c, it.look)).join('')}</select>`, true));
-    const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))} (${r.circles})`);
+    const on = app.world.routes.filter((r) => r.ids.includes(Number(id))).map((r) => `${act.nameOf(atlas, keyOf('places', r.from))} to ${act.nameOf(atlas, keyOf('places', r.to))} (${r.circles}${privateOnly(app.travel, r) ? ', private boats only' : ''})`);
     fields.push(`<p class="quiet field--wide">${on.length ? `On ${esc(on.join('; '))}.` : 'On no road yet. Say in the note which road it belongs to.'}</p>`);
   } else if (list === 'zones') {
     what = 'Zone';
