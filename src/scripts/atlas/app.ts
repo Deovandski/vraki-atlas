@@ -2,6 +2,7 @@
 import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
 import type { SmallRoad } from '../../atlas/gates.ts';
+import type { Go } from '../../atlas/enter.ts';
 import type { Second } from '../../atlas/pixel/inside.ts';
 import type { Looks } from '../../atlas/pixel/view.ts';
 import type { Details, Kind } from '../../atlas/towns.ts';
@@ -91,7 +92,12 @@ export interface App {
   readonly picking: boolean;
   pick(ground: string | null): void;
   select(key: Key | null, how?: { go?: boolean; panel?: boolean }): void;
-  open(view: View): void;
+  /** The icons a press goes in at. None while the Detailed View is off: a press then selects, as everything else does. */
+  readonly ways: ReadonlyMap<Key, Go>;
+  /** Goes in where an icon leads, coming closer first on the world map. */
+  goIn(go: Go): void;
+  /** Opens a map: `side` is one of its second views, null its layout, and left out the one it opens with. */
+  open(view: View, side?: string | null): void;
   /** Opens one of the views of a place: a second one, or its main one. A building many towns have is opened in `place`. */
   enter(view: string, place?: string): void;
   arm(armed: Armed | null): void;

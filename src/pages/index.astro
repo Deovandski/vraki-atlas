@@ -33,7 +33,7 @@ const views = [
   <h1 class="visually-hidden">Vraki Atlas</h1>
   <div class="atlas is-open" id="atlas">
     <div class="atlas__bar">
-      <select id="view" aria-label="Which map"><option value="world">World map</option></select>
+      <nav class="trail" id="trail" aria-label="The way back out" hidden></nav>
       <div class="find">
         <input type="search" id="find" placeholder="Find a place" aria-label="Find a place, a zone, a faction or a road circle" autocomplete="off">
         <ul class="list" id="found" hidden></ul>
@@ -42,7 +42,7 @@ const views = [
       <button type="button" data-do="redo" disabled>Redo</button>
     </div>
     <div class="atlas__map">
-      <svg id="map" tabindex="0" role="application" aria-label="Map. Press a place to select it, drag it or use the arrow keys to move it. Plus and minus zoom."></svg>
+      <svg id="map" tabindex="0" role="application" aria-label="Map. Press a place to go in, or hold it to select it. Drag what is selected or use the arrow keys to move it, and Enter to go in. Plus and minus zoom."></svg>
       <div class="atlas__banner" id="banner" hidden>
         <span id="banner-words" role="status"></span>
         <button type="button" class="main" data-do="finish" hidden>Finish</button>

@@ -2,6 +2,7 @@
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
+import { waysIn } from '../../atlas/enter.ts';
 import type { Gate } from '../../atlas/gates.ts';
 import { LAYERS } from '../../atlas/layers.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
@@ -219,9 +220,9 @@ const LAYOUT_TYPES: [string, string][] = [
   ['exits', 'Way out'],
   ['note', 'Note for Claude'],
 ];
-export const add = { type: '', name: '', kind: '', in: '', look: 'orange', find: '' };
+export const add = { type: '', name: '', kind: '', in: '', look: 'orange', find: '', city: '' };
 
-export function addPanel(app: App, el: HTMLElement): void {
+export function addPanel(app: App, el: HTMLElement, shutPlaces: (app: App) => string = () => ''): void {
   const types = app.view === 'world' ? WORLD_TYPES : LAYOUT_TYPES;
   if (!types.some(([id]) => id === add.type)) {
     add.type = types[0][0];
@@ -270,7 +271,7 @@ export function addPanel(app: App, el: HTMLElement): void {
       ${waiting.length > 8 ? `<input type="search" name="find" id="f-find" value="${esc(add.find)}" placeholder="Find a name" aria-label="Find a waiting name">` : ''}
       <ul class="list">${rows.map(([key, w]) => `<li><button type="button" data-do="place" value="${esc(key)}"><b>${esc(w.name)}</b><span>${esc([cityName(w.in), w.why].filter(Boolean).join(': '))}</span></button></li>`).join('')}</ul>
       ${rows.length ? '' : `<p class="quiet">${waiting.length ? 'No waiting name fits here.' : 'Every name has a spot.'}</p>`}</section>
-    ${unnamedPlaces(app)}`;
+    ${unnamedPlaces(app)}${shutPlaces(app)}`;
 }
 /** The other way round (Deovandski, 2026-12-26: "a new section there that says places that are currently unnamed"): every village with a spot and no name, to name them in a row. */
 function unnamedPlaces(app: App): string {
@@ -369,8 +370,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
   const key = app.selected,
     it = key ? app.atlas.get(key) : undefined;
   if (!key || !it) {
-    el.innerHTML =
-      '<section><h2>Nothing selected</h2><p>Press something on the map to see it here, then drag it to move it. Arrow keys move it by one, with Shift by ten.</p></section>';
+    el.innerHTML = `<section><h2>Nothing selected</h2><p>${app.detail === 'none' ? 'Press something on the map to see it here, then drag it to move it.' : 'Press something on the map to see it here. A place with a door goes in when it is pressed: hold it, or use the right button, to select it. Drag what is selected to move it.'} Arrow keys move it by one, with Shift by ten.</p></section>`;
     return;
   }
   const { list, id } = splitKey(key),
@@ -521,7 +521,9 @@ export function selectedPanel(app: App, el: HTMLElement): void {
       );
   }
   if (spot) fields.push(field('X', number('x', spot[0])), field('Y', number('y', spot[1])));
-  if (list === 'unnamed' || (list === 'places' && !['landmark', 'poi', 'water'].includes(String(it.kind)))) {
+  if (list === 'places' && it.kind === 'landmark' && waysIn(atlas, app.second).has(key))
+    actions.push(`<button type="button" class="main" data-do="go-in" value="${esc(key)}">Go in</button>`);
+  if (list === 'unnamed' || (list === 'places' && !['landmark', 'water'].includes(String(it.kind)))) {
     const layout = list === 'places' ? act.layoutOf(atlas, id) : id;
     actions.push(
       atlas.frame(layout)

@@ -1,7 +1,8 @@
 // The map on the page: draws the items, and turns presses and drags into edits.
 import { PanZoom, type Box, type Drag } from '../../components/reusable/pan-zoom.ts';
-import { moveBy, moveTo, nameOf, spotOf } from '../../atlas/actions.ts';
+import { moveBy, moveTo, nameOf, placeSpot, spotOf } from '../../atlas/actions.ts';
 import { layoutList, reshapeZones, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
+import { townOf } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import * as draw from './draw.ts';
 
@@ -25,6 +26,11 @@ export class MapView {
   private life: import('./life.ts').LifeLayer | null = null;
   private weathers: import('./sky.ts').Weathers | null = null;
   private clearUp: (() => void) | null = null;
+  /** Where the reader was on the world map before going into a place, to come back to. */
+  private left: { at: Point; k: number } | null = null;
+  private landing = false;
+  /** The selected icon was held, so lifting the finger doesn't go in. */
+  private kept = false;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
 
@@ -61,6 +67,7 @@ export class MapView {
       maxZoom: 120,
       tap: (at, target) => this.tap(at, target),
       grab: (at, target) => this.grab(at, target),
+      hold: (at) => this.hold(at),
       hover: (at) => this.onhover(at),
       onview: () => this.zoomed(),
       closest: (part) => this.dynamic()?.closest(part) ?? null,
@@ -71,7 +78,12 @@ export class MapView {
   // ---- drawing
   draw(): void {
     const { app, groups } = this,
-      look = { selected: app.selected, year: app.year, zoneBy: app.zoneBy },
+      look = {
+        selected: app.selected,
+        year: app.year,
+        zoneBy: app.zoneBy,
+        ways: app.detail === 'none' ? undefined : app.ways,
+      },
       world = app.view === 'world';
     const viewKey = `${app.view}${app.side ? ` ${app.side}` : ''}|${app.background}|${app.view === 'world' ? '' : app.detail}|${JSON.stringify(app.atlas.frame(app.view)?.bounds ?? '')}`;
     if (viewKey !== this.shown) this.drawArt(viewKey);
@@ -85,9 +97,9 @@ export class MapView {
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? (this.ages?.flags(app) ?? '') : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look, app.view) : ''));
     on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
-    const spots = world ? draw.places(app.atlas, look) : {};
+    const spots = world ? draw.places(app.atlas, look, app.second) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
-    groups.layout.innerHTML = world || app.side ? '' : draw.layout(app.atlas, app.view, look);
+    groups.layout.innerHTML = world || app.side ? '' : draw.layout(app.atlas, app.view, look, app.second);
     on('notes', () => (app.side ? '' : draw.notes(app.atlas, app.view, look)));
     this.svg.classList.toggle('in-layout', !world);
     this.svg.classList.toggle('is-armed', !!app.armed);
@@ -220,7 +232,10 @@ export class MapView {
     const { app } = this,
       sameView = this.shown.split('|')[0] === viewKey.split('|')[0],
       frame = app.view === 'world' ? undefined : app.atlas.frame(app.view);
-    const art = this.groups.art;
+    const art = this.groups.art,
+      was = this.shown.split(/[ |]/)[0];
+    if (was === 'world' && app.view !== 'world' && !this.landing) this.left = this.stage.goal;
+    this.landing = false;
     this.shown = viewKey;
     this.tiles.clear();
     art.innerHTML = '';
@@ -249,8 +264,9 @@ export class MapView {
       home = [x0, y0, x1, y1];
       art.innerHTML = blank(bounds);
     }
-    // A layout under any other kind of picture shows that one, where there is one.
-    const own = app.view !== 'world' && !app.pixel ? app.details[app.detail]?.[app.view] : undefined;
+    // A layout under any other kind of picture shows that one, where there is one. A pixel picture is drawn from the
+    // layout as it is now, which takes a moment: until then its last one is there.
+    const own = app.view !== 'world' && !app.side ? app.details[app.detail]?.[app.view] : undefined;
     if (own)
       art.insertAdjacentHTML(
         'beforeend',
@@ -268,6 +284,11 @@ export class MapView {
           ];
     this.stage.setBounds(bounds, home);
     if (sameView) this.zoomed();
+    else if (app.view === 'world' && this.left) this.stage.jump(this.left);
+    else if (app.view === 'world' && was && placeSpot(app.atlas, was)) {
+      const [x, y] = placeSpot(app.atlas, was)!;
+      this.stage.show([x - 200, y - 200, x + 200, y + 200]);
+    }
     // The whole world is a thin strip on a phone held upright, so it starts closer, on Forway and Sanbi.
     else if (app.view === 'world' && this.svg.clientHeight > this.svg.clientWidth)
       this.stage.show([1300, 500, 2700, 1500], 0);
@@ -345,11 +366,38 @@ export class MapView {
     this.stage.glide(to.at, to.k);
     return true;
   }
+  /** Come closer to a place on the world map, as the games do, and then go in. Somebody who presses the map on the way stays on it. */
+  comeTo(place: string, then: () => void): void {
+    const { app } = this,
+      frame = app.atlas.frame(place),
+      picture = app.details[app.detail]?.[place],
+      town = picture && townOf(app.atlas, place, picture),
+      spot = placeSpot(app.atlas, place),
+      { width, height } = this.svg.getBoundingClientRect();
+    let [x0, y0, x1, y1]: Box = spot ? [spot[0] - 20, spot[1] - 20, spot[0] + 20, spot[1] + 20] : [0, 0, 0, 0];
+    if (frame?.space === 'world' && frame.bounds) [x0, y0, x1, y1] = frame.bounds;
+    else if (town)
+      [x0, y0, x1, y1] = [
+        town.at[0] - town.size[0] / 2,
+        town.at[1] - town.size[1] / 2,
+        town.at[0] + town.size[0] / 2,
+        town.at[1] + town.size[1] / 2,
+      ];
+    if (x1 === x0) return then();
+    const left = this.stage.goal;
+    this.stage.glide([(x0 + x1) / 2, (y0 + y1) / 2], Math.min(width / (x1 - x0), height / (y1 - y0)) * 0.92, () => {
+      if (app.view !== 'world' || app.armed) return;
+      this.left = left;
+      this.landing = true;
+      then();
+    });
+  }
   /** Bring an item into view, close enough to see it. */
   goTo(key: Key): void {
     const { app } = this,
       item = app.atlas.get(key);
     if (!item) return;
+    if (this.shown.split(/[ |]/)[0] !== app.view) this.draw(); // its map has only just been opened
     const shape = draw.ringsOf(key, item),
       points = shape ? shape.rings.flat() : [spotOf(item)].filter((p): p is Point => !!p);
     if (!points.length) return;
@@ -387,6 +435,21 @@ export class MapView {
     };
     return [...new Set(keys)].sort((a, b) => far(a) - far(b));
   }
+  /** Held still, or pressed with the right button: an icon a press goes in at is selected, to move it or change it. */
+  private hold(at: Point): boolean {
+    const { app } = this;
+    if (app.armed || app.picking) return false;
+    const key = this.under(at)[0];
+    if (!key || !app.ways.has(key)) return false;
+    if (key === app.selected) {
+      this.kept = true; // it may be on its way to being dragged
+      return false;
+    }
+    app.select(key);
+    app.say(`${nameOf(app.atlas, key)} is selected. Drag it to move it.`);
+    this.svg.focus({ preventScroll: true });
+    return true;
+  }
   private tap(at: Point, target: Element): void {
     const { app } = this,
       armed = app.armed;
@@ -420,18 +483,32 @@ export class MapView {
       .elementsFromPoint(left + at[0] * k + x, top + at[1] * k + y)
       .map((el) => el.closest<SVGGElement>('#map [data-door]'))
       .find(Boolean);
-    if (door) {
-      app.enter(door.dataset.door!);
+    const key = this.under(at)[0] ?? null;
+    if (door && !(key && this.nearer(key, door, at))) {
+      if (app.view === 'world') app.goIn({ view: door.dataset.door! });
+      else app.enter(door.dataset.door!);
       return;
     }
-    const key = this.under(at)[0] ?? null;
+    const way = key && app.ways.get(key);
+    if (way && !this.kept) {
+      app.goIn(way);
+      return;
+    }
     // Whatever moves there says what it is, when no pin is under it.
     if ((!key || key.startsWith('zones/')) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
     app.select(key);
     this.svg.focus({ preventScroll: true });
   }
 
+  /** Is this pin nearer to where the map was pressed than the door is? A lighthouse stands close to its village. */
+  private nearer(key: Key, door: Element, at: Point): boolean {
+    const spot = key.startsWith('zones/') ? null : spotOf(this.app.atlas.get(key)!),
+      [x, y] = (door.getAttribute('transform')!.match(/-?[\d.]+/g) ?? []).map(Number);
+    return !!spot && Math.hypot(spot[0] - at[0], spot[1] - at[1]) < Math.hypot(x - at[0], y - at[1]);
+  }
+
   private grab(from: Point, target: Element): Drag | null {
+    this.kept = false;
     const { app } = this,
       key = app.selected;
     if (!key || app.armed) return null;

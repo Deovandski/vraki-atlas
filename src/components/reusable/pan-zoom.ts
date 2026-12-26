@@ -6,14 +6,16 @@
 //     bounds: [0, 0, 4000, 2000],                     // the drawing's box, in its own units: x0, y0, x1, y1
 //     tap: (point, target) => { … },                  // pressed without moving; point is in the drawing's units
 //     grab: (point, target) => ({ move, end, cancel }) // return something to drag it, or nothing to move the map
+//     hold: (point, target) => true                   // held still, or pressed with the right button; false lets it be a press
 //   });
 //   stage.fit();  stage.show([x0, y0, x1, y1]);  stage.zoomBy(1.5);  stage.setBounds([…], home);
 //
 // Options: bounds, home (what fit() shows, when not everything), maxZoom (default 60: how far in, as a multiple of the whole drawing), tap, grab, hover(point | null),
 // onview(view) after every move, closest(part) (how far in it goes where this part of the drawing is on the screen: past
 // that it glides back out by itself, so a page can let people closer at some places than at others), step(closer) (what
-// + and - do; return true when the page did it). glide(point, zoom) moves there smoothly, and at once with reduced motion;
-// goal says where that ends. The svg's first <g> gets the transform, and the svg gets the custom property --inv
+// + and - do; return true when the page did it). glide(point, zoom, done) moves there smoothly, and at once with reduced motion
+// (done is called on arrival, and never when somebody stops it on the way);
+// goal says where that ends, and jump(goal) goes back to one. The svg's first <g> gets the transform, and the svg gets the custom property --inv
 // (1 / zoom), so a thing that must keep its size on the screen is drawn inside
 // <g style="transform: scale(var(--inv))">.
 // Keys on the focused svg: + and - zoom, 0 shows everything, the arrows move the map (a page that wants the arrows for
@@ -34,6 +36,7 @@ export interface PanZoomOptions {
   maxZoom?: number;
   tap?: (point: XY, target: Element) => void;
   grab?: (point: XY, target: Element) => Drag | null | undefined;
+  hold?: (point: XY, target: Element) => boolean;
   hover?: (point: XY | null) => void;
   onview?: (view: { x: number; y: number; k: number }) => void;
   closest?: (part: Box) => number | null;
@@ -41,7 +44,8 @@ export interface PanZoomOptions {
 }
 
 const SLOP = 5; // pixels a press may wander and still be a press
-const GLIDE = 550; // milliseconds
+const HOLD = 500; // milliseconds a press stays still to be a hold
+export const GLIDE = 550; // milliseconds
 const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class PanZoom {
@@ -51,7 +55,9 @@ export class PanZoom {
   private fingers = new Map<number, XY>();
   private press: { at: XY; target: Element; drag: Drag | null; moved: boolean } | null = null;
   private pinch = 0;
-  private flight: { from: XY; k: number; to: XY; toK: number; start: number } | null = null;
+  private holding = 0;
+  private held = false;
+  private flight: { from: XY; k: number; to: XY; toK: number; start: number; done?: () => void } | null = null;
   private frame = 0;
 
   constructor(svg: SVGSVGElement, options: PanZoomOptions) {
@@ -62,6 +68,13 @@ export class PanZoom {
     svg.addEventListener('pointermove', (e) => this.move(e));
     svg.addEventListener('pointerup', (e) => this.up(e, false));
     svg.addEventListener('pointercancel', (e) => this.up(e, true));
+    svg.addEventListener('contextmenu', (e) => {
+      // On a phone the browser asks for its menu during a hold too: that is still the same one.
+      const same = this.held && this.fingers.size > 0;
+      if (!same && !options.hold?.(this.toDrawing(this.spot(e)), e.target as Element)) return;
+      e.preventDefault();
+      this.letGo();
+    });
     svg.addEventListener('pointerleave', () => options.hover?.(null));
     svg.addEventListener(
       'wheel',
@@ -108,17 +121,23 @@ export class PanZoom {
       ? { at: this.flight.to, k: this.flight.toK }
       : { at: this.toDrawing([width / 2, height / 2]), k: this.view.k };
   }
+  /** Be there at once: what `goal` said earlier. */
+  jump({ at, k }: { at: XY; k: number }): void {
+    this.flight = null;
+    this.look(at, this.limit(k, null));
+  }
   /** Move there smoothly. */
-  glide(to: XY, zoom: number): void {
+  glide(to: XY, zoom: number, done?: () => void): void {
     const { at, k } = this.goal,
       toK = this.limit(zoom, null);
     if (still()) {
       this.flight = null;
       this.look(to, toK);
+      done?.();
       return;
     }
     const from = this.flight ? this.now() : { at, k };
-    this.flight = { from: from.at, k: from.k, to, toK, start: performance.now() };
+    this.flight = { from: from.at, k: from.k, to, toK, start: performance.now(), done };
     this.run();
   }
   private now(): { at: XY; k: number } {
@@ -145,6 +164,7 @@ export class PanZoom {
         if (t === 1) this.flight = null;
         this.look([f.from[0] + (f.to[0] - f.from[0]) * gone, f.from[1] + (f.to[1] - f.from[1]) * gone], k);
         if (this.flight) this.run(time);
+        else f.done?.();
         return;
       }
       const most = this.over();
@@ -230,6 +250,7 @@ export class PanZoom {
   private down(e: PointerEvent): void {
     if (e.button > 0) return;
     this.flight = null;
+    this.held = false;
     const at = this.spot(e),
       target = e.target as Element;
     this.fingers.set(e.pointerId, at);
@@ -240,11 +261,23 @@ export class PanZoom {
     }
     if (this.fingers.size === 1)
       this.press = { at, target, moved: false, drag: this.options.grab?.(this.toDrawing(at), target) ?? null };
-    else if (this.fingers.size === 2) {
+    clearTimeout(this.holding);
+    if (this.fingers.size === 1 && this.options.hold)
+      this.holding = window.setTimeout(() => {
+        if (this.press && !this.press.moved && this.options.hold!(this.toDrawing(at), target)) this.letGo();
+      }, HOLD);
+    if (this.fingers.size === 2) {
       this.press?.drag?.cancel();
       this.press = null;
       this.pinch = this.spread();
     }
+  }
+  /** The press was a hold: lifting the finger does nothing more. */
+  private letGo(): void {
+    this.held = true;
+    clearTimeout(this.holding);
+    this.press?.drag?.cancel();
+    this.press = null;
   }
   private move(e: PointerEvent): void {
     const at = this.spot(e),
@@ -273,6 +306,7 @@ export class PanZoom {
   }
   private up(e: PointerEvent, cancelled: boolean): void {
     if (!this.fingers.delete(e.pointerId)) return;
+    clearTimeout(this.holding);
     this.pinch = 0;
     this.settle();
     const press = this.press;
