@@ -51,7 +51,7 @@ The first graphs gave Endlessfog a mild winter, and Endlessboil, on its mountain
 
 Singapore stays between 25 and 32 °C all year, and it rains there on 171 days. So Endlessfog first got those temperatures in every month, and Endlessboil 1.3 times as many degrees, 32 to 41 °C. Days there hardly differ from one another, and a cold snap barely reaches them.
 
-Always foggy needed something new. A day used to have one kind of weather, so a rainy day couldn't be a foggy one. Now the answer also says whether there is fog, and around Endlessfog there always is: a dry day is only fog, and the rain falls through it. At noon it rains on about 238 days a year, 1.4 times as many as in Singapore, and every afternoon as the lore says. How much "more rainy" is was left open, so the 1.4 is a proposal.
+Always foggy needed something new. A day used to have one kind of weather, so a rainy day couldn't be a foggy one. Now the answer also says whether there is fog, and around Endlessfog there always is: a dry day is only fog, and the rain falls through it. At noon it rains on about 238 days a year, 1.4 times as many as in Singapore, and every afternoon as the lore says. How much "more rainy" is was left open. The 1.4 was a proposal, and Deovandski said yes to it.
 
 The 17 moments of the books all happen elsewhere, so they still come out right.
 
@@ -70,9 +70,11 @@ The research agrees:
 - **Together, day and night come closer.** In a foggy mountain forest in Taiwan they are only about 2 °C apart. In a forest without the fog, also in Taiwan, the gap is three times as large.
 - **On Earth, the sun clears warm fog.** In the lowland forests of French Guiana there is fog almost every day, but only until the morning sun. Fog that stays all day needs something that keeps making it. Steam fog rises from water that is warmer than the air, and next to Endlessfog is Endlessboil, with a lake that never stops boiling.
 
-So Endlessfog keeps Singapore's warm nights, but its days only reach about 29 °C: 3 °C between night and day, in place of 7. The warmest and the coldest hour come a half timehunk later, for the lag. None of the pages that were read measured that lag, so its size is a guess.
+So Endlessfog keeps Singapore's warm nights, but its days only reach about 29 °C: 3 °C between night and day, in place of 7. The warmest and the coldest hour come a half timehunk later, for the lag. None of the pages that were read measured that lag, so its size began as a guess.
 
 Endlessboil's heat comes from its lake, and a lake doesn't cool down at night. It keeps its average, 30% above Singapore's, but now stays between 33 and 40 °C.
+
+Deovandski looked at both and made them final, the rain included.
 
 Read for this: Gu and others, [Early Peak of Latent Heat Fluxes Regulates Diurnal Temperature Range in Montane Cloud Forests](https://escholarship.org/uc/item/02d3g47w) (2021), which also cites the 64%; Dai, Trenberth and Karl, [Effects of clouds, soil moisture, precipitation, and water vapor on diurnal temperature range](https://researchconnect.suny.edu/en/publications/effects-of-clouds-soil-moisture-precipitation-and-water-vapor-on-/) (1999, the summary only); Penn State, [Clouds, Water Vapor, and Temperature](https://courses.ems.psu.edu/meteo3/node/1972); Obregon and others, [fog in French Guiana](https://meetingorganizer.copernicus.org/FOGDEW2010/FOGDEW2010-128-2.pdf) (2010); University of Wisconsin, [Why does fog form over the lake?](https://wxguys.ssec.wisc.edu/2019/11/18/steamfog/). Research by Deovandski and Claude.
 

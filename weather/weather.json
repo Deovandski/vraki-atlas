@@ -4,7 +4,7 @@
     "Nothing is stored: weather(day, half timehunk, x, y) is the same in every game, on any day of any year.",
     "'seed' is one constant for the whole world. It was picked so that the days with weather in Vols 1 to 3 come out as written (story.json). Once official it never changes.",
     "'temperature' and 'humidity' are the World Lore's own tables (World Map, Name, Vraki Calendar & UOM › Seasons): one row per month, one column per 0, 2, 4, 6 and 8 km.",
-    "'climates': km is the height, 'water' false means the lore's rule 'if not close to water, treat like 1 km' (humidity), 'odds' is the chance in 100 of each weather in the middle of each month: clear, cloudy, rain, storm, fog. They start from Sinoi the Fisherman's odds and are proposed.",
+    "'climates': km is the height, 'water' false means the lore's rule 'if not close to water, treat like 1 km' (humidity), 'odds' is the chance in 100 of each weather in the middle of each month: clear, cloudy, rain, storm, fog. They start from Sinoi the Fisherman's odds and are proposed, except for 'boil' and 'island', which Deovandski made final on 2026-12-26.",
     "'warm' and 'dry' move a climate off the lore's tables (degrees, humidity points), 'swing' is half the gap between the coldest and the warmest hour, 'every_day' is weather that comes every day at those half timehunks.",
     "'degrees' and 'percent' are a climate's own average temperature and humidity of each month, in place of the lore's tables. 'steady' is how much of the ups and downs from day to day it feels (1 is all of them).",
     "'always_fog' true means that the fog never lifts: a dry day is a foggy one, and rain falls through the fog ('fog' in the answer).",
