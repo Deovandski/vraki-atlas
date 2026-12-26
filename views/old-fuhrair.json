@@ -17,6 +17,9 @@
  "exits": [
   {"id": "road-1", "kind": "road", "leads": ["freeish"], "at": [162, 388]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "old-fuhrair-old-fuhrair-embassy", "at": [327, 276], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "160o",
   "160o",

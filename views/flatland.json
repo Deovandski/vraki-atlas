@@ -33,6 +33,9 @@
   {"id": "road-3", "kind": "road", "leads": ["fuhrair"], "at": [370, 20]},
   {"id": "road-4", "kind": "boat", "leads": ["hifuna"], "at": [626, 54]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "flatland-flatland-embassy", "at": [256, 167], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "89o3fs3f33os14o16w",
   "89o4s3f32o2s13o17w",

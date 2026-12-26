@@ -28,6 +28,9 @@
   {"id": "road-1", "kind": "road", "leads": ["sundeath", "sweetlake"], "at": [14, 66]},
   {"id": "road-2", "kind": "road", "leads": ["freeish"], "at": [626, 154]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "blood-blood-embassy", "at": [233, 123], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "160o",
   "85o3w4o6w62o",

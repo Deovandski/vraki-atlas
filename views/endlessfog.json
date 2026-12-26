@@ -25,6 +25,9 @@
   {"id": "road-1", "kind": "boat", "leads": ["newland", "sanbi", "sandwich", "tastyleaf", "triangle"], "at": [290, 20]},
   {"id": "road-2", "kind": "boat", "leads": ["endlessboil"], "at": [378, 20]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "endlessfog-endlessfog-embassy", "at": [301, 195], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "6o111w14o29w",
   "6o110w15o10w7o6wo3w2o",

@@ -29,6 +29,9 @@
   {"id": "road-2", "kind": "boat", "leads": ["wingarest"], "at": [530, 388]},
   {"id": "road-3", "kind": "boat", "leads": ["waterfall"], "at": [342, 388]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "tolerideme-tolerideme-embassy", "at": [294, 147], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "10os130o2x12o3x2o",
   "11os132o2x7oxo3x2o",

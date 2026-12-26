@@ -30,6 +30,9 @@
   {"id": "road-3", "kind": "boat", "leads": ["cliffbay", "triangle", "winga-beak"], "at": [626, 388]},
   {"id": "road-4", "kind": "boat", "leads": ["minala"], "at": [190, 20]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "deltacross-deltacross-embassy", "at": [262, 148], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "38o10w38o3w41os29o",
   "41o8w36o3w41o2s29o",

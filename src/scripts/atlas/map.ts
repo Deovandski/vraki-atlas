@@ -104,9 +104,10 @@ export class MapView {
     let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]], home: Box | undefined = frame?.bounds;
     const image = (file: string, [w, h]: Point) => `<image href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
     if (app.side) { // a second view is measured in its own pixels
-      bounds = [-160, -100, 800, 500];
-      home = [0, 0, 640, 400];
-      art.innerHTML = '<rect class="blank" x="-160" y="-100" width="960" height="600"/>';
+      const [w, h] = app.second.sides.find((s) => s.id === app.side)?.size ?? [640, 400];
+      bounds = [-w / 4, -h / 4, w * 1.25, h * 1.25];
+      home = [0, 0, w, h];
+      art.innerHTML = `<rect class="blank" x="${-w / 4}" y="${-h / 4}" width="${w * 1.5}" height="${h * 1.5}"/>`;
     } else if (this.onWorldMap()) {
       const pick = app.background === 'names' ? app.world.pictures.names : app.world.pictures.plain;
       if (app.background !== 'none') art.innerHTML = image(app.official.pictures[pick].file, app.world.size);

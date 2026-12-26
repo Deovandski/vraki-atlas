@@ -28,6 +28,9 @@
   {"id": "road-5", "kind": "boat", "leads": ["endlessfog", "whiteland"], "at": [326, 388]},
   {"id": "road-6", "kind": "boat", "leads": ["sandwich"], "at": [522, 388]}
  ],
+ "doors": [
+  {"id": "embassy", "point": "triangle-triangle-embassy", "at": [288, 143], "to": "embassy", "arrive": "front-door", "basis": "stated"}
+ ],
  "walk": [
   "88w69o3w",
   "86w70o4w",
