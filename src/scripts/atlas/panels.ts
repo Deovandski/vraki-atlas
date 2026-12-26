@@ -190,7 +190,7 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     fields.push(field('Name', text('name', it.name), true), field('Kind', `<select name="kind" id="f-kind">${Object.entries(act.PLACE_KINDS).map(([k, w]) => option(k, w, it.kind)).join('')}</select>`));
     if (it.kind === 'landmark') fields.push(field('Number', text('n', it.n)), field('City', `<select name="in" id="f-in">${option('', 'None', it.in)}${cities(app).map(([c, n]) => option(c, n, it.in)).join('')}</select>`, true));
     if (it.kind === 'city') fields.push(field('People', number('pop', it.pop)), `<label class="check"><input type="checkbox" name="ruins"${it.ruins ? ' checked' : ''}><span>Only ruins now</span></label>`);
-    if (noSharedBoat(app.travel, id)) fields.push('<p class="quiet field--wide">No Shared Boat goes here, only private boats. To change that, say so in the note.</p>');
+    if (noSharedBoat(app.travel, id)) fields.push('<p class="quiet field--wide">No Shared Boat or Shared Wagon goes here, only private ones. To change that, say so in the note.</p>');
   } else if (list === 'unnamed') {
     what = 'Village with no name yet';
     fields.push(field('Give it a name', text('naming', ''), true));
