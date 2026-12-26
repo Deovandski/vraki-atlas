@@ -160,7 +160,7 @@ async function start(): Promise<void> {
     }
     $('#panel').setAttribute('aria-labelledby', `tab-${panel}`);
     $('#n-changes').textContent = String(changeRows(atlas).length || '');
-    $('#n-waiting').textContent = String(atlas.all('unplaced').length || '');
+    $('#n-waiting').textContent = String(atlas.all('unplaced').length + atlas.all('unnamed').length || '');
     const undo = $<HTMLButtonElement>('[data-do="undo"]'), redo = $<HTMLButtonElement>('[data-do="redo"]');
     undo.disabled = !atlas.canUndo; redo.disabled = !atlas.canRedo;
     undo.title = atlas.canUndo ? `Undo: ${atlas.canUndo}` : 'Nothing to undo'; redo.title = atlas.canRedo ? `Redo: ${atlas.canRedo}` : 'Nothing to redo';
@@ -238,6 +238,8 @@ async function start(): Promise<void> {
     year: () => { app.year = null; app.redraw(); },
     place: (key) => panels.placeWaiting(app, key),
     'world-spot': (key) => { app.open('world'); app.select(key, { go: true }); },
+    // The list of unnamed places stays open, to go on to the next one.
+    'show-marker': (key) => { if (app.view !== 'world') app.open('world'); app.hidden.delete('unnamed'); app.select(key, { go: true, panel: false }); },
     corner: () => { map.removeCorner(); },
     back: () => { if (app.selected) atlas.takeBack([app.selected]); },
     remove: () => remove(),
@@ -356,9 +358,19 @@ async function start(): Promise<void> {
       if (input.name === 'find') { const at = input.selectionStart; draw(); $<HTMLInputElement>('#f-find').setSelectionRange(at, at); }
     }
   });
+  // Enter (or Tab) after a new name goes on to the next unnamed place: its own row is gone by then.
+  el.addEventListener('keydown', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.name !== 'marker-name' || !input.value.trim() || e.shiftKey || e.isComposing || (e.key !== 'Enter' && e.key !== 'Tab')) return;
+    e.preventDefault();
+    const all = [...el.querySelectorAll<HTMLInputElement>('[name="marker-name"]')], next = all[all.indexOf(input) + 1] ?? all.at(-2);
+    input.blur(); // names it, and draws the list again
+    if (next) document.getElementById(next.id)?.focus();
+  });
   el.addEventListener('change', (e) => {
     const input = e.target as HTMLInputElement, { name, value } = input;
     if (panel === 'add') {
+      if (name === 'marker-name') return panels.nameUnnamed(app, input);
       if (name in panels.add) panels.add[name as 'name'] = value;
       if (name === 'type') { panels.add.kind = ''; app.redraw(); }
       return;

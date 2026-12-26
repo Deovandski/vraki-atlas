@@ -139,7 +139,25 @@ export function addPanel(app: App, el: HTMLElement): void {
     <section><h2>Names waiting for a spot <span class="count">${waiting.length}</span></h2>
       ${waiting.length > 8 ? `<input type="search" name="find" id="f-find" value="${esc(add.find)}" placeholder="Find a name" aria-label="Find a waiting name">` : ''}
       <ul class="list">${rows.map(([key, w]) => `<li><button type="button" data-do="place" value="${esc(key)}"><b>${esc(w.name)}</b><span>${esc([cityName(w.in), w.why].filter(Boolean).join(': '))}</span></button></li>`).join('')}</ul>
-      ${rows.length ? '' : `<p class="quiet">${waiting.length ? 'No waiting name fits here.' : 'Every name has a spot.'}</p>`}</section>`;
+      ${rows.length ? '' : `<p class="quiet">${waiting.length ? 'No waiting name fits here.' : 'Every name has a spot.'}</p>`}</section>
+    ${unnamedPlaces(app)}`;
+}
+/** The other way round (Deovandski, 2026-12-26: "a new section there that says places that are currently unnamed"): every village with a spot and no name, to name them in a row. */
+function unnamedPlaces(app: App): string {
+  const all = act.unnamedVillages(app.atlas);
+  const rows = all.map(({ key, zone, near }) => {
+    const { id } = splitKey(key), name = act.nameOf(app.atlas, key);
+    return `<li class="nameless${app.selected === key ? ' is-shown' : ''}"><label for="name-${esc(id)}"><b>${esc(name)}</b><span>${esc([zone, near && `near ${near}`].filter(Boolean).join(', '))}</span></label><div class="row"><input name="marker-name" id="name-${esc(id)}" data-key="${esc(key)}" placeholder="Give it a name" autocomplete="off"><button type="button" class="small" id="show-${esc(id)}" data-do="show-marker" value="${esc(key)}" aria-label="Show ${esc(name)}">Show</button></div></li>`;
+  });
+  return `<section><h2>Places that are currently unnamed <span class="count">${all.length}</span></h2>
+      <p class="quiet">${all.length ? 'These villages are on the map as a ? with no name. Type a name to give it one, or press Show to see where it is.' : 'Every village has a name.'}</p><ul class="list">${rows.join('')}</ul></section>`;
+}
+/** A name was typed in that list. */
+export function nameUnnamed(app: App, input: HTMLInputElement): void {
+  const key = input.dataset.key!, name = input.value.trim(), was = act.nameOf(app.atlas, key);
+  if (!name || !app.atlas.has(key)) return;
+  app.atlas.commit(`Name ${name}`, act.nameMarker(app.atlas, key, name).edits);
+  app.say(`${was} is now ${name}. Undo takes the name off again.`);
 }
 
 /** Start placing or drawing what the Add form says. */
