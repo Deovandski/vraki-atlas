@@ -37,9 +37,19 @@
   --welcome-on-accent: var(--paper);
   --welcome-focus: var(--focus);
   --welcome-scale: var(--scale);
+  /* And Master reset in Settings (src/components/reusable/MasterReset.astro). */
+  --reset-bg: var(--paper);
+  --reset-ink: var(--ink);
+  --reset-muted: var(--ink-soft);
+  --reset-line: var(--rule);
+  --reset-hover: var(--paper-2);
+  --reset-danger: #b3261e;
+  --reset-on-danger: #fff;
+  --reset-focus: var(--focus);
+  --reset-scale: var(--scale);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --paper: #0e1214; --paper-2: #161c1f; --rule: #2a3236; --ink: #e7eded; --ink-soft: #9fabb0; --share-accent: var(--accent); }
+  :root { --paper: #0e1214; --paper-2: #161c1f; --rule: #2a3236; --ink: #e7eded; --ink-soft: #9fabb0; --share-accent: var(--accent); --reset-danger: #ff8a80; --reset-on-danger: #0e1214; }
 }
 
 * { box-sizing: border-box; }
@@ -118,7 +128,7 @@ footer p { margin: 4px 0; max-width: 52rem; }
 .site-settings .setting-app { align-items: flex-start; }
 .site-settings .setting-app .settings-app { display: grid; gap: 12px; justify-items: end; text-align: end; max-width: 78%; }
 .site-settings .setting-app .install-app, .site-settings .setting-app .share-page { justify-items: end; }
-.site-settings .setting-debug { border-bottom: 0; }
+.site-settings .setting-reset { border-bottom: 0; }
 /* The DEBUG button looks like the terminal it opens (src/pages/debug.astro): black, green, monospace. */
 .site-settings .debug-btn { font: 700 14px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; padding: 9px 16px; border-radius: 8px; background: #000; color: #39ff14; text-decoration: none; text-shadow: 0 0 6px rgba(57, 255, 20, .6); border: 1px solid #1f6f12; }
 .site-settings .debug-btn:hover { box-shadow: 0 0 10px rgba(57, 255, 20, .35); }
