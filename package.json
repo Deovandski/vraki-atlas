@@ -17,6 +17,7 @@
     "people": "node tools/people.ts",
     "weather": "node tools/weather.ts",
     "faces": "node tools/faces.ts",
+    "life": "node tools/life.ts",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/stats.ts",
     "preview": "node tools/i18n.ts serve",

@@ -75,6 +75,18 @@
 .atlas__line { margin: 0; padding: 5px 12px; display: flex; justify-content: space-between; gap: 16px; background: color-mix(in srgb, var(--paper) 90%, transparent); font-size: .9em; }
 #where { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 
+/* What moves lies over the map, and lets every press through. Its clock is in the corner. */
+.atlas__life { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.atlas__life[hidden], .atlas__clock[hidden] { display: none; }
+.atlas__clock { position: absolute; top: 12px; inset-inline-start: 12px; display: flex; align-items: start; gap: 6px; }
+.atlas__map:has(.atlas__banner:not([hidden])) .atlas__clock { display: none; }
+.atlas .clock__play { width: 40px; padding: 0; font-size: 13px; line-height: 1; background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.atlas__clock details { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.atlas__clock summary { min-height: 38px; padding: 8px 12px; cursor: pointer; list-style: none; font-variant-numeric: tabular-nums; }
+.atlas__clock summary::-webkit-details-marker { display: none; }
+.atlas__clock form { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 0 8px; width: 17rem; max-width: calc(100vw - 134px); padding: 4px 12px 12px; }
+.atlas__clock .field:nth-child(3), .atlas__clock form button { grid-column: 1 / -1; }
+
 /* ---------- What is drawn ---------- */
 #map .fix { transform: scale(var(--inv)); }
 #map path, #map circle, #map rect { vector-effect: non-scaling-stroke; }
@@ -213,6 +225,7 @@
 #map[data-close="0"] .peril .fix { transform: scale(calc(var(--inv) * .5)); }
 #map[data-close="1"] .peril .fix { transform: scale(calc(var(--inv) * .75)); }
 #map.has-danger .layer--roads .pin--circle { display: none; } /* the same circles, coloured by the danger */
+#map.has-danger ~ .atlas__life { opacity: .3; } /* what moves would hide the levels and the numbers */
 .key { display: inline-flex; align-items: center; margin-inline-end: 14px; }
 .atlas .list li > .odds { color: var(--ink); font-variant-numeric: tabular-nums; flex: none; }
 .atlas .list li > button[aria-pressed="true"] { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--share-accent); }

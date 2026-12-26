@@ -50,6 +50,9 @@ jobs:
       # And the faces: the file is what the drawings give, and nobody who is ever an adventurer has a hole in theirs.
       - name: Faces
         run: npm run faces -- --check
+      # And the sprites of what moves on the map.
+      - name: The moving sprites are up to date
+        run: npm run life -- --check
       # What each page costs a visitor (perf-budget.json; CLAUDE.md › Performance). It only reports: over budget warns.
       - name: Performance budget
         run: node tools/perf-budget.ts --markdown >> "$GITHUB_STEP_SUMMARY" || echo "::warning::A page is over its performance budget. See the run summary and perf-budget.json."

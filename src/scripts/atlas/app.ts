@@ -29,6 +29,8 @@ export interface App {
   armed: Armed | null;
   /** Layers that are off. */
   hidden: Set<string>;
+  /** Everything that moves on the map was stopped (life.ts), and stays so on the next visit. */
+  still: boolean;
   background: 'plain' | 'sketch' | 'none';
   /** The Detailed View: which kind of picture the cities and villages have, on the world map and under a layout ('pixel', 'minimal', …), or 'none'. */
   detail: string;
@@ -64,4 +66,6 @@ export interface App {
   /** Say something in the line under the map. */
   say(words: string): void;
   redraw(): void;
+  /** Remember how the map looks in this browser. */
+  keepLook(): void;
 }
