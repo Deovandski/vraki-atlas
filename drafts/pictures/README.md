@@ -24,4 +24,5 @@ Their type is `pixel-illustrators`, and both are always credited together. Deova
 - **Where they have none yet, Pixel (AI) is shown,** so they can be made in any order. Delete one and the drawn one is back.
 - **The drawn picture stays** beside theirs, so the two can be compared in the editor.
 - **When a layout changes later,** `npm run views` draws Pixel (AI) again and names each picture of theirs that may not fit any more. It never changes theirs.
+- **What moves** (the Flinga, the Winga, the wagon, the boat and the people) can be painted over too. Those sprites go in `life/by-hand/pixel-illustrators/`: [life/README.md](../../life/README.md) has their sizes and frames.
 - **Villages with no name yet** have no picture in `views/`, so they can't have one here either.

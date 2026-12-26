@@ -6,6 +6,7 @@ The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.c
 - **Draw city and village layouts:** streets, canals, walls, districts and buildings, each with its first and last year.
 - **Place the names that wait:** every name in the World Lore that no map shows is listed under Add.
 - **See a layout as pixel art**, the way the games show it, and change it live. The Detailed View lays every place's picture on the world map, at every zoom or coming into view as in The Lenders of Vraki.
+- **Watch the world move:** Flingas, Wingas with mail and traders cross the map as dots, and as pixel art closer by. People walk in the towns.
 - **Rename and reshape the zones:** all 53, with borders their neighbours share.
 - **Leave notes** for Claude on a spot or on a change.
 
@@ -26,6 +27,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
 | What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
+| What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
 | The weather of any place on any day, worked out from the date, for every game (a draft) | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md). |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
@@ -66,6 +68,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views several 
 | `node tools/scenery.ts --lore <HusbandOutWorld clone>` | Traces the world map's coasts, rivers, forests and mountains again, for the country around each city view. Only after the map's picture changes; then `npm run views` |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
+| `npm run life` | Draws the sprites of what moves again (`-- --check` only looks, and CI runs that; `-- --look out.png` puts them all in one picture) |
 | `npm run people -- sanbi` | Makes the people of a region again from its rules (`-- --check` only looks, and CI runs that) |
 | `npm run build` | The site into `_site/` |
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |
@@ -85,6 +88,7 @@ drafts/               what isn't official yet: layouts, waiting names, factions,
 views/                the city views the games show (written by tools/views.ts)
 facts/                what is true about places that change, for any game in any engine
 src/facts/            the check every engine shares, and the example it draws
+life/                 what moves on the map: its rules and its sprites
 people/               the rules for the people of Vraki, their names, and the people made from them
 src/people/           makes the people, reads their file and checks their limits
 tools/data.ts         copies the official map and the drafts into public/data/ (not committed), with the pictures of the Detailed View
