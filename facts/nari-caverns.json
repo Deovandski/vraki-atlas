@@ -1,0 +1,88 @@
+{
+ "format": 1,
+ "revision": 1,
+ "place": "nari-caverns",
+ "name": "Nari Caverns",
+ "status": "draft",
+ "step": "day",
+ "facts": [
+  {"id": "where", "says": "The caverns are inside the mountains around Blood.", "basis": "written", "source": "World Lore › Land, Nari Caverns", "layer": "bts"},
+  {"id": "ways-in", "says": "People come in by the 15 black holes on the mountains around Blood, and there is a way down from the city itself.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "who", "says": "Anyone and everyone may go in, but it is not a place for the faint of heart.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "joined", "says": "The caverns of the mountains to the north and the south of Blood join under the city.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "shape", "says": "The tunnels go like a tree branch, not only vertical but also horizontal.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "tunnels-change", "says": "The tunnels change as the worms dig around.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "how-often", "says": "The tunnels are different every day.", "basis": "proposed", "source": "", "layer": "bts"},
+  {"id": "tremors", "says": "Tremors are rather common around Blood and the surrounding terrain, a bit into Freeish as well, and closer to Sweetlake.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "noise", "says": "Too much noise irritates the worms and causes tremors.", "basis": "written", "source": "World Lore › Land, Nari Caverns", "layer": "bts"},
+  {"id": "deep-hole", "says": "The Deep Hole Chamber is very deep inside, at the core. It takes 8 days on average to reach. People know it is true, but it is very hard to find.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "queen", "says": "The Queen Nari Worm lives in the Deep Hole Chamber.", "basis": "ruled", "source": "Deovandski, 2026-12-25", "layer": "bts"},
+  {"id": "minerals", "says": "Some humans come here to mine other minerals. The Deep Hole Chamber has chunks of them, nari included.", "basis": "written", "source": "World Lore › Land, Nari Caverns", "layer": "bts"},
+  {"id": "shells", "says": "Nari Worms shed a shell every few months. Nari stones are made from those shells.", "basis": "written", "source": "World Lore › Beasts, Nari Worms", "layer": "bts"},
+  {"id": "law", "says": "Harming a worm is a crime. The Nari Extraction Coordination Office in Blood investigates, and it can end in Hifuna.", "basis": "written", "source": "World Lore › Beasts, Nari Worms; City, Blood", "layer": "bts"}
+ ],
+ "changes": [
+  {"id": "tunnels", "what": "The tunnels, and what they join", "every": 1, "unit": "day", "because": "how-often"}
+ ],
+ "states": [],
+ "groups": [
+  {"id": "way", "name": "Ways in and tunnels"},
+  {"id": "caverns", "name": "Caverns"}
+ ],
+ "rooms": [
+  {"id": "way-in", "name": "Way in", "group": "way", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "tunnel", "name": "Tunnel", "group": "way", "basis": "written", "source": "World Lore › Land, Nari Caverns"},
+  {"id": "cavern", "name": "Cavern", "group": "caverns", "basis": "written", "source": "World Lore › Land, Nari Caverns"},
+  {"id": "deep-hole-chamber", "name": "Deep Hole Chamber", "group": "caverns", "basis": "written", "source": "World Lore › Land, Nari Caverns, Deep Hole Chamber"}
+ ],
+ "beings": [
+  {"id": "nari-worm", "name": "Nari Worm", "hostile": 0, "basis": "written", "source": "World Lore › Beasts, Nari Worms"},
+  {"id": "queen-nari-worm", "name": "Queen Nari Worm", "hostile": 0, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "miner", "name": "Miner", "hostile": 0, "basis": "written", "source": "World Lore › Land, Nari Caverns"}
+ ],
+ "fixed": [
+  {"id": "nari-mouth-1", "name": "Cave Mouth 1", "room": "way-in", "at": "places/nari-mouth-1", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-2", "name": "Cave Mouth 2", "room": "way-in", "at": "places/nari-mouth-2", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-3", "name": "Cave Mouth 3", "room": "way-in", "at": "places/nari-mouth-3", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-4", "name": "Cave Mouth 4", "room": "way-in", "at": "places/nari-mouth-4", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-5", "name": "Cave Mouth 5", "room": "way-in", "at": "places/nari-mouth-5", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-6", "name": "Cave Mouth 6", "room": "way-in", "at": "places/nari-mouth-6", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-7", "name": "Cave Mouth 7", "room": "way-in", "at": "places/nari-mouth-7", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-8", "name": "Cave Mouth 8", "room": "way-in", "at": "places/nari-mouth-8", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-blood-way", "name": "Way down from Blood", "room": "way-in", "at": "places/blood", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-9", "name": "Cave Mouth 9", "room": "way-in", "at": "places/nari-mouth-9", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-10", "name": "Cave Mouth 10", "room": "way-in", "at": "places/nari-mouth-10", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-11", "name": "Cave Mouth 11", "room": "way-in", "at": "places/nari-mouth-11", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-12", "name": "Cave Mouth 12", "room": "way-in", "at": "places/nari-mouth-12", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-13", "name": "Cave Mouth 13", "room": "way-in", "at": "places/nari-mouth-13", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-14", "name": "Cave Mouth 14", "room": "way-in", "at": "places/nari-mouth-14", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "nari-mouth-15", "name": "Cave Mouth 15", "room": "way-in", "at": "places/nari-mouth-15", "way_in": 1, "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "deep-hole-chamber", "name": "Deep Hole Chamber", "room": "deep-hole-chamber", "at": "", "way_in": 0, "basis": "ruled", "source": "Deovandski, 2026-12-25"}
+ ],
+ "effects": [
+  {"id": "tremors-nari-mountains", "says": "Tremors are rather common.", "zone": "nari-mountains", "level": 2, "because": "tremors", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "tremors-blood-lakes", "says": "Some tremors are felt here, close to Blood.", "zone": "blood-lakes", "level": 1, "because": "tremors", "basis": "proposed", "source": ""},
+  {"id": "tremors-freeish-forests-south", "says": "Some tremors are felt here, a bit into Freeish.", "zone": "freeish-forests-south", "level": 1, "because": "tremors", "basis": "proposed", "source": ""},
+  {"id": "tremors-freeish-forests-west", "says": "Some tremors are felt here, a bit into Freeish.", "zone": "freeish-forests-west", "level": 1, "because": "tremors", "basis": "proposed", "source": ""},
+  {"id": "tremors-sweetlake", "says": "Some tremors are felt here, closer to Sweetlake.", "zone": "sweetlake", "level": 1, "because": "tremors", "basis": "proposed", "source": ""}
+ ],
+ "limits": [
+  {"id": "known-rooms", "says": "Every room is one of the kinds above, or the game’s own kind inside one of the groups.", "test": "known-rooms", "about": "", "number": 0, "within": 0, "strength": "always", "because": "where", "basis": "proposed", "source": ""},
+  {"id": "known-beings", "says": "Everyone inside is on the list above, or marked as the game’s own.", "test": "known-beings", "about": "", "number": 0, "within": 0, "strength": "always", "because": "where", "basis": "proposed", "source": ""},
+  {"id": "known-ways-in", "says": "The 16 ways in and the Deep Hole Chamber are always there.", "test": "has-fixed", "about": "", "number": 0, "within": 0, "strength": "always", "because": "ways-in", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "no-other-way-in", "says": "Never more ways in than this.", "test": "at-most-rooms", "about": "way-in", "number": 16, "within": 0, "strength": "always", "because": "ways-in", "basis": "proposed", "source": ""},
+  {"id": "all-joined", "says": "Every cavern can be reached from a way in.", "test": "all-reached", "about": "", "number": 0, "within": 0, "strength": "always", "because": "joined", "basis": "proposed", "source": ""},
+  {"id": "tunnels-change", "says": "The tunnels are never the same after a change.", "test": "changes", "about": "tunnels", "number": 0, "within": 0, "strength": "always", "because": "tunnels-change", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "one-deep-hole", "says": "There is one Deep Hole Chamber.", "test": "at-most-rooms", "about": "deep-hole-chamber", "number": 1, "within": 0, "strength": "always", "because": "deep-hole", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "one-queen", "says": "Never more than one Queen.", "test": "at-most-beings", "about": "queen-nari-worm", "number": 1, "within": 0, "strength": "always", "because": "queen", "basis": "ruled", "source": "Deovandski, 2026-12-25"},
+  {"id": "eight-days", "says": "The Deep Hole Chamber is 8 days from a way in, on average.", "test": "average-way", "about": "deep-hole-chamber", "number": 8, "within": 1, "strength": "usually", "because": "deep-hole", "basis": "ruled", "source": "Deovandski, 2026-12-25"}
+ ],
+ "free": [
+  {"id": "shape", "says": "Its shape: tiles, tunnels in 3D, a side view, or a list of caverns to tap."},
+  {"id": "size", "says": "How many caverns there are, and how deep they go."},
+  {"id": "dice", "says": "How its tunnels are drawn, and with which random numbers. Two games may show different tunnels on the same day."},
+  {"id": "dangers", "says": "What a tremor does to someone inside, and what they need to go deeper, such as light, food or rope."},
+  {"id": "finds", "says": "What a cavern holds."},
+  {"id": "who-goes", "says": "Which of its characters go in, and how far."}
+ ]
+}

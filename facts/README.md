@@ -1,6 +1,6 @@
 # Fact sheets
 
-What is true about a place that changes, for any game in any engine. Bahyum Castle is the first.
+What is true about a place that changes, for any game in any engine. Bahyum Castle is the first, and the Nari Caverns the second.
 
 A fact sheet says what the place is, what its limits are, and what each game may decide. It doesn't make the place: a game builds its own version, in its own engine, and the check says whether it's still the same place.
 
@@ -75,6 +75,6 @@ If the engine has its own version of the check, `examples/` tests it: `good.json
 
 ## Changing the facts
 
-- **On the website,** the Facts page edits Bahyum and saves a file. When Deovandski hands that file over, `npm run facts -- --apply <file>` says what it would change. With `--write --date <the day>` it changes it, marks those rows as his ruling and writes the examples again.
-- **A new place** is a new `<place>.json` here. The page shows only Bahyum today, so a second place needs a way to choose there.
+- **On the website,** the Facts page edits one place at a time and saves a file (`/facts/#nari-caverns` opens the caverns). When Deovandski hands that file over, `npm run facts -- --apply <file>` says what it would change. With `--write --date <the day>` it changes it, marks those rows as his ruling and writes the examples again.
+- **A new place** is a new `<place>.json` here, and the Facts page lists it by itself. A sheet with an `average-way` limit gets caverns as its example (`src/facts/caverns.ts`), any other gets floors of rooms (`src/facts/example.ts`).
 - **A new test** is a line in `src/facts/check.ts`, in the schema's list, in `src/facts/broken.ts` and in the table above.
