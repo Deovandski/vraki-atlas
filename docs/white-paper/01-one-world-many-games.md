@@ -32,7 +32,7 @@ A fact has one home. Everybody else copies it when they build, and nobody edits 
 1. Deovandski moves something in the editor and saves a file. The file holds only the changes, and says which version of the map they were made on, so it still fits when the map has moved on since.
 2. A program reads the file and says what it would change, and where two changes clash. Nothing is written yet.
 3. The change goes to its home as a pull request. Deovandski reads it and merges it.
-4. HusbandOutWorld looks for new work in the Atlas several times a day, and keeps one pull request open with whatever it finds.
+4. HusbandOutWorld looks for new work in the Atlas once a day, and keeps one pull request open with whatever it finds.
 5. The games take it from there the next time they are built.
 
 A town that is redrawn on Monday is in the games without anybody typing anything twice.
