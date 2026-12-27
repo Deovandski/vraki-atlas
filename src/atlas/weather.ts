@@ -307,5 +307,10 @@ export function makeWeather(data: WeatherData, ground?: Ground) {
     }
     return c;
   };
-  return { at, wind, air, usualWind, shaped, climate, place, zoneClimate, fronts, spell, length };
+  // how likely each weather is at that time of the year, before anybody looks at the sky: clear, cloudy, rain, storm, fog (0 to 1)
+  const odds = (day: number, hunk: number, c: Climate): number[] => {
+    const s = season((((day % length) + length) % length) + hunk / 16);
+    return c.o.map((v) => mix(v, s));
+  };
+  return { at, wind, air, usualWind, shaped, climate, place, zoneClimate, fronts, spell, length, odds, below };
 }

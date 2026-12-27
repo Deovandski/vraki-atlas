@@ -27,7 +27,7 @@ Research by Deovandski and Claude. The world, its map and its names are Deovands
 | [08. Four hundred thousand people](08-four-hundred-thousand-people.md) | Decided, with numbers to check |
 | [09. Roads, boats and mail](09-roads-boats-and-mail.md) | Decided, with questions left |
 | [10. Trade and the two kinds of prices](10-trade-and-two-kinds-of-prices.md) | Decided |
-| [11. Weather from the date](11-weather-from-the-date.md) | Proposed, in part decided |
+| [11. Weather from the date](11-weather-from-the-date.md) | Decided, with numbers to check |
 | [12. Danger on the road](12-danger-on-the-road.md) | Decided, with numbers to check |
 | [13. A map that moves](13-a-map-that-moves.md) | Proposed |
 | [14. Where the roads meet the streets](14-where-roads-meet-streets.md) | Decided, with spots to check |

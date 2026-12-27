@@ -1,6 +1,7 @@
 // Vraki's weather, without a screen. Run with `npm test`.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { makeGround, type Ground } from '../src/atlas/ground.ts';
@@ -215,4 +216,13 @@ test('every zone has one climate, and every climate exists', () => {
         .sort(),
       zones.sort(),
     );
+});
+
+test('what decides the weather is official and never changes (Deovandski, 2026-12-27: "Odds are good.")', () => {
+  const official = [data.seed, data.drift, data.spell, Object.entries(data.climates).map(([id, c]) => [id, c.odds])];
+  assert.equal(
+    createHash('sha256').update(JSON.stringify(official)).digest('hex'),
+    '4e86e3ae10db9581aaf8c665683527bbc8f63403ab1928fc86c5026ab630a15c',
+    'every past and future day in every game would change with it',
+  );
 });

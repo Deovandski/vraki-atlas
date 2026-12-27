@@ -21,7 +21,7 @@ export const eight = (w: Winds): { words: string; share: number }[] =>
 /** The longest bar of some roses, so that they can share one scale. */
 export const longest = (w: Winds[]): number => Math.max(...w.flatMap((q) => q.rose.map(all)));
 
-const tipAt = (tip: HTMLElement, box: HTMLElement, x: number, y: number, title: string, lines: Told[]): void => {
+export const tipAt = (tip: HTMLElement, box: HTMLElement, x: number, y: number, title: string, lines: Told[]): void => {
   tip.replaceChildren(
     el('p', '', title),
     ...lines.map(([mark, value, what]) => el('p', '', el('i', mark), el('b', '', value), ` ${what}`)),

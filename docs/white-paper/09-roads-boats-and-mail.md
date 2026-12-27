@@ -120,4 +120,4 @@ The list has 422 stretches, and Wingas may use 227 of them. No trip and no lette
 
 A storm or snow on the way holds a letter up for a day, and each one costs a day of its own (Deovandski, 2026-12-26). The weather comes from the date (chapter 11), so every game would get the same delay on the same day.
 
-Tried on 30 years of drafted weather, before the ways changed, a letter from Sanbi to Forway was on time about four times out of five. The letter in volume 3 still took its three days. No game adds these days yet, because the weather itself is still a draft.
+Tried on 30 years of drafted weather, before the ways changed, a letter from Sanbi to Forway was on time about four times out of five. The letter in volume 3 still took its three days. No game adds these days yet: they waited for the weather, and its odds became final on 2026-12-27.
