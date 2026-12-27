@@ -35,7 +35,7 @@ At first the people in the streets went by real seconds. So did the rain. That w
 
 Now the hour matters to everybody:
 
-- **Traders** set out at sunrise and are at the next road circle by sunset. That is the travel rule that was there already: a circle a day, and a night at each. A small campfire shows where they sleep, and a boat's crew sleeps on deck.
+- **Traders** set out at sunrise and are at the next road circle by sunset. That is the travel rule that was there already: a circle a day, and a night at each. A small campfire shows where they sleep, and everybody on a boat has a bunk.
 - **Wingas** fly on in the dark. At every stop a fresh one takes the letters.
 - **Flingas** never land, so they fly on.
 - **People** go home at dusk. Few are left in the streets at midnight.

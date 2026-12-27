@@ -144,7 +144,7 @@ test('traders keep to their roads, take a boat on the water, and never go to Hif
     assert.match(m.says(), /^A trader carrying Fost Stone from (forway|sanbi) to (forway|sanbi)/);
   }
 });
-test('a trader is at a road circle every night, and a boat keeps its people on deck', () => {
+test('a trader is at a road circle every night, and a boat has a bunk for its people', () => {
   let nights = 0;
   for (let d = 0; d < 60; d++)
     for (const m of life.at(summer + d, new Set<Kind>(['trader']))) {
@@ -152,7 +152,7 @@ test('a trader is at a road circle every night, and a boat keeps its people on d
       assert.ok(m.rests && [200, 300, 400, 500].includes(m.at[0]), `${m.id} is at ${m.at} at midnight`);
       assert.match(
         m.says(),
-        m.at[0] > 300 ? /asleep on deck: day \d of 4/ : /at a campfire for the night: day \d of 4/,
+        m.at[0] > 300 ? /asleep in a bunk: day \d of 4/ : /at a campfire for the night: day \d of 4/,
       );
     }
   assert.ok(nights > 10);

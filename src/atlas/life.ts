@@ -326,7 +326,7 @@ export class Life {
         { i, spot } = spotOn(w.line, w.far, far),
         boat = rests ? w.afloat.includes(i - 1) : w.boat[i - 1],
         load = w.goods[Math.floor(trip.load * w.goods.length)],
-        how = rests ? (boat ? ', asleep on deck' : ', at a campfire for the night') : boat ? ', by boat' : '';
+        how = rests ? (boat ? ', asleep in a bunk' : ', at a campfire for the night') : boat ? ', by boat' : '';
       yield {
         id: `${w.id} ${trip.day}`,
         kind: 'trader',
