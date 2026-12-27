@@ -2,7 +2,7 @@
 
 The weather of any place, on any day of any year, worked out from the date. Deovandski asked for it on 2026-12-26: "I am thinking of using the date itself as a seed value to determine what the weather is... That way the weather is going to be the same for all games on all those days... And we don't have to store so much information".
 
-**A draft:** the odds of each climate but Endlessboil's and Endlessfog's, the wind, the desert's warmth and how long a warm or cool spell lasts are proposed. The Atlas's Climate/Weather page shows it all in graphs. The Lenders of Vraki, where a day lasts one second, shows it [the light way](#the-light-way) (Deovandski, 2026-12-27).
+**The odds are final** (Deovandski, 2026-12-27: "Odds are good."), so any game can use the weather. The wind, the desert's warmth and how long a warm or cool spell lasts are still proposed. The Atlas's Climate/Weather page shows it all in graphs, and the odds of any day on a map. The Lenders of Vraki, where a day lasts one second, shows it [the light way](#the-light-way) (Deovandski, 2026-12-27).
 
 | File | What it is |
 |---|---|
@@ -11,6 +11,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | [weather.gd](weather.gd) | The same steps for Godot |
 | [weather.py](weather.py) | The same steps for Python |
 | [../src/atlas/sky.ts](../src/atlas/sky.ts), [../src/scripts/atlas/sky.ts](../src/scripts/atlas/sky.ts) | The clouds and the rain on the Atlas's own map and towns: the whole sky at one moment, and how it is drawn. Their look is Sinoi the Fisherman's |
+| [../src/atlas/odds.ts](../src/atlas/odds.ts) | The odds of one day in one place, for the Odds tab of the Climate/Weather page |
 | [light.json](light.json) | How the light way looks: the signs, and how little rain and snow there is close by. Its `_about` explains each part |
 | [../src/atlas/light-weather.ts](../src/atlas/light-weather.ts), [../src/scripts/atlas/light-weather.ts](../src/scripts/atlas/light-weather.ts) | The light way's steps, and how the Atlas's map draws it |
 | [light_weather.gd](light_weather.gd) | The light way for Godot, with its drawing |
@@ -26,6 +27,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 - `hunk` is the half timehunk from midnight: 0 is Monnolow, 8 is Sunnolow. A game with one weather a day uses 8.
 - `x` and `y` are on the 4000 × 2000 world map, and the climate comes from `place(id, zone)`.
 - A forecast is the same question about a later day.
+- To show how likely each weather is, take the climate's `odds` for the time of year. Snow has no odds of its own: it is rain at 2 ºC or less, so `oddsOf()` in odds.ts counts how often that day is cold enough.
 
 `wind(day, hunk, x, y)` gives the wind at one moment: `east` and `south` are the km/h it blows towards (minus is west and north), and `speed` is how hard. A wind with a minus in both comes from the south-east. It never changes which weather it is.
 
@@ -67,18 +69,18 @@ The numbers and the signs are proposed. `light.json` has a `format` of its own, 
 | Temperature and humidity by month and height | The World Lore, *World Map, Name, Vraki Calendar & UOM* › Seasons |
 | Endlessfog's rain every afternoon, the clouds under Waterfall, Triangle's storms | The World Lore |
 | Endlessboil's and Endlessfog's warmth, rain and fog | Deovandski, and [Singapore's averages](https://currentresults.com/Weather/Singapore/weather-averages.php) |
-| The first odds of each weather | Sinoi the Fisherman |
+| The odds of each weather | They started from Sinoi the Fisherman's. Deovandski made Endlessboil's and Endlessfog's final on 2026-12-26, and all the others on 2026-12-27 |
 | The wind's usual direction | Proposed, after the Earth's trade winds. The World Lore names no wind, only that the South Pole lies past the Whiteland Sea (Land.md), and on that half of a globe they blow from the south-east |
 | The Buhraies Plains' cliffs, and Gandew Mountain's 6 km | Deovandski's drawing for HusbandOutWorld (issue #435), and the World Lore (2 km in Land.md, 6 km in Kingdoms.md) |
 | Where the other mountains run | The world map's picture |
 | How high the other mountains are, and how much all of them change the wind | Proposed |
 | Fog makes the days cooler and keeps the nights warm | Research, in the [white paper](../docs/white-paper/11-weather-from-the-date.md); Deovandski made the numbers final on 2026-12-26 |
-| The exact odds of the other climates, the wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
+| The wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
 
 ## Changing it
 
-- **The fixed number was picked so that the weather is what the books say:** all 17 moments, and more sea storms in 1039 than in 1038 (Vol 2). `npm test` checks it. A change to the odds, the drift or the steps can break that, and then the number has to be picked again.
-- **Once it is official, neither the number nor the odds change,** because every past and future day in every game would change with them.
+- **The fixed number was picked so that the weather is what the books say:** all 17 moments, and more sea storms in 1039 than in 1038 (Vol 2). `npm test` checks it. A change to the drift or the steps can break that too.
+- **Neither the number nor the odds change anymore.** They are official since 2026-12-27, and every past and future day in every game would change with them. `npm test` fails when one does.
 - **A change to a step goes in all three versions.** They only use whole-number hashing, + − × ÷ and square roots, so every computer gets the same answer. Keep it so.
 - **A mountain is one line of `land`** in weather.json: its crest, how high it is along the way, and how far its foot is. Never edit ground.json.
 - After an edit run `npm run weather`, then `npm test`.

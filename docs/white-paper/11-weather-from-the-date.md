@@ -1,6 +1,6 @@
 # 11. Weather from the date
 
-*Status: proposed, 2026-12-26. The cold snaps, the slow warm and cool spells, and the climates of Endlessboil and Endlessfog are decided.*
+*Status: decided, 2026-12-27. The wind, the height of most mountains and how warm the desert is are proposed.*
 
 It should rain in Triangle on the same day in every game, without anybody storing a word about it. This chapter is about working out the weather of any place, on any day of any year, from nothing but the date.
 
@@ -29,7 +29,7 @@ Volumes 1 to 3 have 17 moments with a date and some weather in them. Volume 2 al
 
 There is one number that shifts the whole sky, the same for all of Vraki. So the program tried one number after another, and asked each time: is it raining on the days it rains in the books? The number that was kept is the first that gets all 17 moments right, and the storms too.
 
-This has a price. Once games use it, neither that number nor the odds may change, because every day of the past would change with them.
+This has a price. Neither that number nor the odds may change anymore, because every day of the past would change with them.
 
 ## The same answer everywhere
 
@@ -119,6 +119,20 @@ They do four things to the wind:
 
 How the air finds its way around is worked out once and kept, because the mountains don't move. The calm behind them is worked out for each day's own wind.
 
+## The odds of a day
+
+How often should it rain in a forest, and how often in the desert? Most of those odds started as Sinoi the Fisherman's and were moved up or down for each climate. Deovandski wanted to watch them on the Atlas first, and said on 2026-12-27:
+
+> Odds are good. Also create a tab under weather/climate that lets me see the odds like status chips and % on the weather map for the given day.
+>
+> Deovandski, 2026-12-27
+
+So the odds are final, and the Climate/Weather page has an *Odds* tab. It paints the weather of one day over the map and puts a chip with a percentage on every kingdom and city. A chip with a check mark means that this weather did come that day.
+
+The two are different things. The colours are what happens: the date decides it, and nothing about it is left to chance. The percentage says how often such a day of the year has that weather, over all the years. A place with a 6% chance of rain does get wet, about one year in seventeen.
+
+Snow was the hard one, because no climate has odds for it. It is rain on a day that is cold enough. So the page asks how cold that same day is in 2,000 different years, and splits the odds of rain and storms by it. To check the sums, the weather of 4,000 years was counted in five places and four times of the year, and the odds came out the same to within 3.5 points of 100.
+
 ## The light way
 
 > Instead of actual rain etc animation across the world map view, you would get status chip on top of each city/kingdom, and then if you zoomed in, then a "light" non-intrusive version of the rain/snow would appear.
@@ -133,4 +147,4 @@ Close by, only the town on the screen gets rain or snow: a drop here and there, 
 
 ## Who uses it
 
-The Atlas does: clouds, rain and snow drift over its map and its towns. The Lenders of Vraki is the first game, with the light way. The odds of the other climates, the wind, and how warm the desert is still wait for Deovandski.
+The Atlas does: clouds, rain and snow drift over its map and its towns. The Lenders of Vraki is the first game, with the light way. The wind, and how warm the desert is, still wait for Deovandski.

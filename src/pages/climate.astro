@@ -1,6 +1,7 @@
 ---
 // The Climate/Weather page (Deovandski, 2026-12-26: "shows in graphs the calculations throughout the years, and a per kingdom/city
 // calculation and range"): Weather is what a kingdom or a city is like through the year, Climate is how a region changes over 50 years.
+// Odds (Deovandski, 2026-12-27: "lets me see the odds like status chips and % on the weather map for the given day") is one day.
 // The numbers are src/atlas/climate.ts's, worked out from weather/weather.json; src/scripts/climate.ts draws them.
 import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
@@ -15,27 +16,30 @@ import '../styles/climate.css';
 const { warm_spell: spell } = JSON.parse(fs.readFileSync('weather/weather.json', 'utf8')) as WeatherData;
 const places = [{ label: 'Kingdoms', of: towns.filter((t) => t.kingdom) }, { label: 'Cities', of: towns.filter((t) => !t.kingdom) }];
 const grounds = [{ label: 'Land', of: regions.filter((r) => !r.water) }, { label: 'Water', of: regions.filter((r) => r.water) }];
+// what the chips on the map of the odds can be about
+const ASKED = [['wet', 'Rain or snow'], ['rain', 'Rain'], ['storm', 'Storm'], ['snow', 'Snow'], ['fog', 'Fog'], ['cloudy', 'Cloudy'], ['clear', 'Clear']];
 const years = `${LAST - SPAN + 1} to ${LAST} A.G.`;
 const said = [
   { basis: 'written', says: 'The average temperature and humidity of each month, by height.', source: 'The World Lore, World Map, Name, Vraki Calendar & UOM › Seasons' },
   { basis: 'ruled', says: 'Cold snaps in Adrian: the coldest days go deeper, and the month keeps its average.', source: 'Deovandski, 2026-12-26' },
   { basis: 'ruled', says: `Slow warm and cool spells: over the decades a region runs up to about 1 ºC warmer or cooler. ${spell.still.join(' and ')}, the years of Vols 1 to 3, have none.`, source: 'Deovandski, 2026-12-26' },
   { basis: 'ruled', says: 'Endlessboil is constant warmth, like Singapore but 30% hotter. Endlessfog has Singapore’s weather, always with fog, and with 1.4 times the rain. Its fog, and Endlessboil’s lake, bring day and night closer together.', source: 'Deovandski, 2026-12-26' },
-  { basis: 'proposed', says: 'How often it is clear, cloudy or foggy, and how often it rains, storms or snows, in each other climate.', source: 'It started from Sinoi the Fisherman' },
+  { basis: 'ruled', says: 'How often it is clear, cloudy or foggy, and how often it rains, storms or snows, in each other climate.', source: 'Deovandski, 2026-12-27. It started from Sinoi the Fisherman' },
   { basis: 'proposed', says: 'The wind: no direction or speed is written anywhere. It follows the Earth’s trade winds, which blow from the south-east on the half of a globe where the pole is in the south, as on this map. It is stronger in the afternoon and in the rain.', source: 'weather/weather.json' },
   { basis: 'written', says: 'Gandew Mountain is about 6 km tall, and the Buhraies Plains lie on top of cliffs of about 2 km.', source: 'The World Lore, Kingdoms and Land' },
   { basis: 'proposed', says: 'How high the other mountains are, and how much all of them slow the wind, turn it, and hurry it through their gaps.', source: 'weather/weather.json, after Deovandski asked for the mountains on 2026-12-26' },
   { basis: 'proposed', says: 'How warm the desert is, how much one day differs from the next, and how long a warm or cool spell lasts.', source: 'weather/weather.json' },
 ];
 ---
-<Base title={SITE_NAME} section="Climate/Weather" description="Vraki's weather and climate in graphs: what every kingdom and city is like through the year, the wind, and how each region changes over 50 years." noindex>
+<Base title={SITE_NAME} section="Climate/Weather" description="Vraki's weather and climate in graphs: what every kingdom and city is like through the year, the wind, how each region changes over 50 years, and the odds of any day." noindex>
   <article class="page adventurers climate" id="climate" data-table={url('climate.json')}>
     <h1>Climate and weather</h1>
-    <p class="lede">Vraki’s weather is worked out from the date, so every game has the same weather on the same day. These graphs put many years of it together. It is a draft until Deovandski approves it.</p>
+    <p class="lede">Vraki’s weather is worked out from the date, so every game has the same weather on the same day. These graphs put many years of it together.</p>
     <div class="cl-switches">
-      <PillSwitch label="Weather or climate" options={[
+      <PillSwitch label="Weather, climate or odds" options={[
         { id: 'tab-weather', controls: 'weather', label: 'Weather', hash: '#weather' },
         { id: 'tab-climate', controls: 'trend', label: 'Climate', hash: '#climate' },
+        { id: 'tab-odds', controls: 'odds', label: 'Odds', hash: '#odds' },
       ]} />
       <PillSwitch label="Measured in" class="cl-units" options={[{ id: 'unit-c', label: 'ºC, km/h' }, { id: 'unit-f', label: 'ºF, mph' }]} />
     </div>
@@ -124,6 +128,32 @@ const said = [
       <div id="cl-regions"></div>
     </div>
 
+    <div id="odds" role="tabpanel" aria-labelledby="tab-odds" hidden>
+      <h2 class="cl-first">The odds of a day</h2>
+      <p>The colours are the weather that comes at noon of that day. The chip on each kingdom and city is how likely it was, by the odds of its climate for the time of the year. Press a chip, or any spot of the map, to read all of its odds.</p>
+      <div class="cl-pick" role="group" aria-label="The day">
+        <label>Month <select id="od-month">{MONTHS.map((m, i) => <option value={i}>{m.name} ({m.season.toLowerCase()})</option>)}</select></label>
+        <label>Day <input type="number" id="od-date" min="1" step="1" inputmode="numeric" /></label>
+        <label>Year (A.G.) <input type="number" id="od-year" min="0" max="9999" step="1" inputmode="numeric" /></label>
+        <button type="button" id="od-before">Day before</button>
+        <button type="button" id="od-after">Day after</button>
+      </div>
+      <PillSwitch label="What the chips say" class="cl-season" options={ASKED.map(([id, label]) => ({ id: `odds-${id}`, label }))} />
+      <p class="cl-about" id="od-says" aria-live="polite"></p>
+      <ul class="cl-key" id="od-key" aria-label="The colours of the map"></ul>
+      <div class="od-scroll" id="od-scroll" tabindex="0" role="region" aria-label="Map of the day’s weather and odds">
+        <div class="wm od-map" id="od-map" data-no-zoom>
+          <img src={url('data/pictures/world-map-no-names.webp')} alt="" width="4000" height="2000" loading="lazy" />
+          <canvas width="800" height="400" aria-hidden="true"></canvas>
+          <div class="od-chips" id="od-chips"></div>
+          <div class="cl-tip" role="status" hidden></div>
+        </div>
+      </div>
+
+      <h2>Every kingdom and city that day</h2>
+      <div id="od-table"></div>
+    </div>
+
     <h2>Where the numbers come from</h2>
     <ul class="adv-key" aria-label="Whose word a line is">
       <li><b class="adv-basis written">written</b> it is in the lore</li>
@@ -131,7 +161,7 @@ const said = [
       <li><b class="adv-basis proposed">proposed</b> it waits for Deovandski</li>
     </ul>
     <ul class="adv-list">{said.map((s) => <li><b class={`adv-basis ${s.basis}`}>{s.basis}</b><span>{s.says}<small>{s.source}</small></span></li>)}</ul>
-    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. The wind is counted at midnight, sunrise, noon and sunset, on every third day (every 13th on the map). A region counts every third day, in the middle of each of its zones.</p>
+    <p class="mail-note">A day’s weather is noon’s. Its low is the coldest hour, before sunrise, and its high is the warmest, in the afternoon. The wind is counted at midnight, sunrise, noon and sunset, on every third day (every 13th on the map). A region counts every third day, in the middle of each of its zones. The odds of a day are noon’s, and how much of the rain falls as snow is counted on the same day of 2,000 years.</p>
   </article>
 </Base>
 <script>
