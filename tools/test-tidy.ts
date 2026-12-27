@@ -59,10 +59,12 @@ const HIDDEN_AT_FIRST = [
   'economy',
   'factions',
   'lands',
+  'mail-ways',
   'measures',
   'numbers',
   'roads',
   'small-roads',
+  'trip-planner',
   'water',
   'zones',
 ];
@@ -70,6 +72,9 @@ const HIDDEN_AT_FIRST = [
 /** The layers that only other websites have are never on here. */
 const here = (off: Set<string>): string[] =>
   [...off].filter((id) => !LAYERS.find((l) => l.id === id)?.elsewhere).sort();
+
+/** The layers that came after the old way to save them: a browser that kept that knows nothing about them. */
+const LATER = ['mail-ways', 'numbers', 'trip-planner'];
 
 test('a browser finds its layers as it left them, also from before they were saved by name', () => {
   assert.deepEqual([...hiddenLayers()].sort(), HIDDEN_AT_FIRST);
@@ -79,8 +84,9 @@ test('a browser finds its layers as it left them, also from before they were sav
   assert.deepEqual(here(hiddenLayers({ hidden: ['cities', 'danger'], factions: true, danger: false })), [
     'cities',
     'danger',
+    ...LATER,
   ]);
-  assert.deepEqual(here(hiddenLayers({ hidden: ['zones'] })), ['danger', 'factions', 'zones']);
+  assert.deepEqual(here(hiddenLayers({ hidden: ['zones'] })), ['danger', 'factions', 'zones', ...LATER].sort());
   // A layer that came later is as its own line says.
   assert.ok(!hiddenLayers({ layers: { zones: true } }).has('zones'));
   assert.ok(hiddenLayers({ layers: { zones: true } }).has('danger'));
