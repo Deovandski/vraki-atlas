@@ -711,7 +711,7 @@ async function start(): Promise<void> {
     const { id, hash, source } = (e as CustomEvent<{ id: string; hash?: string; source: string }>).detail;
     if (hash && source === 'user') history.replaceState(null, '', hash);
     if (id === 'tab-odds' && !odds)
-      odds = import('./climate-odds').then(
+      odds = loading('the odds', import('./climate-odds')).then(
         ({ Odds }) => new Odds(W, data, t, warm),
         (err) => {
           console.error(err);
