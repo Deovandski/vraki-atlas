@@ -4,7 +4,7 @@
  "name": "Forway",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "world", "view": "top", "bounds": [1677, 778, 1855.8, 916.8], "metres_per_unit": 39.0, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
+ "frame": {"space": "world", "view": "top", "bounds": [1677, 778, 1895, 940], "metres_per_unit": 39.0, "scale_basis": "proposed: 150 people a hectare over the streets drawn"},
  "ground": [
   {"id": "water-1", "kind": "water", "name": "End Lake", "points": [[1773.0, 908.5], [1772.5, 911.0], [1769.4, 912.7], [1766.3, 913.6], [1762.0, 914.7], [1758.0, 914.4], [1753.9, 912.5], [1752.0, 910.7], [1751.2, 908.5], [1751.4, 906.1], [1754.5, 904.6], [1757.8, 903.0], [1762.0, 902.0], [1766.0, 903.0], [1770.0, 904.6], [1772.2, 906.1]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png; Deovandski, 2026-12-24: \"That's the end lake Which is basically a man-made lake that is just a sewage dump\""}
  ],
@@ -84,7 +84,9 @@
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1778.3, 895.8], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [1784.1, 855.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
   {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [1845.6, 797.5], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "scientist-1", "ref": null, "kind": "scientist", "name": null, "at": [1819.5, 886.7], "from": null, "to": null, "basis": "proposed", "source": "Forway's scientist, for the games' city view; where it stands is Claude's proposal"}
+  {"id": "scientist-1", "ref": null, "kind": "scientist", "name": null, "at": [1819.5, 886.7], "from": null, "to": null, "basis": "proposed", "source": "Forway's scientist, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "forway-docks", "ref": null, "kind": "dock", "name": "Forway docks", "at": [1887.3, 933], "from": null, "to": null, "basis": "proposed", "source": "Deovandski, 2026-12-26: \"Yes for the two new spots in forway's pic\". On the lake south-east of the city, where the boat to Triangle leaves and goes down past Forway's Lighthouse, Forway's own fishing shore (Villages.md). That the docks are on this lake is Claude's proposal. The spot is where the city view shows the lake's shore; on the world map the lake begins at about [1893, 978]"},
+  {"id": "forway-end-lake", "ref": null, "kind": "landmark", "name": "End Lake", "at": [1753, 902.5], "from": null, "to": null, "basis": "stated", "source": "City.md › Forway › End Lake; Deovandski, 2026-12-26: \"Yes for the two new spots in forway's pic\". On its bank: a sewage pit has no dock"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1855.7, 904.8], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["sanbi"]},
