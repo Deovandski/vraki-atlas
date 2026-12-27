@@ -22,10 +22,12 @@ export const newest = (repo: string): string =>
     /\s/,
   )[0];
 
-/** public/data/index.json: which commit the official map is, and where each of its pictures went. */
+/** public/data/index.json: which commit the official map is, which one of HusbandOutWorld its pictures are, and where
+ *  each of them went. */
 export interface Index {
   repo: string;
   commit: string;
+  lore: { repo: string; commit: string };
   pictures: Record<string, { file: string; size: [number, number] }>;
   sketch: { size: [number, number]; tile: number };
 }

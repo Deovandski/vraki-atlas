@@ -197,7 +197,7 @@ export function layersPanel(app: App, el: HTMLElement): void {
           : ''
       }</section>`) +
     (world && !app.hidden.has('zones') ? zoneNames(app) : '') +
-    `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}">HusbandOutWorld ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
+    `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}/world">Vraki Atlas ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
   showPickers(app, onMap);
 }
 

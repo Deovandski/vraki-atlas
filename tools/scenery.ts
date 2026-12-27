@@ -33,11 +33,11 @@ const W = 4000,
   H = 2000,
   N = W * H;
 
-const roads = JSON.parse(fs.readFileSync(path.join(lore, 'content/world-map.json'), 'utf8')) as {
+const roads = JSON.parse(fs.readFileSync(path.join(ROOT, 'world/world-map.json'), 'utf8')) as {
   circles: { id: number; x: number; y: number }[];
   routes: { ids: number[] }[];
 };
-const { zones } = JSON.parse(fs.readFileSync(path.join(lore, 'content/zones.json'), 'utf8')) as {
+const { zones } = JSON.parse(fs.readFileSync(path.join(ROOT, 'world/zones.json'), 'utf8')) as {
   zones: { id: string; kind: string; shapes: Point[][] }[];
 };
 const zoneAt = new Uint8Array(N).fill(255);

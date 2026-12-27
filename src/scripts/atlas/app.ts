@@ -45,7 +45,7 @@ export type Armed =
 export interface App {
   atlas: Atlas;
   world: World;
-  /** The travel rules (HusbandOutWorld's content/travel.json). */
+  /** The travel rules (world/travel.json). */
   travel: Travel;
   official: Official;
   base: string;
