@@ -7,6 +7,7 @@ The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.c
 - **Place the names that wait:** every name in the World Lore that no map shows is listed under Add.
 - **See a layout as pixel art**, the way the games show it, and change it live. The Detailed View lays every place's picture on the world map, at every zoom or coming into view as in The Lenders of Vraki.
 - **Watch the world move:** Flingas, Wingas with mail and traders cross the map as dots, and as pixel art closer by. People walk in the towns.
+- **See the seasons turn:** leaves fall and grow back tree by tree, and snow lies where the weather left it.
 - **Rename and reshape the zones:** all 53, with borders their neighbours share.
 - **Leave notes** for Claude on a spot or on a change.
 
@@ -23,6 +24,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page, with a map of the ways, the rest stops, the Wingas and the weather. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
+| The map in spring, fall, winter and under snow, and the days on which it turns | [seasons/](seasons). The rules are [seasons/seasons.json](seasons/seasons.json), and its [README](seasons/README.md) says how a game takes them. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
@@ -78,6 +80,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |
 | `npm run photos:strip-gps` | Takes the location out of every picture (`-- --check` only looks) |
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |
+| `npm run seasons` | Writes the examples and the greens of the seasons again, for the games (`-- winter <picture>` puts a painted season in) |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
 
@@ -99,6 +102,7 @@ danger/               how dangerous the ground is in any year, and what happens 
 src/danger/           works out a level and the odds, the same way for every game
 facts/                what is true about places that change, for any game in any engine
 src/facts/            the check every engine shares, and the example it draws
+seasons/              the map in its other seasons, and when it turns
 life/                 what moves on the map: its rules and its sprites
 people/               the rules for the people of Vraki, their names, and the people made from them
 src/people/           makes the people, reads their file and checks their limits
