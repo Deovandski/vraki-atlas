@@ -1,10 +1,12 @@
 // The official map and the travel rules in world/ (npm test): the real files fit together, and a mistake is found.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 import { worldProblems } from '../src/world/check.ts';
 import { stretches } from '../src/world/paths.ts';
 import type { WorldFiles } from '../src/world/types.ts';
-import { problems, worldFiles } from './world.ts';
+import { WORLD, problems, worldFiles } from './world.ts';
 
 /** What the checks say after `change` was made to the real files. */
 function after(change: (files: WorldFiles) => void): string {
@@ -75,5 +77,32 @@ test('the rules of Winga mail are held against the map', () => {
         void (travel.winga_mail.rest_stops = travel.winga_mail.rest_stops.filter((r) => r.kind !== 'tower')),
     ),
     /without a rest stop/,
+  );
+});
+
+test('the calendar and the catches are held against the rest', () => {
+  assert.match(
+    after(({ calendar }) => void calendar.months[1].days--),
+    /no whole number of weeks/,
+  );
+  assert.match(
+    after(({ creatures }) => void (creatures.creatures[0].name = 'Aaa')),
+    /Aaa: habitats.json has no creature of that name/,
+  );
+  assert.match(
+    after(({ creatures }) => void creatures.creatures[0].cm.reverse()),
+    /55 to 25 is not a range/,
+  );
+  assert.match(
+    after(({ creatures }) => void (creatures.creatures[0].seasons = { autumn: 2 })),
+    /"autumn" 2 is not a season/,
+  );
+});
+
+test('the months that the seasons carry for the games are the calendar’s', () => {
+  const { months } = JSON.parse(fs.readFileSync(path.join(WORLD, '..', 'seasons', 'seasons.json'), 'utf8'));
+  assert.deepEqual(
+    months,
+    worldFiles().calendar.months.map((m) => [m.name, m.days]),
   );
 });

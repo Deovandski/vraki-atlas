@@ -139,6 +139,36 @@ function smallRoadProblems(world: World): string[] {
     .map((r) => `The small road to ${r.id} from ${r.to} names a place or a road circle that isn't on the map.`);
 }
 
+const HOURS = ['dawn', 'day', 'dusk', 'night'];
+
+function calendarProblems({ calendar }: WorldFiles): string[] {
+  const { months, week } = calendar,
+    year = months.reduce((n, m) => n + m.days, 0);
+  return year % week.length || months.some((m) => m.days % week.length)
+    ? ['calendar.json: a month or the year has no whole number of weeks, so it would not start on the first weekday.']
+    : [];
+}
+
+function creatureProblems({ calendar, creatures: { creatures }, habitats }: WorldFiles): string[] {
+  const bad: string[] = [],
+    known = new Set(habitats.entries.map((e) => e.name)),
+    seasons = new Set(calendar.months.map((m) => m.season.toLowerCase())),
+    names = creatures.map((c) => c.name);
+  if (String(names) !== String([...new Set(names)].sort()))
+    bad.push('creatures.json: the creatures are not A to Z, or one is there twice.');
+  for (const c of creatures) {
+    const say = (what: string) => bad.push(`creatures.json, ${c.name}: ${what}`);
+    if (!known.has(c.name)) say('habitats.json has no creature of that name, so nobody knows where it lives.');
+    if (!c.source) say('it has no source.');
+    for (const [low, high] of [c.cm, c.pearls, c.alive].filter((s) => s !== undefined))
+      if (!(low > 0 && low <= high)) say(`${low} to ${high} is not a range.`);
+    for (const h of [...(c.hours ?? []), ...(c.best ?? [])]) if (!HOURS.includes(h)) say(`there is no "${h}".`);
+    for (const [s, times] of Object.entries(c.seasons ?? {}))
+      if (!seasons.has(s) || !(times > 0)) say(`"${s}" ${times} is not a season with how often it bites.`);
+  }
+  return bad;
+}
+
 /** Everything that is wrong with the files in world/, but for paths.json, which is made from the others. */
 export function worldProblems(files: WorldFiles, paths: Path[]): string[] {
   return [
@@ -146,5 +176,7 @@ export function worldProblems(files: WorldFiles, paths: Path[]): string[] {
     ...travelProblems(files.world, files.travel),
     ...mailProblems(post(files.world, files.travel, paths), files),
     ...smallRoadProblems(files.world),
+    ...calendarProblems(files),
+    ...creatureProblems(files),
   ];
 }

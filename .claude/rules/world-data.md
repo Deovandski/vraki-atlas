@@ -1,8 +1,9 @@
 # The official map and the travel rules (world/)
 
 - **`world/` is the one home of the official map's data** (Deovandski, 2026-12-27: "I think that if anything in Json or tied not the actual text, or makes sense to be on the atlas side, it should be move there. That way the HusbandOutWorld repo has the legacy, the novels, the text, while the atlas holds all the "database" like items"). The files, their fields and who reads them are in [world/README.md](../../world/README.md).
-  - **HusbandOutWorld's `content/` has a copy of the six files,** brought by its daily workflow (`tools/atlas_data.py` there). Never edit it there, and never write a change into both.
+  - **HusbandOutWorld's `content/` has a copy of these files,** brought by its daily workflow (`tools/atlas_data.py` there). Never edit it there, and never write a change into both.
   - **The words stay in HusbandOutWorld.** A number, a name or a region that its World Lore says too changes in both, each in its own pull request: the README lists which. The ruling itself goes into the World Lore Q&A there. The lore wins.
+  - **Numbers that only stood in the World Lore's sentences come here too, and the sentences stay there** (Deovandski, 2026-12-27: "For the data that is on me files like economy.md, check into us also moving that over to the atlas... If makes sense."): what each ball is worth (`balls` in `travel.json`), `calendar.json` and `creatures.json`. HusbandOutWorld's `tools/lore_numbers.py` compares the two and warns. A new list of this kind gets its lines there as well. `src/atlas/clock.ts` reads the calendar from here, so never type a month's days anywhere else.
   - **After an edit** run `npm run world`, which makes `paths.json` again and says what doesn't fit. A road, a zone's border and a travel rule all change that list.
   - **A new check** goes in `src/world/check.ts`, with a broken example in `tools/test-world.ts`.
   - **The names, the fields and the ids are in the games.** A new field may come at any time. Changing or removing one means telling the Sinoi the Fisherman and The Lenders of Vraki projects first, and HusbandOutWorld's `tools/` read them too.

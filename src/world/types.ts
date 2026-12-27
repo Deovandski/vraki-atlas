@@ -62,6 +62,22 @@ export interface Habitats {
   areas: Area[];
   entries: { name: string; main: string[]; also: string[] }[];
 }
+export interface Calendar {
+  months: { id: string; name: string; season: string; days: number }[];
+  week: { id: string; name: string; embassies?: boolean }[];
+}
+/** From and to. */
+type Span = [number, number];
+export interface Creature {
+  name: string;
+  cm: Span;
+  hours?: string[];
+  best?: string[];
+  seasons?: Record<string, number>;
+  pearls?: Span;
+  alive?: Span;
+  source: string;
+}
 export interface Path {
   id: string;
   a: End;
@@ -78,4 +94,6 @@ export interface WorldFiles {
   waters: WaterRegions;
   habitats: Habitats;
   travel: Travel;
+  calendar: Calendar;
+  creatures: { creatures: Creature[] };
 }

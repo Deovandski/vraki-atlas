@@ -23,6 +23,8 @@ export const worldFiles = (): WorldFiles => ({
   waters: read('water-regions.json'),
   habitats: read('habitats.json'),
   travel: read('travel.json'),
+  calendar: read('calendar.json'),
+  creatures: read('creatures.json'),
 });
 const made = ({ world, travel, zones }: WorldFiles): Path[] => stretches(world, travel, zones.zones);
 const upToDate = (paths: Path[]): boolean =>

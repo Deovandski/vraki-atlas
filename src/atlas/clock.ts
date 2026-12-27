@@ -1,21 +1,17 @@
 // The Vraki calendar as numbers: which day a date is, and which date a day is. No screen code.
 // A day is one number that only goes up: day 0 is Asa 1st, 0 A.G., a Freeday. What comes after the point is the time,
-// counted from midnight, so 0.5 is noon. The months, the weekdays and the Earth year beside a Vraki one are
-// HusbandOutWorld's ("Gregorian Calendar Comparison" in World Calendar & UOM.xlsx; content/site.json, castle_mood).
+// counted from midnight, so 0.5 is noon. The months, the weekdays and the Earth year beside a Vraki one are read from
+// world/calendar.json.
+import calendar from '../../world/calendar.json' with { type: 'json' };
+
 export interface Month {
   name: string;
   season: string;
   days: number;
 }
-export const MONTHS: Month[] = [
-  { name: 'Asa', season: 'Spring', days: 85 },
-  { name: 'Paulin', season: 'Summer', days: 110 },
-  { name: 'Moacir', season: 'Fall', days: 85 },
-  { name: 'Adrian', season: 'Winter', days: 85 },
-];
-export const WEEK = ['Freeday', 'Tollday', 'Sannday', 'Gannday', 'Forrday'];
+export const MONTHS: Month[] = calendar.months;
+export const WEEK = calendar.week.map((d) => d.name);
 export const YEAR = MONTHS.reduce((n, m) => n + m.days, 0); // 365: exactly 73 weeks, so each month starts on a Freeday
-const EPOCH = [2019, 1093]; // the Earth year, and the Vraki year beside it
 
 /** `month` counts from 0 (Asa), `date` from 1. A date past the month's end is its last day. */
 export const dayOf = (year: number, month: number, date: number): number =>
@@ -65,5 +61,5 @@ export function dayOnEarth(now: Date): number {
     leap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
   const start = Date.UTC(year, 0, 1),
     days = (now.getTime() - start) / 86_400_000;
-  return (EPOCH[1] + year - EPOCH[0]) * YEAR + (leap && days >= 59 ? days - 1 : days);
+  return (calendar.earth.vraki + year - calendar.earth.year) * YEAR + (leap && days >= 59 ? days - 1 : days);
 }

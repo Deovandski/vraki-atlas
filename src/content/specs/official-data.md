@@ -24,7 +24,7 @@ why:
 papers: [one-world-many-games]
 ---
 
-The official map is six files: the places and roads, the zones, the waters, where creatures live, the travel rules, and the list of paths, which is made from the others. HusbandOutWorld keeps a copy of them, which it brings up to date once a day, because its own map and the games read them there.
+The official map is a handful of files: the places and roads, the zones, the waters, where creatures live, the travel rules, and the list of paths, which is made from the others. Beside them are the calendar and what a fisherman catches, whose numbers the World Lore also says in sentences: a program in HusbandOutWorld compares the two and says where they differ. HusbandOutWorld keeps a copy of them, which it brings up to date once a day, because its own map and the games read them there.
 
 The pictures of the map are HusbandOutWorld’s. The tool asks GitHub for its newest commit. When that one was copied before, nothing is downloaded again. When GitHub can’t be reached, the build goes on with the pictures it has, and says so. They are made smaller for the web, and Deovandski’s own tracking map, 8000 by 4000 pixels, is cut into tiles, so a phone only opens the ones on its screen.
 
