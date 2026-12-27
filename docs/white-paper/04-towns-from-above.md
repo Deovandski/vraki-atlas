@@ -30,6 +30,8 @@ At first a castle was a castle: the program had one drawing, and every kingdom g
 
 A great building also keeps some ground to itself. Forway's palace has its moat right at its foot, with a bridge to each quarter of the city, and the houses make room for it. Farther out, a wall follows the badge line. The program puts a gate wherever a street crosses that wall, so a street that moves takes its gate along.
 
+Two spots of Forway are outside the houses. End Lake, the city's sewage pit, is pressed on its bank, because nobody builds a dock there. The Forway docks are on the lake south-east of the city, where the boat to Triangle leaves. That lake is past the picture's edge, but the country around a town draws together towards the edge, and that brings its shore into sight.
+
 ![Tolerideme from above in pixel art: a town on a round peninsula, with strips of pink fields between its streets, a blue channel through the middle of each strip, and a tall brick castle in the centre.](../../views/pixel/tolerideme.png)
 
 Tolerideme shows what the program can't guess. Between its streets lie farms of pink Domar Carbey, each with a valley in the middle that people dug for the water. Deovandski's tracking map has them as pink strips with a blue line, so they were traced from it by colour, and the houses stay off them.

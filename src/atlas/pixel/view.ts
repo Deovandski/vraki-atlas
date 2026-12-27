@@ -35,6 +35,8 @@ export interface Look {
   farms?: number;
   /** How much more of the world map shows at the picture's edges (0: the same scale everywhere). */
   far?: number;
+  /** The part of the layout's frame that keeps the town's scale, when a spot of the town lies out in the country (Forway's docks). */
+  town?: [number, number, number, number];
   /** How tall the mountains are, 1 being usual, and whether they have snow on top. */
   peaks?: number; snow?: boolean;
   /** Ruins scattered over the layout's ground, and small houses among them. */
@@ -99,7 +101,7 @@ const WIDE: Record<string, number> = { 'main-street': 6, 'main-road': 6, 'ring-r
 export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, second: Second = NONE, year = false): { picture: Canvas; data: ViewData } {
   const [W, H] = SIZE, id = layout.id, look = looks.places[id] ?? {}, roll = dice(id), pick = <T>(list: readonly T[]): T => list[(roll() * list.length) | 0];
   const land = LANDS[look.land ?? 'forest'], seas = WATERS[look.water ?? 'salt'], c = new Canvas(W, H, year && !look.cave), local = layout.frame.space === 'local', city = layout.kind === 'city', front = layout.frame.view === 'front';
-  const [bx0, by0, bx1, by1] = layout.frame.bounds ?? [0, 0, 1, 1];
+  const [bx0, by0, bx1, by1] = look.town ?? layout.frame.bounds ?? [0, 0, 1, 1];
   // A village is measured in metres, far wider than its houses: fit those. A house has to stay a house, so not too small.
   const homes = local ? ((layout.buildings as Shape[] | undefined) ?? []).map((b) => middle(b.points)) : [], hx = homes.map((p) => p[0]), hy = homes.map((p) => p[1]);
   const [x0, y0, x1, y1] = homes.length > 2 ? [Math.min(...hx), Math.min(...hy), Math.max(...hx), Math.max(...hy)] : [bx0, by0, bx1, by1];
