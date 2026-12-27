@@ -19,16 +19,17 @@
 // with a height or an aspect-ratio on the element. The colours go on something around the element, never on it: the map
 // makes its own from them, and `--vraki-map-accent: var(--accent)` beside its own --accent comes out empty. It sends nothing, and it saves nothing unless a page asks for that
 // (`remember`).
-import { covers, nameOf, spotOf } from '../atlas/actions.ts';
-import { bookOf, holders, levelNumber, NOW } from '../atlas/factions.ts';
+import { spotOf } from '../atlas/actions.ts';
+import { bookOf, NOW } from '../atlas/factions.ts';
 import { LAYERS } from '../atlas/layers.ts';
-import { splitKey, type Key, type Point } from '../atlas/model.ts';
+import type { Key, Point } from '../atlas/model.ts';
 import { REGIONAL, groundOf, outline, shownOf, type Region, type Regions } from '../atlas/regions.ts';
 import type { App } from '../scripts/atlas/app.ts';
 import { MapView } from '../scripts/atlas/map.ts';
 import { begin, from } from '../scripts/atlas/start.ts';
 import mapCss from '../styles/map.css?inline';
 import movingCss from '../styles/moving.css?inline';
+import { dangerAt, whatIsAt } from './at.ts';
 import { FORMAT, type MapData } from './data.ts';
 import { find, type Found } from './find.ts';
 import { hiddenNow, keep, kept } from './kept.ts';
@@ -148,6 +149,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     hidden,
     detail: hidden.has('towns') ? 'none' : 'pixel',
     weather: options.weather ?? 'full',
+    snow: options.snow,
     danger: { ...begun.danger, show: was?.danger ?? options.danger ?? 'bandits' },
     region: {
       land: was?.land ?? options.land ?? begun.region.land,
@@ -160,7 +162,6 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     guest: {
       clock: options.clock ?? false,
       day: dayFrom(options.day),
-      snow: options.snow,
       wheel() {
         if (awake()) return true;
         const hint = $('.hint');
@@ -187,73 +188,15 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
   if (app.history.faction && !bookOf(app.atlas).factions.has(app.history.faction)) app.history.faction = null;
   const { atlas } = app,
     map = new MapView(svg, app),
-    marked = { ringed: new Set<string>(), done: new Set<string>() };
-  function draw(): void {
-    map.draw();
-    mark();
-  }
-  /** What the page marks, on the circles of the roads and on the same ones in the colours of the danger. */
-  function mark(): void {
-    for (const el of svg.querySelectorAll<SVGElement>('.pin--circle, .peril')) {
-      const id = (el.dataset.key ?? el.dataset.ground ?? '').slice('circles/'.length);
-      el.classList.toggle('is-ringed', marked.ringed.has(id));
-      el.classList.toggle('is-done', marked.done.has(id));
-    }
-  }
+    draw = (): void => map.draw();
   const touch = (): void => void (svg.style.touchAction = awake() ? 'none' : 'pan-y');
   touch();
   svg.addEventListener('focus', touch);
   svg.addEventListener('blur', touch);
 
   // ---------------------------------------------------------------- what is where
-  const routes = [...app.world.routes, ...app.world.lanes];
-  /** The city whose round area a spot is in, or the village where a faction's ground is only that. */
-  const cityAt = ([x, y]: Point): string | undefined =>
-    Object.entries(app.world.danger?.places ?? {})
-      .map(([id, { r }]) => {
-        const p = atlas.get(`places/${id}`);
-        return { id, far: p ? Math.hypot(Number(p.x) - x, Number(p.y) - y) / r : Infinity };
-      })
-      .filter(({ far }) => far <= 1)
-      .sort((a, b) => a.far - b.far)[0]?.id;
-  function whatIsAt(key: Key | null, at: Point): Pressed {
-    const { list, id } = key ? splitKey(key) : { list: null, id: null },
-      item = key ? atlas.get(key) : undefined,
-      spot = (item && spotOf(item)) || at,
-      zone = list === 'zones' ? item : atlas.all('zones').find(([, z]) => covers(z.shapes as Point[][], spot))?.[1],
-      city = list === 'zones' ? undefined : cityAt(spot),
-      ground = city ? `place:${city}` : zone ? String(zone.id) : '';
-    return {
-      list,
-      id,
-      kind:
-        list === 'circles'
-          ? 'circle'
-          : list === 'zones'
-            ? 'zone'
-            : list === 'unnamed'
-              ? 'unnamed'
-              : item
-                ? String(item.kind)
-                : null,
-      name: key ? (list === 'unnamed' ? null : list === 'circles' ? id : nameOf(atlas, key)) : null,
-      at: [Math.round(at[0]), Math.round(at[1])],
-      zone: zone ? { id: String(zone.id), name: String(zone.name) } : null,
-      factions: holders(bookOf(atlas), ground, NOW, 'all').map((h) => ({
-        id: h.faction.id,
-        name: h.faction.name,
-        level: levelNumber(h.level),
-        ...(h.hold.once ? { once: true as const } : {}),
-      })),
-      routes:
-        list === 'circles' ? routes.filter((r) => r.ids.map(String).includes(id!)).map((r) => [r.from, r.to]) : [],
-      regions: (regional?.regionsAt(app, spot) ?? []).map(({ layer, region }) => ({
-        layer,
-        id: region.id,
-        name: region.name,
-      })),
-    };
-  }
+  const at = (key: Key | null, spot: Point): Pressed =>
+    whatIsAt(app, key, spot, { year: NOW, show: 'all' }, regional);
   function tell(it: Pressed): void {
     line.replaceChildren(
       lineOf(it, {
@@ -275,8 +218,8 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     const event = new CustomEvent('vraki-map:press', { detail: it, bubbles: true, composed: true, cancelable: true });
     if (host.dispatchEvent(event)) tell(it);
   }
-  function pressed(key: Key | null, at: Point): void {
-    const it = whatIsAt(key, at);
+  function pressed(key: Key | null, spot: Point): void {
+    const it = at(key, spot);
     app.selected = key;
     draw();
     announce(it);
@@ -307,13 +250,10 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     drawn.loadDanger(of);
     map.perils = drawn.perils;
     levels = (it) => {
-      const show = app.danger.show as Danger,
-        spot = it.list === 'circles' ? of.ground.spots[it.id!] : undefined,
-        near = it.list === 'zones' ? undefined : cityAt(it.at),
-        city = near && of.ground.towns[near] ? `place:${near}` : null,
-        n = spot ? drawn.levelsOf(app, spot, NOW)[show] : it.zone && drawn.levelOf(app, city ?? it.zone.id, show),
-        word = n && of.danger.types.find((d) => d.id === show)?.levels[n - 1];
-      return word ? t('level', { danger: t(`danger-${show}`), level: names[kindKey(word)] ?? word }) : null;
+      const word = dangerAt(app, it, NOW, drawn, of);
+      return word
+        ? t('level', { danger: t(`danger-${app.danger.show as Danger}`), level: names[kindKey(word)] ?? word })
+        : null;
     };
   }
   const bring = async (): Promise<void> =>
@@ -415,7 +355,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
       app.selected = key as Key;
       await redraw();
       map.goTo(key as Key);
-      announce(whatIsAt(key as Key, spotOf(item) ?? (item.label as Point)));
+      announce(at(key as Key, spotOf(item) ?? (item.label as Point)));
       return true;
     }
     if (list === 'factions') {
@@ -588,11 +528,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     layer,
     day: (day) => map.goToDay(dayFrom(day)!),
     snow: (much) => map.snow(much),
-    marks({ ringed, done }) {
-      if (ringed) marked.ringed = new Set([...ringed].map(String));
-      if (done) marked.done = new Set([...done].map(String));
-      mark();
-    },
+    marks: (circles) => map.marks(circles),
     asking: (on) => void page.querySelector('.atlas__map')!.classList.toggle('is-asking', on),
     inside: { app, map, t },
   };

@@ -48,8 +48,6 @@ export interface Guest {
   clock: boolean;
   /** The Vraki day it shows (src/atlas/clock.ts). Left out: today's date, in the novels' year. */
   day?: number;
-  /** How much snow lies, 0 to 1, when the page says so and not the weather. */
-  snow?: number | null;
   /** Whether the wheel zooms now, or scrolls the page the map is in. */
   wheel: () => boolean;
   /** The map was pressed there, on this item or on nothing. */
@@ -80,6 +78,8 @@ export interface App {
   zooming: 'dynamic' | 'static';
   /** How the Weather layer shows it: clouds, rain and snow over everything, or the light way (light-weather.ts). */
   weather: 'full' | 'light';
+  /** How much snow lies, 0 to 1, when somebody said so. Otherwise it is what the weather brings. */
+  snow?: number | null;
   details: Details;
   /** The kinds of picture, and whether the one that is shown is pixel art: the drawn pictures, or the illustrators' over them. */
   kinds: Kind[];
@@ -111,6 +111,8 @@ export interface App {
   /** The Factions or the Danger panel is open, so a press on the map picks a zone, a city or a circle for it. */
   readonly picking: boolean;
   pick(ground: string | null): void;
+  /** Something asked where a spot is, such as the trip planner: the next press on the world map answers it. */
+  asked?: ((key: Key | null, at: Point) => void) | null;
   select(key: Key | null, how?: { go?: boolean; panel?: boolean }): void;
   /** The icons a press goes in at. None while the Detailed View is off: a press then selects, as everything else does. */
   readonly ways: ReadonlyMap<Key, Go>;
