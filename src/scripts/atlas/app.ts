@@ -48,6 +48,8 @@ export interface Guest {
   clock: boolean;
   /** The Vraki day it shows (src/atlas/clock.ts). Left out: today's date, in the novels' year. */
   day?: number;
+  /** How much snow lies, 0 to 1, when the page says so and not the weather. */
+  snow?: number | null;
   /** Whether the wheel zooms now, or scrolls the page the map is in. */
   wheel: () => boolean;
   /** The map was pressed there, on this item or on nothing. */
@@ -100,6 +102,8 @@ export interface App {
   };
   /** The Danger panel: what the map shows (a kind of danger, a chance, or an event of danger/encounters.json), the season, and the circle, zone or city that is open. */
   danger: { show: string; season: string; ground: string | null };
+  /** The regions: which kind of land is shown, and which creature or plant (draw-regions.ts). */
+  region: { land: string; creature: string };
   /** The Backers panel: the one that is open, and the lane that is shown. */
   game: { backer: string | null; lane: string };
   /** The Factions or the Danger panel is open, so a press on the map picks a zone, a city or a circle for it. */

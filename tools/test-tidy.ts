@@ -51,16 +51,36 @@ test('no rules file is left out: one with "paths:" at the top is skipped in some
     assert.match(read(`.claude/rules/${file}`), /^# /, file);
 });
 
+const HIDDEN_AT_FIRST = [
+  'banners',
+  'creatures',
+  'danger',
+  'districts',
+  'economy',
+  'factions',
+  'lands',
+  'measures',
+  'numbers',
+  'roads',
+  'small-roads',
+  'water',
+  'zones',
+];
+
+/** The layers that only other websites have are never on here. */
+const here = (off: Set<string>): string[] =>
+  [...off].filter((id) => !LAYERS.find((l) => l.id === id)?.elsewhere).sort();
+
 test('a browser finds its layers as it left them, also from before they were saved by name', () => {
-  assert.deepEqual([...hiddenLayers()].sort(), ['danger', 'districts', 'factions', 'roads', 'small-roads', 'zones']);
+  assert.deepEqual([...hiddenLayers()].sort(), HIDDEN_AT_FIRST);
   for (const off of [['zones'], ['cities', 'danger', 'weather'], []])
-    assert.deepEqual([...hiddenLayers(savedLayers(new Set(off)))].sort(), off);
+    assert.deepEqual(here(hiddenLayers(savedLayers(new Set(off)))), off);
   // Until 2026-12-26: the ones that were off, and a word each for the factions and the danger.
-  assert.deepEqual([...hiddenLayers({ hidden: ['cities', 'danger'], factions: true, danger: false })].sort(), [
+  assert.deepEqual(here(hiddenLayers({ hidden: ['cities', 'danger'], factions: true, danger: false })), [
     'cities',
     'danger',
   ]);
-  assert.deepEqual([...hiddenLayers({ hidden: ['zones'] })].sort(), ['danger', 'factions', 'zones']);
+  assert.deepEqual(here(hiddenLayers({ hidden: ['zones'] })), ['danger', 'factions', 'zones']);
   // A layer that came later is as its own line says.
   assert.ok(!hiddenLayers({ layers: { zones: true } }).has('zones'));
   assert.ok(hiddenLayers({ layers: { zones: true } }).has('danger'));

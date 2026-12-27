@@ -25,6 +25,8 @@ export interface Area {
     reach?: string[];
     town?: string;
     village?: string;
+    /** How far around the village. */
+    r?: number;
     opacity?: number;
     hatched?: boolean;
   }[];
@@ -32,25 +34,34 @@ export interface Area {
 const STRONG = 2,
   PRESENT = 1;
 
-/** The official map's factions as the editor keeps them, in one year. `left` is what its map has no way to show: a
- *  faction that is gone, and a ground that is only a village. */
-export function factionsOf(all: Area[]): { factions: NonNullable<Drafts['factions']>; left: string[] } {
+/** The official map's factions as the editor keeps them, in one year. What one held once is marked so. `villages` is how
+ *  far the ground around a village reaches, for the few that are a faction's. */
+export function factionsOf(all: Area[]): {
+  factions: NonNullable<Drafts['factions']>;
+  villages: Record<string, { r: number }>;
+} {
   const factions: Faction[] = [],
     holds: Hold[] = [],
-    left: string[] = [];
+    villages: Record<string, { r: number }> = {};
   for (const f of all) {
-    if (f.gone) {
-      left.push(f.name);
-      continue;
-    }
     const on = new Map<string, number>(),
-      put = (ground: string, level: number): void => void on.set(ground, Math.max(level, on.get(ground) ?? 0));
+      once = new Set<string>();
     for (const a of f.areas) {
-      const level = a.hatched || (a.opacity ?? 1) < 0.5 ? PRESENT : STRONG;
-      for (const z of a.zones ?? []) put(z, level);
-      for (const z of a.reach ?? []) put(z, PRESENT);
-      if (a.town) put(`place:${a.town}`, level);
-      if (a.village) left.push(`${f.name} in ${a.village}`);
+      const gone = f.gone || a.hatched,
+        level = gone || (a.opacity ?? 1) < 0.5 ? PRESENT : STRONG,
+        spot = a.town ?? a.village;
+      if (a.village) villages[a.village] = { r: a.r ?? 50 };
+      for (const [grounds, strong] of [
+        [a.zones ?? [], level],
+        [a.reach ?? [], PRESENT],
+        [spot ? [`place:${spot}`] : [], level],
+      ] as const)
+        for (const ground of grounds) {
+          // Ground that is held in one line and was held in another is held.
+          if (!gone) once.delete(ground);
+          else if (!on.has(ground)) once.add(ground);
+          on.set(ground, Math.max(strong, on.get(ground) ?? 0));
+        }
     }
     factions.push({ id: f.id, name: f.name, color: f.color, new: false, ruling: 'approved', about: f.where ?? '' });
     for (const [ground, level] of on)
@@ -61,9 +72,10 @@ export function factionsOf(all: Area[]): { factions: NonNullable<Drafts['faction
         years: [[NOW, level]],
         written: [[NOW, NOW]],
         ruled: [],
+        ...(once.has(ground) ? { once: true } : {}),
       });
   }
-  return { factions: { factions, holds, events: [], bases: [] as Base[], world: [] }, left };
+  return { factions: { factions, holds, events: [], bases: [] as Base[], world: [] }, villages };
 }
 
 /** A layout without its streets and houses: where it lies on the map, who lives there, its gates, and the districts
@@ -90,8 +102,9 @@ export function mapOf(from: {
   travel: Travel;
   drafts: Drafts;
   factions: NonNullable<Drafts['factions']>;
+  villages?: Record<string, { r: number }>;
 }): MapData {
-  const { official, world, travel, drafts, factions } = from,
+  const { official, world, travel, drafts, factions, villages } = from,
     { places, unnamed, circles, routes, lanes, looks, small_roads, danger, scale, size } = world,
     { repo, commit } = official,
     { plain } = world.pictures;
@@ -109,7 +122,11 @@ export function mapOf(from: {
       lanes,
       looks,
       small_roads,
-      danger: danger?.places ? { places: danger.places } : undefined,
+      danger: {
+        places: Object.fromEntries(
+          Object.entries({ ...danger?.places, ...villages }).map(([id, { r }]) => [id, { r }]),
+        ),
+      },
       scale,
       pictures: { plain },
       size,

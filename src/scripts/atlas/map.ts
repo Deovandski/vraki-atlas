@@ -13,6 +13,8 @@ import { lampsOf } from './grounds.ts';
 import { sceneOf } from './scene.ts';
 
 const NEVER = 1e-9;
+/** What draw-regions.ts draws, from the ground up. */
+const REGIONS = ['water', 'economy', 'lands', 'creatures', 'measures'];
 
 export class MapView {
   readonly app: App;
@@ -28,6 +30,8 @@ export class MapView {
   ages: Pick<typeof import('./draw-factions.ts'), 'factions' | 'flags'> | null = null;
   /** Draws the danger and the encounters, once main.ts has loaded that part. */
   perils: ((app: App) => string) | null = null;
+  /** Draws the waters, the lands, the economic regions and where a creature lives, once that part is loaded. */
+  regions: ((app: App) => Record<string, string>) | null = null;
   private painting = 0;
   /** The Detailed View's pictures on the world map, once that part is loaded. */
   private towns: import('./details.ts').DetailLayer | null = null;
@@ -49,6 +53,8 @@ export class MapView {
   private seasons: { painter: import('./seasons.ts').Seasons; stop: (() => void) | null } | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
+  /** Told when the map has moved or zoomed (src/shared-map/draw-trip.ts). */
+  onmove: () => void = () => {};
 
   constructor(svg: SVGSVGElement, app: App) {
     this.svg = svg;
@@ -62,13 +68,16 @@ export class MapView {
       'art',
       'details',
       'names',
+      'banners',
       'zones',
+      ...REGIONS,
       'factions',
       'danger',
       'districts',
       'layout',
       'small-roads',
       'roads',
+      'trip',
       'landmarks',
       'unnamed',
       'villages',
@@ -81,7 +90,7 @@ export class MapView {
     ]) {
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', `layer layer--${id}`);
-      (id === 'art' || id === 'details' ? this.ground : svg).firstElementChild!.append(g);
+      (['art', 'details', 'banners'].includes(id) ? this.ground : svg).firstElementChild!.append(g);
       this.groups[id] = g;
     }
     this.stage = new PanZoom(svg, {
@@ -115,7 +124,14 @@ export class MapView {
     const on = (id: string, markup: () => string) => {
       groups[id].innerHTML = app.hidden.has(id) ? '' : markup();
     };
+    // Drawn once, so that it doesn't load again with every press.
+    if (world && !app.hidden.has('banners'))
+      groups.banners.innerHTML ||= draw.picture(app, 'pictures/world-map-banners.webp', app.world.size);
+    else groups.banners.innerHTML = '';
+    this.svg.classList.toggle('all-numbers', !app.hidden.has('numbers'));
     on('zones', () => (world ? draw.zones(app.atlas, look) : ''));
+    const areas = world ? this.regions?.(app) : undefined;
+    for (const id of REGIONS) on(id, () => areas?.[id] ?? '');
     on('factions', () => (world ? (this.ages?.factions(app) ?? '') : ''));
     on('danger', () => (world ? (this.perils?.(app) ?? '') : ''));
     on('districts', () => (world ? draw.districts(app.atlas) : ''));
@@ -303,7 +319,7 @@ export class MapView {
     return this.lampsAt?.(lampsOf.get(side) ?? [], [-seen.x0 * seen.k, -seen.y0 * seen.k], seen.k, this.svg) ?? [];
   }
   /** The part of the map on the screen. */
-  private seen(): import('./details.ts').Seen {
+  seen(): import('./details.ts').Seen {
     const { width, height } = this.svg.getBoundingClientRect(),
       [x0, y0] = this.stage.toDrawing([0, 0]),
       [x1, y1] = this.stage.toDrawing([width, height]);
@@ -359,8 +375,6 @@ export class MapView {
     this.groups.names.innerHTML = '';
     let bounds: Box = [0, 0, app.world.size[0], app.world.size[1]],
       home: Box | undefined = frame?.bounds;
-    const image = (file: string, [w, h]: Point, name = '') =>
-      `<image class="${name}" href="${draw.esc(`${app.base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
     if (app.side) {
       // a second view is measured in its own pixels
       const [w, h] = app.second.sides.find((s) => s.id === app.side)?.size ?? [640, 400];
@@ -369,7 +383,12 @@ export class MapView {
       art.innerHTML = `<rect class="blank" x="${-w / 4}" y="${-h / 4}" width="${w * 1.5}" height="${h * 1.5}"/>`;
     } else if (this.onWorldMap()) {
       if (app.background !== 'none')
-        art.innerHTML = image(app.official.pictures[app.world.pictures.plain].file, app.world.size, 'the-map');
+        art.innerHTML = draw.picture(
+          app,
+          app.official.pictures[app.world.pictures.plain].file,
+          app.world.size,
+          'the-map',
+        );
     } else if (frame?.space === 'picture' && frame.picture) {
       // measured on the city map it was traced from, which isn't shown
       const size = frame.picture.size ?? [2400, 1266];
@@ -426,6 +445,7 @@ export class MapView {
     if (this.app.view === 'world' && this.app.detail !== 'none') this.towns?.look();
     this.life?.look();
     this.hands?.drawHandles();
+    this.onmove();
   }
   /** The author's tracking map comes in tiles; only the ones on the screen are opened. */
   private drawTiles(): void {
@@ -455,6 +475,15 @@ export class MapView {
     if (!this.life) return;
     this.life.day = day;
     this.life.look();
+  }
+  /** How much snow lies on such a map, 0 to 1, or null for what the weather brings. */
+  snow(much: number | null): void {
+    if (this.app.guest) this.app.guest.snow = much;
+    this.life?.look();
+  }
+  /** Shows a part of the map. */
+  show(box: Box): void {
+    this.stage.show(box);
   }
   fit(): void {
     this.stage.fit();

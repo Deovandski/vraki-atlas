@@ -78,6 +78,7 @@ export class Seasons implements Painter {
   private look = seasonsOf(RULES);
   private cells: Record<'lies' | 'lies2', WebGLTexture | null> = { lies: null, lies2: null };
   private white = { step: NaN, any: false };
+  private told: { much: number; cover: Float32Array } | null = null;
   private drawn = '';
 
   /** `ground` holds the map's own picture, in an element with the class `the-map`. */
@@ -104,13 +105,15 @@ export class Seasons implements Painter {
   wears(at: Point): Dress | null {
     const { now, snow } = this;
     if (!now) return null;
-    const cover = snow.cover(Snow.step(now.day)),
+    const cover = this.asked() ?? snow.cover(Snow.step(now.day)),
       cell = Math.floor(at[1] / SNOW_CELL) * snow.wide + Math.floor(at[0] / SNOW_CELL);
     return dressOf(now.look, cover[cell] ?? 0);
   }
   private dress(now: { look: Look; day: number } | null): void {
     this.now = now;
-    const worn = now ? `${now.look.to} ${Math.round(now.look.part * 12)} ${Snow.step(now.day)}` : '';
+    const worn = now
+      ? `${now.look.to} ${Math.round(now.look.part * 12)} ${this.app.guest?.snow ?? Snow.step(now.day)}`
+      : '';
     if (worn === this.worn) return;
     this.worn = worn;
     this.onwear();
@@ -212,11 +215,28 @@ export class Seasons implements Painter {
         this.pictures.delete(id);
       }
   }
+  /** The snow that a page asked for (Guest in app.ts), everywhere but where it never snows. */
+  private asked(): Float32Array | null {
+    const much = this.app.guest?.snow;
+    if (much === undefined || much === null) return null;
+    if (this.told?.much !== much) {
+      const { wide, high } = this.snow;
+      this.told = {
+        much,
+        cover: Float32Array.from({ length: wide * high }, (_, i) => {
+          const at: Point = [((i % wide) + 0.5) * SNOW_CELL, (Math.floor(i / wide) + 0.5) * SNOW_CELL];
+          return ['boil', 'island'].includes(W.zoneClimate[this.zone(at)]) ? 0 : much;
+        }),
+      };
+    }
+    return this.told.cover;
+  }
   /** Where snow lies, as two small pictures: now, and a quarter of a day later. */
   private lying(day: number): number {
     const { snow, white } = this,
       gl = this.gl!,
-      { now, next, part, step } = snow.at(day);
+      told = this.asked(),
+      { now, next, part, step } = told ? { now: told, next: told, part: 0, step: -1 - this.told!.much } : snow.at(day);
     if (step !== white.step) {
       white.step = step;
       white.any = now.some((v) => v > 0) || next.some((v) => v > 0);
@@ -254,7 +274,7 @@ export class Seasons implements Painter {
       turn = this.picture('turn'),
       later = this.lying(day),
       white = this.white.any ? this.picture('snow') : null;
-    this.snow.ahead(this.white.step, 60);
+    if (!this.told || this.white.step >= 0) this.snow.ahead(this.white.step, 60);
     if (!from || !to || !turn) {
       if (canvas.hidden) return; // the first time: the map as it was painted waits underneath
       this.hide();
@@ -268,7 +288,15 @@ export class Seasons implements Painter {
       [w, h] = app.world.size,
       view = [seen.x0 / w, seen.y0 / h, (seen.x1 - seen.x0) / w, (seen.y1 - seen.y0) / h],
       part = look.from === look.to ? 0 : look.part;
-    const key = [wide, high, ...view, look.from, look.to, part.toFixed(4), white ? day.toFixed(2) : ''].join(' ');
+    const key = [
+      wide,
+      high,
+      ...view,
+      look.from,
+      look.to,
+      part.toFixed(4),
+      white ? `${this.white.step} ${day.toFixed(2)}` : '',
+    ].join(' ');
     if (key !== this.drawn) {
       this.drawn = key;
       if (canvas.width !== wide || canvas.height !== high) {

@@ -9,19 +9,39 @@ export const WORDS = {
   closer: 'Zoom in',
   further: 'Zoom out',
   fit: 'Show everything',
+  full: 'Fill the screen',
   layers: 'Layers',
+  find: 'Find a place',
+  found: 'What was found',
+  none: 'Nothing on the map has that name.',
+  everyone: 'Every faction',
   more: 'Read more',
+  'more-about': 'Read about {name}',
+  spoilers: 'with spoilers',
   zone: 'Zone: {zone}',
   held: 'Here: {factions}',
   nobody: 'No faction holds this ground',
+  once: 'Once here: {factions}',
+  routes: 'On the road {routes}',
+  home: 'Lives in {regions}',
+  also: 'Found in {regions} too',
+  lives: 'Lives here',
+  'lives-also': 'Found here too',
+  'hash-band': 'Hash: {band}',
   level: '{danger}: {level}',
+  'layer-banners': 'Banners and city names',
   'layer-cities': 'Cities',
+  'layer-creatures': 'Creatures and plants',
   'layer-danger': 'Danger',
   'layer-daylight': 'Day and night',
   'layer-districts': 'Districts',
+  'layer-economy': 'Economic regions',
   'layer-factions': 'Factions',
   'layer-flingas': 'Flingas',
   'layer-landmarks': 'Landmarks in cities',
+  'layer-lands': 'Land regions',
+  'layer-measures': 'Distances and heights',
+  'layer-numbers': 'Circle numbers',
   'layer-people': 'People in the towns',
   'layer-pois': 'Points of interest',
   'layer-roads': 'Roads and circles',
@@ -31,16 +51,29 @@ export const WORDS = {
   'layer-traders': 'Traders',
   'layer-unnamed': 'Unnamed villages',
   'layer-villages': 'Villages',
+  'layer-water': 'Water regions',
   'layer-weather': 'Weather',
   'layer-wingas': 'Wingas',
   'layer-zones': 'Zones',
+  'land-forests': 'Forests',
+  'land-highlands': 'Highlands',
+  'land-lowlands': 'Lowlands',
+  'land-open-land': 'Open land',
+  'land-swamps': 'Swamps',
+  'group-beasts': 'Beasts',
+  'group-fauna': 'Fauna',
+  'group-flora': 'Flora',
+  'kind-creatures': 'Creature or plant',
+  'kind-economy': 'Economic region',
+  'kind-factions': 'Faction',
+  'kind-lands': 'Land region',
   'kind-circle': 'Road circle',
   'kind-city': 'City',
   'kind-landmark': 'Landmark',
   'kind-poi': 'Point of interest',
   'kind-unnamed': 'Village without a name',
   'kind-village': 'Village',
-  'kind-water': 'Water',
+  'kind-water': 'Water region',
   'kind-zone': 'Zone',
   'danger-bandits': 'Bandits',
   'danger-hash': 'Hash',
@@ -49,8 +82,10 @@ export const WORDS = {
 export type Words = typeof WORDS;
 export type Word = keyof Words;
 
-/** The words with a website's own over them. */
-export function speak(own: Partial<Words> = {}): (word: Word, values?: Record<string, string>) => string {
-  return (word, values = {}) =>
-    (own[word] ?? WORDS[word]).replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all);
-}
+/** Words with a website's own over them. */
+export const wording =
+  <W extends Record<string, string>>(usual: W) =>
+  (own: Partial<Record<keyof W, string>> = {}): ((word: keyof W, values?: Record<string, string>) => string) =>
+  (word, values = {}) =>
+    (own[word] ?? usual[word]).replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all);
+export const speak = wording(WORDS);

@@ -17,6 +17,8 @@ export interface Layer {
   moves?: true;
   /** Only in the Atlas itself: a map on another website never has it (src/shared-map/). */
   own?: true;
+  /** Only on another website: the Atlas's own list doesn't offer it. */
+  elsewhere?: true;
 }
 export interface Tab {
   id: string;
@@ -31,14 +33,20 @@ const inOrder = <T extends { order: number }>(all: T[]): T[] => all.sort((a, b) 
 // prettier-ignore
 export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'bahyum-meter', title: 'Bahyum-meter, at the Moody Castle up close', order: 180, view: 'both', own: true },
+  { id: 'banners', title: 'Banners and city names', order: 5, view: 'world', off: true, elsewhere: true },
   { id: 'cities', title: 'Cities', order: 10, view: 'world' },
+  { id: 'creatures', title: 'Creatures and plants, one at a time', order: 78, view: 'world', off: true },
   { id: 'danger', title: 'Danger and encounters, by year', order: 90, view: 'world', off: true, byYear: true },
   { id: 'daylight', title: 'Day and night', order: 160, view: 'both', moves: true },
   { id: 'districts', title: 'Districts', order: 55, view: 'both', off: true },
+  { id: 'economy', title: 'Economic regions', order: 74, view: 'world', off: true },
   { id: 'factions', title: 'Factions, by year', order: 80, view: 'world', off: true, byYear: true },
   { id: 'flingas', title: 'Flingas', order: 110, view: 'world', moves: true },
   { id: 'landmarks', title: 'Landmarks in cities', order: 50, view: 'world' },
+  { id: 'lands', title: 'Land regions', order: 76, view: 'world', off: true },
+  { id: 'measures', title: 'Distances and heights', order: 68, view: 'world', off: true },
   { id: 'notes', title: 'Notes', order: 100, view: 'both', own: true },
+  { id: 'numbers', title: 'Circle numbers, also from far away', order: 62, view: 'world', off: true, elsewhere: true },
   { id: 'people', title: 'People in the towns', order: 140, view: 'both', moves: true },
   { id: 'pois', title: 'Points of interest', order: 40, view: 'world' },
   { id: 'roads', title: 'Roads and circles', order: 60, view: 'both', off: true },
@@ -48,6 +56,7 @@ export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'traders', title: 'Traders', order: 130, view: 'world', moves: true },
   { id: 'unnamed', title: 'Unnamed villages (?)', order: 30, view: 'world' },
   { id: 'villages', title: 'Villages', order: 20, view: 'world' },
+  { id: 'water', title: 'Water regions', order: 72, view: 'world', off: true },
   { id: 'weather', title: 'Weather', order: 150, view: 'both', moves: true },
   { id: 'wingas', title: 'Wingas', order: 120, view: 'world', moves: true },
   { id: 'zones', title: 'Zones', order: 70, view: 'world', off: true },
@@ -81,7 +90,8 @@ export interface SavedLayers {
 /** The layers that are off, for a browser that remembers `saved`. One it has never seen is as its line says. */
 export function hiddenLayers(saved: SavedLayers = {}): Set<string> {
   const { layers, hidden } = saved;
-  const on = ({ id, off, byYear }: Layer): boolean => {
+  const on = ({ id, off, byYear, elsewhere }: Layer): boolean => {
+    if (elsewhere) return false;
     if (layers) return layers[id] ?? !off;
     if (byYear) return !!saved[id as 'factions' | 'danger'];
     return Array.isArray(hidden) ? !hidden.includes(id) : !off;
