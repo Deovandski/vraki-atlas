@@ -4,6 +4,7 @@ import type { Point } from '../model.ts';
 import { Mask, type Canvas } from './canvas.ts';
 import type { Yard } from './landmarks.ts';
 import { WATERS, paintWater } from './nature.ts';
+import { STREET } from './seasons.ts';
 
 export interface Ground { all: Mask; road: Mask; water: Mask; bridges: Mask; paving: Mask; at: Point; yard: Yard }
 /** What is where in a yard whose middle is at `at`. */
@@ -22,6 +23,9 @@ const QUARTERS: [string, string][] = [['d98a4a', 'a8622e'], ['c8453a', '8f2b28']
 /** Paints a moat and what is inside it. */
 export function paintYard(c: Canvas, g: Ground, roll: () => number): void {
   if (!g.yard.moat) return;
+  c.dyed(STREET, () => paved(c, g, g.yard.moat!, roll));
+}
+function paved(c: Canvas, g: Ground, moat: NonNullable<Yard['moat']>, roll: () => number): void {
   const [x, y] = g.at, which = (X: number, Y: number) => (Y < y ? (X < x ? 0 : 1) : X < x ? 3 : 2);
   c.fill(g.all.grow(2), '8b9bb4'); c.fill(g.all.grow(1), 'c0cbdc'); paintWater(c, g.water, WATERS.fresh, roll);
   QUARTERS.forEach(([light, dark], n) => {
@@ -29,5 +33,5 @@ export function paintYard(c: Canvas, g: Ground, roll: () => number): void {
     c.fill(part, light); c.speckle(part, [dark], 0.05, [1, 3], roll);
     c.fill(bridge.grow(1).not(g.paving), dark); c.fill(bridge, light); c.fill(bridge.where((X, Y) => (((X - x) * CORNERS[n][0] + (Y - y) * CORNERS[n][1]) | 0) % 4 === 0), dark); // the steps
   });
-  const white = new Mask(c.w, c.h).dot(x, y, ...g.yard.moat.pavement); c.fill(white, 'e8e2f0'); c.fill(white.not(white.shrink(1)), 'b8b4cc'); c.speckle(white.shrink(1), ['d0ccde'], 0.06, [1, 2], roll);
+  const white = new Mask(c.w, c.h).dot(x, y, ...moat.pavement); c.fill(white, 'e8e2f0'); c.fill(white.not(white.shrink(1)), 'b8b4cc'); c.speckle(white.shrink(1), ['d0ccde'], 0.06, [1, 2], roll);
 }

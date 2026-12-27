@@ -2,6 +2,7 @@
 // writes the list of pictures (`details` in public/data/drafts.json), and src/scripts/atlas/details.ts puts them on the map.
 import { placeSpot } from './actions.ts';
 import type { Atlas, Point } from './model.ts';
+import type { Painted } from './seasons.ts';
 
 /** One picture of a place. A point of its layout is at (point - from) x scale on it, in units of which it has `size`. */
 export interface Detail {
@@ -13,7 +14,11 @@ export interface Detail {
   inside?: string;
   /** This kind has none here, so another kind's picture stands in. */
   stand?: true;
+  /** It is drawn for the whole year: beside `file` are its other seasons, its snow and the order of its trees. */
+  year?: true;
 }
+/** Where the picture of a town in a season is, or the order in which its trees turn. Summer is the picture itself. */
+export const seasonFile = (file: string, id: Painted | 'turn'): string => (id === 'summer' ? file : `${file}-${id}`);
 /** By kind of picture (pixel, pixel-illustrators, …), then by place. */
 export type Details = Record<string, Record<string, Detail>>;
 

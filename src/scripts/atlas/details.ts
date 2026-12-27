@@ -3,10 +3,11 @@
 // Loaded when a view is on (map.ts). Far away a small copy is opened; the full one waits until it's close.
 import { placeSpot } from '../../atlas/actions.ts';
 import type { Point } from '../../atlas/model.ts';
-import { wear, type Wear } from '../../atlas/seasons.ts';
+import type { Dress } from '../../atlas/seasons.ts';
 import { fade, townOf, type Detail, type Town } from '../../atlas/towns.ts';
 import { closest, crowded, gameUnit, openAt, seenAt, stepTo, type Lies } from '../../atlas/zoom.ts';
 import type { App } from './app.ts';
+import { Wardrobe, yearOfDrawing, yearOfFiles, type TownYear } from './town-year.ts';
 
 /** `inside` is the picture of a town in its mountain, under the one from outside: only when Dynamic. */
 interface Shown {
@@ -33,11 +34,11 @@ export class DetailLayer {
   private kind = '';
   private order = '';
   /** Places changed here, drawn again: by place, with the changes the drawing has. */
-  private drawn = new Map<string, { edits: string; href: string; inside?: string; at: Omit<Detail, 'file'> }>();
+  private drawn = new Map<string, { edits: string; year: TownYear; inside?: TownYear; at: Omit<Detail, 'file'> }>();
   private drawing = 0;
-  /** How the greens of a town look today (seasons.ts), or nothing for as they were drawn. */
-  wearing: (at: Point) => Wear | null = () => null;
-  private worn = new Map<string, string | Promise<string>>();
+  /** How a town at a spot looks today (seasons.ts), or nothing for summer. */
+  wearing: (at: Point) => Dress | null = () => null;
+  private wardrobe = new Wardrobe((key) => !!this.group.querySelector(`image[data-is="${CSS.escape(key)}"]`));
   private app: App;
   private group: SVGGElement;
   private seen: () => Seen;
@@ -207,7 +208,7 @@ export class DetailLayer {
         open = it.inside ? openAt(w, k) : 0;
       if (it.edits && !own) next ??= id;
       for (const [image, file, drawn, solid] of [
-        [it.image, files?.file, own?.href, 1 - open * open],
+        [it.image, files?.file, own?.year, 1 - open * open],
         [it.inside, files?.inside, own?.inside, open],
       ] as const) {
         if (!image) continue;
@@ -215,7 +216,7 @@ export class DetailLayer {
         image.classList.toggle('is-dots', app.pixel && w * seen.k * dots >= 640);
         if (!solid) continue;
         if (drawn) this.show(image, drawn, it);
-        else if (file) this.show(image, this.file(image, file, near), it);
+        else if (file) this.open(image, file, near, it);
       }
     }
     // The widest first, and the one in the middle of the screen on top of those its size.
@@ -251,49 +252,44 @@ export class DetailLayer {
         own = this.fresh(id, it.edits),
         file = app.details[app.detail]?.[id]?.file;
       if (own) {
-        this.show(it.image, own.href, it);
+        this.show(it.image, own.year, it);
         continue;
       }
       if (it.edits && (near || !file)) next ??= id; // drawing one takes a moment, so only where it can be seen
-      if (file) this.show(it.image, this.file(it.image, file, near), it);
+      if (file) this.open(it.image, file, near, it);
     }
     clearTimeout(this.drawing);
     if (next) this.drawing = window.setTimeout(() => this.redraw(next), 600);
   }
-  /** The file for this zoom. A picture that is open in full stays so. */
-  private file(image: SVGImageElement, file: string, near: boolean): string {
-    const full = `${this.app.base}/data/${file}.webp`;
-    return near || image.dataset.of === full ? full : `${this.app.base}/data/${file}-small.webp`;
+  /** Shows a file of the build, small or full. A picture that is open in full stays so. */
+  private open(image: SVGImageElement, file: string, near: boolean, it: Shown): void {
+    const full = near || image.dataset.of === file,
+      made = this.app.details[this.app.detail]?.[it.town.id];
+    if (full) image.dataset.of = file;
+    const year = yearOfFiles(`${this.app.base}/data/${file}`, !full);
+    // A picture by the illustrators stays as they painted it, and inside a mountain there are no seasons.
+    if (made?.year && image === it.image) this.show(image, year, it);
+    else if (image.getAttribute('href') !== year.id) {
+      delete image.dataset.is;
+      image.setAttribute('href', year.id);
+    }
   }
-  private show(image: SVGImageElement, href: string, { town, edits }: Shown): void {
-    const { app } = this,
-      made = app.details[app.detail]?.[town.id],
-      // A picture by the illustrators stays as they painted it.
-      wears = app.detail === 'pixel' || made?.stand || edits ? this.wearing(town.spot) : null,
-      key = `${href} ${wears?.key ?? ''}`;
-    image.dataset.of = href;
+  /** Shows a town as it looks today. */
+  private show(image: SVGImageElement, year: TownYear, it: Shown): void {
+    const dress = image === it.inside ? null : this.wearing(it.town.spot),
+      key = Wardrobe.key(year, dress);
     if (image.dataset.is === key) return;
     image.dataset.is = key;
-    if (!wears) {
-      image.setAttribute('href', href);
-      return;
-    }
-    let worn = this.worn.get(key);
-    if (!worn) {
-      worn = dressed(href, wears).catch(() => href);
-      this.worn.set(key, worn);
-      // As many as every town has twice over: the oldest goes, unless it's on the screen.
-      for (const [old, url] of this.worn) {
-        if (this.worn.size <= 300) break;
-        if (this.group.querySelector(`image[data-is="${CSS.escape(old)}"]`)) continue;
-        this.worn.delete(old);
-        void Promise.resolve(url).then((u) => u.startsWith('blob:') && URL.revokeObjectURL(u));
-      }
-    }
-    if (!image.hasAttribute('href')) image.setAttribute('href', href);
-    void Promise.resolve(worn).then((url) => {
-      if (image.dataset.is === key) image.setAttribute('href', url);
-    });
+    this.wardrobe.get(year, dress).then(
+      (url) => {
+        if (image.dataset.is === key) image.setAttribute('href', url);
+      },
+      () => {
+        if (image.dataset.is !== key) return;
+        delete image.dataset.is; // so that the next look tries again
+        if (year.href && !image.hasAttribute('href')) image.setAttribute('href', year.href('summer'));
+      },
+    );
   }
 
   /** Which layouts were changed here, and how. A picture made by hand stays as it is. */
@@ -323,44 +319,14 @@ export class DetailLayer {
     if (!it || !edits) return;
     const outside = this.app.second.sides.find((s) => s.of === id && s.side === 'outside');
     const { drawTown } = await import('./pixel-art.ts'),
-      { canvas, from, scale } = await drawTown(this.app, id, outside);
-    const at = outside ? this.app.details.pixel?.[id] : { from, scale, size: [canvas.width, canvas.height] as Point };
+      { picture, from, scale } = await drawTown(this.app, id, outside),
+      own = (of: string, { picture: p }: { picture: typeof picture }) =>
+        yearOfDrawing(`${id} ${of} ${edits}`, p, (x, y) => fade(x, y, p.w, p.h));
+    const at = outside ? this.app.details.pixel?.[id] : { from, scale, size: [picture.w, picture.h] as Point };
     if (!at || this.shown.get(id)?.edits !== edits) return;
-    const inside = it.inside ? faded((await drawTown(this.app, id)).canvas) : undefined;
+    const inside = it.inside ? own('inside', await drawTown(this.app, id)) : undefined;
     if (this.shown.get(id)?.edits !== edits) return;
-    this.drawn.set(id, { edits, href: faded(canvas), inside, at });
+    this.drawn.set(id, { edits, year: own('outside', { picture }), inside, at });
     this.draw();
   }
-}
-
-/** A picture in its season, as an address to show it from. */
-async function dressed(href: string, wears: Wear): Promise<string> {
-  const image = new Image();
-  image.src = href;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const pen = canvas.getContext('2d', { willReadFrequently: true })!;
-  pen.drawImage(image, 0, 0);
-  const all = pen.getImageData(0, 0, canvas.width, canvas.height);
-  wear(all.data, wears);
-  pen.putImageData(all, 0, 0);
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done));
-  if (!blob) throw new Error(href);
-  const url = URL.createObjectURL(blob),
-    ready = new Image();
-  ready.src = url;
-  await ready.decode(); // so that nothing blinks when it takes the other one's place
-  return url;
-}
-/** A picture drawn here, fading out at its border like the others. */
-function faded(canvas: HTMLCanvasElement): string {
-  const pen = canvas.getContext('2d')!,
-    image = pen.getImageData(0, 0, canvas.width, canvas.height);
-  for (let y = 0; y < image.height; y++)
-    for (let x = 0; x < image.width; x++)
-      image.data[(y * image.width + x) * 4 + 3] = Math.round(255 * fade(x, y, image.width, image.height));
-  pen.putImageData(image, 0, 0);
-  return canvas.toDataURL();
 }

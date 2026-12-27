@@ -58,6 +58,18 @@ The towns on the map are pixel art, drawn in summer, and more than half of each 
 
 So the build measures the map instead: what became of the greens around this spot? Each town's own greens then go to the same colour. Streets and roofs stay as they were.
 
+That was good from far away. From close by, a town in winter had grey-green trees in full leaf, and no snow on its roofs.
+
+The towns are drawn by a program from their street plans (chapter 4), and that made a better way possible. The program now paints five pictures at once: every dot that it sets in the summer picture is also set in spring, fall, winter and snow, in that season's colour. A tree is drawn a second time where it has to be bare. Nothing moves, so the places, the doors and the ways on foot are the same all year, and the summer picture is the same as before, dot for dot. A whole year takes about a second, not five times as long as one picture.
+
+It also answers the question that Deovandski asked: should the seasons wait until the map and the towns match? They don't have to. The seasons come from the same street plan, so a street that is moved today is moved in all of them.
+
+![Sanbi, Tolerideme, Hifuna and Endlessfog in spring, summer, fall, winter and snow](img/2026-12-27-town-seasons.webp)
+
+The seasons differ by place, as on the map around them. Sanbi's trees turn orange and fall. The redtrees of the Wood People go deep red and then fade. The desert only gets a veil of snow, and Endlessfog gets none. The pink fields of Domar Carbey around Tolerideme are green in spring and stubble in winter. That last one is a proposal, because the lore doesn't say when they are harvested.
+
+For now only the Atlas shows these. The final pictures of the towns will be painted by the illustrators in summer, and their other seasons can come from that painting as the map's did. That only works if a town is painted in layers, with the ground whole under the trees: a flat picture has nothing to show behind a leaf that fell.
+
 ## What the games get
 
 The pictures, the days and the steps are copied to HusbandOutWorld, which publishes them for every game and website of the project. The steps are there for Godot and for the web, with 180 worked examples to test any other version against. Snow is the one thing that each game brings itself, from its own weather, until the weather of chapter 11 is official.

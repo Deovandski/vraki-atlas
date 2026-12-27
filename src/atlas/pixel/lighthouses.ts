@@ -10,7 +10,7 @@ import { SIZE, pixelView, type Look, type Looks, type ViewData } from './view.ts
 /** Pixels of the picture for one unit of the world map, and how far under its middle the tower stands, in pixels. */
 const SCALE = 5.5, DOWN = 104;
 
-export function lighthouseView(id: string, at: Point, village: Layout, looks: Looks, scenery: Scenery, shore?: Point): { picture: Canvas; data: ViewData } {
+export function lighthouseView(id: string, at: Point, village: Layout, looks: Looks, scenery: Scenery, shore?: Point, year = false): { picture: Canvas; data: ViewData } {
   const roll = dice(id), land0 = (p: Point) => !WET.includes(scenery.at(p)), [W, H] = SIZE, half: Point = [W / 2 / SCALE, H / 2 / SCALE], mid: Point = [at[0], at[1] - DOWN / SCALE];
   // The map's picture has the tower over its own shore, so what is under it was read from beside it. It stands on a rock, joined
   // to the coast where there is one close by; with none, the rock is an island large enough for its village.
@@ -38,8 +38,8 @@ export function lighthouseView(id: string, at: Point, village: Layout, looks: Lo
     ground: [{ ...item, id: 'rock', kind: 'island', points: rock, closed: true }, ...(neck.length ? [{ ...item, id: 'neck', kind: 'island', points: neck, closed: true }] : [])], ways: [{ ...item, id: 'path', kind: 'lane', points: lane }], districts: [], walls: [],
     buildings: homes.map(([x, y], k) => ({ ...item, id: `house-${k + 1}`, kind: 'house', points: [[x, y]] })), places: [{ ...item, id: 'lighthouse', kind: 'lighthouse', name: null, ref: null, at }], exits,
   } as unknown as Layout;
-  const { land, trees, roofs, walls, water, swap, snow, peaks, fog, paths } = looks.places[village.id] ?? {}, look = Object.fromEntries(Object.entries({ land, trees, roofs, walls, water, swap, snow, peaks, fog, paths }).filter(([, v]) => v !== undefined)) as Look;
-  return pixelView(layout, { places: { [id]: { ...look, size: SCALE, far: 0 } }, things: { [`${id}/lighthouse`]: { draw: 'great-lighthouse' } } }, scenery);
+  const { land, trees, roofs, walls, water, swap, snow, peaks, fog, paths, seasons } = looks.places[village.id] ?? {}, look = Object.fromEntries(Object.entries({ land, trees, roofs, walls, water, swap, snow, peaks, fog, paths, seasons }).filter(([, v]) => v !== undefined)) as Look;
+  return pixelView(layout, { places: { [id]: { ...look, size: SCALE, far: 0 } }, things: { [`${id}/lighthouse`]: { draw: 'great-lighthouse' } } }, scenery, undefined, year);
 }
 
 /**

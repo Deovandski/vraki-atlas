@@ -3,10 +3,11 @@ import { PanZoom, type Box, type Drag } from '../../components/reusable/pan-zoom
 import { moveBy, moveTo, nameOf, placeSpot, spotOf } from '../../atlas/actions.ts';
 import { isDistrict } from '../../atlas/districts.ts';
 import { layoutList, reshapeZones, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
-import { townOf } from '../../atlas/towns.ts';
+import { seasonFile, townOf } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import * as draw from './draw.ts';
 import { lampsOf } from './grounds.ts';
+import { sceneOf } from './scene.ts';
 
 const NEVER = 1e-9;
 
@@ -40,6 +41,8 @@ export class MapView {
   /** Day and night, and the two widgets: what they are, and how each is taken away again. */
   private daylight: { painter: import('./daylight.ts').Daylight; stop: (() => void) | null } | null = null;
   private widgets: { painter: import('./widgets.ts').Widgets; stop: (() => void) | null } | null = null;
+  /** Puts the picture of the open place in its season, once there is one (pixel-art.ts). */
+  private wearSeason: (() => void) | null = null;
   private seasons: { painter: import('./seasons.ts').Seasons; stop: (() => void) | null } | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
@@ -154,8 +157,9 @@ export class MapView {
     }
     this.painting = window.setTimeout(
       async () => {
-        const { showPixelArt } = await import('./pixel-art.ts');
-        await showPixelArt(app, id, this.groups.art, this.groups.names);
+        const { showPixelArt, wearSeason } = await import('./pixel-art.ts');
+        this.wearSeason = () => void wearSeason(this.wearing());
+        await showPixelArt(app, id, this.groups.art, this.groups.names, () => this.wearing());
         this.life?.look();
       },
       old ? 600 : 0,
@@ -255,13 +259,16 @@ export class MapView {
       life = this.life!,
       on = !app.hidden.has('seasons');
     if (!this.seasons) {
-      if (!on || app.background !== 'plain') return;
+      if (!on || (app.background !== 'plain' && app.view === 'world')) return;
       import('./seasons.ts').then(
         ({ Seasons }) => {
           if (this.seasons) return;
           const painter = new Seasons(app, this.ground);
           painter.onready = () => life.look();
-          painter.onwear = () => this.towns?.look();
+          painter.onwear = () => {
+            this.towns?.look();
+            this.wearSeason?.();
+          };
           this.seasons = { painter, stop: null };
           this.drawSeasons();
         },
@@ -271,14 +278,19 @@ export class MapView {
       );
       return;
     }
-    // Inside a place nothing is painted, so nobody else would take it away.
-    if (!this.ground.querySelector('.the-map')) this.seasons.painter.hide();
+    // Inside a place without the map around it nothing is painted, so nobody else would take it away.
+    if (!this.ground.querySelector('.the-map')) this.seasons.painter.leave();
     if (on) this.seasons.stop ??= life.add(this.seasons.painter);
     else if (this.seasons.stop) {
       this.seasons.stop();
       this.seasons.stop = null;
       this.seasons.painter.hide();
     }
+  }
+  /** How the place that is open looks today: in the season of its spot on the world map. */
+  private wearing(): import('../../atlas/seasons.ts').Dress | null {
+    const { spot } = sceneOf(this.app);
+    return (spot && this.seasons?.painter.wears(spot)) ?? null;
   }
   /** What shines at night on the screen: the lamps of the towns that are close, or those of a second view. */
   private lamps(seen: import('./details.ts').Seen): import('./daylight.ts').Lamp[] {
@@ -368,11 +380,13 @@ export class MapView {
     }
     // A layout under any other kind of picture shows that one, where there is one. A pixel picture is drawn from the
     // layout as it is now, which takes a moment: until then its last one is there.
-    const own = app.view !== 'world' && !app.side ? app.details[app.detail]?.[app.view] : undefined;
+    const own = app.view !== 'world' && !app.side ? app.details[app.detail]?.[app.view] : undefined,
+      today = own?.year ? this.wearing() : null,
+      season = today ? (today.part < 0.5 ? today.from : today.to) : 'summer';
     if (own)
       art.insertAdjacentHTML(
         'beforeend',
-        `<image href="${draw.esc(`${app.base}/data/${own.file}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`,
+        `<image href="${draw.esc(`${app.base}/data/${seasonFile(own.file, season)}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`,
       );
     // A door can stand at the very edge of a layout: it stays in sight.
     if (home && !app.side)

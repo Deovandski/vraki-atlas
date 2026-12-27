@@ -17,10 +17,8 @@ function rect(c: Canvas, x: number, y: number, w: number, h: number, colour: str
   if (W < 1 || H < 1) return;
   if (colour.length < 8) { c.box(X, Y, X + W - 1, Y + H - 1, colour); return; }
   const a = part(colour, 6) / 255, over = [part(colour, 0), part(colour, 2), part(colour, 4)];
-  for (let j = Math.max(0, Y); j < Math.min(c.h, Y + H); j++) for (let i = Math.max(0, X); i < Math.min(c.w, X + W); i++) {
-    const old = c.px[j * c.w + i], mix = (n: number, k: number) => Math.round(n * (1 - a) + over[k] * a);
-    c.px[j * c.w + i] = (mix(old >> 16, 0) << 16) | (mix((old >> 8) & 255, 1) << 8) | mix(old & 255, 2);
-  }
+  const mix = (n: number, k: number) => Math.round(n * (1 - a) + over[k] * a);
+  for (let j = Y; j < Y + H; j++) for (let i = X; i < X + W; i++) c.blend(i, j, (old) => (mix(old >> 16, 0) << 16) | (mix((old >> 8) & 255, 1) << 8) | mix(old & 255, 2));
 }
 
 const WALL = { face: ['c9d3d8', 'e4e8e4', 'f6f4ea'], top: '3b6f96', edge: '274e70' };
