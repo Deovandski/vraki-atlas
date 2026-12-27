@@ -73,15 +73,73 @@ export function walk(points: Point[], step: number, f: (x: number, y: number, ux
   }
 }
 
+/** The pictures of a canvas that is painted for the whole year, in this order. `snow` is winter with snow on everything. */
+export const YEAR = ['summer', 'spring', 'fall', 'winter', 'snow'] as const;
+export type Time = (typeof YEAR)[number];
+const SNOW = YEAR.indexOf('snow');
+/** What becomes of a colour over the year: one for each of YEAR. */
+export type Dye = (colour: string) => readonly string[];
+
 export class Canvas {
   readonly px: Uint32Array;
   readonly w: number;
   readonly h: number;
-  constructor(w: number, h: number) { this.w = w; this.h = h; this.px = new Uint32Array(w * h); }
-  dot(x: number, y: number, c: string): void { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.px[y * this.w + x] = hex(c); }
+  /** One picture for each of YEAR, or only the summer's. Whatever is painted goes on all of them at once, so that a whole year costs hardly more than a day. */
+  readonly layers: readonly Uint32Array[];
+  /** Which tree or house each pixel belongs to, 0 for the ground: trees turn one at a time. Only when the whole year is painted. */
+  readonly things: Uint16Array | null;
+  /** Where hardly any snow lies, and it never gets cold. */
+  dry: (x: number, y: number) => boolean = () => false;
+  /** What a place makes of a colour's year. Endlessfog's has no winter. */
+  mild: ((year: readonly string[]) => readonly string[]) | null = null;
+  private on: readonly number[];
+  private dye: Dye | null = null;
+  private inks = new Map<string, readonly number[]>();
+  private readonly known = new Map<Dye | null, Map<string, readonly number[]>>();
+  /** The same for the picture with snow only, because a bare tree covers less than one with leaves. */
+  private readonly under: Uint16Array | null;
+  private thing = 0;
+  private count = 0;
+  private box4 = [0, 0, 0, 0];
+  constructor(w: number, h: number, year = false) {
+    this.w = w; this.h = h; this.layers = (year ? YEAR : ['summer']).map(() => new Uint32Array(w * h)); this.px = this.layers[0]; this.on = this.layers.map((_, n) => n);
+    this.things = year ? new Uint16Array(w * h) : null; this.under = year ? new Uint16Array(w * h) : null; this.known.set(null, this.inks);
+  }
+  private ink(c: string): readonly number[] {
+    let out = this.inks.get(c);
+    if (!out) { const year = this.dye && this.layers.length > 1 ? this.dye(c) : null; out = year ? (this.mild ? this.mild(year) : year).map(hex) : this.layers.map(() => hex(c)); this.inks.set(c, out); }
+    return out;
+  }
+  private set(i: number, ink: readonly number[]): void {
+    for (const n of this.on) this.layers[n][i] = ink[n];
+    if (this.things && this.thing) { this.things[i] = this.thing; if (this.on[this.on.length - 1] !== SNOW) return; this.under![i] = this.thing; const x = i % this.w, y = (i / this.w) | 0, b = this.box4; if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; }
+  }
+  /** Whatever `draw` paints has its colours over the year from `dye`. Without a year to paint, or with no dye, it's only drawn. */
+  dyed<T>(dye: Dye | undefined, draw: () => T): T {
+    if (!dye || this.layers.length < 2) return draw();
+    const was = this.dye, inks = this.inks;
+    this.dye = dye; let known = this.known.get(dye); if (!known) this.known.set(dye, (known = new Map())); this.inks = known;
+    const out = draw(); this.dye = was; this.inks = inks; return out;
+  }
+  /** Paints only these times of the year. */
+  only(times: readonly Time[], draw: () => void): void { const was = this.on; this.on = was.filter((n) => times.includes(YEAR[n])); if (this.on.length) draw(); this.on = was; }
+  /** Draws one thing that stands at (x, y), and lets snow lie on it: on the highest pixels of every column, but never on a window. */
+  stand(x: number, y: number, draw: () => void): void {
+    if (!this.under) { draw(); return; }
+    const b = (this.box4 = [this.w, this.h, -1, -1]), id = (this.thing = this.count = (this.count % 65535) + 1), snow = this.layers[SNOW], window = hex(WINDOW), thin = this.dry(x, y), mine = (i: number) => this.under![i] === id;
+    draw(); this.thing = 0;
+    if (this.mild || y > this.h) return; // what flies has none
+    for (let X = b[0]; X <= b[2]; X++) for (let Y = b[1]; Y <= Math.min(b[3], y - 2); Y++) {
+      const i = Y * this.w + X; if (!mine(i) || (Y > 0 && mine(i - this.w)) || (thin && (X + Y) % 3)) continue;
+      for (let j = 0; j < (thin ? 1 : 2) && mine(i + j * this.w); j++) if (snow[i + j * this.w] !== window) snow[i + j * this.w] = j ? 0xdbe5ef : 0xffffff;
+    }
+  }
+  /** Changes what is there already, picture by picture. */
+  blend(x: number, y: number, f: (was: number) => number): void { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = y * this.w + x; for (const n of this.on) this.layers[n][i] = f(this.layers[n][i]); }
+  dot(x: number, y: number, c: string): void { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.set(y * this.w + x, this.ink(c)); }
   dots(at: Point[], c: string): void { for (const [x, y] of at) this.dot(x, y, c); }
   /** A filled box, both corners included. */
-  box(x0: number, y0: number, x1: number, y1: number, c: string): void { for (let y = Math.round(y0); y <= y1; y++) for (let x = Math.round(x0); x <= x1; x++) if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.px[y * this.w + x] = hex(c); }
+  box(x0: number, y0: number, x1: number, y1: number, c: string): void { const ink = this.ink(c); for (let y = Math.round(y0); y <= y1; y++) for (let x = Math.round(x0); x <= x1; x++) if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.set(y * this.w + x, ink); }
   row(x0: number, x1: number, y: number, c: string): void { this.box(x0, y, x1, y, c); }
   col(x: number, y0: number, y1: number, c: string): void { this.box(x, y0, x, y1, c); }
   /** A filled round shape; `top` keeps only its upper half. */
@@ -90,7 +148,7 @@ export class Canvas {
   }
   ring(x: number, y: number, r: number, c: string): void { for (let i = 0; i < 48; i++) this.dot(Math.round(x + r * Math.cos((i * Math.PI) / 24)), Math.round(y + r * Math.sin((i * Math.PI) / 24)), c); }
   line(points: Point[], c: string): void { walk(points, 0.5, (x, y) => this.dot(Math.round(x), Math.round(y), c)); }
-  fill(m: Mask, c: string): void { const v = hex(c); for (let i = 0; i < this.px.length; i++) if (m.on[i]) this.px[i] = v; }
+  fill(m: Mask, c: string): void { const ink = this.ink(c); for (let i = 0; i < this.px.length; i++) if (m.on[i]) this.set(i, ink); }
   /** Short dashes of other colours over a mask: grass, waves, cobbles. */
   speckle(m: Mask, colours: string[], share: number, long: [number, number], roll: () => number): void {
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
@@ -101,8 +159,7 @@ export class Canvas {
   }
   /** The ground under a thing, a third darker. */
   shade(x: number, y: number): void {
-    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
-    const i = (y | 0) * this.w + (x | 0), v = this.px[i], d = (n: number) => Math.round((((v >> n) & 255) * 0.68) / 4) * 4;
-    this.px[i] = (Math.min(255, d(16)) << 16) | (Math.min(255, d(8)) << 8) | Math.min(255, d(0));
+    const d = (v: number, n: number) => Math.min(255, Math.round((((v >> n) & 255) * 0.68) / 4) * 4);
+    this.blend(x, y, (v) => (d(v, 16) << 16) | (d(v, 8) << 8) | d(v, 0));
   }
 }

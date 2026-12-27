@@ -1,5 +1,6 @@
 // The pictures of the Detailed View, drawn from drafts/ and views/:
 //   details/<kind>/<id>.webp   each place's picture, and a small one beside it
+//   details/pixel/<id>-<season>.webp   a drawn one in spring, fall, winter and snow, and `turn`, when each of its trees turns
 //   details/ground/<id>.json   where people can walk in a town
 //   covers/<kind>.webp         the small pictures on the cards that choose them
 import { createHash } from 'node:crypto';
@@ -7,10 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp, { type Region, type Sharp } from 'sharp';
 import type { Layout } from '../../../src/atlas/model.ts';
+import { YEAR } from '../../../src/atlas/pixel/canvas.ts';
 import { SIZE, type ViewData } from '../../../src/atlas/pixel/view.ts';
 import { groundOf } from '../../../src/atlas/strolls.ts';
-import { fade, type Detail, type Details, type Kind } from '../../../src/atlas/towns.ts';
-import { drawTowns } from '../../draw-towns.ts';
+import { fade, seasonFile, type Detail, type Details, type Kind } from '../../../src/atlas/towns.ts';
+import { drawTowns, type Order } from '../../draw-towns.ts';
 import { DRAFTS, OUT, ROOT, json, type Index } from '../shared.ts';
 
 /** Every drafts/layouts/<id>.json. */
@@ -71,26 +73,28 @@ async function writeDetails(layouts: Layout[], types: (Kind & { filter: string }
     (out[kind] ??= {})[id] = { file: write(kind, id, picture, pixels), ...at };
   };
   const write = (kind: string, id: string, picture: Sharp, pixels: boolean): string => {
-    fs.mkdirSync(path.join(OUT, 'details', kind), { recursive: true });
-    jobs.push(async () => {
-      const {
-        data,
-        info: { width, height },
-      } = await picture
-        .resize({ width: 1280, withoutEnlargement: true })
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true });
-      for (let y = 0; y < height; y++)
-        for (let x = 0; x < width; x++) data[(y * width + x) * 4 + 3] = Math.round(255 * fade(x, y, width, height));
-      const faded = () => sharp(data, { raw: { width, height, channels: 4 } }),
-        file = path.join(OUT, 'details', kind, id);
-      await faded()
-        .webp(pixels ? { lossless: true, effort: 2 } : { quality: 84 })
-        .toFile(`${file}.webp`);
-      await faded().resize({ width: 160 }).webp({ quality: 78 }).toFile(`${file}-small.webp`);
-    });
-    return `details/${kind}/${id}`;
+    const file = `details/${kind}/${id}`;
+    jobs.push(() => put(file, picture, pixels));
+    return file;
+  };
+  const put = async (to: string, picture: Sharp, pixels: boolean): Promise<void> => {
+    const {
+      data,
+      info: { width, height },
+    } = await picture
+      .resize({ width: 1280, withoutEnlargement: true })
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) data[(y * width + x) * 4 + 3] = Math.round(255 * fade(x, y, width, height));
+    const faded = () => sharp(data, { raw: { width, height, channels: 4 } }),
+      file = path.join(OUT, to);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    await faded()
+      .webp(pixels ? { lossless: true, effort: 2 } : { quality: 84 })
+      .toFile(`${file}.webp`);
+    await faded().resize({ width: 160 }).webp({ quality: 78 }).toFile(`${file}-small.webp`);
   };
   for (const { id } of layouts) {
     const file = path.join(VIEWS, `${id}.json`);
@@ -135,12 +139,33 @@ async function writeDetails(layouts: Layout[], types: (Kind & { filter: string }
           );
           (whole[kind] ??= {})[id] = to;
         }
-  for (const { id, w, h, rgb, from, scale, ground: walk } of await drawTowns(
-    layouts.filter((l) => !fs.existsSync(path.join(VIEWS, `${l.id}.json`))),
-  )) {
-    ground(id, walk);
-    add('pixel', id, { from, scale, size: SIZE }, sharp(rgb, { raw: { width: w, height: h, channels: 3 } }), true);
-  }
+  // Every town is drawn once more, for the whole year. One whose picture in views/ isn't what comes out was made by hand:
+  // that one stays as it is, all year.
+  const orders = layouts.map((layout): Order => {
+    const side = sides.find((s) => s.of === layout.id && s.side === 'outside')?.id;
+    return side ? { layout, side } : { layout };
+  });
+  await drawTowns(orders, async ({ id, w, h, rgb, turn, from, scale, ground: walk }) => {
+    const raw = (n: number) => sharp(rgb[n], { raw: { width: w, height: h, channels: 3 } }),
+      file = `details/pixel/${id}`;
+    if (!out.pixel[id]) {
+      if (walk) ground(id, walk);
+      out.pixel[id] = { file, from, scale, size: SIZE };
+      await put(file, raw(0), true);
+    } else {
+      const side = orders.find((o) => o.layout.id === id)?.side,
+        own = json(path.join(VIEWS, side ? `sides/${side}.json` : `${id}.json`)) as Pictured,
+        there =
+          own.pictures.pixel && (await sharp(path.join(VIEWS, own.pictures.pixel.file)).removeAlpha().raw().toBuffer());
+      if (!there?.equals(rgb[0])) return;
+    }
+    if (!turn) return;
+    out.pixel[id].year = true;
+    for (const [n, season] of YEAR.entries()) if (n) await put(seasonFile(file, season), raw(n), true);
+    await sharp(turn, { raw: { width: w, height: h, channels: 1 } })
+      .webp({ lossless: true, effort: 2 })
+      .toFile(path.join(OUT, `${seasonFile(file, 'turn')}.webp`));
+  });
   await Promise.all(
     Array.from({ length: 6 }, async () => {
       for (let job = jobs.shift(); job; job = jobs.shift()) await job();

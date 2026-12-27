@@ -2,6 +2,7 @@
 import type { Point } from '../model.ts';
 import { Canvas, Mask, dice } from './canvas.ts';
 import type { Ground } from './scenery.ts';
+import { CROPS as GROWS, PLANTS, STONE as ROCK, same } from './seasons.ts';
 import { TREES, tree, type Tree } from './sprites.ts';
 
 /** How each kind of land is painted, and what grows there: `trees` is how full of them it is, 1 being a closed forest. */
@@ -47,10 +48,11 @@ export function ofKind(ground: Uint8Array, w: number, h: number, letters: string
 
 export function paintWater(c: Canvas, m: Mask, s: (typeof WATERS)[keyof typeof WATERS], roll: () => number): void {
   const d = m.far(true), at = (f: (n: number) => boolean) => m.where((x, y) => f(d[y * m.w + x]));
-  c.fill(m, s.mid); c.fill(at((n) => n > 18), s.deep); c.fill(at((n) => n < 5), s.near); c.fill(at((n) => n < 3), s.edge); c.speckle(at((n) => n > 5), [...s.marks], 0.011, [2, 5], roll);
+  c.dyed(same, () => { c.fill(m, s.mid); c.fill(at((n) => n > 18), s.deep); c.fill(at((n) => n < 5), s.near); c.fill(at((n) => n < 3), s.edge); c.speckle(at((n) => n > 5), [...s.marks], 0.011, [2, 5], roll); });
 }
 /** Lily pads and reeds. */
-export function reeds(c: Canvas, m: Mask, roll: () => number): void {
+export function reeds(c: Canvas, m: Mask, roll: () => number): void { c.dyed(PLANTS, () => reedsOf(c, m, roll)); }
+function reedsOf(c: Canvas, m: Mask, roll: () => number): void {
   for (let y = 2; y < c.h; y += 5) for (let x = 2; x < c.w; x += 7) {
     const X = x + ((roll() * 6) | 0), Y = y + ((roll() * 4) | 0), k = roll();
     if (!m.at(X, Y) || !m.at(X + 3, Y) || k < 0.35) continue;
@@ -59,6 +61,9 @@ export function reeds(c: Canvas, m: Mask, roll: () => number): void {
 }
 /** Bare rock that falls away towards the south. */
 export function rock(c: Canvas, m: Mask, roll: () => number, [base, dark, light, top, crack]: string[] = ['9a7350', '7d5a3e', 'b58a62', 'c79a6b', '5e4130']): void {
+  c.dyed(ROCK, () => rockOf(c, m, roll, [base, dark, light, top, crack]));
+}
+function rockOf(c: Canvas, m: Mask, roll: () => number, [base, dark, light, top, crack]: string[]): void {
   c.fill(m, base); c.speckle(m, [dark, light], 0.16, [1, 2], roll); c.fill(m.where((_x, y) => !m.at(_x, y - 5)), top);
   for (let x = 0; x < c.w; x += 5) { const y = (roll() * c.h) | 0; for (let j = y; j < y + 90; j++) if (m.at(x, j) && m.at(x, j - 7) && (j - y) % 34 < 14) c.dot(x, j, crack); }
 }
@@ -110,9 +115,10 @@ export function giants(w: number, h: number, ok: (x: number, y: number) => boole
 }
 
 const CROPS: [string, string][] = [['63c74d', '3e8948'], ['e8c84a', 'd99f3e'], ['b86f50', '8f5f45'], ['8fd05a', '4c9a45'], ['c8b45a', 'a08a40']];
-export function field(c: Canvas, m: Mask, [a, b]: [string, string], flat = true): void { c.fill(m.grow(1), '7d5a3e'); c.fill(m, a); c.fill(m.where((x, y) => (flat ? y : x) % 3 === 0), b); }
+export function field(c: Canvas, m: Mask, [a, b]: [string, string], flat = true): void { c.dyed(GROWS, () => { c.fill(m.grow(1), '7d5a3e'); c.fill(m, a); c.fill(m.where((x, y) => (flat ? y : x) % 3 === 0), b); }); }
 /** Domar Carbey, the pink wheat of Tolerideme: rows of ears, with the stalks in their shade. */
-export function carbey(c: Canvas, m: Mask, roll: () => number): void {
+export function carbey(c: Canvas, m: Mask, roll: () => number): void { c.dyed(GROWS, () => ears(c, m, roll)); }
+function ears(c: Canvas, m: Mask, roll: () => number): void {
   c.fill(m.grow(1), '7d5a3e'); c.fill(m, 'e58ac0');
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { if (!m.at(x, y)) continue; const k = y % 4, n = (x + (y >> 2) * 2) % 4; if (k === 3) c.dot(x, y, n === 1 ? '9a3f78' : 'c2609c'); else if (k === 0 && n === 1) c.dot(x, y, 'ffd6ec'); else if (k === 1 && n === 1) c.dot(x, y, 'f6a8d2'); else if (k === 2 && n === 3) c.dot(x, y, 'd274ae'); }
   c.speckle(m, ['f6dc9a'], 0.012, [0, 1], roll);
