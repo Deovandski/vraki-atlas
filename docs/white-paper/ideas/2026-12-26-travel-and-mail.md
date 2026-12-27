@@ -28,3 +28,5 @@
 | 2026-12-26 | One list of paths, for travellers and Wingas | Deovandski | Decided | "an universal pathing system shared by winga and the current pathing system" | [09](../09-roads-boats-and-mail.md) |
 | 2026-12-26 | The attributes are on each stretch, danger is looked up, and a rule about a place stays one rule | Claude | Decided | Roads share circles, and the bandits change with the years. Deovandski: "Architecture makes sense. go for it" | [09](../09-roads-boats-and-mail.md) |
 | 2026-12-26 | A map on the Mail page with the ways, the stops, Wingas flying and the weather | Deovandski | Decided | "I love the map you showed on chat with the Winga pathing and the stops" | [09](../09-roads-boats-and-mail.md) |
+| 2026-12-27 | Every shared boat has a bunk, and only a private or a Half-Cruro boat has a crew that protects | Deovandski | Decided | "Crew protection comes with the Half-Cruro guild (or private boat.)" | [09](../09-roads-boats-and-mail.md) |
+| 2026-12-27 | A bit less chance of bandits on the shared wagon | Deovandski | Decided | Adventurers and guards often take it too | [09](../09-roads-boats-and-mail.md) |

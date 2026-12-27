@@ -60,7 +60,9 @@
    {"id": "same-day", "says": "All steady prices are updated together, at the gathering in the Forway Palace in the first Paulin of a century.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q3"},
    {"id": "at-ceiling", "says": "A steady good is sold at the ceiling price of its grant. The quota makes sure there is enough of it.", "basis": "proposed", "source": ""},
    {"id": "tax-money", "says": "When a steady good costs more to make than it sells for, Forway pays the rest with tax money.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q4"},
-   {"id": "short-year", "says": "In a bad year a steady good keeps its price. There is less of it: a smaller portion, or it sells out.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q5"}
+   {"id": "short-year", "says": "In a bad year a steady good keeps its price. There is less of it: a smaller portion, or it sells out.", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q5"},
+   {"id": "spent-stones", "says": "A spent Nari Stone sells for half the price of a fresh one. Forway pays more, because it makes heavy use of them: for the nari-glass of its palace and the embassies, and for arts and decor.", "basis": "ruled", "source": "Deovandski, 2026-12-27; World Lore Q&A › Prices, Q7"},
+   {"id": "own-price", "says": "The Two Pearl Hostel in Deltacross is the one pearl-tier inn with its own price: a bed costs 2 Pearls.", "basis": "ruled", "source": "Deovandski, 2026-12-27; World Lore Q&A › Prices, Q6"}
   ],
   "since": 1000,
   "years": 100,
@@ -74,7 +76,9 @@
    {"id": "waterfall-elevator", "name": "Waterfall elevator", "unit": "person", "priced": "crossings.waterfall_elevator.person", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
    {"id": "road-food", "name": "Food on the road", "unit": "day", "priced": "food.per_day", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
    {"id": "pearl-inn", "name": "Pearl-tier inn", "unit": "night", "priced": "nights.tiers.pearl.price", "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
-   {"id": "nari-stone", "name": "Nari Stone", "unit": "stone", "price": 50, "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"}
+   {"id": "nari-stone", "name": "Nari Stone", "unit": "stone", "price": 50, "basis": "ruled", "source": "Deovandski, 2026-12-26; World Lore Q&A › Prices, Q2"},
+   {"id": "nari-stone-spent", "name": "Spent Nari Stone, sold", "unit": "stone", "price": 25, "basis": "ruled", "source": "Deovandski, 2026-12-27; World Lore Q&A › Prices, Q7"},
+   {"id": "nari-stone-spent-forway", "name": "Spent Nari Stone, sold in Forway", "unit": "stone", "price": 35, "place": "forway", "basis": "ruled", "source": "Deovandski, 2026-12-27; World Lore Q&A › Prices, Q7"}
   ]
  },
  "law": [
