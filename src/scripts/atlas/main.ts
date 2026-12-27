@@ -14,20 +14,20 @@ import {
 } from '../../atlas/model.ts';
 import { AUTHOR } from '../../atlas/credits.ts';
 import { isDistrict } from '../../atlas/districts.ts';
-import { PACE, paceOf } from '../../atlas/pace.ts';
+import { paceOf } from '../../atlas/pace.ts';
 import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
 import { trail, waysIn } from '../../atlas/enter.ts';
 import { changeRows } from '../../atlas/words.ts';
-import { isPixel, standIn, type Kind } from '../../atlas/towns.ts';
-import type { Looks } from '../../atlas/pixel/view.ts';
+import { isPixel } from '../../atlas/towns.ts';
 import type { Travel } from '../../atlas/travel.ts';
-import { NONE } from '../../atlas/pixel/inside.ts';
 import { LOOK_KEY as LOOK, WORK_KEY as WORK } from '../../lib/kept.ts';
 import type { App, Official, World } from './app.ts';
 import { esc } from './draw.ts';
 import * as fac from '../../atlas/factions.ts';
+import { Hands } from './hands.ts';
 import { MapView } from './map.ts';
 import * as panels from './panels.ts';
+import { begin, from, type Drafts } from './start.ts';
 
 const $ = <T extends Element = HTMLElement>(q: string): T => document.querySelector<T>(q)!;
 const root = $('#atlas'),
@@ -43,41 +43,15 @@ start().catch((error: unknown) => {
 });
 
 async function start(): Promise<void> {
-  const get = async <T>(file: string): Promise<T> => {
-    const res = await fetch(`${base}/data/${file}`, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`${file}: ${res.status}`);
-    return res.json() as Promise<T>;
-  };
+  const get = from(base);
   const [official, world, travel, drafts] = await Promise.all([
     get<Official>('index.json'),
     get<World>('world-map.json'),
     get<Travel>('travel.json'),
-    get<{
-      zones: { zones: Item[] };
-      layouts: Layout[];
-      unplaced: Item[];
-      bandits: Item[];
-      backers: Item[];
-      details: App['details'];
-      kinds: Kind[];
-      whole: App['whole'];
-      pixel?: Looks;
-      second?: App['second'];
-      factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: fac.WorldEvent[] };
-    }>('drafts.json'),
+    get<Drafts>('drafts.json'),
   ]);
-  const atlas = new Atlas(
-    {
-      world,
-      zones: drafts.zones,
-      layouts: drafts.layouts,
-      unplaced: drafts.unplaced,
-      factions: drafts.factions,
-      bandits: drafts.bandits,
-      backers: drafts.backers,
-    },
-    official.commit,
-  );
+  const begun = begin({ official, world, travel, drafts }, base),
+    { atlas } = begun;
 
   let panel = 'layers';
   // Redrawing the panel replaces its fields and buttons, so it waits until the key or the press that changed something
@@ -113,39 +87,7 @@ async function start(): Promise<void> {
   };
   const noWays: App['ways'] = new Map();
   const app: App = {
-    atlas,
-    world,
-    travel,
-    official,
-    base,
-    view: 'world',
-    selected: null,
-    corner: null,
-    armed: null,
-    hidden: hiddenLayers(),
-    still: false,
-    pace: PACE,
-    background: 'plain',
-    detail: 'pixel',
-    zooming: 'static',
-    details: standIn(drafts.details, drafts.kinds),
-    kinds: drafts.kinds,
-    whole: drafts.whole,
-    second: drafts.second ?? NONE,
-    side: null,
-    looks: drafts.pixel ?? { places: {}, things: {} },
-    zoneBy: 'kind',
-    year: null,
-    history: {
-      year: fac.NOW,
-      show: 'all',
-      faction: null,
-      ground: null,
-      event: null,
-      world: drafts.factions?.world ?? [],
-    },
-    danger: { show: 'bandits', season: 'spring', ground: null },
-    game: { backer: null, lane: '' },
+    ...begun,
     get pixel() {
       return isPixel(app.kinds, app.detail);
     },
@@ -256,7 +198,8 @@ async function start(): Promise<void> {
     trouble = `The work saved in this browser could not be opened (${error instanceof Error ? error.message : 'damaged'}). It stays there until something is changed.`;
   }
 
-  const map = new MapView(svg, app);
+  const map = new MapView(svg, app),
+    hands = new Hands(map);
   const keepLook = (): void => {
     try {
       localStorage.setItem(
@@ -561,7 +504,7 @@ async function start(): Promise<void> {
       app.select(key, { go: true, panel: false });
     },
     corner: () => {
-      map.removeCorner();
+      hands.removeCorner();
     },
     back: () => {
       if (app.selected) atlas.takeBack([app.selected]);
@@ -617,11 +560,15 @@ async function start(): Promise<void> {
       then();
       return;
     }
-    Promise.all([import('./danger.ts'), get<import('./danger.ts').Data>('danger.json')]).then(([loaded, data]) => {
+    Promise.all([
+      import('./danger.ts'),
+      import('./draw-danger.ts'),
+      get<import('./draw-danger.ts').Data>('danger.json'),
+    ]).then(([loaded, drawn, data]) => {
       if (!perils) {
-        loaded.loadDanger(data);
+        drawn.loadDanger(data);
         perils = loaded;
-        map.perils = loaded.perils;
+        map.perils = drawn.perils;
         Object.assign(actions, loaded.dangerActions(app, setYear));
       }
       then();
@@ -838,7 +785,7 @@ async function start(): Promise<void> {
     if (panel === 'factions') return ages?.editHistory(app, input);
     if (panel === 'danger') return perils?.editDanger(app, input);
     if (panel === 'backers') return game?.editBacker(app, input);
-    if (panel === 'selected') return panels.editField(app, map, name, input);
+    if (panel === 'selected') return panels.editField(app, hands, name, input);
     if (name === 'zone-name') return panels.renameZone(app, input);
     if (name === 'layer') {
       if (input.checked) app.hidden.delete(value);
@@ -928,13 +875,13 @@ async function start(): Promise<void> {
     (e) => {
       const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key],
         step = e.shiftKey ? 10 : 1;
-      if (by && !e.ctrlKey && !e.metaKey && map.nudge(by[0] * step, by[1] * step)) e.preventDefault();
+      if (by && !e.ctrlKey && !e.metaKey && hands.nudge(by[0] * step, by[1] * step)) e.preventDefault();
       else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
         if (app.armed?.kind === 'shape') {
           app.armed.points.pop();
           app.redraw();
-        } else if (!map.removeCorner()) remove();
+        } else if (!hands.removeCorner()) remove();
       } else if (e.key === 'Enter' && app.armed?.kind === 'shape') actions.finish('');
       else if (e.key === 'Enter' && !app.armed && app.selected && app.ways.has(app.selected))
         actions['go-in'](app.selected);

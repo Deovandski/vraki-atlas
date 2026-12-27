@@ -13,7 +13,8 @@
 // Options: bounds, home (what fit() shows, when not everything), maxZoom (default 60: how far in, as a multiple of the whole drawing), tap, grab, hover(point | null),
 // onview(view) after every move, closest(part) (how far in it goes where this part of the drawing is on the screen: past
 // that it glides back out by itself, so a page can let people closer at some places than at others), step(closer) (what
-// + and - do; return true when the page did it). glide(point, zoom, done) moves there smoothly, and at once with reduced motion
+// + and - do; return true when the page did it), wheel() (return false to leave the wheel to the page, for a map in the middle
+// of an article; with Ctrl or ⌘ it always zooms). glide(point, zoom, done) moves there smoothly, and at once with reduced motion
 // (done is called on arrival, and never when somebody stops it on the way);
 // goal says where that ends, and jump(goal) goes back to one. The svg's first <g> gets the transform, and the svg gets the custom property --inv
 // (1 / zoom), so a thing that must keep its size on the screen is drawn inside
@@ -41,6 +42,7 @@ export interface PanZoomOptions {
   onview?: (view: { x: number; y: number; k: number }) => void;
   closest?: (part: Box) => number | null;
   step?: (closer: boolean) => boolean;
+  wheel?: () => boolean;
 }
 
 const SLOP = 5; // pixels a press may wander and still be a press
@@ -79,6 +81,7 @@ export class PanZoom {
     svg.addEventListener(
       'wheel',
       (e) => {
+        if (!e.ctrlKey && !e.metaKey && options.wheel?.() === false) return;
         e.preventDefault();
         this.flight = null;
         this.zoomBy(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : e.ctrlKey ? 0.01 : 0.0016)), this.spot(e));

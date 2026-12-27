@@ -42,6 +42,18 @@ export type Armed =
   | { kind: 'spot'; words: string; put: (at: Point) => void }
   | { kind: 'shape'; words: string; closed: boolean; points: Point[]; finish: (points: Point[]) => void };
 
+/** How a map behaves on another website (src/shared-map/). */
+export interface Guest {
+  /** The clock shows while something on the map moves. Without it the map stands still, on `day`. */
+  clock: boolean;
+  /** The Vraki day it shows (src/atlas/clock.ts). Left out: today's date, in the novels' year. */
+  day?: number;
+  /** Whether the wheel zooms now, or scrolls the page the map is in. */
+  wheel: () => boolean;
+  /** The map was pressed there, on this item or on nothing. */
+  press: (key: Key | null, at: Point) => void;
+}
+
 export interface App {
   atlas: Atlas;
   world: World;
@@ -108,4 +120,6 @@ export interface App {
   redraw(): void;
   /** Remember how the map looks in this browser. */
   keepLook(): void;
+  /** Set on another website. In the Atlas itself there is none. */
+  guest?: Guest;
 }

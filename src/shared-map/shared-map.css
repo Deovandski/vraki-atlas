@@ -1,0 +1,38 @@
+/* What the shared map has around the map itself, inside its shadow root (vraki-map.ts). The map is drawn by map.css and
+   moving.css, which come before this one.
+   On a phone it is taller than wide, so that it starts close enough to press something. */
+:host { display: block; position: relative; width: 100%; aspect-ratio: 2 / 1; min-height: min(420px, 75vh); overflow: hidden;
+  --paper: var(--vraki-map-paper, #f4f6f6); --ink: var(--vraki-map-ink, #15191b); --rule: var(--vraki-map-rule, #cdd5d6);
+  --accent: var(--vraki-map-accent, #0b6d73); --sans: var(--vraki-map-font, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif);
+  color: var(--ink); font: 15px/1.45 var(--sans); text-align: start; }
+:host([hidden]), [hidden] { display: none !important; }
+* { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.atlas__map { position: absolute; inset: 0; background: #20303a; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+button, select, input:not([type="checkbox"], [type="radio"]) { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 11px; min-height: 40px; }
+button, label, summary { cursor: pointer; }
+.field { display: grid; gap: 3px; }
+.field > span { font-size: .88em; }
+.field :is(input, select) { width: 100%; min-width: 0; }
+
+/* The layers, under the zoom buttons' own corner so that the clock has the other one. */
+.layers { position: absolute; z-index: 2; top: 12px; inset-inline-end: 64px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.layers summary { min-height: 42px; padding: 10px 14px; list-style: none; font-weight: 600; }
+.layers summary::-webkit-details-marker { display: none; }
+.layers[open] { inset-block-end: 48px; max-height: max-content; display: flex; flex-direction: column; overflow: auto; }
+.layers fieldset { margin: 0; padding: 0 8px 8px; border: 0; }
+.layers label { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 2px 6px; border-radius: 6px; }
+.layers label:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.layers input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+.layers .which { display: grid; padding-inline-start: 26px; }
+
+.atlas__line { position: absolute; z-index: 1; inset: auto 0 0; margin: 0; padding: 7px 14px; background: color-mix(in srgb, var(--paper) 92%, transparent); font-size: .93em; }
+.atlas__line a { color: var(--accent); font-weight: 600; }
+.atlas__clock { z-index: 1; max-width: calc(100% - 190px); }
+.atlas__map:has(.layers[open]) .atlas__clock details[open] { visibility: hidden; }
+
+/* The wheel scrolls the page until the map is pressed. */
+.hint { position: absolute; z-index: 1; inset-block-start: 45%; inset-inline: 0; width: fit-content; max-width: 80%; margin: 0 auto; padding: 10px 16px; border-radius: 99px; background: rgba(10, 16, 19, .82); color: #fff; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.hint.is-shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hint { transition: none; } }

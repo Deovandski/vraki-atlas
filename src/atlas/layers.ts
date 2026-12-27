@@ -13,6 +13,10 @@ export interface Layer {
   off?: true;
   /** It colours the whole map by the year of the slider. Its tab has the same id, and opening that puts the others away. */
   byYear?: true;
+  /** It follows the map's clock (life.ts), which loads for it. */
+  moves?: true;
+  /** Only in the Atlas itself: a map on another website never has it (src/shared-map/). */
+  own?: true;
 }
 export interface Tab {
   id: string;
@@ -26,26 +30,26 @@ const inOrder = <T extends { order: number }>(all: T[]): T[] => all.sort((a, b) 
 
 // prettier-ignore
 export const LAYERS: readonly Layer[] = inOrder<Layer>([
-  { id: 'bahyum-meter', title: 'Bahyum-meter, at the Moody Castle up close', order: 180, view: 'both' },
+  { id: 'bahyum-meter', title: 'Bahyum-meter, at the Moody Castle up close', order: 180, view: 'both', own: true },
   { id: 'cities', title: 'Cities', order: 10, view: 'world' },
   { id: 'danger', title: 'Danger and encounters, by year', order: 90, view: 'world', off: true, byYear: true },
-  { id: 'daylight', title: 'Day and night', order: 160, view: 'both' },
+  { id: 'daylight', title: 'Day and night', order: 160, view: 'both', moves: true },
   { id: 'districts', title: 'Districts', order: 55, view: 'both', off: true },
   { id: 'factions', title: 'Factions, by year', order: 80, view: 'world', off: true, byYear: true },
-  { id: 'flingas', title: 'Flingas', order: 110, view: 'world' },
+  { id: 'flingas', title: 'Flingas', order: 110, view: 'world', moves: true },
   { id: 'landmarks', title: 'Landmarks in cities', order: 50, view: 'world' },
-  { id: 'notes', title: 'Notes', order: 100, view: 'both' },
-  { id: 'people', title: 'People in the towns', order: 140, view: 'both' },
+  { id: 'notes', title: 'Notes', order: 100, view: 'both', own: true },
+  { id: 'people', title: 'People in the towns', order: 140, view: 'both', moves: true },
   { id: 'pois', title: 'Points of interest', order: 40, view: 'world' },
   { id: 'roads', title: 'Roads and circles', order: 60, view: 'both', off: true },
-  { id: 'seasons', title: 'Seasons', order: 145, view: 'both' },
+  { id: 'seasons', title: 'Seasons', order: 145, view: 'both', moves: true },
   { id: 'small-roads', title: 'Small roads to villages', order: 65, view: 'both', off: true },
-  { id: 'time-keeper', title: 'Time Keeper', order: 170, view: 'both' },
-  { id: 'traders', title: 'Traders', order: 130, view: 'world' },
+  { id: 'time-keeper', title: 'Time Keeper', order: 170, view: 'both', own: true },
+  { id: 'traders', title: 'Traders', order: 130, view: 'world', moves: true },
   { id: 'unnamed', title: 'Unnamed villages (?)', order: 30, view: 'world' },
   { id: 'villages', title: 'Villages', order: 20, view: 'world' },
-  { id: 'weather', title: 'Weather', order: 150, view: 'both' },
-  { id: 'wingas', title: 'Wingas', order: 120, view: 'world' },
+  { id: 'weather', title: 'Weather', order: 150, view: 'both', moves: true },
+  { id: 'wingas', title: 'Wingas', order: 120, view: 'world', moves: true },
   { id: 'zones', title: 'Zones', order: 70, view: 'world', off: true },
 ]);
 
@@ -62,6 +66,9 @@ export const TABS: readonly Tab[] = inOrder<Tab>([
 
 /** The layers that colour the map by the year of the slider. */
 export const BY_YEAR: readonly string[] = LAYERS.filter((l) => l.byYear).map((l) => l.id);
+
+/** The layers that move, or that the map's clock decides about. */
+export const MOVING: readonly string[] = LAYERS.filter((l) => l.moves).map((l) => l.id);
 
 /** What a browser remembers about the layers: which ones were on. Until 2026-12-26 it was the ones that were off, and
  *  the factions and the danger each had a word of their own. */

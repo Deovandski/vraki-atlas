@@ -1,24 +1,27 @@
-// The map on the page: draws the items, and turns presses and drags into edits.
-import { PanZoom, type Box, type Drag } from '../../components/reusable/pan-zoom.ts';
-import { moveBy, moveTo, nameOf, placeSpot, spotOf } from '../../atlas/actions.ts';
+// The map on the page: draws the items, and says what is pressed. What changes the map is in hands.ts, and only the editor
+// has that: the map other websites show (src/shared-map/) is this same one without it.
+import { PanZoom, type Box } from '../../components/reusable/pan-zoom.ts';
+import { placeSpot, spotOf } from '../../atlas/actions.ts';
 import { isDistrict } from '../../atlas/districts.ts';
-import { layoutList, reshapeZones, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
+import { MOVING } from '../../atlas/layers.ts';
+import type { Key, Point } from '../../atlas/model.ts';
 import { seasonFile, townOf } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import * as draw from './draw.ts';
+import type { Hands } from './hands.ts';
 import { lampsOf } from './grounds.ts';
 import { sceneOf } from './scene.ts';
 
 const NEVER = 1e-9;
 
 export class MapView {
-  private app: App;
+  readonly app: App;
   /** What is pressed and read: the shapes, the pins and their names. */
-  private svg: SVGSVGElement;
+  readonly svg: SVGSVGElement;
   /** The pictures. What moves, the weather and the night lie between the two, so that a name can be read in the dark. */
   private ground = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   private stage: PanZoom;
-  private groups: Record<string, SVGGElement> = {};
+  readonly groups: Record<string, SVGGElement> = {};
   private shown = '';
   private tiles = new Set<string>();
   /** Draws the factions, once main.ts has loaded that part. */
@@ -36,8 +39,8 @@ export class MapView {
   /** Where the reader was on the world map before going into a place, to come back to. */
   private left: { at: Point; k: number } | null = null;
   private landing = false;
-  /** The selected icon was held, so lifting the finger doesn't go in. */
-  private kept = false;
+  /** What drags, reshapes and places things (hands.ts). Without it the map is only to look at. */
+  hands: Hands | null = null;
   /** Day and night, and the two widgets: what they are, and how each is taken away again. */
   private daylight: { painter: import('./daylight.ts').Daylight; stop: (() => void) | null } | null = null;
   private widgets: { painter: import('./widgets.ts').Widgets; stop: (() => void) | null } | null = null;
@@ -85,12 +88,13 @@ export class MapView {
       bounds: [0, 0, 4000, 2000],
       maxZoom: 120,
       tap: (at, target) => this.tap(at, target),
-      grab: (at, target) => this.grab(at, target),
-      hold: (at) => this.hold(at),
+      grab: (at, target) => this.hands?.grab(at, target),
+      hold: (at) => this.hands?.hold(at) ?? false,
       hover: (at) => this.onhover(at),
       onview: () => this.zoomed(),
       closest: (part) => this.dynamic()?.closest(part) ?? null,
       step: (closer) => this.step(closer),
+      wheel: app.guest?.wheel,
     });
   }
 
@@ -138,8 +142,7 @@ export class MapView {
     const districts = chosen?.classList.contains('part--district') && this.svg.querySelectorAll('.part--district');
     if (districts) districts[districts.length - 1].after(chosen!);
     else chosen?.parentElement?.append(chosen);
-    this.drawHandles();
-    this.drawDraft();
+    this.hands?.draw();
     this.drawLife();
   }
   /** The pixel picture under a layout, drawn again a moment after the layout changes. */
@@ -174,6 +177,7 @@ export class MapView {
       this.drawSeasons();
       return;
     }
+    if (this.app.guest && MOVING.every((id) => this.app.hidden.has(id))) return; // nothing there needs it
     import('./life.ts').then(
       ({ LifeLayer, lampsAt }) => {
         if (this.life) return;
@@ -247,7 +251,7 @@ export class MapView {
     } else if (on('bahyum-meter', 'time-keeper'))
       import('./widgets.ts').then(({ Widgets }) => {
         if (this.widgets) return;
-        const painter = new Widgets(app, document.querySelector('.atlas__foot')!, () => this.lying());
+        const painter = new Widgets(app, this.svg.parentElement!.querySelector('.atlas__foot')!, () => this.lying());
         painter.onready = () => life.look();
         this.widgets = { painter, stop: null };
         this.drawDay();
@@ -415,13 +419,13 @@ export class MapView {
     const { x, y, k } = this.stage.view;
     this.ground.firstElementChild!.setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
     this.ground.style.setProperty('--inv', String(1 / k));
-    // How close we are, for the labels (editor.css): 0 the whole map … 4 one street.
+    // How close we are, for the labels (map.css): 0 the whole map … 4 one street.
     const step = this.app.view !== 'world' ? 4 : k < 0.45 ? 0 : k < 0.9 ? 1 : k < 2 ? 2 : k < 4.5 ? 3 : 4;
     this.svg.dataset.close = String(step);
     if (this.app.background === 'sketch' && this.onWorldMap()) this.drawTiles();
     if (this.app.view === 'world' && this.app.detail !== 'none') this.towns?.look();
     this.life?.look();
-    this.drawHandles();
+    this.hands?.drawHandles();
   }
   /** The author's tracking map comes in tiles; only the ones on the screen are opened. */
   private drawTiles(): void {
@@ -443,27 +447,15 @@ export class MapView {
         );
       }
   }
-  private drawHandles(): void {
-    const { app } = this;
-    this.groups.handles.innerHTML =
-      app.selected && !app.armed && !(app.selected.startsWith('zones/') && app.hidden.has('zones'))
-        ? draw.handles(app.selected, app.atlas.get(app.selected), this.stage.view.k, app.corner)
-        : '';
-  }
-  private drawDraft(): void {
-    const armed = this.app.armed;
-    this.groups.draft.innerHTML =
-      armed?.kind === 'shape'
-        ? `<path class="draft" d="${draw.linePath(armed.points, armed.closed && armed.points.length > 2)}"/>` +
-          armed.points
-            .map(
-              (p) => `<g class="corner" transform="translate(${p[0]} ${p[1]})"><g class="fix"><circle r="5"/></g></g>`,
-            )
-            .join('')
-        : '';
-  }
 
   // ---- moving around
+  /** Shows another day, on a map with a day of its own (Guest in app.ts). */
+  goToDay(day: number): void {
+    if (this.app.guest) this.app.guest.day = day;
+    if (!this.life) return;
+    this.life.day = day;
+    this.life.look();
+  }
   fit(): void {
     this.stage.fit();
   }
@@ -533,19 +525,32 @@ export class MapView {
   reach(): number {
     return 22 / this.stage.view.k;
   }
+  /** How close the map is: pixels of the screen for one of its own units. */
+  get close(): number {
+    return this.stage.view.k;
+  }
   middle(): Point {
     const { width, height } = this.svg.getBoundingClientRect();
     return this.stage.toDrawing([width / 2, height / 2]);
   }
 
-  // ---- presses and drags
+  // ---- presses
+  /** What the map lies in: the page, or a shadow root on another website. */
+  private get page(): Document | ShadowRoot {
+    return this.svg.getRootNode() as Document | ShadowRoot;
+  }
+  /** What a spot on the screen is part of, when that is on this map: a page can have two of them. */
+  private mine(el: Element, what: string): SVGGElement | null {
+    const it = el.closest<SVGGElement>(what);
+    return it && this.svg.contains(it) ? it : null;
+  }
   /** What is under a spot, best first: pins crowd each other, so the nearest one counts, not the one drawn last. */
-  private under(at: Point): Key[] {
+  under(at: Point): Key[] {
     const box = this.svg.getBoundingClientRect(),
       { x, y, k } = this.stage.view;
-    const keys = document
+    const keys = this.page
       .elementsFromPoint(box.left + at[0] * k + x, box.top + at[1] * k + y)
-      .map((el) => el.closest<SVGGElement>('#map [data-key]')?.dataset.key)
+      .map((el) => this.mine(el, '[data-key]')?.dataset.key)
       .filter((key): key is Key => !!key);
     const far = (key: Key): number => {
       const spot = spotOf(this.app.atlas.get(key)!);
@@ -554,56 +559,21 @@ export class MapView {
     return [...new Set(keys)].sort((a, b) => far(a) - far(b));
   }
   /** A zone or a district covers the ground: only its border moves, and anything on it comes first. */
-  private isGround(key: Key): boolean {
+  isGround(key: Key): boolean {
     return key.startsWith('zones/') || isDistrict(key, this.app.atlas.get(key));
   }
-  /** Held still, or pressed with the right button: an icon a press goes in at is selected, to move it or change it. */
-  private hold(at: Point): boolean {
-    const { app } = this;
-    if (app.armed || app.picking) return false;
-    const key = this.under(at)[0];
-    if (!key || !app.ways.has(key)) return false;
-    if (key === app.selected) {
-      this.kept = true; // it may be on its way to being dragged
-      return false;
-    }
-    app.select(key);
-    app.say(`${nameOf(app.atlas, key)} is selected. Drag it to move it.`);
-    this.svg.focus({ preventScroll: true });
-    return true;
-  }
   private tap(at: Point, target: Element): void {
-    const { app } = this,
-      armed = app.armed;
-    if (armed?.kind === 'spot') {
-      armed.put(at);
-      return;
-    }
-    if (armed) {
-      armed.points.push([Math.round(at[0] * 10) / 10, Math.round(at[1] * 10) / 10]);
-      app.redraw();
-      return;
-    }
+    const { app } = this;
+    if (this.hands?.tap(at, target)) return;
     if (app.picking) {
       app.pick(target.closest<SVGElement>('[data-ground]')?.dataset.ground ?? null);
       return;
     }
-    const corner = target.closest<SVGGElement>('[data-corner]'),
-      between = target.closest<SVGGElement>('[data-between]');
-    if (corner) {
-      app.corner = corner.dataset.corner!;
-      app.redraw();
-      return;
-    }
-    if (between) {
-      this.addCorner(between.dataset.between!, null);
-      return;
-    }
     const { left, top } = this.svg.getBoundingClientRect(),
       { x, y, k } = this.stage.view; // a door is under the layout's own drawing
-    const door = document
+    const door = this.page
       .elementsFromPoint(left + at[0] * k + x, top + at[1] * k + y)
-      .map((el) => el.closest<SVGGElement>('#map [data-door]'))
+      .map((el) => this.mine(el, '[data-door]'))
       .find(Boolean);
     const key = this.under(at)[0] ?? null;
     if (door && !(key && this.nearer(key, door, at))) {
@@ -612,13 +582,14 @@ export class MapView {
       return;
     }
     const way = key && app.ways.get(key);
-    if (way && !this.kept) {
+    if (way && !this.hands?.kept) {
       app.goIn(way);
       return;
     }
     // Whatever moves there says what it is, when no pin is under it.
     if ((!key || this.isGround(key)) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
-    app.select(key);
+    if (app.guest) app.guest.press(key, at);
+    else app.select(key);
     this.svg.focus({ preventScroll: true });
   }
 
@@ -627,138 +598,6 @@ export class MapView {
     const spot = key.startsWith('zones/') ? null : spotOf(this.app.atlas.get(key)!),
       [x, y] = (door.getAttribute('transform')!.match(/-?[\d.]+/g) ?? []).map(Number);
     return !!spot && Math.hypot(spot[0] - at[0], spot[1] - at[1]) < Math.hypot(x - at[0], y - at[1]);
-  }
-
-  private grab(from: Point, target: Element): Drag | null {
-    this.kept = false;
-    const { app } = this,
-      key = app.selected;
-    if (!key || app.armed) return null;
-    const between = target.closest<SVGGElement>('[data-between]');
-    if (between) {
-      return {
-        move: (to) => between.setAttribute('transform', `translate(${to[0]} ${to[1]})`),
-        end: (to) => this.addCorner(between.dataset.between!, to),
-        cancel: () => {},
-      };
-    }
-    const corner = target.closest<SVGGElement>('[data-corner]');
-    if (corner) {
-      const id = corner.dataset.corner!;
-      return {
-        move: (to) => {
-          corner.setAttribute('transform', `translate(${to[0]} ${to[1]})`);
-          this.preview(this.withCorner(id, to) ?? {});
-        },
-        end: (to) => {
-          app.corner = id;
-          app.atlas.commit(`Reshape ${key}`, this.withCorner(id, to) ?? {});
-        },
-        cancel: () => app.redraw(),
-      };
-    }
-    if (this.isGround(key) || !this.under(from).includes(key)) return null;
-    const by = (to: Point): Record<Key, Item | null> => moveBy(app.atlas, key, to[0] - from[0], to[1] - from[1]);
-    return {
-      move: (to) => this.preview(by(to)),
-      end: (to) => app.atlas.commit(`Move ${nameOf(app.atlas, key)}`, by(to)),
-      cancel: () => app.redraw(),
-    };
-  }
-  /** Show items where they would go, without changing them yet. */
-  private preview(items: Record<Key, Item | null>): void {
-    for (const [key, item] of Object.entries(items)) {
-      const el = item && this.svg.querySelector(`[data-key="${CSS.escape(key)}"]`);
-      if (!el || !item) continue;
-      const shape = draw.ringsOf(key, item),
-        spot = spotOf(item);
-      if (shape) {
-        const d = shape.closed ? draw.ringsPath(shape.rings) : draw.linePath(shape.rings[0], false);
-        el.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
-      } else if (spot) el.setAttribute('transform', `translate(${spot[0]} ${spot[1]})`);
-    }
-    this.groups.handles.querySelectorAll('.corner--new').forEach((el) => el.remove());
-  }
-
-  // ---- corners
-  private place(at: Point): Point {
-    const l = this.app.selected ? layoutList(splitKey(this.app.selected).list) : null;
-    const step = l && this.app.atlas.frame(l.place)?.space !== 'picture' ? 10 : 1;
-    return [Math.round(at[0] * step) / step, Math.round(at[1] * step) / step];
-  }
-  /** What shares its border with a shape: every zone, or every closed area among a town's districts. Null for the rest. */
-  private neighbours(key: Key, item: Item): [Key, Item][] | null {
-    if (key.startsWith('zones/')) return this.app.atlas.all('zones');
-    const { list } = splitKey(key),
-      area = (d: Item) => Array.isArray(d.points) && d.closed !== false;
-    return layoutList(list)?.part === 'districts' && area(item)
-      ? this.app.atlas.all(list).filter(([, d]) => area(d))
-      : null;
-  }
-  /** The items after one corner of the selected shape goes to `to` (or away, with null). */
-  private withCorner(id: string, to: Point | null): Record<Key, Item> | null {
-    const { atlas, selected } = this.app,
-      item = selected ? atlas.get(selected) : undefined;
-    if (!selected || !item) return null;
-    const [r, i] = id.split(',').map(Number),
-      shape = draw.ringsOf(selected, item)!,
-      next = to && this.place(to);
-    const kin = this.neighbours(selected, item);
-    if (kin) return reshapeZones(kin, { point: shape.rings[r][i], to: next });
-    const points = shape.rings[0].slice();
-    if (next) points[i] = next;
-    else points.splice(i, 1);
-    return points.length < (shape.closed ? 3 : 2) ? null : { [selected]: { ...item, points } };
-  }
-  private addCorner(id: string, to: Point | null): void {
-    const { app } = this,
-      { atlas, selected } = app,
-      item = selected ? atlas.get(selected) : undefined;
-    if (!selected || !item) return;
-    const [r, i] = id.split(',').map(Number),
-      ring = draw.ringsOf(selected, item)!.rings[r],
-      a = ring[i],
-      b = ring[(i + 1) % ring.length];
-    const at = this.place(to ?? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-    app.corner = `${r},${i + 1}`;
-    const kin = this.neighbours(selected, item);
-    if (kin) atlas.commit(`Reshape ${selected}`, reshapeZones(kin, { edge: [a, b], to: at }) ?? {});
-    else
-      atlas.commit(`Reshape ${selected}`, {
-        [selected]: { ...item, points: [...ring.slice(0, i + 1), at, ...ring.slice(i + 1)] },
-      });
-  }
-  /** Remove the chosen corner. False when there is none. */
-  removeCorner(): boolean {
-    const { app } = this;
-    if (!app.selected || !app.corner) return false;
-    const items = this.withCorner(app.corner, null);
-    app.corner = null;
-    if (items) app.atlas.commit(`Reshape ${app.selected}`, items);
-    else {
-      app.say('That corner has to stay, or the shape would have no area.');
-      app.redraw();
-    }
-    return true;
-  }
-  /** Move the chosen corner or item by a step, with the arrow keys. */
-  nudge(dx: number, dy: number): boolean {
-    const { app } = this,
-      key = app.selected,
-      item = key ? app.atlas.get(key) : undefined;
-    if (!key || !item) return false;
-    if (app.corner) {
-      const [r, i] = app.corner.split(',').map(Number),
-        p = draw.ringsOf(key, item)?.rings[r]?.[i];
-      if (p) app.atlas.commit(`Reshape ${key}`, this.withCorner(app.corner, [p[0] + dx, p[1] + dy]) ?? {});
-      return !!p;
-    }
-    if (this.isGround(key)) return false;
-    app.atlas.commit(`Move ${nameOf(app.atlas, key)}`, moveBy(app.atlas, key, dx, dy));
-    return true;
-  }
-  moveTo(key: Key, to: Point): void {
-    this.app.atlas.commit(`Move ${nameOf(this.app.atlas, key)}`, moveTo(this.app.atlas, key, to));
   }
 }
 
