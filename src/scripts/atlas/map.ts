@@ -1,6 +1,7 @@
 // The map on the page: draws the items, and says what is pressed. What changes the map is in hands.ts, and only the editor
 // has that: the map other websites show (src/shared-map/) is this same one without it.
 import { PanZoom, type Box } from '../../components/reusable/pan-zoom.ts';
+import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { placeSpot, spotOf } from '../../atlas/actions.ts';
 import { isDistrict } from '../../atlas/districts.ts';
 import { MOVING } from '../../atlas/layers.ts';
@@ -176,7 +177,7 @@ export class MapView {
     }
     this.painting = window.setTimeout(
       async () => {
-        const { showPixelArt, wearSeason } = await import('./pixel-art.ts');
+        const { showPixelArt, wearSeason } = await loading('this place', import('./pixel-art.ts'));
         this.wearSeason = () => void wearSeason(this.wearing());
         await showPixelArt(app, id, this.groups.art, this.groups.names, () => this.wearing());
         this.life?.look();
@@ -194,7 +195,7 @@ export class MapView {
       return;
     }
     if (this.app.guest && MOVING.every((id) => this.app.hidden.has(id))) return; // nothing there needs it
-    import('./life.ts').then(
+    loading('what moves', import('./life.ts')).then(
       ({ LifeLayer, lampsAt }) => {
         if (this.life) return;
         this.lampsAt = lampsAt;
@@ -255,7 +256,7 @@ export class MapView {
     };
     if (this.daylight) shift(this.daylight, on('daylight'));
     else if (on('daylight'))
-      import('./daylight.ts').then(({ Daylight }) => {
+      loading('day and night', import('./daylight.ts')).then(({ Daylight }) => {
         this.daylight ??= { painter: new Daylight(app, (seen) => this.lamps(seen)), stop: null };
         shift(this.daylight, on('daylight'));
       }, missing);
@@ -265,7 +266,7 @@ export class MapView {
       painter.draw(on('bahyum-meter', 'time-keeper'));
       life.look();
     } else if (on('bahyum-meter', 'time-keeper'))
-      import('./widgets.ts').then(({ Widgets }) => {
+      loading('the Time Keeper', import('./widgets.ts')).then(({ Widgets }) => {
         if (this.widgets) return;
         const painter = new Widgets(app, this.svg.parentElement!.querySelector('.atlas__foot')!, () => this.lying());
         painter.onready = () => life.look();
@@ -280,7 +281,7 @@ export class MapView {
       on = !app.hidden.has('seasons');
     if (!this.seasons) {
       if (!on || (app.background !== 'plain' && app.view === 'world')) return;
-      import('./seasons.ts').then(
+      loading('the seasons', import('./seasons.ts')).then(
         ({ Seasons }) => {
           if (this.seasons) return;
           const painter = new Seasons(app, this.ground);
@@ -347,7 +348,7 @@ export class MapView {
       this.stage.settle();
       return;
     }
-    import('./details.ts').then(
+    loading('the towns', import('./details.ts')).then(
       ({ DetailLayer }) => {
         this.towns ??= new DetailLayer(app, this.groups.details, () => this.seen());
         this.towns.wearing = (at) => this.seasons?.painter.wears(at) ?? null;
@@ -382,13 +383,11 @@ export class MapView {
       home = [0, 0, w, h];
       art.innerHTML = `<rect class="blank" x="${-w / 4}" y="${-h / 4}" width="${w * 1.5}" height="${h * 1.5}"/>`;
     } else if (this.onWorldMap()) {
-      if (app.background !== 'none')
-        art.innerHTML = draw.picture(
-          app,
-          app.official.pictures[app.world.pictures.plain].file,
-          app.world.size,
-          'the-map',
-        );
+      if (app.background !== 'none') {
+        const { file } = app.official.pictures[app.world.pictures.plain];
+        loadingPicture('the map', `${app.base}/data/${file}`);
+        art.innerHTML = draw.picture(app, file, app.world.size, 'the-map');
+      }
     } else if (frame?.space === 'picture' && frame.picture) {
       // measured on the city map it was traced from, which isn't shown
       const size = frame.picture.size ?? [2400, 1266];
@@ -406,11 +405,14 @@ export class MapView {
     const own = app.view !== 'world' && !app.side ? app.details[app.detail]?.[app.view] : undefined,
       today = own?.year ? this.wearing() : null,
       season = today ? (today.part < 0.5 ? today.from : today.to) : 'summer';
-    if (own)
+    if (own) {
+      const href = `${app.base}/data/${seasonFile(own.file, season)}.webp`;
+      loadingPicture('this place', href);
       art.insertAdjacentHTML(
         'beforeend',
-        `<image href="${draw.esc(`${app.base}/data/${seasonFile(own.file, season)}.webp`)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`,
+        `<image href="${draw.esc(href)}" x="${own.from[0]}" y="${own.from[1]}" width="${own.size[0] / own.scale}" height="${own.size[1] / own.scale}"/>`,
       );
+    }
     // A door can stand at the very edge of a layout: it stays in sight.
     if (home && !app.side)
       for (const { view, at } of app.second.doors)
@@ -461,6 +463,7 @@ export class MapView {
         if (this.tiles.has(id) || x * side > x1 || (x + 1) * side < x0 || y * side > y1 || (y + 1) * side < y0)
           continue;
         this.tiles.add(id);
+        loadingPicture('the tracking map', `${this.app.base}/data/sketch/${id}.webp`);
         this.groups.art.insertAdjacentHTML(
           'beforeend',
           `<image href="${draw.esc(`${this.app.base}/data/sketch/${id}.webp`)}" x="${x * side}" y="${y * side}" width="${side}" height="${side}"/>`,

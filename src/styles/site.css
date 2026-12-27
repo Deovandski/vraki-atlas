@@ -14,6 +14,9 @@
   --radius: 18px;
   --scale: 1;
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  /* The status row at the foot of every page (src/components/reusable/StatusBar.astro). */
+  --status-height: 28px;
+  --status-size: calc(12px * var(--scale));
   /* The photo viewer (src/components/reusable/PhotoViewer.astro) follows the site's colours. */
   --photo-viewer-accent: var(--accent);
   --photo-viewer-bg: var(--paper);
@@ -59,7 +62,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+html { scroll-padding-bottom: var(--status-height); } /* what is jumped to isn't under the status row */
+.wrap { max-width: 1120px; min-height: calc(100dvh - var(--status-height)); margin: 0 auto; padding: 0 24px; } /* so the row is at the foot of a short page too */
 /* hidden above the page until focused; no left/right offsets, so it behaves the same right to left */
 .skip { position: absolute; top: 8px; inset-inline-start: 8px; transform: translateY(-200%); background: var(--ink); color: var(--paper); padding: 6px 12px; border-radius: 6px; z-index: 10; }
 .skip:focus { transform: none; }

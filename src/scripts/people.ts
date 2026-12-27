@@ -1,4 +1,5 @@
 // The People page: opens a region's file and shows a year of it. It saves nothing and sends nothing.
+import { loading } from '../components/reusable/loading.ts';
 import {
   RACES,
   alive,
@@ -488,7 +489,7 @@ const again = () => (one !== null ? show(one) : moving ? showMoves() : list());
 /** The map's file is only fetched when somebody looks at the moves. */
 async function turn(on: boolean, who: number | string | null = null): Promise<void> {
   if (on && !Object.keys(spots).length) {
-    const map = await fetch(root.dataset.map!);
+    const map = await loading('the map', fetch(root.dataset.map!));
     if (!map.ok) throw new Error(`The map couldn't be opened (${map.status}).`);
     for (const p of ((await map.json()) as { places: (Spot & { id: string })[] }).places)
       spots[p.id] = { x: p.x, y: p.y, kind: p.kind };
@@ -558,8 +559,8 @@ $('p-next').onclick = () => {
 async function start(): Promise<void> {
   const [, there, when, who, also] = location.hash.match(/^#([a-z-]+)\/(\d+)\/([\w-]+?)(\/moves)?$/) ?? [];
   if (there && [...region.options].some((o) => o.value === there)) region.value = there;
-  await open(region.value);
-  openFaces()
+  await loading('the people', open(region.value));
+  loading('the faces', openFaces())
     .then(() => {
       if (faces) again();
     })

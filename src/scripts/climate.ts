@@ -16,6 +16,7 @@ import {
   type Spot,
   type Usual,
 } from '../atlas/climate';
+import { loading } from '../components/reusable/loading.ts';
 import { MONTHS, YEAR, dateWords } from '../atlas/clock';
 import { makeWeather, type Kind, type WeatherData } from '../atlas/weather';
 import type { ClimateTable } from '../lib/climate';
@@ -723,7 +724,7 @@ async function start(): Promise<void> {
     document.dispatchEvent(new CustomEvent('switch:select', { detail: { hash: '#climate' } }));
 }
 if (town)
-  start().catch((e) => {
+  loading('the climate', start()).catch((e) => {
     console.error(e);
     const p = $('cl-problem');
     p.hidden = false;

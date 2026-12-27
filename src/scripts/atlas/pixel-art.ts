@@ -1,4 +1,5 @@
 // A layout as the games show it, for the map: loaded when it's first turned on, since the drawing is its own piece of code.
+import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { PARTS, keyOf, type Atlas, type Layout, type Point } from '../../atlas/model.ts';
 import { Scenery } from '../../atlas/pixel/scenery.ts';
 import { sideView, type Side } from '../../atlas/pixel/sides.ts';
@@ -21,7 +22,7 @@ function layoutNow(atlas: Atlas, id: string): Layout {
 /** What the ground is around every town (drafts/scenery.json), opened once. Without it a town still gets drawn, on plain ground. */
 let country: Promise<Scenery | undefined> | undefined;
 const scenery = (app: App) =>
-  (country ??= fetch(`${app.base}/data/scenery.json`, { cache: 'no-cache' })
+  (country ??= loading('this place', fetch(`${app.base}/data/scenery.json`, { cache: 'no-cache' }))
     .then(async (res) =>
       res.ok ? new Scenery((await res.json()) as { rows: string[] }) : Promise.reject(new Error(String(res.status))),
     )
@@ -153,8 +154,10 @@ export async function showPixelArt(
   art.append(image);
   open = null;
   // One by the illustrators stays as they painted it.
-  if (own) image.setAttribute('href', `${app.base}/data/${own}.webp`);
-  else {
+  if (own) {
+    loadingPicture('this place', `${app.base}/data/${own}.webp`);
+    image.setAttribute('href', `${app.base}/data/${own}.webp`);
+  } else {
     const year = yearOfDrawing(`${side ?? id} ${(drawings += 1)}`, picture);
     open = { image, year, still: picture.layers.length < 2, key: '' };
     await wearSeason(dress());

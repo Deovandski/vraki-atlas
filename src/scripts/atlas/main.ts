@@ -12,6 +12,7 @@ import {
   type Key,
   type Layout,
 } from '../../atlas/model.ts';
+import { loading } from '../../components/reusable/loading.ts';
 import { AUTHOR } from '../../atlas/credits.ts';
 import { isDistrict } from '../../atlas/districts.ts';
 import { paceOf } from '../../atlas/pace.ts';
@@ -44,12 +45,15 @@ start().catch((error: unknown) => {
 
 async function start(): Promise<void> {
   const get = from(base);
-  const [official, world, travel, drafts] = await Promise.all([
-    get<Official>('index.json'),
-    get<World>('world-map.json'),
-    get<Travel>('travel.json'),
-    get<Drafts>('drafts.json'),
-  ]);
+  const [official, world, travel, drafts] = await loading(
+    'the map',
+    Promise.all([
+      get<Official>('index.json'),
+      get<World>('world-map.json'),
+      get<Travel>('travel.json'),
+      get<Drafts>('drafts.json'),
+    ]),
+  );
   const begun = begin({ official, world, travel, drafts }, base),
     { atlas } = begun;
 
@@ -291,7 +295,7 @@ async function start(): Promise<void> {
     // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
     loads[id]?.();
     if (id === 'backers' && !game)
-      import('./backers.ts').then((loaded) => {
+      loading('the backers', import('./backers.ts')).then((loaded) => {
         if (!game) Object.assign(actions, loaded.backerActions(app, go));
         game = loaded;
         app.redraw();
@@ -546,7 +550,7 @@ async function start(): Promise<void> {
       then();
       return;
     }
-    import('./history.ts').then((loaded) => {
+    loading('the factions', import('./history.ts')).then((loaded) => {
       if (!ages) {
         ages = loaded;
         map.ages = loaded;
@@ -559,15 +563,15 @@ async function start(): Promise<void> {
   /** The same for the waters, the lands, and where everything lives. */
   function withRegions(): void {
     if (areas) return;
-    Promise.all([import('./draw-regions.ts'), get<import('../../atlas/regions.ts').Regions>('map-regions.json')]).then(
-      ([drawn, all]) => {
-        drawn.loadRegions(app, all);
-        areas = drawn;
-        map.regions = drawn.regions;
-        app.redraw();
-      },
-      notLoaded('The regions'),
-    );
+    loading(
+      'the regions',
+      Promise.all([import('./draw-regions.ts'), get<import('../../atlas/regions.ts').Regions>('map-regions.json')]),
+    ).then(([drawn, all]) => {
+      drawn.loadRegions(app, all);
+      areas = drawn;
+      map.regions = drawn.regions;
+      app.redraw();
+    }, notLoaded('The regions'));
   }
   /** The same for the danger and the encounters, with their data. */
   function withPerils(then: () => void): void {
@@ -575,11 +579,14 @@ async function start(): Promise<void> {
       then();
       return;
     }
-    Promise.all([
-      import('./danger.ts'),
-      import('./draw-danger.ts'),
-      get<import('./draw-danger.ts').Data>('danger.json'),
-    ]).then(([loaded, drawn, data]) => {
+    loading(
+      'the danger',
+      Promise.all([
+        import('./danger.ts'),
+        import('./draw-danger.ts'),
+        get<import('./draw-danger.ts').Data>('danger.json'),
+      ]),
+    ).then(([loaded, drawn, data]) => {
       if (!perils) {
         drawn.loadDanger(data);
         perils = loaded;

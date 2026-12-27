@@ -4,6 +4,7 @@
 // pictures are here, the map stays as it was painted, in summer.
 import rules from '../../../seasons/seasons.json';
 import weather from '../../../weather/weather.json';
+import { loading } from '../../components/reusable/loading.ts';
 import { covers } from '../../atlas/actions.ts';
 import type { Point } from '../../atlas/model.ts';
 import {
@@ -173,7 +174,7 @@ export class Seasons implements Painter {
     this.pictures.set(id, 'coming');
     const { app } = this,
       file = id === 'summer' ? app.official.pictures[app.world.pictures.plain].file : `seasons/${id}.webp`;
-    this.load(`${app.base}/data/${file}`, id).then(
+    loading('the seasons', this.load(`${app.base}/data/${file}`, id), file).then(
       (texture) => {
         this.pictures.set(id, texture);
         this.onready();
