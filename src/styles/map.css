@@ -114,6 +114,7 @@
 /* Dynamic, as in the game: the map's own size, a dot of a picture stays sharp, and one that arrives late comes into view. */
 .layer--details.is-dynamic image { transform: none; }
 .layer--details.is-dynamic .is-dots { image-rendering: pixelated; }
+.layer--details .is-missing { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { .layer--details.is-dynamic .has-come { animation: come .25s; } }
 @keyframes come { from { opacity: 0; } }
 /* The pixel picture under a layout: the drawing over it hides, and a line or an area shows when it's pointed at or picked. */
