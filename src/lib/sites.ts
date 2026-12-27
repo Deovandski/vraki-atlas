@@ -33,8 +33,9 @@ export const SERIES: ProjectSite = {
   href: SERIES_URL,
   kind: 'The series',
   about:
-    'The home of A Husband Out of This World: the light novel, the webcomic, the World Lore, the glossary and the Interactive World Map, in fifteen languages.',
-  atlas: 'It holds the official map. The Atlas copies it at every build, and hands its changes back to it.',
+    'The home of A Husband Out of This World: the light novel, the webcomic, the World Lore and the glossary, in fifteen languages.',
+  atlas:
+    'It holds the official map. The Atlas copies it at every build, and hands its changes back to it. Its readers come here to see the map.',
   picture: husbandoutworld,
 };
 
