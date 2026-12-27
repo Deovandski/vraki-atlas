@@ -49,7 +49,7 @@ export class TryOut {
     this.map.goToDay(dateOf(day).year * YEAR + it.of + 0.5);
   }
   /** The next noon with this weather, in the place that is open, or in Sanbi. It is a real day of the calendar. */
-  weather(kind: string): void {
+  weather(kind: string, words: string): void {
     const { app, map } = this,
       place = app.view === 'world' ? 'sanbi' : app.view,
       from = Math.floor(map.day ?? NaN);
@@ -59,7 +59,7 @@ export class TryOut {
       if (weatherAt(app, place, day)?.weather.kind !== kind) continue;
       map.pause();
       map.goToDay(day);
-      app.say(`${dateWords(day)}, at noon in ${name}.`);
+      app.say(`${words} in ${name}: ${dateWords(day)}.`);
       return;
     }
     app.say(`${name} has no such day in the next three years.`);

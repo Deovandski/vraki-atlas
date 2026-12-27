@@ -524,9 +524,14 @@ async function start(): Promise<void> {
       keepLook();
       app.redraw();
     },
-    near: (id) => map.goTo(`places/${NEAR[id].at}`),
+    near: (id) => {
+      const [x, y] = act.placeSpot(atlas, NEAR[id].at)!;
+      if (NEAR[id].from < 4) map.goTo(`places/${NEAR[id].at}`);
+      else map.show([x - 36, y - 36, x + 36, y + 36]);
+    },
     season: (id) => withTries((tries) => tries.season(id)),
-    weather: (kind) => withTries((tries) => tries.weather(kind)),
+    weather: (kind) =>
+      withTries((tries) => tries.weather(kind, document.getElementById(`do-weather-${kind}`)?.textContent ?? kind)),
     'no-snow': () => {
       map.snow(null);
       app.redraw();

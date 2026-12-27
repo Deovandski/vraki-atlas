@@ -199,7 +199,7 @@ function row(app: App, layer: Layer, choices: Choices): string {
   const { id } = layer,
     on = !app.hidden.has(id),
     near = NEAR[id];
-  return `<label class="check"><input type="checkbox" name="layer" value="${id}" id="f-layer-${id}"${on ? ' checked' : ''}><span>${called(layer)}</span></label>${
+  return `<label class="check"><input type="checkbox" name="layer" value="${id}" id="f-layer-${id}"${on ? ' checked' : ''}><span>${UNDER[id] ? layer.title : called(layer)}</span></label>${
     on && far(app, id)
       ? `<p class="quiet far">${near.words} <button type="button" class="small" data-do="near" value="${id}" id="near-${id}">Go there</button></p>`
       : ''
@@ -259,6 +259,10 @@ export function layersPanel(app: App, el: HTMLElement, choices: Choices): void {
       <div class="field field--wide"><label for="f-year">Show it in the year (A.G.)</label><div class="row"><input id="f-year" name="year" inputmode="numeric" value="${app.year ?? ''}" placeholder="Every year"><button type="button" data-do="year" value="">Every year</button></div></div>
       <button type="button" data-do="world">Back to the world map</button></section>`
       : '') +
+    (world
+      ? `<section class="sets" role="group" aria-label="Ready-made choices">${SETS.map((s) => `<button type="button" class="chip" data-do="set" value="${s.id}" id="set-${s.id}" aria-pressed="${isOn(s, app)}">${s.title}</button>`).join('')}</section>`
+      : '') +
+    group('base', 'Pictures', pictures(app), () => '<div id="pickers-here"></div>') +
     sides(app) +
     (world || !app.pixel
       ? ''
@@ -267,10 +271,6 @@ export function layersPanel(app: App, el: HTMLElement, choices: Choices): void {
             ? 'This picture is only to look at. To move something, choose the other side.'
             : 'To see the streets and walls as lines, choose None under Pictures.',
         )) +
-    (world
-      ? `<section class="sets" role="group" aria-label="Ready-made choices">${SETS.map((s) => `<button type="button" class="chip" data-do="set" value="${s.id}" id="set-${s.id}" aria-pressed="${isOn(s, app)}">${s.title}</button>`).join('')}</section>`
-      : '') +
-    group('base', 'Pictures', pictures(app), () => '<div id="pickers-here"></div>') +
     (app.side
       ? ''
       : GROUPS.map(({ id, title }) => {

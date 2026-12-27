@@ -21,7 +21,7 @@
 // (`remember`).
 import { spotOf } from '../atlas/actions.ts';
 import { bookOf, NOW } from '../atlas/factions.ts';
-import { LAYERS } from '../atlas/layers.ts';
+import { GROUPS, layersOf } from '../atlas/layer-groups.ts';
 import type { Key, Point } from '../atlas/model.ts';
 import { REGIONAL, groundOf, outline, shownOf, type Region, type Regions } from '../atlas/regions.ts';
 import type { App } from '../scripts/atlas/app.ts';
@@ -103,14 +103,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     <div class="tools">
       <details class="find"${options.find === false ? ' hidden' : ''}><summary aria-label="${esc(t('find'))}" title="${esc(t('find'))}">${ICON.find}</summary>
         <input type="search" autocomplete="off" aria-label="${esc(t('find'))}" placeholder="${esc(t('find'))}"><ul aria-label="${esc(t('found'))}"></ul></details>
-      <details class="layers"${offered.length ? '' : ' hidden'}><summary>${esc(t('layers'))}</summary><fieldset><legend class="unseen">${esc(t('layers'))}</legend>${inOrder(
-        offered,
-      )
-        .map(
-          (id) =>
-            `<label><input type="checkbox" value="${id}"${hidden.has(id) ? '' : ' checked'}>${esc(t(`layer-${id}` as Word))}</label>${CHOICES.includes(id) ? `<select data-of="${id}" aria-label="${esc(t(`layer-${id}` as Word))}" hidden></select>` : ''}`,
-        )
-        .join('')}</fieldset></details>
+      <details class="layers"${offered.length ? '' : ' hidden'}><summary>${esc(t('layers'))}</summary>${layersMenu(offered, hidden, t)}</details>
     </div>
     <p class="hint" aria-hidden="true">${esc(t('wheel'))}</p>
     <p class="atlas__line" role="status"${options.caption === false ? ' hidden' : ''}>${esc(t('loading'))}</p>
@@ -543,8 +536,24 @@ const ICON = {
   full: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   find: '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m10.3 10.3 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 };
-/** As in the Atlas's own list, with the pictures of the towns first. */
-const inOrder = (ids: string[]): string[] => ['towns', ...LAYERS.map((l) => l.id)].filter((id) => ids.includes(id));
+/** The groups of the Layers menu, as in the Atlas (src/atlas/layer-groups.ts), with only what this page offers. The
+ *  pictures of the towns are the first of the places. */
+function layersMenu(offered: string[], hidden: Set<string>, t: ReturnType<typeof speak>): string {
+  const box = (id: string): string => {
+    const words = esc(t(`layer-${id}` as Word));
+    return `<label><input type="checkbox" value="${id}"${hidden.has(id) ? '' : ' checked'}>${words}</label>${CHOICES.includes(id) ? `<select data-of="${id}" aria-label="${words}" hidden></select>` : ''}`;
+  };
+  const groups = GROUPS.map(({ id }) => ({
+    id,
+    ids: [...(id === 'places' ? ['towns'] : []), ...layersOf(id).map((l) => l.id)].filter((it) => offered.includes(it)),
+  })).filter(({ ids }) => ids.length);
+  return groups
+    .map(
+      ({ id, ids }) =>
+        `<fieldset><legend${groups.length > 1 ? '' : ' class="unseen"'}>${esc(t(`layers-${id}`))}</legend>${ids.map(box).join('')}</fieldset>`,
+    )
+    .join('');
+}
 
 /** Every element of the page that asks for a map and has none yet. */
 export function mountAll(within: ParentNode = document): void {

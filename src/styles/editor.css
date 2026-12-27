@@ -178,10 +178,11 @@
 .group__head i { flex: none; font-style: normal; font-size: .87em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .group__head > input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--share-accent); cursor: pointer; }
 .group__body { padding: 0 0 14px 33px; }
-.group__body:has(> #pickers-here, #trip-here) { padding-inline-start: 0; }
+.group__body:has(> #pickers-here) { padding-inline-start: 0; }
 .group__body p { margin: 0; }
-.under { display: grid; gap: 8px; margin: 4px 0 10px 28px; }
-.group__body > .chips ~ .under, .under:has(#trip-here) { margin-inline-start: 0; }
+.under { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 4px 0 10px 28px; }
+.group__body > .chips ~ .under { margin-inline-start: 0; }
+.under:has(#trip-here) { margin-inline-start: -33px; }
 .group__body > .chips ~ .under { margin-top: 12px; }
 .under > button { justify-self: start; }
 .under input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--share-accent); }

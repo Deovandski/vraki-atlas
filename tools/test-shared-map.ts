@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MONTHS, dateOf } from '../src/atlas/clock.ts';
+import { GROUPS } from '../src/atlas/layer-groups.ts';
 import { LAYERS } from '../src/atlas/layers.ts';
 import type { Layout } from '../src/atlas/model.ts';
 import type { Data } from '../src/scripts/atlas/draw-danger.ts';
@@ -152,6 +153,7 @@ test('the day is a day of the calendar', () => {
 
 test('every layer that another website can have has its words, and the Atlas’s own layers are left out', () => {
   for (const id of LAYER_IDS) assert.ok(`layer-${id}` in WORDS, id);
+  for (const { id } of GROUPS) assert.ok(`layers-${id}` in WORDS, id);
   for (const { id, own } of LAYERS) assert.equal(LAYER_IDS.includes(id), !own, id);
   const t = speak({ zone: 'Zona: {zone}' });
   assert.equal(t('zone', { zone: 'Hifuna' }), 'Zona: Hifuna');

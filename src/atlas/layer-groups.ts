@@ -26,6 +26,7 @@ export const SHORT: Record<string, string> = {
   creatures: 'Creatures and plants',
   danger: 'Danger',
   factions: 'Factions',
+  numbers: 'Circle numbers',
 };
 /** A layer that only adds to another one, and is offered under it while that one is on. */
 export const UNDER: Record<string, string> = { numbers: 'roads' };
