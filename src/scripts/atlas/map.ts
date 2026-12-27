@@ -33,6 +33,10 @@ export class MapView {
   perils: ((app: App) => string) | null = null;
   /** Draws the waters, the lands, the economic regions and where a creature lives, once that part is loaded. */
   regions: ((app: App) => Record<string, string>) | null = null;
+  /** Draws the ways of the Winga mail, once that part is loaded (try-out.ts). */
+  mail: (() => string) | null = null;
+  /** The road circles with a ring, and the ones that are done. */
+  private marked = { ringed: new Set<string>(), done: new Set<string>() };
   private painting = 0;
   /** The Detailed View's pictures on the world map, once that part is loaded. */
   private towns: import('./details.ts').DetailLayer | null = null;
@@ -56,6 +60,10 @@ export class MapView {
   private seasons: { painter: import('./seasons.ts').Seasons; stop: (() => void) | null } | null = null;
   /** Set by main.ts: told where the pointer is. */
   onhover: (at: Point | null) => void = () => {};
+  /** Told what was pressed on the world map, on nothing too, after it was selected. */
+  onpress: (key: Key | null, at: Point) => void = () => {};
+  /** Told when the map has come closer, or gone farther away, by a step of its labels (map.css). */
+  onstep: () => void = () => {};
   /** Told when the map has moved or zoomed (src/shared-map/draw-trip.ts). */
   onmove: () => void = () => {};
 
@@ -80,6 +88,7 @@ export class MapView {
       'layout',
       'small-roads',
       'roads',
+      'mail-ways',
       'trip',
       'landmarks',
       'unnamed',
@@ -141,6 +150,7 @@ export class MapView {
     on('districts', () => (world ? draw.districts(app.atlas) : ''));
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? (this.ages?.flags(app) ?? '') : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look, app.view) : ''));
+    on('mail-ways', () => (world ? (this.mail?.() ?? '') : ''));
     on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
     const spots = world ? draw.places(app.atlas, look, app.second) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
@@ -163,7 +173,22 @@ export class MapView {
     if (districts) districts[districts.length - 1].after(chosen!);
     else chosen?.parentElement?.append(chosen);
     this.hands?.draw();
+    this.mark();
     this.drawLife();
+  }
+  /** Marks road circles: the ones of a route with a ring, and the ones that are done. */
+  marks({ ringed, done }: { ringed?: Iterable<number | string>; done?: Iterable<number | string> }): void {
+    if (ringed) this.marked.ringed = new Set([...ringed].map(String));
+    if (done) this.marked.done = new Set([...done].map(String));
+    this.mark();
+  }
+  /** On the circles of the roads, and on the same ones in the colours of the danger. */
+  private mark(): void {
+    for (const el of this.svg.querySelectorAll<SVGElement>('.pin--circle, .peril')) {
+      const id = (el.dataset.key ?? el.dataset.ground ?? '').slice('circles/'.length);
+      el.classList.toggle('is-ringed', this.marked.ringed.has(id));
+      el.classList.toggle('is-done', this.marked.done.has(id));
+    }
   }
   /** The pixel picture under a layout, drawn again a moment after the layout changes. */
   private paint(): void {
@@ -452,7 +477,9 @@ export class MapView {
     this.ground.style.setProperty('--inv', String(1 / k));
     // How close we are, for the labels (map.css): 0 the whole map … 4 one street.
     const step = this.app.view !== 'world' ? 4 : k < 0.45 ? 0 : k < 0.9 ? 1 : k < 2 ? 2 : k < 4.5 ? 3 : 4;
+    const changed = this.svg.dataset.close !== String(step);
     this.svg.dataset.close = String(step);
+    if (changed) this.onstep();
     if (this.app.background === 'sketch' && this.onWorldMap()) this.drawTiles();
     if (this.app.view === 'world' && this.app.detail !== 'none') this.towns?.look();
     this.life?.look();
@@ -482,16 +509,24 @@ export class MapView {
   }
 
   // ---- moving around
-  /** Shows another day, on a map with a day of its own (Guest in app.ts). */
+  /** The moment that the map shows (src/atlas/clock.ts), once what moves is loaded. */
+  get day(): number | undefined {
+    return this.life?.day;
+  }
+  /** Stops the clock, so that a moment that was asked for stays. */
+  pause(): void {
+    this.life?.pause();
+  }
+  /** Shows another day. */
   goToDay(day: number): void {
     if (this.app.guest) this.app.guest.day = day;
     if (!this.life) return;
     this.life.day = day;
     this.life.look();
   }
-  /** How much snow lies on such a map, 0 to 1, or null for what the weather brings. */
+  /** How much snow lies, 0 to 1, or null for what the weather brings. */
   snow(much: number | null): void {
-    if (this.app.guest) this.app.guest.snow = much;
+    this.app.snow = much;
     this.life?.look();
   }
   /** Shows a part of the map. */
@@ -606,6 +641,10 @@ export class MapView {
   }
   private tap(at: Point, target: Element): void {
     const { app } = this;
+    if (app.asked && app.view === 'world') {
+      app.asked(this.under(at)[0] ?? null, at);
+      return;
+    }
     if (this.hands?.tap(at, target)) return;
     if (app.picking) {
       app.pick(target.closest<SVGElement>('[data-ground]')?.dataset.ground ?? null);
@@ -632,6 +671,7 @@ export class MapView {
     if ((!key || this.isGround(key)) && this.life?.press([at[0] * k + x, at[1] * k + y])) return;
     if (app.guest) app.guest.press(key, at);
     else app.select(key);
+    if (app.view === 'world') this.onpress(key, at);
     this.svg.focus({ preventScroll: true });
   }
 

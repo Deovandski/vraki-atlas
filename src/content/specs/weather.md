@@ -35,6 +35,6 @@ The steps exist three times, for websites, for Godot and for Python. A test comp
 - **Wind:** the usual wind of the place and season, plus the air that goes round the rain, shaped by the mountains. It reads the weather and never changes it.
 - **A forecast** is the same question about a later day.
 - **The odds of a day** are the climate's own for that time of the year. Snow is rain on a cold enough day, so its odds are counted from how cold that day is over many years. The Odds tab of the Climate/Weather page shows them on the map.
-- **Two ways to show it:** clouds, rain and snow over the whole map, or the light way: a sign over each city, and a little rain or snow over a town only close by. The choice is under Weather in the Layers panel, and a game or website can turn the light way on.
+- **Two ways to show it:** clouds, rain and snow over the whole map, or the light way: a sign over each city, and a little rain or snow over a town only close by. The choice is under Weather in the Layers panel, beside a way to the next day with rain, a storm, fog or snow, and a game or website can turn the light way on.
 
 The odds are final since 2026-12-27, and a test fails when one of them changes. The wind is still proposed. The Lenders of Vraki is the first game to use the weather, the light way, because a day there lasts one second.

@@ -34,6 +34,7 @@ Research by Deovandski and Claude. The world, its map and its names are Deovands
 | [15. Day and night](15-day-and-night.md) | Decided, with numbers to check |
 | [16. Four seasons on one map](16-four-seasons-on-one-map.md) | Decided |
 | [17. One map on every website](17-one-map-on-every-website.md) | Decided, and under way |
+| [18. Layers in groups](18-layers-in-groups.md) | Decided, with details to check |
 | [Open questions](open-questions.md) | What nobody has answered yet |
 | [Inspired by](inspired-by.md) | Where the ideas came from |
 | [Ideas log](ideas-log.md) | Every idea, kept or cut, and why |

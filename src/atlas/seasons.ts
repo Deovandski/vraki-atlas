@@ -39,6 +39,16 @@ export function seasonsOf({ turns }: SeasonRules): (day: number) => Look {
   };
 }
 
+/** The day of the year in the middle of each season, once the turn to it is over and before the next one begins. */
+export function middles({ turns }: SeasonRules): { season: Season; of: number }[] {
+  return turns.map((t, i) => {
+    const from = ofYear(t.until) + 1,
+      next = turns[(i + 1) % turns.length],
+      until = ofYear(next.from) + (ofYear(next.from) < from ? YEAR : 0);
+    return { season: t.to, of: Math.floor((from + until) / 2) % YEAR };
+  });
+}
+
 /** Snow is worked out for squares this wide on the map, four times a day. */
 export const SNOW_CELL = 80;
 const TIMES = 4,

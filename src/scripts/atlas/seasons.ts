@@ -112,9 +112,7 @@ export class Seasons implements Painter {
   }
   private dress(now: { look: Look; day: number } | null): void {
     this.now = now;
-    const worn = now
-      ? `${now.look.to} ${Math.round(now.look.part * 12)} ${this.app.guest?.snow ?? Snow.step(now.day)}`
-      : '';
+    const worn = now ? `${now.look.to} ${Math.round(now.look.part * 12)} ${this.app.snow ?? Snow.step(now.day)}` : '';
     if (worn === this.worn) return;
     this.worn = worn;
     this.onwear();
@@ -218,7 +216,7 @@ export class Seasons implements Painter {
   }
   /** The snow that a page asked for (Guest in app.ts), everywhere but where it never snows. */
   private asked(): Float32Array | null {
-    const much = this.app.guest?.snow;
+    const much = this.app.snow;
     if (much === undefined || much === null) return null;
     if (this.told?.much !== much) {
       const { wide, high } = this.snow;

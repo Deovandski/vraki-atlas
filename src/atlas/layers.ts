@@ -7,6 +7,8 @@ export interface Layer {
   title: string;
   /** Where it stands in the list, from the top. The tens leave room between two of them. */
   order: number;
+  /** The group its switch is in (layer-groups.ts). */
+  group: GroupId;
   /** Where its switch is: on the world map only, or in a layout too. */
   view: 'both' | 'world';
   /** Off until somebody turns it on. */
@@ -19,7 +21,11 @@ export interface Layer {
   own?: true;
   /** Only on another website: the Atlas's own list doesn't offer it. */
   elsewhere?: true;
+  /** It came after 2026-12-26, so a browser that kept its layers the old way has never seen it. */
+  later?: true;
 }
+/** The groups of the layers. What they are called, and what is in the panel beside the layers, is in layer-groups.ts. */
+export type GroupId = 'places' | 'ways' | 'colour' | 'moves' | 'sky';
 export interface Tab {
   id: string;
   title: string;
@@ -32,34 +38,36 @@ const inOrder = <T extends { order: number }>(all: T[]): T[] => all.sort((a, b) 
 
 // prettier-ignore
 export const LAYERS: readonly Layer[] = inOrder<Layer>([
-  { id: 'bahyum-meter', title: 'Bahyum-meter, at the Moody Castle up close', order: 180, view: 'both', own: true },
-  { id: 'banners', title: 'Banners and city names', order: 5, view: 'world', off: true, elsewhere: true },
-  { id: 'cities', title: 'Cities', order: 10, view: 'world' },
-  { id: 'creatures', title: 'Creatures and plants, one at a time', order: 78, view: 'world', off: true },
-  { id: 'danger', title: 'Danger and encounters, by year', order: 90, view: 'world', off: true, byYear: true },
-  { id: 'daylight', title: 'Day and night', order: 160, view: 'both', moves: true },
-  { id: 'districts', title: 'Districts', order: 55, view: 'both', off: true },
-  { id: 'economy', title: 'Economic regions', order: 74, view: 'world', off: true },
-  { id: 'factions', title: 'Factions, by year', order: 80, view: 'world', off: true, byYear: true },
-  { id: 'flingas', title: 'Flingas', order: 110, view: 'world', moves: true },
-  { id: 'landmarks', title: 'Landmarks in cities', order: 50, view: 'world' },
-  { id: 'lands', title: 'Land regions', order: 76, view: 'world', off: true },
-  { id: 'measures', title: 'Distances and heights', order: 68, view: 'world', off: true },
-  { id: 'notes', title: 'Notes', order: 100, view: 'both', own: true },
-  { id: 'numbers', title: 'Circle numbers, also from far away', order: 62, view: 'world', off: true, elsewhere: true },
-  { id: 'people', title: 'People in the towns', order: 140, view: 'both', moves: true },
-  { id: 'pois', title: 'Points of interest', order: 40, view: 'world' },
-  { id: 'roads', title: 'Roads and circles', order: 60, view: 'both', off: true },
-  { id: 'seasons', title: 'Seasons', order: 145, view: 'both', moves: true },
-  { id: 'small-roads', title: 'Small roads to villages', order: 65, view: 'both', off: true },
-  { id: 'time-keeper', title: 'Time Keeper', order: 170, view: 'both', own: true },
-  { id: 'traders', title: 'Traders', order: 130, view: 'world', moves: true },
-  { id: 'unnamed', title: 'Unnamed villages (?)', order: 30, view: 'world' },
-  { id: 'villages', title: 'Villages', order: 20, view: 'world' },
-  { id: 'water', title: 'Water regions', order: 72, view: 'world', off: true },
-  { id: 'weather', title: 'Weather', order: 150, view: 'both', moves: true },
-  { id: 'wingas', title: 'Wingas', order: 120, view: 'world', moves: true },
-  { id: 'zones', title: 'Zones', order: 70, view: 'world', off: true },
+  { id: 'bahyum-meter', title: 'Bahyum-meter, at the Moody Castle up close', order: 180, group: 'sky', view: 'both', own: true },
+  { id: 'banners', title: 'Banners and city names', order: 5, group: 'places', view: 'world', off: true, elsewhere: true },
+  { id: 'cities', title: 'Cities', order: 10, group: 'places', view: 'world' },
+  { id: 'creatures', title: 'Creatures and plants, one at a time', order: 78, group: 'colour', view: 'world', off: true },
+  { id: 'danger', title: 'Danger and encounters, by year', order: 90, group: 'colour', view: 'world', off: true, byYear: true },
+  { id: 'daylight', title: 'Day and night', order: 160, group: 'sky', view: 'both', moves: true },
+  { id: 'districts', title: 'Districts', order: 55, group: 'places', view: 'both', off: true },
+  { id: 'economy', title: 'Economic regions', order: 74, group: 'colour', view: 'world', off: true },
+  { id: 'factions', title: 'Factions, by year', order: 80, group: 'colour', view: 'world', off: true, byYear: true },
+  { id: 'flingas', title: 'Flingas', order: 110, group: 'moves', view: 'world', moves: true },
+  { id: 'landmarks', title: 'Landmarks in cities', order: 50, group: 'places', view: 'world' },
+  { id: 'lands', title: 'Land regions', order: 76, group: 'colour', view: 'world', off: true },
+  { id: 'mail-ways', title: 'Mail ways and rest stops', order: 67, group: 'ways', view: 'world', off: true, own: true, later: true },
+  { id: 'measures', title: 'Distances and heights', order: 68, group: 'ways', view: 'world', off: true },
+  { id: 'notes', title: 'Notes', order: 100, group: 'places', view: 'both', own: true },
+  { id: 'numbers', title: 'Circle numbers, also from far away', order: 62, group: 'ways', view: 'world', off: true, later: true },
+  { id: 'people', title: 'People in the towns', order: 140, group: 'moves', view: 'both', moves: true },
+  { id: 'pois', title: 'Points of interest', order: 40, group: 'places', view: 'world' },
+  { id: 'roads', title: 'Roads and circles', order: 60, group: 'ways', view: 'both', off: true },
+  { id: 'seasons', title: 'Seasons', order: 145, group: 'sky', view: 'both', moves: true },
+  { id: 'small-roads', title: 'Small roads to villages', order: 65, group: 'ways', view: 'both', off: true },
+  { id: 'time-keeper', title: 'Time Keeper', order: 170, group: 'sky', view: 'both', own: true },
+  { id: 'traders', title: 'Traders', order: 130, group: 'moves', view: 'world', moves: true },
+  { id: 'trip-planner', title: 'Trip planner', order: 69, group: 'ways', view: 'world', off: true, own: true, later: true },
+  { id: 'unnamed', title: 'Unnamed villages (?)', order: 30, group: 'places', view: 'world' },
+  { id: 'villages', title: 'Villages', order: 20, group: 'places', view: 'world' },
+  { id: 'water', title: 'Water regions', order: 72, group: 'colour', view: 'world', off: true },
+  { id: 'weather', title: 'Weather', order: 150, group: 'sky', view: 'both', moves: true },
+  { id: 'wingas', title: 'Wingas', order: 120, group: 'moves', view: 'world', moves: true },
+  { id: 'zones', title: 'Zones', order: 70, group: 'colour', view: 'world', off: true },
 ]);
 
 // prettier-ignore
@@ -90,9 +98,10 @@ export interface SavedLayers {
 /** The layers that are off, for a browser that remembers `saved`. One it has never seen is as its line says. */
 export function hiddenLayers(saved: SavedLayers = {}): Set<string> {
   const { layers, hidden } = saved;
-  const on = ({ id, off, byYear, elsewhere }: Layer): boolean => {
+  const on = ({ id, off, byYear, elsewhere, later }: Layer): boolean => {
     if (elsewhere) return false;
     if (layers) return layers[id] ?? !off;
+    if (later) return !off;
     if (byYear) return !!saved[id as 'factions' | 'danger'];
     return Array.isArray(hidden) ? !hidden.includes(id) : !off;
   };

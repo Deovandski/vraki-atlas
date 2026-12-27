@@ -166,6 +166,13 @@ export class LifeLayer {
     this.tell();
   }
 
+  /** Stops it on a moment that somebody asked for. The next visit moves again, unless it was stopped by its button. */
+  pause(): void {
+    if (!this.playing) return;
+    this.playing = false;
+    this.tell();
+    this.look();
+  }
   private get button(): HTMLButtonElement {
     return this.box.querySelector('.clock__play')!;
   }

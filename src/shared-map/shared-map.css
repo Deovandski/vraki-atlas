@@ -27,6 +27,8 @@ button, label, summary { cursor: pointer; }
 /* Only one of the two is open, and it takes the room of both. */
 .tools:has(.find[open]) .layers, .tools:has(.layers[open]) .find { display: none; }
 .layers fieldset { margin: 0; padding: 0 8px 8px; border: 0; }
+.layers legend { padding: 8px 6px 2px; font-size: .87em; font-weight: 600; color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
+.layers fieldset + fieldset { border-top: 1px solid var(--rule); }
 .layers label { display: flex; align-items: center; gap: 9px; min-height: 36px; padding: 2px 6px; border-radius: 6px; }
 .layers label:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .layers input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
