@@ -2,10 +2,13 @@
 .mail { --band-home: #c9285a; --band-near: #d5f2f1; --band-week: #7fcfd0; --band-far: #22858d; --band-edge: #0b3f4a; }
 .mail-pick { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
 .mail-pick label { display: grid; gap: 4px; font-weight: 600; min-width: 0; }
-.mail-pick select, .mail-pick button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: 400 calc(16px * var(--scale))/1.3 var(--sans); max-width: 100%; }
+.mail-pick select, .mail-pick input, .mail-pick button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: 400 calc(16px * var(--scale))/1.3 var(--sans); max-width: 100%; }
 .mail-pick button { background: var(--paper-2); font-weight: 600; cursor: pointer; }
 .mail-pick button:hover { border-color: var(--share-accent); }
-.mail-answer { min-height: 4.2em; margin: 14px 0; }
+.mail-leaves { margin: 14px 0; padding: 0; border: 0; }
+.mail-leaves legend { padding: 0; margin-bottom: 4px; }
+.mail-leaves input { width: 4.6em; }
+.mail-answer { min-height: 5.8em; margin: 14px 0; }
 .mail-answer b { display: block; font: 700 calc(34px * var(--scale))/1.2 var(--sans); }
 .mail-answer .mail-waits { display: block; margin-top: 6px; }
 .mail-map { position: relative; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }

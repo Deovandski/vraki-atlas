@@ -1,6 +1,6 @@
 # 09. Roads, boats and mail
 
-*Status: decided, 2026-12-12 to 2026-12-26, with a few questions left.*
+*Status: decided, 2026-12-12 to 2026-12-27, with a few questions left.*
 
 How long does it take to get from Sanbi to Forway, and can you even get to Cruro? This chapter is about the travel rules that every game shares, and about news that takes days to arrive.
 
@@ -118,6 +118,18 @@ The list has 422 stretches, and Wingas may use 227 of them. No trip and no lette
 
 ## Storms
 
-A storm or snow on the way holds a letter up for a day, and each one costs a day of its own (Deovandski, 2026-12-26). The weather comes from the date (chapter 11), so every game would get the same delay on the same day.
+A storm or snow on the way holds a letter up for a day, and each one costs a day of its own (Deovandski, 2026-12-26). The weather comes from the date (chapter 11), so every game gets the same delay on the same day. The rule waited for that weather, and became official with it on 2026-12-27.
 
-Tried on 30 years of drafted weather, before the ways changed, a letter from Sanbi to Forway was on time about four times out of five. The letter in volume 3 still took its three days. No game adds these days yet: they waited for the weather, and its odds became final on 2026-12-27.
+To count it, take the road circles that a letter would fly on a day. When there is a storm or snow at noon over one of them, the Winga waits, at the last stop before it or at home. The day after, it flies on whatever the weather. So a letter never takes more than twice its days, and there are no storms to add up by hand: the date is enough.
+
+Tried on every day from 1020 to 1050 A.G.:
+
+| Letter | Without storms | On time | At worst |
+|---|---|---|---|
+| Sanbi to Forway | 3 days | 82% | 6 days |
+| Forway to Tolerideme | 5 days | 76% | 10 days |
+| Forway to Gandew | 9 days | 81% | 14 days |
+| Sanbi to Triangle | 8 days | 37% | 16 days |
+| Triangle to Endlessfog | 6 days | 35% | 12 days |
+
+Between all the embassies, a letter is on time a little more than half of the time, and loses not quite a day on average. The letter in volume 3 still takes its three days, because no storm lies on its way that week.
