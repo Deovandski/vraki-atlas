@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import sharp from 'sharp';
 import { MONTHS, YEAR, dayOf } from '../src/atlas/clock.ts';
 import type { Point } from '../src/atlas/model.ts';
 import { Snow, seasonsOf, wear, wearOf, type Greens, type SeasonRules } from '../src/atlas/seasons.ts';
 import { makeWeather, type WeatherData } from '../src/atlas/weather.ts';
+import { PICTURES, checked, pictureOf } from './season-pictures.ts';
 
 const read = (file: string): unknown => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
 const rules = read('seasons/seasons.json') as SeasonRules,
@@ -28,6 +28,22 @@ test('every season comes once a year, in its order, and stays a while', () => {
       until[1],
     );
     assert.deepEqual(look(day + 1), { from: to, to, part: 1 });
+  }
+});
+
+test('the games get the same months, and the examples are what the steps say', () => {
+  const { format, months } = read('seasons/seasons.json') as { format: number; months: [string, number][] };
+  assert.equal(format, 1); // a new one means that the games have to be told first
+  assert.deepEqual(
+    months,
+    MONTHS.map((m) => [m.name, m.days]),
+  );
+  const { look: days } = read('seasons/examples.json') as { look: [number, string, string, number][] };
+  assert.ok(days.length > 100);
+  for (const [day, from, to, part] of days) {
+    const it = look(day);
+    assert.deepEqual([it.from, it.to], [from, to], String(day));
+    assert.ok(Math.abs(it.part - part) < 1e-5, String(day));
   }
 });
 
@@ -111,10 +127,8 @@ test('a town changes its greens and nothing else, and is as it was drawn in summ
 });
 
 test('every picture is the whole map, and small enough to open', async () => {
-  for (const id of ['spring', 'fall', 'winter', 'snow', 'turn']) {
-    const file = new URL(`../seasons/generated/${id}.webp`, import.meta.url).pathname,
-      { width, height } = await sharp(file).metadata();
-    assert.deepEqual([width, height], [2400, 1200], id);
-    assert.ok(fs.statSync(file).size < 700_000, id);
-  }
+  await checked();
+  for (const id of [...PICTURES, 'turn'] as const) assert.ok(fs.statSync(pictureOf(id)).size < 700_000, id);
+  const { cell, wide, of } = read('seasons/greens.json') as Greens;
+  for (const id of ['summer', ...PICTURES] as const) assert.equal(of[id].length, wide * Math.ceil(2000 / cell), id);
 });

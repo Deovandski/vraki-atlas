@@ -19,5 +19,3 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | How empty do the streets get at night? | [13](13-a-map-that-moves.md) |
 | How large is the planet, and how many days are there from one full moon to the next? | [15](15-day-and-night.md) |
 | Does a Time Keeper far in the east show another time than one in Forway? | [15](15-day-and-night.md) |
-| On which days does each season begin to turn, and how fast does snow melt? | [16](16-four-seasons-on-one-map.md) |
-| Do the large pines stay green in fall, and do the Wood People change their colour? | [16](16-four-seasons-on-one-map.md) |

@@ -18,6 +18,7 @@
     "weather": "node tools/weather.ts",
     "faces": "node tools/faces.ts",
     "life": "node tools/life.ts",
+    "seasons": "node tools/seasons.ts",
     "format": "prettier --write \"src/**/*.ts\" \"tools/**/*.ts\"",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/stats.ts",

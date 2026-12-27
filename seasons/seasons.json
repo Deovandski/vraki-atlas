@@ -1,21 +1,25 @@
 {
+  "format": 1,
   "_about": [
     "How the world map changes with the seasons, for the Atlas and for any game that shows the same map. src/atlas/seasons.ts reads it, and README.md here explains the steps and the pictures.",
+    "'format' goes up when the shape of this file or of the pictures changes. A game refuses one that it doesn't know.",
     "Each thing says where it comes from ('basis'): 'written' is in the World Lore or a published volume, 'ruled' is Deovandski's, and 'proposed' waits for Deovandski.",
+    "'months' are the Vraki calendar's, with their days, so that a game needs no other file to read the dates.",
     "The dates are the first and the last day of a turn, with the day of the month counted from 1. Between two turns the map keeps the season it turned to."
   ],
+  "months": [["Asa", 85], ["Paulin", 110], ["Moacir", 85], ["Adrian", 85]],
   "turns": [
-    { "to": "spring", "from": ["Asa", 1], "until": ["Asa", 45], "basis": "ruled", "note": "Leaves grow back, and are not full yet: \"those trees in the spring will start to grow leaves, but not be at full blown yet, and only be there in the summer\" (Deovandski, 2026-12-26). The days are proposed." },
-    { "to": "summer", "from": ["Asa", 65], "until": ["Paulin", 25], "basis": "ruled", "note": "Every tree is full, and the map is the illustration as it was painted. The days are proposed." },
-    { "to": "fall", "from": ["Paulin", 105], "until": ["Moacir", 30], "basis": "ruled", "note": "\"implement leaves turning orange, falling, and then regrowing\" (Deovandski, 2026-12-26). The days are proposed." },
-    { "to": "winter", "from": ["Moacir", 50], "until": ["Adrian", 8], "basis": "ruled", "note": "The last leaves fall. Pines keep theirs. The days are proposed." }
+    { "to": "spring", "from": ["Asa", 1], "until": ["Asa", 45], "basis": "ruled", "note": "Leaves grow back, and are not full yet: \"those trees in the spring will start to grow leaves, but not be at full blown yet, and only be there in the summer\" (Deovandski, 2026-12-26). Deovandski approved the days with the whole map on the same day." },
+    { "to": "summer", "from": ["Asa", 65], "until": ["Paulin", 25], "basis": "ruled", "note": "Every tree is full, and the map is the illustration as it was painted. Deovandski approved the days with the whole map on the same day." },
+    { "to": "fall", "from": ["Paulin", 105], "until": ["Moacir", 30], "basis": "ruled", "note": "\"implement leaves turning orange, falling, and then regrowing\" (Deovandski, 2026-12-26). Deovandski approved the days with the whole map on the same day." },
+    { "to": "winter", "from": ["Moacir", 50], "until": ["Adrian", 8], "basis": "ruled", "note": "The last leaves fall. The large pines keep theirs: \"if that's kind of how they work in the real world, then I'm fine leaving that, because it does add a good variety\" (Deovandski, 2026-12-26). Deovandski approved the days with the whole map on the same day." }
   ],
   "snow": {
     "falls": 0.6,
     "melts": 0.09,
     "rain": 2,
     "days": 5,
-    "basis": "proposed",
-    "note": "Snow lies where the weather of the last days left it. A quarter of a day of snowfall adds 'falls', where 1 covers the ground. Above 0 ºC each degree takes 'melts' away in a quarter of a day, 'rain' times as much when it rains. Only the last 'days' days count, so that a date always looks the same. In the desert a night's snow is gone by noon."
+    "basis": "ruled",
+    "note": "Deovandski, 2026-12-26: \"it makes sense for Snow to only when the weather brings it\", and the numbers were approved with the whole map. Snow lies where the weather of the last days left it. A quarter of a day of snowfall adds 'falls', where 1 covers the ground. Above 0 ºC each degree takes 'melts' away in a quarter of a day, 'rain' times as much when it rains. Only the last 'days' days count, so that a date always looks the same. In the desert a night's snow is gone by noon."
   }
 }

@@ -24,7 +24,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page, with a map of the ways, the rest stops, the Wingas and the weather. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
-| The map in spring, fall, winter and under snow, and the days on which it turns | [seasons/](seasons). The rules are [seasons/seasons.json](seasons/seasons.json), and its [README](seasons/README.md) says how a painted season replaces a generated one. |
+| The map in spring, fall, winter and under snow, and the days on which it turns | [seasons/](seasons). The rules are [seasons/seasons.json](seasons/seasons.json), and its [README](seasons/README.md) says how a game takes them. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
@@ -76,6 +76,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
 | `npm run format` | Lays the scripts out, one item per line (CI checks it) |
 | `npm run life` | Draws the sprites of what moves again (`-- --check` only looks, and CI runs that; `-- --look out.png` puts them all in one picture) |
+| `npm run seasons` | Writes the examples and the greens of the seasons again, for the games (`-- winter <picture>` puts a painted season in) |
 | `npm run people -- sanbi` | Makes the people of a region again from its rules (`-- --check` only looks, and CI runs that) |
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |
 | `npm run photos:strip-gps` | Takes the location out of every picture (`-- --check` only looks) |

@@ -17,18 +17,21 @@ sheet:
   writes: "`public/data/seasons/`: the pictures, and what colour the greens have in each season"
   keeps: "Nothing but its switch in the Layers panel"
   checked: "`tools/test-seasons.ts`"
-  code: ["seasons/README.md", "src/atlas/seasons.ts", "src/scripts/atlas/seasons.ts", "src/scripts/atlas/details.ts", "tools/data/steps/seasons.ts"]
+  code: ["seasons/README.md", "tools/seasons.ts", "seasons/seasons.gd", "seasons/season_map.gdshader", "src/atlas/seasons.ts", "src/scripts/atlas/seasons.ts", "src/scripts/atlas/details.ts", "tools/data/steps/seasons.ts"]
 why:
   - { what: "The seasons come from the painting’s own layers", because: "Deovandski asked for filters first, and gave the layered file to see how far it goes. A filter can’t show the ground behind a leaf that fell. The layers can." }
   - { what: "Spring is half grown", because: "Deovandski, 2026-12-26: “those trees in the spring will start to grow leaves, but not be at full blown yet, and only be there in the summer”." }
   - { what: "Trees turn one by one", because: "A forest that changes colour all at once looks like a slide show.", guess: true }
   - { what: "Winter isn’t white", because: "A winter day in the lowlands is about 10 °C. Snow comes from the weather of the last days." }
   - { what: "Endlessfog has no snow", because: "Its weather is Singapore’s. Deovandski asked for some trees to turn there all the same." }
-  - { what: "A painted season wins", because: "The generated ones hold the place until Mitsukiven and Feiourm paint theirs, if they do." }
+  - { what: "There are no four finished pictures to swap", because: "A map that is made from its layers can have many states and turn from one into the next in code, which Deovandski found easier than putting out a picture for each season." }
+  - { what: "No new illustration was needed", because: "Deovandski, 2026-12-26, after seeing the layers at work: “I don’t think we’re going to need additional illustrations”. A painted season would still win over a generated one." }
   - { what: "The graphics card draws it", because: "Every dot of the map mixes several pictures, and that has to follow a finger that drags the map. Without it, the map stays in summer.", guess: true }
 papers: [four-seasons-on-one-map]
 see: { page: "", name: "The map, with Seasons on in the Layers panel" }
 ---
+
+The original world map was drawn by Mitsukiven and Feiourm. On top of it, AI changed the map’s own layers to add the seasons, and code turns one into the next. No image model was used.
 
 There is a picture of the whole map for spring, fall and winter, and one for a day on which everything is white. Summer is the official map itself. At any moment the map shows one of them, or two of them mixed.
 
@@ -38,4 +41,4 @@ Snow lies on top. The map is cut in squares, and for each of them the weather of
 
 The towns were drawn in summer. When the site is built, it measures how the greens change around every spot of the map. A town’s own greens then go to the same colour, and its roofs and streets stay.
 
-The days of the turns and how fast snow melts are proposed. What each season looks like follows Deovandski’s words.
+HusbandOutWorld copies the pictures, the days and the steps, and the games take them from there. The steps exist three times, for this site, for Godot and for other websites, and the same worked examples check them all.
