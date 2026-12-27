@@ -62,6 +62,9 @@ const PART_COLOURS: Record<string, string> = {
 };
 const colourOf = (part: string, kind: unknown) => PART_COLOURS[String(kind)] ?? PART_COLOURS[part] ?? '#999';
 
+/** A picture of public/data/ over the whole of a map. */
+export const picture = ({ base }: { base: string }, file: string, [w, h]: Point, cls = ''): string =>
+  `<image class="${cls}" href="${esc(`${base}/data/${file}`)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 export const linePath = (points: Point[], closed: boolean): string =>
   points.length ? `M${points.map((p) => p.join(' ')).join('L')}${closed ? 'Z' : ''}` : '';
 export const ringsPath = (rings: Point[][]): string => rings.map((r) => linePath(r, true)).join('');

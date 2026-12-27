@@ -67,7 +67,8 @@ async function start(): Promise<void> {
   let ages: typeof import('./history.ts') | undefined,
     game: typeof import('./backers.ts') | undefined,
     perils: typeof import('./danger.ts') | undefined,
-    shut: typeof import('./shut.ts') | undefined;
+    shut: typeof import('./shut.ts') | undefined,
+    areas: typeof import('./draw-regions.ts') | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
     return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
@@ -272,7 +273,7 @@ async function start(): Promise<void> {
   const notLoaded = (what: string) => () =>
     app.say(`${what} could not be loaded. Check your connection and try again.`);
   const views: Record<string, (app: App, el: HTMLElement) => void> = {
-    layers: panels.layersPanel,
+    layers: (app, el) => panels.layersPanel(app, el, areas?.choices),
     add: (app, el) => panels.addPanel(app, el, shut?.shutPlaces),
     selected: panels.selectedPanel,
     factions: later(() => ages?.historyPanel),
@@ -284,6 +285,7 @@ async function start(): Promise<void> {
   const loads: Record<string, () => void> = {
     danger: () => withPerils(() => {}),
     factions: () => withAges(() => {}),
+    ...Object.fromEntries(['water', 'economy', 'lands', 'creatures', 'measures'].map((id) => [id, withRegions])),
   };
   function openPanel(id: string, open = true): void {
     // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
@@ -554,6 +556,19 @@ async function start(): Promise<void> {
       app.redraw();
     }, notLoaded('The factions'));
   }
+  /** The same for the waters, the lands, and where everything lives. */
+  function withRegions(): void {
+    if (areas) return;
+    Promise.all([import('./draw-regions.ts'), get<import('../../atlas/regions.ts').Regions>('map-regions.json')]).then(
+      ([drawn, all]) => {
+        drawn.loadRegions(app, all);
+        areas = drawn;
+        map.regions = drawn.regions;
+        app.redraw();
+      },
+      notLoaded('The regions'),
+    );
+  }
   /** The same for the danger and the encounters, with their data. */
   function withPerils(then: () => void): void {
     if (perils) {
@@ -794,6 +809,8 @@ async function start(): Promise<void> {
     } else if (name === 'side') {
       app.open(app.view, value || null);
     } else if (name === 'zoneBy') app.zoneBy = value;
+    else if (name === 'show-lands') app.region.land = value;
+    else if (name === 'show-creatures') app.region.creature = value;
     else if (name === 'year') {
       const y = parseInt(value, 10);
       app.year = Number.isFinite(y) ? y : null;

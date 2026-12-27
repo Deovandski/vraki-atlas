@@ -154,10 +154,15 @@ function showPickers(app: App, onMap: boolean): void {
   pickers.hidden = false;
 }
 
-export function layersPanel(app: App, el: HTMLElement): void {
+/** `choices` lists what a layer can show, for those that show one thing at a time (draw-regions.ts). */
+export function layersPanel(app: App, el: HTMLElement, choices?: (app: App, id: string) => string): void {
   const world = app.view === 'world',
     head = world ? undefined : app.atlas.get(keyOf(`layout:${app.view}/head`, app.view));
   const onMap = world || app.atlas.frame(app.view)?.space === 'world';
+  const which = (id: string, title: string): string => {
+    const all = app.hidden.has(id) ? '' : choices?.(app, id);
+    return all ? `<select name="show-${id}" id="f-show-${id}" aria-label="${title}">${all}</select>` : '';
+  };
   const people = (head?.people as { year: number | null; count: number }[] | undefined) ?? [];
   el.innerHTML =
     (head
@@ -178,13 +183,13 @@ export function layersPanel(app: App, el: HTMLElement): void {
     (app.side
       ? ''
       : `<section><h2>Show</h2>${LAYERS.filter(
-          ({ id, view }) => (world || view === 'both') && (onMap || id !== 'roads'),
+          ({ id, view, elsewhere }) => !elsewhere && (world || view === 'both') && (onMap || id !== 'roads'),
         )
           .map(({ id, title }) => {
             const n = id === 'zones' ? app.atlas.all('zones').length : 0;
             return id === 'zones' && !n
               ? ''
-              : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>`;
+              : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>${which(id, title)}`;
           })
           .join('')}
       ${

@@ -67,6 +67,7 @@ export function begin({ official, world, travel, drafts }: Loaded, base: string)
     year: null,
     history: { year: NOW, show: 'all', faction: null, ground: null, event: null, world: factions?.world ?? [] },
     danger: { show: 'bandits', season: 'spring', ground: null },
+    region: { land: 'forests', creature: '' },
     game: { backer: null, lane: '' },
   };
 }

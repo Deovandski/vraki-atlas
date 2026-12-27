@@ -28,7 +28,7 @@ The rest was sorting. What draws the map and what changes it had grown together 
 
 The Atlas opens about 1.6 MB of data, and most of that is the streets and houses of 126 places, which only somebody who edits a town needs. The rest holds drafts, notes and questions. A map for readers may not show those, because a reader can't tell a proposal from the lore.
 
-So the shared map has a file of its own, picked field by field: the places, roads, zones, the gates of the towns, the approved districts, and the factions and the danger as they are in 1039 A.G. It is 225 KB, or 46 KB as it is sent. Danger is a second file, for whoever turns that layer on.
+So the shared map has a file of its own, picked field by field: the places, roads, zones, the gates of the towns, the approved districts, and the factions as they are in 1039 A.G. It is 225 KB, or 46 KB as it is sent. The danger, the waters and creatures, and the rules of travel are files of their own, for whoever turns that layer on or plans a trip.
 
 ## A map in the middle of a page
 
@@ -36,6 +36,18 @@ The Atlas is a map and nothing else, so the wheel can zoom it. In an article tha
 
 A page also has its own look. The map draws itself in a closed-off part of the page, so the styles of one don't reach the other, and the page hands over only its colours and its typeface.
 
+## Nothing may get lost
+
+The lore's own map could do things that the Atlas's couldn't. Before any website changes over, the shared map had to learn them. The list was made first, and then the map was checked against it:
+
+- **The trip planner.** From anywhere to anywhere, with the days and the cost. It was written again without a screen, so that a test can ask it something. Then the old one and the new one planned the same 4,000 random trips, and every circle, day and Pearl was the same. Links to a trip that somebody shared go on working.
+- **The waters, the lands, the economic regions, and where each creature and plant lives.** None of them has a border of its own. Each names the zones it is made of, and the map puts those together: a border that two of them share is there twice, and goes. So the file is 38 KB, and a zone that is reshaped takes everything on it along. The Atlas has these layers now too.
+- **The links to the lore.** The map doesn't know any page. A website hands over a list of where each place leads.
+- **The other languages.** The lore is read in fifteen. Every word and every name on the map has a key, and a website hands over its own. What isn't translated yet shows in English.
+- **The Dungeon Master's marks.** The circles that a party has traveled, the way they plan to go, and how much snow there is stay in the campaign, and the map shows them.
+
+One thing changed on the way. The old planner marked every night at an inn as a proposal, although Deovandski had ruled on the prices since. The new one asks the rule.
+
 ## What comes next
 
-The trip planner, the creatures, the waters, the links to the lore and the other languages are still only on the lore's own map. They move into the shared one before any website changes over, so that nobody loses anything. Then the lore's website takes it, then the campaign, and only then is the old map deleted.
+The lore's website takes the shared map, then the campaign, and only then is the old map deleted. After that both websites move to the tools that the Atlas is made with.

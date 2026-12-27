@@ -11,13 +11,13 @@ chart:
     - { icon: "🗺️", title: "The Atlas’s map draws it", text: "with the layers that page chose" }
     - { kind: decision, title: "What does the reader do?", branches: [
         { label: "Turns a layer on", steps: [{ title: "Its part is loaded, once" }] },
-        { label: "Presses a place", steps: [{ title: "The page is told what is there" }] } ] }
+        { label: "Presses or finds a place", steps: [{ title: "A line says what is there", text: "with the way to its page" }, { title: "The page is told too" }] } ] }
 sheet:
-  reads: "`map.json` and `map-danger.json`, which hold only what is official, and the pictures"
-  writes: "`map/` on this site: the script, its parts, an example page, and `index.json` with every file to copy"
-  keeps: "Nothing"
-  checked: "`tools/test-shared-map.ts`"
-  code: ["src/shared-map/vraki-map.ts", "src/shared-map/options.ts", "src/shared-map/data.ts", "src/scripts/atlas/map.ts", "src/scripts/atlas/start.ts", "tools/data/steps/map.ts", "tools/shared-map.ts"]
+  reads: "`map.json`, `map-regions.json` and `map-danger.json`, which hold only what is official, and the pictures"
+  writes: "`map/` on this site: the script, its parts, an example page, `words.json` with every word and name in English, and `index.json` with every file to copy"
+  keeps: "Nothing, unless a page asks for it: then the layers a reader chose, in that reader’s browser"
+  checked: "`tools/test-shared-map.ts` and `tools/test-regions.ts`"
+  code: ["src/shared-map/vraki-map.ts", "src/shared-map/options.ts", "src/shared-map/data.ts", "src/shared-map/names.ts", "src/atlas/regions.ts", "src/scripts/atlas/map.ts", "src/scripts/atlas/start.ts", "tools/data/steps/map.ts", "tools/shared-map.ts"]
 why:
   - { what: "One map, and not three", because: "Deovandski, 2026-12-26: “share the same world map engine, but with different views and options pre selected by default”." }
   - { what: "The map first, and the websites’ own technique later", because: "Deovandski chose “Shared map first, Astro afterwards” on 2026-12-26. A website can use the map whatever it is built with." }
@@ -31,6 +31,10 @@ see: { page: "map/example.html", name: "The example, with two maps" }
 The editor and the map are two things now. The map draws, moves and says what was pressed. The editor adds what drags, reshapes and places things, and only the Atlas loads that.
 
 A page chooses which layers are on, which ones a reader can switch, the day that is shown, and where a pressed place leads. Everything else is the same map: a change here reaches every website with its next copy.
+
+The waters, the lands, the economic regions and the homes of the creatures have no borders of their own. Each names the zones it is made of, and the map puts those together. So a zone that is reshaped here takes them along.
+
+A website in another language hands over its own words and names, and what it hasn’t translated yet shows in English. A campaign can mark the circles that were traveled and say how much snow there is.
 
 Whatever a layer needs is loaded when it is first turned on. So a page that only shows cities and roads doesn’t pay for the weather.
 

@@ -9,7 +9,7 @@ import { dangerFor, factionsOf, mapOf, slim } from '../src/shared-map/data.ts';
 import { LAYER_IDS, dayFrom, hiddenOf, readOptions } from '../src/shared-map/options.ts';
 import { WORDS, speak } from '../src/shared-map/words.ts';
 
-const { factions, left } = factionsOf([
+const { factions, villages } = factionsOf([
   {
     id: 'reds',
     name: 'Reds',
@@ -18,24 +18,27 @@ const { factions, left } = factionsOf([
     areas: [
       { id: 'a', zones: ['south', 'west'], reach: ['north'] },
       { id: 'b', reach: ['south'], town: 'forway', opacity: 0.3 },
-      { id: 'c', village: 'totame', hatched: true },
+      { id: 'c', village: 'totame', r: 52, hatched: true },
     ],
   },
-  { id: 'old', name: 'Old ones', color: '#888', gone: true, areas: [{ id: 'd', zones: ['south'] }] },
+  { id: 'old', name: 'Old ones', color: '#888', gone: true, areas: [{ id: 'd', zones: ['south', 'east'] }] },
 ]);
 
 test('the factions are the official map’s, in the novels’ year alone', () => {
   assert.deepEqual(
-    factions.holds.map((h) => [h.ground, h.years]),
+    factions.holds.map((h) => [h.id, h.years, h.once]),
     [
-      ['south', [[1039, 2]]],
-      ['west', [[1039, 2]]],
-      ['north', [[1039, 1]]],
-      ['place:forway', [[1039, 1]]],
+      ['reds@south', [[1039, 2]], undefined],
+      ['reds@west', [[1039, 2]], undefined],
+      ['reds@north', [[1039, 1]], undefined],
+      ['reds@place:forway', [[1039, 1]], undefined],
+      ['reds@place:totame', [[1039, 1]], true],
+      ['old@south', [[1039, 1]], true],
+      ['old@east', [[1039, 1]], true],
     ],
   );
   assert.deepEqual(factions.events, []);
-  assert.deepEqual(left, ['Reds in totame', 'Old ones']);
+  assert.deepEqual(villages, { totame: { r: 52 } });
 });
 
 const layout = {

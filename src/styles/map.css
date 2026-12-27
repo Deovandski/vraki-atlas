@@ -7,6 +7,8 @@
 .atlas__seasons[hidden] { display: none; }
 .atlas__ground.has-seasons .the-map { visibility: hidden; }
 #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* The names in it stand to the right of their pins in every language. */
+#map { direction: ltr; }
 #map:active { cursor: grabbing; }
 #map.is-armed { cursor: crosshair; }
 #map:focus-visible { outline-offset: -3px; }
@@ -86,6 +88,7 @@
 #map .ground:not(.is-held) { fill: transparent; }
 #map .ground.is-held { stroke: #fff; stroke-width: 2; stroke-dasharray: 7 5; }
 #map .ground.is-sure { stroke-dasharray: none; stroke-width: 2.5; }
+#map .ground--once { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 3 5; fill-opacity: .75; }
 #map.is-picking .ground { pointer-events: all; cursor: pointer; }
 #map.is-picking .ground:hover { stroke: #ffd1e6; stroke-width: 3; }
 #map .ground.is-chosen { stroke: #ff2e88; stroke-width: 4; }
@@ -124,3 +127,30 @@
 /* A district lies over the picture whenever its layer is on. */
 .on-pixel-art .part.part--district .part__line { opacity: 1; }
 .on-pixel-art .part.part--district:not(.is-selected) .part__line { fill-opacity: .28; }
+
+/* ---------- The regions ---------- */
+#map .region { fill: var(--region); fill-rule: evenodd; fill-opacity: .42; stroke: var(--region); stroke-width: 2.5; pointer-events: none; }
+#map .region--water, #map .region--lands { stroke: #fff; stroke-width: 1.5; }
+#map .region--also { fill-opacity: .2; stroke-dasharray: 7 5; stroke-width: 1.5; }
+#map .region--home { fill-opacity: .55; stroke: #fff; }
+#map .region__name { font-size: 14px; letter-spacing: .03em; }
+#map .region__name--far { font-size: 12px; font-weight: 500; }
+#map .region__name--high { font-size: 12px; fill: #ffe9a8; }
+#map[data-close="0"] .region__name { font-size: 11px; stroke-width: 2.5px; }
+#map[data-close="0"] :is(.region__name--far, .region__name--high) { display: none; }
+#map:is([data-close="1"], [data-close="2"]).all-numbers .pin--circle text { display: revert !important; }
+
+/* ---------- What a page marks (src/shared-map/) ---------- */
+#map :is(.pin--circle, .peril).is-ringed .fix > circle:not(.hit) { stroke: #ffd34d; stroke-width: 4; }
+#map :is(.pin--circle, .peril).is-done .fix > circle:not(.hit) { stroke: #3fdc6b; stroke-width: 4; }
+
+/* ---------- A trip (src/shared-map/draw-trip.ts) ---------- */
+#map .layer--trip { pointer-events: none; }
+#map .layer--trip path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#map .trip__edge { stroke: rgba(255, 255, 255, .6); stroke-width: 11px; }
+#map .trip__lane { stroke: #1b1d22; stroke-width: 8px; }
+#map .trip__chevrons { stroke: #fff; stroke-width: 2.2px; }
+#map .trip__stop { fill: none; stroke: #fff; stroke-width: 3px; }
+#map[data-close="0"] .trip__stop { display: none; }
+#map .trip__from { fill: #f2c230; stroke: #1b1d22; stroke-width: 2.5px; }
+#map .trip__to { fill: #2fd6e8; stroke: #1b1d22; stroke-width: 2.5px; }

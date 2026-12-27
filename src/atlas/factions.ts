@@ -41,6 +41,8 @@ export interface Hold extends Item {
   years: Step[];
   written: [number, number][];
   ruled: number[];
+  /** Held once and not any more, on a map that shows one year alone (src/shared-map/data.ts). */
+  once?: true;
   proposed?: [number, number][];
 }
 export interface FactionEvent extends Item {
