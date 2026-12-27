@@ -37,6 +37,8 @@ export interface Service {
   unit: string;
   price?: number;
   priced?: string;
+  /** The id of the one place this price is for. Without it, the price is the same everywhere. */
+  place?: string;
   basis: string;
   source: string;
 }

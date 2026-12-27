@@ -23,6 +23,7 @@ Deovandski, 2026-12-26: "a lot of the basic goods and services barely changes in
 - **What travel costs isn't here.** `priced` says where the number is in HusbandOutWorld's `content/travel.json` (also at www.husbandoutworld.com/data/travel.json): each step is a key, or in a list the `id`.
 - **A game that never leaves one century** only needs to know what is steady: that price is the same every day.
 - **Deovandski made the rules official** on 2026-12-26: which goods and services are steady, the tenth, the update day, the tax money and what happens in a bad year (World Lore Q&A › Prices, Q1 to Q5). Only `at-ceiling` is still proposed.
+- **What somebody gets for a thing** is a service too: `nari-stone-spent` is what a spent Nari Stone sells for. One with a `place` (an id of the world map) is the price in that place alone, and wins there over the one without: Forway pays more for spent stones. The Two Pearl Hostel, whose bed has a price of its own, is `nights.exceptions` in the travel rules.
 
 ## The rest
 

@@ -72,6 +72,11 @@ These came out of the research as proposals. Deovandski approved all five on 202
 | A seat for one circle, on another road | 4 | 4 | 5 | **5** | 6 | 6 | 7 |
 | Waterfall's elevator | 15 | 17 | 18 | **20** | 22 | 24 | 27 |
 
+Two prices got a closer look on 2026-12-27, when Sinoi the Fisherman ran into them:
+
+- **Spent Nari Stones:** a fresh stone costs 50 Pearls, and a spent one sells for half of that. Forway pays 35, because it uses so many of them: for the nari-glass of its palace and the embassies, and for arts and decor. In Deovandski's words, a used stone "is a versatile component".
+- **The Two Pearl Hostel** in Deltacross is the one exception among the inns that take Pearls. A bed there costs 2 Pearls, not 10.
+
 One detail still waits for Deovandski: that a steady good is always sold at the ceiling price of its grant.
 
 ## What a player can do with it

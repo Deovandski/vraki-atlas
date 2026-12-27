@@ -95,3 +95,13 @@ test('a steady service finds its price in the travel rules', () => {
     [true, false],
   );
 });
+test('a spent Nari Stone sells for half of a fresh one, and Forway pays more', () => {
+  const price = (id: string) =>
+    priceOf(
+      trade.prices.services.find((s) => s.id === id)!,
+      {},
+    );
+  assert.equal(price('nari-stone-spent'), price('nari-stone') / 2);
+  assert.equal(price('nari-stone-spent-forway'), 35);
+  assert.equal(trade.prices.services.find((s) => s.id === 'nari-stone-spent-forway')!.place, 'forway');
+});
