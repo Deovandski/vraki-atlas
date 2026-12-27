@@ -25,21 +25,35 @@ export const worldFiles = (): WorldFiles => ({
   travel: read('travel.json'),
 });
 const made = ({ world, travel, zones }: WorldFiles): Path[] => stretches(world, travel, zones.zones);
+const upToDate = (paths: Path[]): boolean =>
+  fs.existsSync(PATHS) && fs.readFileSync(PATHS, 'utf8') === pathsText(paths);
 
-/** Writes world/paths.json again. True when that changed it. */
+/** Writes world/paths.json again. True when that changed it. While a road goes by something that is gone, there is no list
+ *  to make, and problems() says why. */
 export function makePaths(): boolean {
-  const text = pathsText(made(worldFiles()));
-  if (fs.existsSync(PATHS) && fs.readFileSync(PATHS, 'utf8') === text) return false;
-  fs.writeFileSync(PATHS, text);
+  let paths: Path[];
+  try {
+    paths = made(worldFiles());
+  } catch {
+    return false;
+  }
+  if (upToDate(paths)) return false;
+  fs.writeFileSync(PATHS, pathsText(paths));
   return true;
 }
 /** What is wrong with world/, paths.json included. */
 export function problems(): string[] {
-  const files = worldFiles(),
-    paths = made(files),
-    late = !fs.existsSync(PATHS) || fs.readFileSync(PATHS, 'utf8') !== pathsText(paths);
+  const files = worldFiles();
+  let paths: Path[];
+  try {
+    paths = made(files);
+  } catch (error) {
+    return [(error as Error).message];
+  }
   return [
-    ...(late ? ['paths.json is not up to date with the roads and the travel rules: run `npm run world`.'] : []),
+    ...(upToDate(paths)
+      ? []
+      : ['paths.json is not up to date with the roads and the travel rules: run `npm run world`.']),
     ...worldProblems(files, paths),
   ];
 }

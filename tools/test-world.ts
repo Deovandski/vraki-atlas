@@ -56,7 +56,11 @@ test('names that nothing has are found', () => {
   );
 });
 
-test('a flight to a place that nobody drew is named', () => {
+test('a flight to a place that nobody drew, and a road by a circle that is gone, are named', () => {
+  assert.throws(
+    () => after(({ world }) => void (world.circles = world.circles.filter((c) => c.id !== 49))),
+    /goes by 49, which isn't on the map/,
+  );
   assert.throws(() => after(({ travel }) => travel.winga_mail.flights.push(['sanbi', 'nowhere'])), /flight .* nowhere/);
 });
 

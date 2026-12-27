@@ -1,7 +1,7 @@
 // The scenery: what the ground is at every spot of the world map (sea, river, reeds, forest, desert, mountain, …), traced
 // from Deovandski's map into drafts/scenery.json, so the city views draw each place's real surroundings.
 //
-//   node tools/scenery.ts --lore ../husbandoutworld            trace it again, after the map's picture or the zones change
+//   node tools/scenery.ts --lore ../husbandoutworld            trace it again, after the map's picture (in HusbandOutWorld) or the zones change
 //   node tools/scenery.ts --lore ../husbandoutworld --look x.png   and draw what was read, to compare it with the map
 //
 // It reads two pictures of the same map, because each one covers something: World Map Metadata.png has his notes and roads

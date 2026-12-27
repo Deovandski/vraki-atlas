@@ -79,6 +79,9 @@ export function stretches(world: World, travel: Travel, zones: Zone[]): Path[] {
     ];
     const flies = !(offMap(from) || offMap(to) || round.has(from) || round.has(to)),
       way: End[] = [from, ...r.ids, to];
+    const lost = way.find((end) => !at.has(end));
+    if (lost !== undefined)
+      throw new Error(`world-map.json: the road from ${from} to ${to} goes by ${lost}, which isn't on the map.`);
     for (let i = 1; i < way.length; i++) {
       const [p, q] = [way[i - 1], way[i]];
       if (offMap(p) || offMap(q)) continue; // the lane goes on past the map's edge, and nobody has counted how far

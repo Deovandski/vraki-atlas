@@ -1,5 +1,5 @@
 // The map and the table of who moved where, on the People page. It only draws: people.ts counts the years and answers
-// the presses. The places lie where the official map has them (HusbandOutWorld's world-map.json).
+// the presses. The places lie where the official map has them (world/world-map.json).
 import type { Move, Tables } from '../people/file.ts';
 
 export interface Spot {

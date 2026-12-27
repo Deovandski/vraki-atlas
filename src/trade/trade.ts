@@ -30,7 +30,7 @@ export interface Route {
   basis: string;
   source: string;
 }
-/** What barely changes in price. 'priced' is where HusbandOutWorld's travel.json has the number; otherwise 'price' is it. */
+/** What barely changes in price. 'priced' is where world/travel.json has the number; otherwise 'price' is it. */
 export interface Service {
   id: string;
   name: string;
