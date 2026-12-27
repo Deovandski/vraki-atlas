@@ -249,7 +249,7 @@ export class Town {
     return [c - 1, c + 1, c - W, c + W].some((n) => 'ps'.includes(this.cells[n] ?? 'x'));
   }
 
-  /** Everybody at `now`, in seconds of the usual pace: a day has PACE of them, however fast the days go by. The way to go
+  /** Everybody at `now`, in the seconds of beat() (pace.ts), which is a day in PACE of them at the usual speed. The way to go
    *  is looked up for one of them at a time, whoever has waited longest, so no frame waits long. */
   at(now: number, hour: Hour = { day: now / PACE, sun: [0.25, 0.75], dark: 0 }): Stroller[] {
     const out: Stroller[] = [],

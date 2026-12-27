@@ -8,7 +8,7 @@ import { wayIn } from '../../atlas/gates.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
 import { MOVING } from '../../atlas/layers.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
-import { PACE, PACES, beat, nextPace, paceWords } from '../../atlas/pace.ts';
+import { PACE, PACES, beat, lasts, paceWords } from '../../atlas/pace.ts';
 import { Town, type Ground, type Hour, type Stroller } from '../../atlas/strolls.ts';
 import { night, sunOver, type Sun } from '../../atlas/sun.ts';
 import { post, type MailRules, type MailWorld, type Stretch } from '../../atlas/winga.ts';
@@ -91,10 +91,8 @@ export class LifeLayer {
   private towns = new Map<string, { ground: Ground; town: Town } | 'coming' | 'none'>();
   private frame = 0;
   private last = 0;
-  /** What wings and feet go by: seconds that are a little longer or shorter when the days are (pace.ts). */
+  /** What wings and feet go by, in the towns too: seconds that are a little longer or shorter when the days are (pace.ts). */
   private seconds = 0;
-  /** What the towns go by: seconds of the usual pace, so a day has as many of them however fast it goes by. */
-  private strolls = 0;
   private sun: Sun;
   /** The fires of the traders who camp on the screen. */
   private fires: Lamp[] = [];
@@ -123,7 +121,9 @@ export class LifeLayer {
       <label class="field"><span>Month</span><select name="month">${MONTHS.map((m, i) => `<option value="${i}">${m.name}, ${m.season.toLowerCase()}</option>`).join('')}</select></label>
       <label class="field"><span>Year, A.G.</span><input name="year" inputmode="numeric" maxlength="4" autocomplete="off"></label>
       <button class="main">Go to this date</button></form></details>
-      <div class="clock__pace" role="group" aria-label="How fast the days go by"><button type="button" title="Slower" aria-label="Slower">−</button><button type="button" title="Back to ${paceWords(PACE)}"></button><button type="button" title="Faster" aria-label="Faster">+</button></div>`;
+      <div class="clock__pace" dir="ltr" role="group" aria-label="How fast the days go by" style="--usual: ${PACES.indexOf(PACE) / (PACES.length - 1)}">
+        <span>Slow</span><button type="button" title="Back to ${paceWords(PACE)}"></button><span>Fast</span>
+        <small>${lasts(PACES[0])}</small><input type="range" min="0" max="${PACES.length - 1}" step="1" aria-label="Speed, from slow to fast"><small>${lasts(PACES[PACES.length - 1])}</small></div>`;
     this.canvas.after(this.box);
     this.button.addEventListener('click', () => {
       this.playing = !this.playing;
@@ -132,18 +132,13 @@ export class LifeLayer {
       this.tell();
       this.look();
     });
-    const [slower, usual, faster] = this.paces;
-    for (const [button, to] of [
-      [slower, () => nextPace(app.pace, -1)],
-      [usual, () => PACE],
-      [faster, () => nextPace(app.pace, 1)],
-    ] as const)
-      button.addEventListener('click', () => {
-        app.pace = to();
-        app.keepLook();
-        this.tell();
-        app.say(`${paceWords(app.pace)[0].toUpperCase()}${paceWords(app.pace).slice(1)} on the map.`);
-      });
+    const go = (pace: number): void => {
+      app.pace = pace;
+      app.keepLook();
+      this.tell();
+    };
+    this.speed.addEventListener('input', () => go(PACES[Number(this.speed.value)]));
+    this.reading.addEventListener('click', () => go(PACE));
     const panel = this.box.querySelector('details')!,
       form = this.box.querySelector('form')!;
     panel.addEventListener('toggle', () => {
@@ -172,16 +167,18 @@ export class LifeLayer {
   private get button(): HTMLButtonElement {
     return this.box.querySelector('.clock__play')!;
   }
-  /** Slower, the pace itself, and faster. */
-  private get paces(): HTMLButtonElement[] {
-    return [...this.box.querySelectorAll<HTMLButtonElement>('.clock__pace button')];
+  /** The meter of the speed: to the right is always faster. */
+  private get speed(): HTMLInputElement {
+    return this.box.querySelector('.clock__pace input')!;
+  }
+  /** What it stands at. A press goes back to the usual speed. */
+  private get reading(): HTMLButtonElement {
+    return this.box.querySelector('.clock__pace button')!;
   }
   private tell(): void {
-    const [slower, usual, faster] = this.paces;
-    usual.textContent = paceWords(this.app.pace);
-    // Not `disabled`: that would take the focus away from whoever got here with the keyboard.
-    slower.setAttribute('aria-disabled', String(this.app.pace === PACES[0]));
-    faster.setAttribute('aria-disabled', String(this.app.pace === PACES[PACES.length - 1]));
+    this.reading.textContent = paceWords(this.app.pace);
+    this.speed.value = String(PACES.indexOf(this.app.pace));
+    this.speed.setAttribute('aria-valuetext', paceWords(this.app.pace));
     this.button.textContent = this.playing ? '❚❚' : '▶';
     this.button.setAttribute('aria-label', this.playing ? 'Stop everything that moves' : 'Let everything move');
     this.button.title = this.playing ? 'Pause' : 'Play';
@@ -347,7 +344,6 @@ export class LifeLayer {
       passed = this.playing && this.last ? Math.min(0.1, (time - this.last) / 1000) : 0;
     this.last = this.playing ? time : 0;
     this.seconds += beat(passed, this.app.pace);
-    this.strolls += (passed * PACE) / this.app.pace;
     this.day += passed / this.app.pace;
     this.paint(seen);
     if (this.playing) this.look();
@@ -550,7 +546,7 @@ export class LifeLayer {
     const dot = w / 640,
       coming = clamp((dot - ALIVE) / 0.2),
       name = nameOf(this.app.atlas, keyOf(`layout:${id}/head`, id));
-    for (const s of this.townOf(id)?.at(this.strolls, this.hour(at, id)) ?? [])
+    for (const s of this.townOf(id)?.at(this.seconds, this.hour(at, id)) ?? [])
       this.stroller(s, [x0 + s.at[0] * dot, y0 + s.at[1] * dot], dot, coming, name);
   }
   /** The time of day in a town. `at` is where it is on the map that is open, which isn't always the world's. */

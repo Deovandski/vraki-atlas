@@ -67,7 +67,11 @@ There is something to think about, though. A Time Keeper works by the light that
 
 ## How fast
 
-At 20 seconds a day, which is what Deovandski asked for, the night crosses the map in under four seconds. Two buttons beside the date make a day last between five seconds and five minutes. Slowed down to a minute or more, the edge of the night can be followed from town to town.
+The first answer was 20 seconds a day, and the night crossed the map in under four seconds. On 2026-12-27 Deovandski made it 60 seconds, and now the edge of the night can be followed from town to town.
+
+At first two buttons, − and +, changed the speed, with "20 s a day" between them. Deovandski found that it "seems backward", and it was: a press on + made the days faster, but the number between the buttons went down. So the buttons made way for a meter. Three ideas were made to try side by side: the meter, buttons as on a video, and a round dial. Deovandski chose the meter, which was also the first idea: "a more spectrum based meter that shows the min/max values of the speed up". The left end is slow, five minutes for a day, and the right end is fast, five seconds. The meter gets wider and warmer to the right, and has a mark at the usual 60 seconds.
+
+People, wings and rain go by the same speed, but only up to twice as fast as usual, or they would race.
 
 It costs little. The light is worked out for a coarse grid over the map and smoothed, because a sunrise has no sharp corners.
 

@@ -25,6 +25,7 @@ why:
   - { what: "The names of the map stay bright", because: "In a night this dark they couldn’t be read. So the night lies between the pictures and the names.", guess: true }
   - { what: "No sun or moon is drawn", because: "Deovandski, 2026-12-26: “don't even bother with that because the timekeeper on the bottom left already shows the moon and day cycle”." }
   - { what: "The Bahyum-meter shows only at the Moody Castle", because: "Deovandski, 2026-12-26: “it will only appear when you are on the detailed view of the Moody Castle”." }
+  - { what: "The speed is a meter, and faster is always to the right", because: "Deovandski, 2026-12-27, about the − and + that came before: it “seems backward”, and “a more spectrum based meter that shows the min/max values of the speed up”." }
   - { what: "All of Vraki keeps Forway’s clock", because: "Every game and the Time Keeper then agree on the time.", guess: true }
   - { what: "The Time Keeper and the Bahyum-meter are copied at each build", because: "They are HusbandOutWorld’s own, and Deovandski asked for them to be imported from there." }
 papers: [day-and-night]
@@ -39,7 +40,7 @@ A town has the light of its own spot, and its lamps are lit when it is dark. Fro
 
 The Time Keeper stands at the bottom left. The Bahyum-meter hangs over the Moody Castle, and shows once its picture is large enough on the screen.
 
-A day on the map takes 20 seconds, which is Deovandski’s number, and two buttons beside the date make it faster or slower.
+A day on the map takes 60 seconds, which is Deovandski’s number. A meter beside the date makes the days slower to the left and faster to the right, and shows both ends: five minutes and five seconds for a day.
 
 The night has the green of the moon. The numbers only say how much of it is left: nearly black without a moon, a brighter green under a full moon.
 
