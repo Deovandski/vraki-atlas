@@ -1,9 +1,9 @@
 // The trip planner's sums: from anywhere to anywhere on the world map, with the days and the cost. The rules are
-// HusbandOutWorld's content/travel.json and nothing here makes one up. It was the lore site's travel planner first
+// world/travel.json and nothing here makes one up. It was the lore site's travel planner first
 // (site/js/travel-planner.js there), and it gives the same answers. No screen code, so tools/test-trip.ts can check it.
 import type { Point } from './model.ts';
 
-// ---- the rules, as content/travel.json has them
+// ---- the rules, as world/travel.json has them
 interface Ruled {
   status?: string;
   q?: string;

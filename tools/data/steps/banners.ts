@@ -5,18 +5,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { OUT, json } from '../shared.ts';
-import { official } from './regions.ts';
+import { OUT, asked, get, json, type Index } from '../shared.ts';
 
 /** Two dots differ when one of their colours is further apart than this. */
 const APART = 14;
 
+/** A picture of HusbandOutWorld, from the clone that was asked for or from GitHub, at the commit of the other pictures. */
+async function picture(file: string): Promise<Buffer> {
+  const { repo, commit } = (json(path.join(OUT, 'index.json')) as Index).lore,
+    lore = asked('lore');
+  if (lore) return fs.readFileSync(path.join(lore, file));
+  const url = `https://raw.githubusercontent.com/${repo}/${commit}/${file.split('/').map(encodeURIComponent).join('/')}`,
+    res = await get(url);
+  if (!res.ok) throw new Error(`${file}: ${res.status} ${res.statusText}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
 export default async function banners(): Promise<void> {
   const file = path.join(OUT, 'pictures', 'world-map-banners.webp');
-  if (fs.existsSync(file)) return; // the copy of the official map goes as a whole when there is a new one
+  if (fs.existsSync(file)) return; // the pictures go as a whole when there is a new one
   const { pictures } = json(path.join(OUT, 'world-map.json')) as { pictures: { plain: string; names?: string } };
   if (!pictures.names) return;
-  const [named, plain] = await Promise.all([official(pictures.names), official(pictures.plain)]),
+  const [named, plain] = await Promise.all([picture(pictures.names), picture(pictures.plain)]),
     { width, height } = await sharp(plain).metadata(),
     dots = (it: Buffer) => sharp(it).resize(width, height, { fit: 'fill' }).removeAlpha().raw().toBuffer(),
     [a, b] = await Promise.all([dots(named), dots(plain)]),

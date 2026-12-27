@@ -25,7 +25,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
 | The map in spring, fall, winter and under snow, and the days on which it turns | [seasons/](seasons). The rules are [seasons/seasons.json](seasons/seasons.json), and its [README](seasons/README.md) says how a game takes them. |
-| The map and the trip planner on other websites, without the editor | [src/shared-map/](src/shared-map). The build writes it to `map/` on the site, with an example page, and the websites copy it from there. |
+| The map on other websites, with the trip planner and without the editor | [src/shared-map/](src/shared-map). The build writes it to `map/` on the site, with an example page, and the websites copy it from there. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
 | The official map: places, landmarks, road circles, routes | [world/world-map.json](world/world-map.json). What each file of [world/](world) is, and who reads it, is in its [README](world/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |

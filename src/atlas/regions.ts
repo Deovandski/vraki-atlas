@@ -2,7 +2,7 @@
 // of them has a border of its own. Each names zones, and its outline is those zones put together, so a zone that is
 // reshaped takes them along. No page in here, so it can be tested.
 //
-// The names come from the World Lore (HusbandOutWorld's water-regions.json, habitats.json and world-map.json), through
+// The names come from the World Lore (world/water-regions.json, habitats.json and world-map.json), through
 // tools/data/steps/regions.ts.
 import { covers, placeSpot } from './actions.ts';
 import { keyOf, type Atlas, type Point } from './model.ts';
