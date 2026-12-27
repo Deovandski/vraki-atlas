@@ -4,9 +4,11 @@ What is true on the map of Vraki, as data. This folder is its one home (Deovands
 
 | File | What it is |
 |---|---|
+| `calendar.json` | The months and their days, the days of the week, and the Earth year beside a Vraki one |
+| `creatures.json` | Everything a fisherman catches: how big it is, when it bites and what it is paid |
 | `habitats.json` | Where each creature and plant lives, and the land regions |
 | `paths.json` | Every stretch between two road circles, and who can go along it. Made by `npm run world`, never edited by hand |
-| `travel.json` | The travel rules as numbers: fares, ways to travel, nights, food, crossings, where no Shared Boat goes, and Winga mail |
+| `travel.json` | The travel rules as numbers: what each ball is worth, fares, ways to travel, nights, food, crossings, where no Shared Boat goes, and Winga mail |
 | `water-regions.json` | The lakes, rivers, bays and seas |
 | `world-map.json` | Places, landmarks, road circles, routes, small roads, factions in 1039 A.G., danger, and the map's questions and rulings |
 | `zones.json` | The 53 zones: the only borders on the map. Everything else names zones by `id` |
@@ -21,12 +23,18 @@ Each file starts with an `_about` that explains its fields. The fields of a path
 
 | Here | There |
 |---|---|
+| `calendar.json` | *World Map, Name, Vraki Calendar & UOM, etc.md* |
+| `creatures.json` | *Fauna.md*, in the entry of the creature |
 | A number of `travel.json` | *Economy.md*, and how it was settled in the Q&A › Travel |
 | How long a letter takes, in days | *Embassies & Guilds.md*, where it names them (from Sanbi to Forway, for example) |
 | A water region's name or Hash band | *Land.md* › Water Regions |
 | A land region in `habitats.json` | *Land.md* › Land Regions |
 | A faction's ground | *Factions.md* |
 | A new, moved or renamed place | The entry about it, and the Q&A › World Map |
+
+HusbandOutWorld compares the sentences with the numbers on every pull request, and says where they differ (`tools/lore_numbers.py` there): the calendar, the catches, the balls and the travel rules that are one number. It changes nothing. Deovandski says which of the two is right.
+
+The sentences themselves stay in HusbandOutWorld: what a creature is like, why a price is what it is, and the question behind it.
 
 Never invent a place or a name, and never change an `id`: the games and their saved files point at it.
 

@@ -1,0 +1,25 @@
+{
+  "_about": [
+    "The Vraki calendar: the months of a year, the days of a week, and the Earth year beside a Vraki one.",
+    "It is written in the World Lore (HusbandOutWorld, Legacy/Behind The Scenes/World Lore/World Map, Name, Vraki Calendar & UOM, etc.md) and in Deovandski's own workbook, World Calendar & UOM.xlsx. The lore wins: a change is made there first, at Deovandski's word, and then here. HusbandOutWorld compares them on every pull request (tools/lore_numbers.py).",
+    "'months' are in order, from the first day of the year, each with the season it stands for and its days. Together they have 365 days, which are exactly 73 weeks of 5 days. So every month and every year starts on the first day of 'week', and there is no leap year.",
+    "'week' is in order. On a day with 'embassies' false, all embassies are closed to the public.",
+    "'earth' lines the two calendars up: Vraki year 'vraki' is Earth's year 'year', day by day, with Asa 1st on January 1st. February 29 is the same Vraki day as February 28 (Deovandski, 2026-12-21, HusbandOutWorld issue #464).",
+    "What a day looks like is elsewhere: the seasons' colours in seasons/, the weather in weather/, the sun in daylight/."
+  ],
+  "format": 1,
+  "months": [
+    {"id": "asa", "name": "Asa", "season": "Spring", "days": 85},
+    {"id": "paulin", "name": "Paulin", "season": "Summer", "days": 110},
+    {"id": "moacir", "name": "Moacir", "season": "Fall", "days": 85},
+    {"id": "adrian", "name": "Adrian", "season": "Winter", "days": 85}
+  ],
+  "week": [
+    {"id": "freeday", "name": "Freeday"},
+    {"id": "tollday", "name": "Tollday"},
+    {"id": "sannday", "name": "Sannday"},
+    {"id": "gannday", "name": "Gannday"},
+    {"id": "forrday", "name": "Forrday", "embassies": false}
+  ],
+  "earth": {"year": 2019, "vraki": 1093}
+}
