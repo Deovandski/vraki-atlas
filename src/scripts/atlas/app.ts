@@ -78,6 +78,8 @@ export interface App {
   detail: string;
   /** Its switch, on the world map: the pictures come into view with the zoom, as in The Lenders of Vraki, or are there at every zoom. */
   zooming: 'dynamic' | 'static';
+  /** How the Weather layer shows it: clouds, rain and snow over everything, or the light way (light-weather.ts). */
+  weather: 'full' | 'light';
   details: Details;
   /** The kinds of picture, and whether the one that is shown is pixel art: the drawn pictures, or the illustrators' over them. */
   kinds: Kind[];

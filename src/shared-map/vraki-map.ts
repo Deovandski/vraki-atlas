@@ -146,6 +146,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     ...begun,
     hidden,
     detail: hidden.has('towns') ? 'none' : 'pixel',
+    weather: options.weather ?? 'full',
     danger: { ...begun.danger, show: was?.danger ?? options.danger ?? 'bandits' },
     region: {
       land: was?.land ?? options.land ?? begun.region.land,
