@@ -2,19 +2,16 @@
 // Deovandski, 2026-12-26: "adding weather effects like cloud layers or rain. Bringing over some of the system sinoo already did".
 // The rain, the snow and the flash follow Sinoi the Fisherman's weather_overlay.gd. Which weather it is comes from the
 // date (src/atlas/weather.ts), so it is the weather of every game on that day.
-import rules from '../../../weather/weather.json';
-import { covers } from '../../atlas/actions.ts';
-import { keyOf, type Point } from '../../atlas/model.ts';
-import { CELL, PAST, STEP, Sky, lookOf, weatherWords, type Moment } from '../../atlas/sky.ts';
-import { makeWeather, type Climate, type Kind, type Weather, type WeatherData } from '../../atlas/weather.ts';
+import type { Point } from '../../atlas/model.ts';
+import { CELL, PAST, STEP, Sky, lookOf, type Moment } from '../../atlas/sky.ts';
+import type { Kind } from '../../atlas/weather.ts';
 import { beat } from '../../atlas/pace.ts';
 import type { App } from './app.ts';
 import type { Seen } from './details.ts';
 import type { Painter } from './life.ts';
+import { DATA as data, W, WeatherLine, weatherAt, zoneAt } from './place-weather.ts';
 import { sceneOf, type SceneHost } from './scene.ts';
 
-const data = rules as unknown as WeatherData,
-  W = makeWeather(data);
 /** What it needs from the page around it, as LifeHost does (life.ts). */
 export type SkyHost = SceneHost & Pick<App, 'selected' | 'pace'>;
 /** The clouds are drawn this much smaller than the screen, so they are made of pixels like the towns under them. */
@@ -65,7 +62,7 @@ export class Weathers implements Painter {
   private pictures = new Map<Moment, HTMLCanvasElement>();
   private clouds = document.createElement('canvas');
   private tile = puffs();
-  private words: HTMLElement;
+  private line: WeatherLine;
   private day = NaN;
   private time = 0;
   /** Seconds the rain has fallen, faster when the days go by faster, and what is left of the last flash, which always
@@ -77,35 +74,18 @@ export class Weathers implements Painter {
 
   constructor(app: SkyHost, box: HTMLElement) {
     this.app = app;
-    this.sky = new Sky(W, app.world.size, (at) => W.climate(W.zoneClimate[this.zone(at)] ?? 'coast'));
-    this.words = document.createElement('output');
-    this.words.className = 'clock__weather';
-    box.append(this.words);
+    this.sky = new Sky(W, app.world.size, (at) => W.climate(W.zoneClimate[zoneAt(app, at)] ?? 'coast'));
+    this.line = new WeatherLine(box);
   }
   /** The painter was taken away: nothing says the weather any more. */
   hide(): void {
-    this.words.hidden = true;
-  }
-
-  private zone(at: Point): string {
-    return String(this.app.atlas.all('zones').find(([, z]) => covers(z.shapes as Point[][], at))?.[1].id ?? '');
-  }
-  /** The weather of a place of the map, and whether its fog never lifts, or nothing for one that isn't on it. */
-  private of(id: string, day: number): { weather: Weather; always: boolean } | null {
-    const p = this.app.atlas.get(keyOf('places', id)),
-      x = Number(p?.x),
-      y = Number(p?.y);
-    if (!p || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-    const zone = this.zone([x, y]),
-      climate: Climate = data.places[id] || W.zoneClimate[zone] ? W.place(id, zone) : W.climate('coast'),
-      whole = Math.floor(day);
-    return { weather: W.at(whole, Math.floor((day - whole) * 16), x, y, climate), always: !!climate.always_fog };
+    this.line.hide();
   }
 
   paint(pen: CanvasRenderingContext2D, seen: Seen, day: number, to: (at: Point) => Point): void {
     const now = performance.now(),
       gone = day === this.day ? 0 : Math.min(0.1, (now - this.time) / 1000),
-      { view, selected } = this.app;
+      { view } = this.app;
     this.time = now;
     this.day = day;
     if (gone > 0) this.seconds += beat(gone, this.app.pace);
@@ -113,11 +93,7 @@ export class Weathers implements Painter {
       high = pen.canvas.clientHeight;
     if (view === 'world') this.world(pen, seen, day, to, wide, high, gone);
     else this.town(pen, view, seen, day, to, wide, high, gone);
-    const id = view === 'world' ? (selected?.startsWith('places/') ? selected.slice(7) : '') : view,
-      here = id ? this.of(id, day) : null,
-      says = here ? weatherWords(here.weather) : '';
-    if (this.words.textContent !== says) this.words.textContent = says;
-    this.words.hidden = !says;
+    this.line.say(this.app, day);
   }
 
   // ---- the whole map
@@ -213,7 +189,7 @@ export class Weathers implements Painter {
     high: number,
     gone: number,
   ): void {
-    const here = this.of(id, day),
+    const here = weatherAt(this.app, id, day),
       { over, app } = this,
       scene = sceneOf(app);
     if (!here || scene.inside) return;

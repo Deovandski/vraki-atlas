@@ -57,6 +57,7 @@ export function begin({ official, world, travel, drafts }: Loaded, base: string)
     background: 'plain',
     detail: 'pixel',
     zooming: 'static',
+    weather: 'full',
     details: standIn(drafts.details, drafts.kinds),
     kinds: drafts.kinds,
     whole: drafts.whole,

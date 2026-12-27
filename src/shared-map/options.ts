@@ -50,6 +50,8 @@ export interface Options {
   find?: boolean;
   /** Keeps which layers are on in the reader's browser, in local storage under this name. Left out: nothing is kept. */
   remember?: string;
+  /** 'light': the weather layer is a sign over each city, and a little rain or snow close by. Left out: clouds and rain. */
+  weather?: 'full' | 'light';
   /** How much snow lies in the seasons, 0 to 1. Left out: what the weather of the day brings. */
   snow?: number;
   /** Where data/ is. Left out: beside the folder this script is in. */
@@ -98,6 +100,7 @@ export function readOptions(data: Record<string, string | undefined>): Options {
     language: data.language,
     find: said(data.find, true),
     remember: data.remember,
+    weather: data.weather === 'light' ? 'light' : undefined,
     snow: data.snow === undefined || !Number.isFinite(Number(data.snow)) ? undefined : Number(data.snow),
     base: data.base,
   };

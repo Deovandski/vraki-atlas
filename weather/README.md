@@ -2,7 +2,7 @@
 
 The weather of any place, on any day of any year, worked out from the date. Deovandski asked for it on 2026-12-26: "I am thinking of using the date itself as a seed value to determine what the weather is... That way the weather is going to be the same for all games on all those days... And we don't have to store so much information".
 
-**A draft:** the odds of each climate but Endlessboil's and Endlessfog's, the wind, the desert's warmth and how long a warm or cool spell lasts are proposed. The Atlas's Climate/Weather page shows it all in graphs. The Lenders of Vraki has no weather, because its days pass too fast.
+**A draft:** the odds of each climate but Endlessboil's and Endlessfog's, the wind, the desert's warmth and how long a warm or cool spell lasts are proposed. The Atlas's Climate/Weather page shows it all in graphs. The Lenders of Vraki, where a day lasts one second, shows it [the light way](#the-light-way) (Deovandski, 2026-12-27).
 
 | File | What it is |
 |---|---|
@@ -11,6 +11,9 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | [weather.gd](weather.gd) | The same steps for Godot |
 | [weather.py](weather.py) | The same steps for Python |
 | [../src/atlas/sky.ts](../src/atlas/sky.ts), [../src/scripts/atlas/sky.ts](../src/scripts/atlas/sky.ts) | The clouds and the rain on the Atlas's own map and towns: the whole sky at one moment, and how it is drawn. Their look is Sinoi the Fisherman's |
+| [light.json](light.json) | How the light way looks: the signs, and how little rain and snow there is close by. Its `_about` explains each part |
+| [../src/atlas/light-weather.ts](../src/atlas/light-weather.ts), [../src/scripts/atlas/light-weather.ts](../src/scripts/atlas/light-weather.ts) | The light way's steps, and how the Atlas's map draws it |
+| [light_weather.gd](light_weather.gd) | The light way for Godot, with its drawing |
 | [ground.json](ground.json) | How high the ground is every 50 units of the map, and how the mountains bend the wind there. `npm run weather` writes it from `land` in weather.json, with [../src/atlas/ground.ts](../src/atlas/ground.ts). Only `wind()` needs it |
 | [examples.json](examples.json) | 400 worked examples, for checking the steps in any other language. `npm run weather` writes them |
 | [story.json](story.json) | The 17 dated moments of Vols 1 to 3 that say what the weather is |
@@ -25,6 +28,24 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 - A forecast is the same question about a later day.
 
 `wind(day, hunk, x, y)` gives the wind at one moment: `east` and `south` are the km/h it blows towards (minus is west and north), and `speed` is how hard. A wind with a minus in both comes from the south-east. It never changes which weather it is.
+
+## The light way
+
+Deovandski asked for it on 2026-12-27, for The Lenders of Vraki: "Instead of actual rain etc animation across the world map view, you would get status chip on top of each city/kingdom, and then if you zoomed in, then a "light" non-intrusive version of the rain/snow would appear." It is for any game or website whose days go by fast, or where clouds over the whole map would be in the way.
+
+- **From afar** every city and kingdom has a round sign with its weather, and nothing falls or drifts.
+- **Close by,** once a town's picture is 430 units wide (a phone is 360), a little rain or snow falls over that town alone. It fades out at the picture's border. There is no lightning. Fog is a faint haze.
+- **A sign stays long enough to be read.** It shows noon of one real day and stays for 1, 5, 25 or 73 days, the fewest that take 4 seconds. At one second a day that is 5 days. The weather itself is the same as everywhere.
+
+To turn it on:
+
+| Where | How |
+|---|---|
+| On the Atlas | Layers › Weather › *Light: a sign over each city* |
+| On a website with the shared map | `weather: 'light'`, or `data-weather="light"`, with the layer `weather` on. Without it nothing changes |
+| In a Godot game | Copy `weather.json`, `weather.gd`, `light.json` and `light_weather.gd`. The top of `light_weather.gd` shows the four calls |
+
+The numbers and the signs are proposed. `light.json` has a `format` of its own, and `examples` for checking a copy.
 
 ## How it works
 
