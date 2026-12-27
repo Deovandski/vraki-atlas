@@ -156,5 +156,16 @@
 #map .trip__from { fill: #f2c230; stroke: #1b1d22; stroke-width: 2.5px; }
 #map .trip__to { fill: #2fd6e8; stroke: #1b1d22; stroke-width: 2.5px; }
 
+/* ---------- The ways of the Winga mail, and where they rest (src/scripts/atlas/try-out.ts) ---------- */
+#map .layer--mail-ways { pointer-events: none; }
+#map .mail-way { fill: none; stroke: #ffe08a; stroke-width: 2.5px; stroke-linecap: round; }
+#map .mail-way--edge { stroke: #241a3a; stroke-width: 6px; }
+#map .mail-way--air { stroke: #fff; stroke-dasharray: 2 7; }
+#map .mail-stop { fill: #fff; stroke: #241a3a; stroke-width: 2px; }
+#map .mail-stop--embassy { fill: #ef4f86; }
+#map .mail-stop--outpost { fill: #ff9d3c; }
+#map .mail-stop--own-line { fill: #b58cff; }
+#map .mail-stop--winga-rest { fill: #6ff0d0; }
+
 /* ---------- The light weather: a sign over each city (src/scripts/atlas/light-weather.ts) ---------- */
 #map .weather-sign { pointer-events: none; }

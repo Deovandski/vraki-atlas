@@ -1,10 +1,10 @@
-// The panels beside the map: Layers, Add, Selected and Changes (Factions is in history.ts, Backers in backers.ts). Each is drawn from the items every time something
+// The panels beside the map: Add, Selected and Changes, and the parts of Layers that aren't its groups (Layers is in
+// layer-groups.ts, Factions in history.ts, Backers in backers.ts). Each is drawn from the items every time something
 // changes; what is pressed or typed comes back through one listener per panel.
 import * as act from '../../atlas/actions.ts';
 import { AUTHOR, drawnBy } from '../../atlas/credits.ts';
 import { waysIn } from '../../atlas/enter.ts';
 import type { Gate } from '../../atlas/gates.ts';
-import { LAYERS } from '../../atlas/layers.ts';
 import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } from '../../atlas/model.ts';
 import { guildRides, noSharedBoat, privateOnly, tiesUpAt, tripCost } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
@@ -34,7 +34,7 @@ export function cities(app: App): [string, string][] {
 
 /** Every zone's name in one list, to rename them in a row. The pieces of a split region come first: their names are
  *  working names ("Sanbi Forests, west"). */
-function zoneNames(app: App): string {
+export function zoneNames(app: App): string {
   const all = app.atlas.all('zones'),
     regions = new Map<unknown, number>();
   for (const [, z] of all) regions.set(z.region, (regions.get(z.region) ?? 0) + 1);
@@ -44,7 +44,7 @@ function zoneNames(app: App): string {
     rest = all.filter((z) => !split.includes(z));
   const list = (words: string, rows: [Key, Item][]) =>
     rows.length ? `<h3>${words}</h3><ul class="list">${rows.map(row).join('')}</ul>` : '';
-  return `<section><h2>Zone names</h2><p class="quiet">Type over a name to change it.</p>${list(`Working names <span class="count">${split.length}</span>`, split)}${list('The other zones', rest)}</section>`;
+  return `<p class="quiet">Type over a name to change it.</p>${list(`Working names <span class="count">${split.length}</span>`, split)}${list('The other zones', rest)}`;
 }
 
 /** The second views, in words: what one shows, the button on the world map that opens it, and its name among the sides. */
@@ -79,7 +79,7 @@ const sidesOf = (app: App, view: string) =>
 export const firstSide = (app: App): string | null =>
   sidesOf(app, app.view).find((s) => s.side === 'outside')?.id ?? null;
 /** The sides of the open place, where it has more than one: only in pixel art. */
-function sides(app: App): string {
+export function sides(app: App): string {
   const mine =
       app.view === 'world' || !app.pixel
         ? []
@@ -135,7 +135,12 @@ export function missing(app: App): string {
   if (app.detail === 'none' || have.length === of) return '';
   return `${MISSING}. ${names.length > 3 ? `${names.length} of ${of} places have one.` : names.length ? `Only ${new Intl.ListFormat('en').format(names)} ${names.length > 1 ? 'have' : 'has'} one.` : `None of the ${of} places has one yet.`}${under ? ` ${names.length ? 'The others' : 'They'} show ${under.name}.` : ''}`;
 }
-function showPickers(app: App, onMap: boolean): void {
+/** Puts them away, while the panel is drawn or their group is folded. */
+export function hidePickers(): void {
+  pickers.hidden = true;
+  document.querySelector('#atlas')!.append(pickers);
+}
+export function showPickers(app: App, onMap: boolean): void {
   // Under a layout the world map only shows when nothing else covers it.
   const covered = app.view !== 'world' && (!onMap || !!app.details[app.detail]?.[app.view]),
     line = pickers.querySelector<HTMLElement>('#missing')!,
@@ -152,62 +157,6 @@ function showPickers(app: App, onMap: boolean): void {
   zooming.dispatchEvent(new CustomEvent('switch:select', { bubbles: true, detail: { id: `zooming-${app.zooming}` } }));
   document.querySelector('#pickers-here')!.append(pickers);
   pickers.hidden = false;
-}
-
-/** The two ways to show the weather. */
-const weathers = ({ weather }: App): string =>
-  option('full', 'Clouds, rain and snow', weather) + option('light', 'Light: a sign over each city', weather);
-
-/** `choices` lists what a layer can show, for those that show one thing at a time (draw-regions.ts). */
-export function layersPanel(app: App, el: HTMLElement, choices?: (app: App, id: string) => string): void {
-  const world = app.view === 'world',
-    head = world ? undefined : app.atlas.get(keyOf(`layout:${app.view}/head`, app.view));
-  const onMap = world || app.atlas.frame(app.view)?.space === 'world';
-  const which = (id: string, title: string): string => {
-    const all = app.hidden.has(id) ? '' : id === 'weather' ? weathers(app) : choices?.(app, id);
-    return all ? `<select name="show-${id}" id="f-show-${id}" aria-label="${title}">${all}</select>` : '';
-  };
-  const people = (head?.people as { year: number | null; count: number }[] | undefined) ?? [];
-  el.innerHTML =
-    (head
-      ? `<section><h2>${esc(act.nameOfLayout(app.atlas, app.view))}</h2>
-      <p>${head.status === 'official' ? 'This layout is official.' : 'This layout is a draft: nothing in it is official yet.'}${
-        people.length
-          ? ` People: ${people
-              .map((p) => `${Number(p.count).toLocaleString()}${p.year ? ` in ${p.year}` : ''}`)
-              .map(esc)
-              .join(', ')}.`
-          : ''
-      }</p>
-      ${((head.notes as string[] | undefined) ?? []).map((n) => `<p class="quiet">${esc(n)}</p>`).join('')}
-      <div class="field field--wide"><label for="f-year">Show it in the year (A.G.)</label><div class="row"><input id="f-year" name="year" inputmode="numeric" value="${app.year ?? ''}" placeholder="Every year"><button type="button" data-do="year" value="">Every year</button></div></div>
-      <button type="button" data-do="world">Back to the world map</button></section>`
-      : '') +
-    `<div id="pickers-here"></div>${sides(app)}${world || !app.pixel ? '' : `<p class="quiet">${app.side ? 'This picture is only to look at. To move something, choose the other side.' : 'To see the streets and walls as lines, choose None.'}</p>`}` +
-    (app.side
-      ? ''
-      : `<section><h2>Show</h2>${LAYERS.filter(
-          ({ id, view, elsewhere }) => !elsewhere && (world || view === 'both') && (onMap || id !== 'roads'),
-        )
-          .map(({ id, title }) => {
-            const n = id === 'zones' ? app.atlas.all('zones').length : 0;
-            return id === 'zones' && !n
-              ? ''
-              : `<label class="check"><input type="checkbox" name="layer" value="${id}"${app.hidden.has(id) ? '' : ' checked'}><span>${title}</span></label>${which(id, title)}`;
-          })
-          .join('')}
-      ${
-        world && !app.hidden.has('zones')
-          ? field(
-              'Colour the zones by',
-              `<select name="zoneBy" id="f-zoneBy">${option('kind', 'Kind of land or water', app.zoneBy)}${option('hash', 'Hash band', app.zoneBy)}${option('nature', 'Nature danger', app.zoneBy)}${option('bandits', 'Bandit danger', app.zoneBy)}</select>`,
-              true,
-            )
-          : ''
-      }</section>`) +
-    (world && !app.hidden.has('zones') ? zoneNames(app) : '') +
-    `<section class="quiet"><p>Official map: <a href="https://github.com/${app.official.repo}/tree/${app.official.commit}/world">Vraki Atlas ${app.official.commit.slice(0, 7)}</a>.</p></section>`;
-  showPickers(app, onMap);
 }
 
 // ---------------------------------------------------------------- Add

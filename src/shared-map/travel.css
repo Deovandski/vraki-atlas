@@ -15,7 +15,7 @@ h2 { margin: 0; font-size: 1.2em; }
 [open] .short { visibility: hidden; }
 .turn { flex: none; color: var(--accent); transition: transform .2s; }
 [open] .turn { transform: rotate(180deg); }
-.body { padding: 0 16px 14px; }
+.body { padding: 0 16px 14px; container-type: inline-size; }
 .lead, .note { margin: 0 0 10px; font-size: .95em; color: var(--quiet); }
 a { color: var(--accent); }
 
@@ -24,18 +24,19 @@ button { min-width: 42px; cursor: pointer; }
 button:hover { border-color: var(--accent); }
 .go, [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .go { font-weight: 700; }
-.ends { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+.ends { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: end; }
 .field { display: grid; gap: 3px; min-width: 0; }
 .field > :is(label, span) { font-size: .88em; font-weight: 600; color: var(--quiet); }
 .end { display: flex; gap: 5px; }
-.end input { flex: 1; }
+.end input { flex: 1; width: 0; }
 .end button { display: grid; place-items: center; padding: 0; }
 .choices { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-top: 12px; }
 input[type="number"] { width: 80px; }
 .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; cursor: pointer; }
 .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-@media (max-width: 640px) { .ends { grid-template-columns: 1fr; } [data-do="swap"] { justify-self: center; } }
+/* By its own width, because it also stands in the narrow panel of the Atlas. */
+@container (max-width: 560px) { .ends { grid-template-columns: minmax(0, 1fr); } [data-do="swap"] { justify-self: center; } }
 
 .found { margin-top: 14px; }
 .found p { margin: 8px 0; }

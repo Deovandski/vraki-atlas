@@ -195,8 +195,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
   svg.addEventListener('blur', touch);
 
   // ---------------------------------------------------------------- what is where
-  const at = (key: Key | null, spot: Point): Pressed =>
-    whatIsAt(app, key, spot, { year: NOW, show: 'all' }, regional);
+  const at = (key: Key | null, spot: Point): Pressed => whatIsAt(app, key, spot, { year: NOW, show: 'all' }, regional);
   function tell(it: Pressed): void {
     line.replaceChildren(
       lineOf(it, {

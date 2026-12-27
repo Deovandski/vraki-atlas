@@ -17,6 +17,7 @@ import { AUTHOR } from '../../atlas/credits.ts';
 import { isDistrict } from '../../atlas/districts.ts';
 import { paceOf } from '../../atlas/pace.ts';
 import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
+import { COLOURS, NEAR, SETS, hiddenBy } from '../../atlas/layer-groups.ts';
 import { trail, waysIn } from '../../atlas/enter.ts';
 import { changeRows } from '../../atlas/words.ts';
 import { isPixel } from '../../atlas/towns.ts';
@@ -26,6 +27,7 @@ import type { App, Official, World } from './app.ts';
 import { esc } from './draw.ts';
 import * as fac from '../../atlas/factions.ts';
 import { Hands } from './hands.ts';
+import * as groups from './layer-groups.ts';
 import { MapView } from './map.ts';
 import * as panels from './panels.ts';
 import { begin, from, type Drafts } from './start.ts';
@@ -72,7 +74,9 @@ async function start(): Promise<void> {
     game: typeof import('./backers.ts') | undefined,
     perils: typeof import('./danger.ts') | undefined,
     shut: typeof import('./shut.ts') | undefined,
-    areas: typeof import('./draw-regions.ts') | undefined;
+    areas: typeof import('./draw-regions.ts') | undefined,
+    levels: { drawn: typeof import('./draw-danger.ts'); data: import('./draw-danger.ts').Data } | undefined,
+    tries: import('./try-out.ts').TryOut | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
     return `${act.nameOfLayout(atlas, side.of ?? app.view)}, ${panels.wordsOf(side).what}. This view is only to look at.${app.second.doors.some((d) => d.view === id) ? ' Press a purple door to go through it.' : ''}`;
@@ -180,6 +184,8 @@ async function start(): Promise<void> {
       zoneBy?: string;
       still?: boolean;
       day_takes?: number;
+      open?: string[];
+      many?: boolean;
     };
     app.still = !!look.still;
     // It was `pace` until 2026-12-27, and every browser had kept the usual speed of that time under it.
@@ -190,6 +196,9 @@ async function start(): Promise<void> {
     if (look.weather === 'light') app.weather = look.weather;
     if (look.detail === 'none' || (look.detail && app.details[look.detail])) app.detail = look.detail;
     if (look.zoneBy) app.zoneBy = look.zoneBy;
+    if (Array.isArray(look.open)) groups.state.open = new Set(look.open);
+    // A browser from before the groups may have more than one colour on, and keeps them.
+    groups.state.many = look.many ?? COLOURS.filter((id) => !app.hidden.has(id)).length > 1;
   } catch {
     /* nothing saved, or a private window */
   }
@@ -221,6 +230,8 @@ async function start(): Promise<void> {
           zoneBy: app.zoneBy,
           still: app.still,
           day_takes: app.pace,
+          open: [...groups.state.open],
+          many: groups.state.many,
         }),
       );
     } catch {
@@ -281,7 +292,7 @@ async function start(): Promise<void> {
   const notLoaded = (what: string) => () =>
     app.say(`${what} could not be loaded. Check your connection and try again.`);
   const views: Record<string, (app: App, el: HTMLElement) => void> = {
-    layers: (app, el) => panels.layersPanel(app, el, areas?.choices),
+    layers: (app, el) => groups.layersPanel(app, el, areas?.choices),
     add: (app, el) => panels.addPanel(app, el, shut?.shutPlaces),
     selected: panels.selectedPanel,
     factions: later(() => ages?.historyPanel),
@@ -293,8 +304,17 @@ async function start(): Promise<void> {
   const loads: Record<string, () => void> = {
     danger: () => withPerils(() => {}),
     factions: () => withAges(() => {}),
+    'mail-ways': () =>
+      withTries((tries) => {
+        if (!map.mail)
+          loading('the mail ways', tries.mail(), 'mail-ways').then(() => app.redraw(), notLoaded('The mail ways'));
+      }),
+    'trip-planner': () => withTries(() => app.redraw()),
     ...Object.fromEntries(['water', 'economy', 'lands', 'creatures', 'measures'].map((id) => [id, withRegions])),
   };
+  function loadShown(): void {
+    for (const [id, load] of Object.entries(loads)) if (!app.hidden.has(id)) load();
+  }
   function openPanel(id: string, open = true): void {
     // The Factions panel works on the factions of the map, and a press there picks a zone, so nothing stays selected.
     loads[id]?.();
@@ -331,6 +351,8 @@ async function start(): Promise<void> {
       scroll = el.scrollTop,
       same = el.dataset.panel === panel;
     views[panel](app, el);
+    if (tries) tries.shown();
+    else if (document.querySelector('#f-hour')) withTries((tries) => tries.shown());
     el.dataset.panel = panel;
     el.scrollTop = same ? scroll : 0;
     if (held && same) document.getElementById(held)?.focus({ preventScroll: true });
@@ -489,6 +511,26 @@ async function start(): Promise<void> {
       app.redraw();
     },
     nothing: (keys) => shut?.sayInside(app, keys.split(' '), shut.NOTHING),
+    fold: (id) => {
+      groups.fold(id);
+      keepLook();
+      app.redraw();
+    },
+    set: (id) => {
+      const set = SETS.find((s) => s.id === id)!;
+      app.hidden = hiddenBy(set);
+      if (set.detail === 'none' || app.detail === 'none') app.detail = set.detail;
+      loadShown();
+      keepLook();
+      app.redraw();
+    },
+    near: (id) => map.goTo(`places/${NEAR[id].at}`),
+    season: (id) => withTries((tries) => tries.season(id)),
+    weather: (kind) => withTries((tries) => tries.weather(kind)),
+    'no-snow': () => {
+      map.snow(null);
+      app.redraw();
+    },
     side: (id) => {
       const [view, place] = id.split('/').reverse();
       app.enter(view, place);
@@ -548,6 +590,16 @@ async function start(): Promise<void> {
       setYear(fac.NOW);
     },
   };
+  /** What the Layers panel can try out with the map is loaded when it is first used. */
+  function withTries(then: (tries: import('./try-out.ts').TryOut) => void): void {
+    if (tries) {
+      then(tries);
+      return;
+    }
+    loading('the tools', import('./try-out.ts'), 'try-out').then(({ TryOut }) => {
+      then((tries ??= new TryOut(app, map)));
+    }, notLoaded('That'));
+  }
   /** The factions are loaded when they are first opened, so the page opens as fast without them. */
   function withAges(then: () => void): void {
     if (ages) {
@@ -593,6 +645,7 @@ async function start(): Promise<void> {
     ).then(([loaded, drawn, data]) => {
       if (!perils) {
         drawn.loadDanger(data);
+        levels = { drawn, data };
         perils = loaded;
         map.perils = drawn.perils;
         Object.assign(actions, loaded.dangerActions(app, setYear));
@@ -769,6 +822,18 @@ async function start(): Promise<void> {
   });
   el.addEventListener('input', (e) => {
     const input = e.target as HTMLInputElement;
+    if (panel === 'layers' && input.type === 'range') {
+      if (input.name === 'hour') withTries((tries) => tries.hour(Number(input.value)));
+      else if (input.name === 'snow') {
+        map.snow(Number(input.value) / 100);
+        $('#o-snow').textContent = groups.snowWords(app);
+      } else if (input.name === 'done') {
+        groups.state.done = Number(input.value);
+        $('#o-done').textContent = input.value;
+        ring();
+      }
+      return;
+    }
     if (panel === 'add' && input.name in panels.add && input.tagName === 'INPUT') {
       panels.add[input.name as 'name'] = input.value;
       if (input.name === 'find') {
@@ -817,6 +882,9 @@ async function start(): Promise<void> {
       if (input.checked) app.hidden.delete(value);
       else app.hidden.add(value);
       loads[value]?.();
+    } else if (groups.choose(app, input)) {
+      loadShown();
+      ring();
     } else if (name === 'side') {
       app.open(app.view, value || null);
     } else if (name === 'zoneBy') app.zoneBy = value;
@@ -830,6 +898,10 @@ async function start(): Promise<void> {
     keepLook();
     app.redraw();
   });
+  const ring = (): void => {
+    const ringed = groups.ringed(app);
+    map.marks({ ringed, done: ringed.slice(0, groups.state.done) });
+  };
   addEventListener('popstate', openAddress);
 
   // ---- find a place
@@ -953,7 +1025,25 @@ async function start(): Promise<void> {
     const units = app.view !== 'world' && atlas.frame(app.view)?.space === 'local' ? ' m' : '';
     where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
   };
-  for (const [id, load] of Object.entries(loads)) if (!app.hidden.has(id)) load();
+  // What is at a spot, in the line under the map. A creature that is pressed there shows where it lives.
+  map.onpress = (key, at) =>
+    withTries((tries) =>
+      said.replaceChildren(
+        tries.at(key, at, areas, levels, (it) => {
+          app.region.creature = splitKey(it as Key).id;
+          app.hidden.delete('creatures');
+          app.redraw();
+        }),
+      ),
+    );
+  // Some layers only show up close, and the panel says so.
+  let far = '';
+  map.onstep = () => {
+    groups.state.close = Number(svg.dataset.close);
+    if (far === (far = groups.farLayers(app)) || panel !== 'layers') return;
+    app.redraw();
+  };
+  loadShown();
   import('./shut.ts').then(
     (loaded) => {
       shut = loaded;

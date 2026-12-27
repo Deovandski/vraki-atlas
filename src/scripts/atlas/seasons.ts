@@ -112,9 +112,7 @@ export class Seasons implements Painter {
   }
   private dress(now: { look: Look; day: number } | null): void {
     this.now = now;
-    const worn = now
-      ? `${now.look.to} ${Math.round(now.look.part * 12)} ${this.app.snow ?? Snow.step(now.day)}`
-      : '';
+    const worn = now ? `${now.look.to} ${Math.round(now.look.part * 12)} ${this.app.snow ?? Snow.step(now.day)}` : '';
     if (worn === this.worn) return;
     this.worn = worn;
     this.onwear();
