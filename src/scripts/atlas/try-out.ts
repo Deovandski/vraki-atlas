@@ -59,7 +59,7 @@ export class TryOut {
       if (weatherAt(app, place, day)?.weather.kind !== kind) continue;
       map.pause();
       map.goToDay(day);
-      app.say(`${words} in ${name}: ${dateWords(day)}.`);
+      app.say(`${words} in ${name}: ${dateWords(day)}`);
       return;
     }
     app.say(`${name} has no such day in the next three years.`);

@@ -525,9 +525,12 @@ async function start(): Promise<void> {
       app.redraw();
     },
     near: (id) => {
-      const [x, y] = act.placeSpot(atlas, NEAR[id].at)!;
-      if (NEAR[id].from < 4) map.goTo(`places/${NEAR[id].at}`);
-      else map.show([x - 36, y - 36, x + 36, y + 36]);
+      if (NEAR[id].from < 4) return map.goTo(`places/${NEAR[id].at}`);
+      // A phone shows less of the map, so there it has to be a smaller part of it to be as close.
+      const [x, y] = act.placeSpot(atlas, NEAR[id].at)!,
+        { clientWidth, clientHeight } = document.getElementById('map')!,
+        far = Math.min(36, clientWidth / 12, clientHeight / 12);
+      map.show([x - far, y - far, x + far, y + far]);
     },
     season: (id) => withTries((tries) => tries.season(id)),
     weather: (kind) =>

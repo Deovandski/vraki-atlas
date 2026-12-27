@@ -99,6 +99,7 @@ src/atlas/            the editor without a screen: the map and its changes, what
 src/scripts/atlas/    the editor on the screen: drawing, pressing and dragging, the panels
 src/styles/editor.css the editor's styles
 src/components/       the header's gear, Settings, and the reusable components
+src/atlas/layer-groups.ts   the groups the layers fold into, and the ready-made choices
 src/atlas/layers.ts   the layers of the map and the tabs of the panel, one line each
 src/atlas/pixel/      draws a layout as a pixel city view
 world/                the official map and the travel rules
