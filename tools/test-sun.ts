@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { dayOf } from '../src/atlas/clock.ts';
 import type { Point } from '../src/atlas/model.ts';
-import { PACE, PACES, nextPace, paceOf, paceWords } from '../src/atlas/pace.ts';
+import { PACE, PACES, beat, paceOf, paceWords } from '../src/atlas/pace.ts';
 import { Sun, glow, night } from '../src/atlas/sun.ts';
 
 const rules = JSON.parse(fs.readFileSync(new URL('../daylight/daylight.json', import.meta.url), 'utf8')) as {
@@ -81,14 +81,20 @@ test('the night comes and goes without a jump', () => {
   for (let h = -20; h < 10; h += 0.1) assert.ok(Math.abs(night(h) - night(h + 0.1)) < 0.02);
 });
 
-test('a day takes 20 seconds unless somebody changes it', () => {
-  assert.equal(PACE, 20);
-  assert.equal(paceOf(undefined), 20);
-  assert.equal(paceOf(7), 20);
+test('a day takes 60 seconds unless somebody changes it', () => {
+  assert.equal(PACE, 60);
+  assert.equal(paceOf(undefined), 60);
+  assert.equal(paceOf(7), 60);
   assert.equal(paceOf(5), 5);
-  assert.equal(nextPace(20, 1), 10);
-  assert.equal(nextPace(20, -1), 40);
-  assert.equal(nextPace(5, 1), 5);
-  assert.equal(nextPace(PACES[0], -1), PACES[0]);
-  assert.deepEqual([20, 60, 120].map(paceWords), ['20 s a day', '60 s a day', '2 min a day']);
+  assert.deepEqual([5, 60, 120].map(paceWords), ['1 day = 5 s', '1 day = 60 s', '1 day = 2 min']);
+});
+
+test('the meter goes from slow to fast, so further along is always faster', () => {
+  assert.ok(PACES.includes(PACE));
+  for (let i = 1; i < PACES.length; i++) {
+    assert.ok(PACES[i] < PACES[i - 1]);
+    assert.ok(beat(1, PACES[i]) >= beat(1, PACES[i - 1]));
+  }
+  assert.equal(beat(1, PACE), 1);
+  assert.equal(beat(1, PACES[PACES.length - 1]), 2);
 });
