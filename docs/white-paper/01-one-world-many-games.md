@@ -1,6 +1,6 @@
 # 01. One world, many games
 
-*Status: decided, 2026-12-24 to 2026-12-26.*
+*Status: decided, 2026-12-24 to 2026-12-27.*
 
 Several games and a tabletop campaign now share the world of #HusbandOutWorld. This chapter says why they needed one place to agree on that world, and how a change travels from a drawing to all of them.
 
@@ -21,17 +21,29 @@ So the Atlas doesn't hold a game. It holds truths and limits. Deovandski put it 
 | Where | What it keeps |
 |---|---|
 | The novels and the World Lore | What is true in the story. Always wins |
-| [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) | The official map, the zones and the travel rules, as data that every game reads |
-| Vraki Atlas | What is being worked out: town layouts, faction history, people, trade, fact sheets, and the tools to look at them |
+| [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld) | The text: the novels, the World Lore, and every question that Deovandski answered |
+| Vraki Atlas | The data: the official map, the zones and the travel rules, and what is being worked out, such as town layouts, faction history, people, trade and fact sheets. Also the tools to look at them |
 | Each game | How it plays: its rules, its numbers, its look |
 
 A fact has one home. Everybody else copies it when they build, and nobody edits the copy. That is the rule that keeps the rest standing.
+
+## Why the map moved
+
+For the first days the official map lived in HusbandOutWorld, beside the novels, because it had been there before the Atlas. So a village that was moved in the Atlas had to be carried to the other repository, and was copied back at the next build. The home of a fact was not the place where it was changed.
+
+On 2026-12-27 Deovandski drew a simpler line:
+
+> That way the HusbandOutWorld repo has the legacy, the novels, the text, while the atlas holds all the "database" like items.
+
+What makes a thing data is whether it can be checked without reading a sentence. The spot of a village, the border of a forest and the price of a seat can. Who is whose sister can't: that list quotes the line of the novel that says so, and a program compares the two. So the map, the zones, the waters, the homes of the animals, the travel rules and the paths moved, and the lists that quote the books stayed with the books.
+
+The move has one cost. Some numbers are written in the lore too, such as what a seat on a wagon costs. Such a number now has to change in two repositories, once as a number and once in a sentence. The lore still wins, and the daily copy reminds whoever merges it to look at the sentence.
 
 ## How a change travels
 
 1. Deovandski moves something in the editor and saves a file. The file holds only the changes, and says which version of the map they were made on, so it still fits when the map has moved on since.
 2. A program reads the file and says what it would change, and where two changes clash. Nothing is written yet.
-3. The change goes to its home as a pull request. Deovandski reads it and merges it.
+3. The change goes into the Atlas as a pull request. Deovandski reads it and merges it.
 4. HusbandOutWorld looks for new work in the Atlas once a day, and keeps one pull request open with whatever it finds.
 5. The games take it from there the next time they are built.
 

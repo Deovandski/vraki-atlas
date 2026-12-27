@@ -34,7 +34,7 @@ const world = read<MailWorld & { size: [number, number] }>('world-map.json'),
   rules = read<Partial<MailRules>>('travel.json'),
   paths = fs.existsSync('public/data/paths.json') ? read<{ paths: Stretch[] }>('paths.json').paths : [];
 export const SIZE = world.size;
-/** The rule, or undefined while the official map's copy is older than its last change (one list of paths for travellers and Wingas). */
+/** The rule, or undefined when public/data/ is older than its last change: `npm run data` brings it up to date. */
 export const rule = paths.length && rules.winga_mail?.outposts ? rules.winga_mail : undefined;
 let made: Post | undefined;
 function mailOf(right: MailRules): Post {
@@ -42,7 +42,7 @@ function mailOf(right: MailRules): Post {
   made = post(world, right, paths);
   const wrong = wrongDays(made, right.winga_mail);
   if (wrong.length)
-    throw new Error(`src/atlas/winga.ts no longer agrees with HusbandOutWorld's winga_mail:\n${wrong.join('\n')}`);
+    throw new Error(`src/atlas/winga.ts no longer agrees with winga_mail in world/travel.json:\n${wrong.join('\n')}`);
   return made;
 }
 

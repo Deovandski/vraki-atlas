@@ -19,6 +19,7 @@
     "faces": "node tools/faces.ts",
     "life": "node tools/life.ts",
     "seasons": "node tools/seasons.ts",
+    "world": "node tools/world.ts",
     "shared-map": "node tools/shared-map.ts",
     "format": "prettier --write \"src/**/*.ts\" \"tools/**/*.ts\"",
     "check": "astro sync && tsc --noEmit --runExternalCode",

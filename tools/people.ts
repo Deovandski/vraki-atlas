@@ -31,7 +31,7 @@ const racesOf = (id: string): Race[] => {
 };
 export function rulesFor(id: string): Rules {
   const { _about: _a, ...races } = read<Rules['races'] & { _about: string }>('races.json');
-  // The official map comes from HusbandOutWorld (`npm run data`), and only making people needs it.
+  // The official map is in public/data/ (`npm run data`), and only making people needs it.
   const map = path.join(DIR, '../public/data/world-map.json'),
     spots: Rules['spots'] = {};
   if (fs.existsSync(map))

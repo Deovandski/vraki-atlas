@@ -1,6 +1,6 @@
 // The ground under every road circle: its zone, its lands, whose factions the official map puts there, and how dangerous it
-// is in 1039 A.G. Worked out once from HusbandOutWorld's own files when the site is built (tools/data.ts), so the page
-// doesn't have to. The rules are HusbandOutWorld's (tools/zones.py): a zone's levels are its circles', except where
+// is in 1039 A.G. Worked out once from world/ when the site is built (tools/data.ts), so the page
+// doesn't have to. The rules are the map's own, and HusbandOutWorld has them too (tools/zones.py): a zone's levels are its circles', except where
 // 'danger' › 'circles' in its world-map.json says otherwise.
 import type { Point } from '../atlas/model.ts';
 

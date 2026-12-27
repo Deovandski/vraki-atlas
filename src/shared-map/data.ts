@@ -12,7 +12,7 @@ import type { Drafts, Loaded } from '../scripts/atlas/start.ts';
 /** Goes up when a website that has an older copy of the script couldn't read the files any more. */
 export const FORMAT = 1;
 
-/** A faction in HusbandOutWorld's content/world-map.json: the ground it holds in 1039 A.G., the novels' year. */
+/** A faction in world/world-map.json: the ground it holds in 1039 A.G., the novels' year. */
 export interface Area {
   id: string;
   name: string;

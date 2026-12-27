@@ -14,7 +14,7 @@ chart:
     - { icon: "⚙️", title: "The website is built again", text: "after a merge, and once a day" }
     - { kind: end, icon: "🌐", title: "GitHub Pages" }
 sheet:
-  reads: "The repository, and the newest official map"
+  reads: "The repository, the pictures of HusbandOutWorld, and the backers of The Lenders of Vraki"
   writes: "`_site/`, which goes to GitHub Pages"
   checked: "GitHub Actions, on every pull request"
   code: [".github/workflows/ci.yml", ".github/workflows/pages.yml", "tools/", "perf-budget.json", "package.json"]

@@ -2,10 +2,10 @@
 // changes. The editor (src/scripts/atlas/), tools/apply.ts and tools/test-atlas.ts all use this one copy.
 //
 // Everything on the map is an item with a key, "<list>/<id>":
-//   places/forway             a place of content/world-map.json (city, village, poi or landmark)
+//   places/forway             a place of world/world-map.json (city, village, poi or landmark)
 //   unnamed/unnamed-16        a village marker with no name yet
 //   circles/112               a road circle
-//   zones/lukewarm-lake       a zone of content/zones.json
+//   zones/lukewarm-lake       a zone of world/zones.json
 //   unplaced/<id>             a name nobody has given a spot yet
 //   notes/<id>                a note pinned to the map, for Claude to read; never goes into the lore
 //   layout:sanbi/ways/<id>    a part of a city's or village's layout (PARTS below)

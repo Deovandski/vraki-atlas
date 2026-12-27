@@ -46,7 +46,7 @@ If the engine has its own version of the check, `examples/` tests it: `good.json
 - **An id never changes,** even when the name does. Games keep ids, and show names.
 - **`basis` says whose word it is:** `written` is in the lore, with its `source`. `ruled` is Deovandski's word, with the day. `proposed` waits for him.
 - **`because`** is the id of the fact a change, an effect or a limit comes from.
-- **`at` and `zone` use the official map's ids** (HusbandOutWorld, `content/world-map.json` and `content/zones.json`): `places/forway`, `unnamed/unnamed-16`, `circles/12`, and a zone by its id alone. A new point goes on the official map first.
+- **`at` and `zone` use the official map's ids** (`world/world-map.json` and `world/zones.json`): `places/forway`, `unnamed/unnamed-16`, `circles/12`, and a zone by its id alone. A new point goes on the official map first.
 - **Who may go to which floor of an embassy** isn't here. It's on the floors of the inside views, and a fact sheet names a floor by its id.
 
 ## The limits

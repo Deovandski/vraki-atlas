@@ -28,7 +28,7 @@ export default async function drafts(): Promise<void> {
   const lost = all.factions.holds.filter((h) => !h.ground.startsWith('place:') && !ids.has(h.ground));
   if (lost.length)
     console.warn(
-      `::warning::drafts/factions.json names zones that HusbandOutWorld doesn't have: ${lost.map((h) => h.id).join(', ')}.`,
+      `::warning::drafts/factions.json names zones that world/zones.json doesn't have: ${lost.map((h) => h.id).join(', ')}.`,
     );
   fs.writeFileSync(path.join(OUT, 'drafts.json'), JSON.stringify(all));
   console.log(

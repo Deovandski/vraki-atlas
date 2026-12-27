@@ -1,4 +1,4 @@
-// Where no Shared Boat goes, only private ones: "private_only" in HusbandOutWorld's content/travel.json, which
+// Where no Shared Boat goes, only private ones: "private_only" in world/travel.json, which
 // tools/data.ts copies. Here it is only shown. It is a travel rule, so it's changed there, with its World Lore line.
 // So is "guild_rides", the boats a guild runs for its own friends, and what a seat costs.
 export interface GuildRide {

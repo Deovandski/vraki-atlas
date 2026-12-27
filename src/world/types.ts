@@ -1,0 +1,81 @@
+// The parts of the files in world/ that the checks and the list of paths read. world/README.md says what each file is.
+import type { WingaRule } from '../atlas/winga.ts';
+import type { Point } from '../atlas/model.ts';
+
+/** A place by its id, or a road circle by its number. */
+export type End = string | number;
+type Area = { id: string; zones?: string[]; towns?: string[] };
+export interface Zone {
+  id: string;
+  kind: string;
+  region: string;
+  economy: string[];
+  table?: string;
+  hash: number;
+  nature: number;
+  bandits: number;
+  shapes: Point[][];
+}
+export interface ZoneFile {
+  size: Point;
+  regions: Record<string, unknown>;
+  zones: Zone[];
+}
+export interface World {
+  size: Point;
+  scale: { km_per_px: number };
+  zones: { id: string }[];
+  places: { id: string; name: string; kind: string; x: number; y: number; in?: string; off_map?: unknown }[];
+  unnamed: { id: string; x: number; y: number }[];
+  circles: { id: number; x: number; y: number; look: string; zone?: string }[];
+  routes: { from: string; to: string; ids: number[] }[];
+  lanes: { from: string; to?: string; ids: number[] }[];
+  small_roads: { id: string; to: End }[];
+  economy: { id: string }[];
+  factions: {
+    id: string;
+    areas: { id: string; zones?: string[]; reach?: string[]; town?: string; village?: string }[];
+  }[];
+  danger: { places: Record<string, unknown> };
+}
+export interface Travel {
+  fares: { main_roads: [string, string][] };
+  ways: { id: string; land_only?: boolean }[];
+  ashore: string[];
+  private_only: { places: string[] };
+  guild_rides: { id: string; name: string; house: string; stops?: Record<string, string>; roads: [string, string][] }[];
+  crossings: { name: string; place: string; sides?: string[][] }[];
+  winga_mail: WingaRule & {
+    /** The circles farther than `shore_km` from land, where no Winga flies. */
+    open_ocean: number[];
+    shore_km: number;
+    avoids: End[];
+    goes_round: string[];
+    flights: [End, End][];
+    flight_px: number;
+  };
+}
+export interface WaterRegions {
+  regions: { id: string; zones: string[] }[];
+}
+export interface Habitats {
+  areas: Area[];
+  entries: { name: string; main: string[]; also: string[] }[];
+}
+export interface Path {
+  id: string;
+  a: End;
+  b: End;
+  on: string;
+  roads: string[];
+  who: string[];
+  zones: string[];
+  points?: Point[];
+}
+export interface WorldFiles {
+  world: World;
+  zones: ZoneFile;
+  waters: WaterRegions;
+  habitats: Habitats;
+  travel: Travel;
+}

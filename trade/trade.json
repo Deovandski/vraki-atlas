@@ -9,7 +9,7 @@
   "'holders' are the regions that have the advantage in a good. 'makers' are the trades of people/trades.json that live from it (proposed).",
   "'costs' of a route are for one unit: first for tier 1 (cheap goods), then for tier 2 (common goods).",
   "'prices' is the economy's two halves: basic goods and services barely change in price, and everything else may move.",
-  "A good's 'prices' says which half it is in: steady or moving. 'services' lists the services that are steady. They are 'priced' by HusbandOutWorld's content/travel.json where it has the number, and never copied here.",
+  "A good's 'prices' says which half it is in: steady or moving. 'services' lists the services that are steady. They are 'priced' by world/travel.json where it has the number, and never copied here.",
   "The prices in this file are the ones of the years from 'since' on. 'rise' says what a steady price does every 'years' years.",
   "An id never changes. The rest is in README.md."
  ],
