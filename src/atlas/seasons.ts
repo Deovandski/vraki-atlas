@@ -192,3 +192,79 @@ export function wear(data: Uint8ClampedArray, { from, to, part, snow, cover }: W
     data[i + 2] = now & 255;
   }
 }
+
+// ---- A town that is drawn for the whole year (src/atlas/pixel/seasons.ts), as the Atlas shows it.
+
+/** How far a town is in a turn, and how white it is: in steps, so that its picture is only put together again for a change
+ *  that can be seen. */
+export interface Dress {
+  from: Season;
+  to: Season;
+  part: number;
+  cover: number;
+  /** The same words for the same looks. */
+  key: string;
+}
+export function dressOf(look: Look, cover: number): Dress | null {
+  const done = look.from === look.to ? 1 : Math.round(look.part * 12) / 12,
+    from = done === 1 ? look.to : look.from,
+    to = done === 0 ? look.from : look.to,
+    part = done === 0 ? 1 : done,
+    white = Math.round(cover * 4) / 4;
+  if (from === 'summer' && to === 'summer' && !white) return null;
+  return { from, to, part, cover: white, key: `${from} ${to} ${part.toFixed(2)} ${white}` };
+}
+/** The number of the tree or the house on every pixel becomes the moment when it turns: 0 for the ground, and 1 to 255. */
+export function momentsOf(things: Uint16Array): Uint8Array {
+  return Uint8Array.from(things, (n) => (n ? 1 + Math.floor(254 * ((n * 0.61803398875) % 1)) : 0));
+}
+const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/** Soft spots, 0 to 1, the same ones every time. */
+function spots(x: number, y: number): number {
+  const at = (i: number, j: number) => {
+      const n = Math.imul(Math.imul(i, 374761393) ^ Math.imul(j, 668265263), 1274126177);
+      return ((n ^ (n >>> 15)) >>> 0) / 4294967296;
+    },
+    [i, j] = [Math.floor(x), Math.floor(y)],
+    [u, v] = [smooth(0, 1, x - i), smooth(0, 1, y - j)],
+    top = at(i, j) + (at(i + 1, j) - at(i, j)) * u,
+    foot = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u;
+  return top + (foot - top) * v;
+}
+/** Four numbers for each pixel: red, green, blue and how solid it is. */
+export interface TownPictures {
+  from: Uint8ClampedArray;
+  to: Uint8ClampedArray;
+  /** The moments, in the red. A small picture has none, and changes all at once. */
+  turn?: Uint8ClampedArray;
+  snow?: Uint8ClampedArray;
+}
+/** Puts a town's pictures together for a moment of the year, on `from`. Trees turn one at a time, the ground slowly, and
+ *  snow lies in spots first: as on the world map around it. */
+export function dressTown({ from, to, turn, snow }: TownPictures, wide: number, { part, cover }: Dress): void {
+  for (let i = 0, n = 0; i < from.length; i += 4, n++) {
+    if (!from[i + 3]) continue;
+    const x = n % wide,
+      y = Math.floor(n / wide),
+      moment = turn?.[i] ?? 0;
+    let much = part;
+    if (part < 1 && moment) much = part >= 0.08 + (0.84 * (moment - 1)) / 254 ? 1 : 0;
+    else if (part < 1 && turn) {
+      const patch = 0.3 + 0.4 * spots(x / 40, y / 40);
+      much = smooth(patch - 0.3, patch + 0.3, part);
+    }
+    let white = snow ? cover : 0;
+    if (white && turn) {
+      const spot = spots(x / 26, y / 26) * 0.6 + spots(x / 9, y / 9) * 0.4;
+      white = smooth(spot - 0.2, spot + 0.2, cover * 1.45 - 0.22);
+    }
+    if (!much && !white) continue;
+    for (let j = i; j < i + 3; j++) {
+      const ground = from[j] + (to[j] - from[j]) * much;
+      from[j] = white ? ground + (snow![j] - ground) * white : ground;
+    }
+  }
+}

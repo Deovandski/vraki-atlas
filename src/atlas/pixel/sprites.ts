@@ -1,5 +1,6 @@
 // What stands in a pixel city view. Every drawing is given the middle of its foot, and says how tall it is.
 import { WINDOW, dice, type Canvas } from './canvas.ts';
+import { DRAWINGS, turns } from './seasons.ts';
 import { MOATED, WALLED, nest, sanbiCastle, smartLadies, toleridemeCastle, type Yard } from './landmarks.ts';
 
 export { WINDOW };
@@ -163,7 +164,12 @@ const bigTree: Draw = (c, x, y) => { c.box(x - 4, y - 16, x + 4, y, PLANK); c.bo
 const tastyleafTree: Draw = (c, x, y) => {
   for (let j = 0; j < 20; j++) { const w = j < 5 ? 11 - j : 6; c.row(x - w, x + w, y - j, '262b44'); c.row(x - w + 1, x - w + 2, y - j, '3a4466'); c.dot(x + w - 1, y - j, '181425'); } c.box(x - 1, y - 9, x + 1, y - 2, '181425');
   const tufts: [number, number, number][] = [[-22, -24, 8], [22, -24, 8], [-12, -22, 8], [12, -22, 8], [-26, -32, 7], [26, -32, 7], [0, -26, 10], [-16, -36, 10], [16, -36, 10], [-7, -45, 9], [8, -45, 9], [0, -36, 11]];
-  for (const [i, j, r] of tufts) c.round(x + i, y + j + 2, r, Math.round(r * 0.75), '3a8fb7'); for (const [i, j, r] of tufts) c.round(x + i, y + j, r, Math.round(r * 0.7), '8fdcf2'); for (const [i, j, r] of tufts) { c.round(x + i - 2, y + j - 2, r - 4, 2, 'd8fbff'); c.dots([[x + i + 3, y + j + 1], [x + i + 1, y + j + 3], [x + i - 4, y + j + 2]], '5cb8dc'); }
+  const leaves = (some: typeof tufts, less = 0) => { for (const [i, j, r] of some) c.round(x + i, y + j + 2, r - less, Math.round((r - less) * 0.75), '3a8fb7'); for (const [i, j, r] of some) c.round(x + i, y + j, r - less, Math.round((r - less) * 0.7), '8fdcf2'); for (const [i, j, r] of some) { c.round(x + i - 2, y + j - 2, r - less - 4, 2, 'd8fbff'); c.dots([[x + i + 3, y + j + 1], [x + i + 1, y + j + 3], [x + i - 4, y + j + 2]], '5cb8dc'); } };
+  c.only(['summer'], () => leaves(tufts));
+  // "Leaves fall every Fall" (World Lore › Flora, Tastyleaf): half of them lie around it then, winter leaves its boughs bare, and in spring they grow back.
+  c.only(['spring', 'fall', 'winter', 'snow'], () => tufts.forEach(([i, j], n) => c.line([[x + Math.sign(i) * 3, y - 14 - (n % 3) * 3], [x + i * 0.6, y + j * 0.75], [x + i, y + j]], n % 2 ? '262b44' : '3a4466')));
+  c.only(['spring'], () => leaves(tufts, 3));
+  c.only(['fall'], () => { leaves(tufts.filter((_, n) => n % 2 === 0), 2); for (let n = 0; n < 60; n++) { const a = n * 2.4, r = 9 + (n % 23); c.dot(Math.round(x + r * 1.3 * Math.cos(a)), Math.round(y + 2 + r * 0.42 * Math.sin(a)), n % 3 ? 'd8fbff' : '8fdcf2'); } });
 };
 const statue: Draw = (c, x, y) => { c.box(x - 4, y - 3, x + 4, y, '8b9bb4'); c.box(x - 1, y - 9, x + 1, y - 4, 'be4a2f'); for (let j = 0; j < 5; j++) { c.row(x - 7 + j, x - 2, y - 8 - j, 'be4a2f'); c.row(x + 2, x + 7 - j, y - 8 - j, 'be4a2f'); } c.box(x, y - 12, x + 2, y - 10, 'f77622'); };
 /** A village well under a small roof. */
@@ -197,8 +203,10 @@ export const SPRITES: Record<string, { draw: Draw; tall: number; wide: number; y
   well: { draw: well, tall: 17, wide: 17 },
   none: { draw: () => {}, tall: 4, wide: 10 },
 };
+// What is green on a building goes with the seasons, whoever draws it.
+for (const [name, dye] of Object.entries(DRAWINGS)) { const s = SPRITES[name], draw = s.draw; s.draw = (c, x, y, o) => c.dyed(dye, () => draw(c, x, y, o)); }
 
-export type Tree = [dark: string, mid: string, light: string, shape: 'pine' | 'round' | 'palm' | 'cactus' | 'bare' | 'bush'];
+export type Tree = [dark: string, mid: string, light: string, shape: 'pine' | 'round' | 'palm' | 'cactus' | 'bare' | 'bush' | 'spring' | 'winter'];
 export const TREES: Record<string, Tree[]> = {
   forest: [['265c42', '2f7a45', '63c74d', 'pine'], ['265c42', '2f7a45', '63c74d', 'pine'], ['3e8948', '4c9a45', 'a8e06a', 'round']],
   swamp: [['193c3e', '265c42', '3e8948', 'round'], ['265c42', '2f6a4a', '6fa04a', 'pine'], ['2b4a33', '4b6b2c', '8fae45', 'round']],
@@ -211,7 +219,18 @@ export const TREES: Record<string, Tree[]> = {
   hifuna: [['7d6410', 'b0a040', 'dcd478', 'bush'], ['3f2832', '5a1420', 'a5714c', 'bare'], ['7d6410', 'c8c060', 'e6de8a', 'round']],
   ash: [['3f2832', '5a4a55', '8b7a80', 'bare'], ['3f2832', '5a4a55', '8b7a80', 'bare']],
 };
-export function tree(c: Canvas, x: number, y: number, [dark, mid, light, shape]: Tree): void {
+/** A tree as each season has it. */
+export function tree(c: Canvas, x: number, y: number, kind: Tree): void {
+  const all = turns(c, x, y, kind);
+  if (all) for (const [times, now] of all) c.only(times, () => grown(c, x, y, now)); else grown(c, x, y, kind);
+}
+function grown(c: Canvas, x: number, y: number, [dark, mid, light, shape]: Tree): void {
+  if (shape === 'winter' || shape === 'spring') { // no leaves, or the first ones; a crown that's left in fall has the colours of a few leaves
+    c.col(x, y - 7, y, '5e4130'); c.dots([[x - 1, y - 4], [x - 2, y - 5], [x - 3, y - 6], [x + 1, y - 5], [x + 2, y - 6], [x + 3, y - 7], [x - 1, y - 7], [x - 2, y - 8], [x + 1, y - 8], [x + 1, y - 9]], '7d5a3e');
+    if (shape === 'winter' && dark === mid) c.dots([[x - 3, y - 7], [x + 2, y - 7], [x, y - 9], [x - 2, y + 1], [x + 2, y], [x + 3, y + 1]], mid);
+    if (shape === 'spring') { c.dots([[x - 2, y - 7], [x + 3, y - 8], [x - 1, y - 6], [x + 2, y - 5], [x - 3, y - 5], [x + 1, y - 7]], mid); c.dots([[x - 3, y - 7], [x - 1, y - 9], [x + 2, y - 8], [x + 3, y - 6], [x, y - 6], [x - 2, y - 4], [x + 1, y - 10]], light); }
+    return;
+  }
   if (shape === 'cactus') { c.box(x - 1, y - 8, x, y, mid); c.col(x, y - 8, y, dark); c.box(x - 4, y - 6, x - 4, y - 4, mid); c.row(x - 4, x - 1, y - 4, mid); c.box(x + 3, y - 7, x + 3, y - 5, mid); c.row(x, x + 3, y - 4, dark); c.dot(x - 1, y - 8, light); return; }
   if (shape === 'palm') { c.box(x, y - 9, x, y, WOOD); c.box(x - 1, y - 5, x - 1, y - 2, PLANK); c.row(x - 5, x + 5, y - 10, mid); c.row(x - 3, x + 3, y - 11, light); c.dots([[x - 6, y - 9], [x - 6, y - 8], [x + 6, y - 9], [x + 6, y - 8], [x - 2, y - 9], [x + 2, y - 9]], dark); return; }
   if (shape === 'bare') { c.col(x, y - 8, y, dark); c.dots([[x - 1, y - 6], [x - 2, y - 7], [x - 3, y - 8], [x + 1, y - 5], [x + 2, y - 6], [x + 3, y - 7], [x + 3, y - 8]], mid); c.dot(x, y - 9, light); return; }

@@ -2,11 +2,14 @@
 import { PARTS, keyOf, type Atlas, type Layout, type Point } from '../../atlas/model.ts';
 import { Scenery } from '../../atlas/pixel/scenery.ts';
 import { sideView, type Side } from '../../atlas/pixel/sides.ts';
+import type { Canvas } from '../../atlas/pixel/canvas.ts';
 import { pixelView } from '../../atlas/pixel/view.ts';
 import type { App } from './app.ts';
+import type { Dress } from '../../atlas/seasons.ts';
 import { groundOf } from '../../atlas/strolls.ts';
 import { door, name } from './draw.ts';
 import { grounds, lampsOf } from './grounds.ts';
+import { Wardrobe, yearOfDrawing, type TownYear } from './town-year.ts';
 
 /** A layout as it is now, with the changes made here. */
 function layoutNow(atlas: Atlas, id: string): Layout {
@@ -28,13 +31,13 @@ const scenery = (app: App) =>
       return undefined;
     }));
 
-/** Draws a town as its layout is now, or its second view, on a canvas of its own. */
+/** Draws a town as its layout is now, or its second view, for the whole year. */
 export async function drawTown(
   app: App,
   id: string,
   second?: Side,
 ): Promise<{
-  canvas: HTMLCanvasElement;
+  picture: Canvas;
   from: Point;
   scale: number;
   points: { name: string | null; at: Point }[];
@@ -43,22 +46,12 @@ export async function drawTown(
   const around = await scenery(app),
     town = layoutNow(app.atlas, id);
   if (second && !around) throw new Error('scenery.json');
-  const {
-    picture: { w, h, px },
-    data,
-  } = second ? sideView(second, app.second, town, app.looks, around!) : pixelView(town, app.looks, around, app.second);
+  const { picture, data } = second
+    ? sideView(second, app.second, town, app.looks, around!, true)
+    : pixelView(town, app.looks, around, app.second, true);
   if (second) lampsOf.set(second.id, data.lamps);
   else grounds.set(id, groundOf(data));
-  const canvas = document.createElement('canvas'),
-    { from, scale } = second ? { from: [0, 0] as Point, scale: 1 } : data.frame;
-  canvas.width = w;
-  canvas.height = h;
-  const pen = canvas.getContext('2d')!,
-    image = pen.createImageData(w, h);
-  px.forEach((c, i) => {
-    image.data.set([c >> 16, (c >> 8) & 255, c & 255, 255], i * 4);
-  });
-  pen.putImageData(image, 0, 0);
+  const { from, scale } = second ? { from: [0, 0] as Point, scale: 1 } : data.frame;
   const spot = ([x, y]: Point): Point => [x / scale + from[0], y / scale + from[1]];
   // A door goes in or out of the mountain: out, when it leads to the view from outside, or to the main one of a place from a view of an inside.
   const out = (to: string) =>
@@ -89,7 +82,7 @@ export async function drawTown(
       at: [middle(r.area.map((p) => p[0])), middle(r.area.map((p) => p[1]))] as Point,
     }));
   return {
-    canvas,
+    picture,
     from: from as Point,
     scale,
     points: second ? [...data.points.filter((p) => !data.doors?.some((d) => d.point === p.id)), ...rooms] : [],
@@ -97,7 +90,37 @@ export async function drawTown(
   };
 }
 
-export async function showPixelArt(app: App, id: string, art: Element, over: Element): Promise<void> {
+/** The picture that is open, and how it looks. Inside a mountain or a building there are no seasons (`still`). */
+let drawings = 0;
+let open: { image: SVGImageElement; year: TownYear; still: boolean; key: string } | null = null;
+const wardrobe = new Wardrobe((key) => !!open?.image.isConnected && open.key === key);
+/** Puts the open picture in its season. */
+export async function wearSeason(today: Dress | null): Promise<void> {
+  const it = open;
+  if (!it?.image.isConnected) return;
+  const dress = it.still ? null : today,
+    key = Wardrobe.key(it.year, dress);
+  if (it.key === key) return;
+  it.key = key;
+  try {
+    const url = await wardrobe.get(it.year, dress);
+    if (it === open && it.key === key) it.image.setAttribute('href', url);
+  } catch (error) {
+    if (it === open && it.key === key) {
+      it.key = '';
+      console.error(error);
+    }
+  }
+}
+
+/** Draws the town that is open, or its second view, and puts it on the map in its season. */
+export async function showPixelArt(
+  app: App,
+  id: string,
+  art: Element,
+  over: Element,
+  dress: () => Dress | null,
+): Promise<void> {
   const side = app.side;
   await scenery(app);
   if (app.view !== id || app.side !== side || !app.pixel) return; // another town was opened while this was loading
@@ -109,18 +132,34 @@ export async function showPixelArt(app: App, id: string, art: Element, over: Ele
     console.error(error);
   });
   if (!drawn) return app.say('The picture could not be loaded. Check your connection and open it again.');
-  const { canvas, from, scale, points, doors } = drawn,
+  const { picture, from, scale, points, doors } = drawn,
     own = app.whole[app.detail]?.[side ?? id]; // one by the illustrators goes over the drawn one
-  art.querySelectorAll('.pixel-art').forEach((old) => old.remove());
   // The layout isn't drawn over a second view, so its named spots come with the picture.
   const names = points
     .filter((p) => p.name)
     .map((p) => name(p.at, String(p.name)))
     .concat(doors.map((d) => door(d.at, d.to, d.words)))
     .join('');
-  art.insertAdjacentHTML(
-    'beforeend',
-    `<image class="pixel-art" href="${own ? `${app.base}/data/${own}.webp` : canvas.toDataURL()}" x="${from[0]}" y="${from[1]}" width="${canvas.width / scale}" height="${canvas.height / scale}"/>`,
-  );
+  const image = document.createElementNS('http://www.w3.org/2000/svg', 'image'),
+    old = [...art.querySelectorAll('.pixel-art')];
+  image.classList.add('pixel-art');
+  for (const [name, value] of Object.entries({
+    x: from[0],
+    y: from[1],
+    width: picture.w / scale,
+    height: picture.h / scale,
+  }))
+    image.setAttribute(name, String(value));
+  art.append(image);
+  open = null;
+  // One by the illustrators stays as they painted it.
+  if (own) image.setAttribute('href', `${app.base}/data/${own}.webp`);
+  else {
+    const year = yearOfDrawing(`${side ?? id} ${(drawings += 1)}`, picture);
+    open = { image, year, still: picture.layers.length < 2, key: '' };
+    await wearSeason(dress());
+    if (!image.isConnected) return; // another place was opened meanwhile
+  }
+  for (const gone of old) gone.remove();
   over.innerHTML = names;
 }

@@ -8,6 +8,7 @@ import { cavern, terraces } from './mountain.ts';
 import { NONE, access, around, joined, of, round, type Access, type Joined, type Second, type ViewDoor } from './inside.ts';
 import { COUNTRY, WATERS, drift, carbey, farms, field, ofKind, paintWater, peak, range, giants, reeds, rock, woods, type Peak } from './nature.ts';
 import { shortcut } from './roads.ts';
+import { CROPS, DUNES, FLOOR, FLOWER, LAND, PLANTS, STREET, mild } from './seasons.ts';
 import { LETTERS, WET, type Ground, type Scenery } from './scenery.ts';
 import { ROOFS, SPRITES, TREES, boat, ruins, tree, type Roof } from './sprites.ts';
 import { flower, sweetSting, type Yard } from './landmarks.ts';
@@ -54,6 +55,8 @@ export interface Look {
   bridges?: boolean;
   /** Whose water it is inside the layout: its own drawing ('layout'), or the world map ('map'). */
   sea?: 'layout' | 'map';
+  /** "mild": it never gets cold here, so a few trees turn, hardly any goes bare, and there is no snow. */
+  seasons?: 'mild';
   /** Quarters of the town, clockwise from the north west, each with its own ground and roofs. */
   quarters?: { inside: string; moat: number; ground: string[]; roofs: string[] };
   /** The town's levels stand on a cliff, and the water beside them falls. */
@@ -95,9 +98,9 @@ const HOUSES: readonly string[] = ['house', 'stilt-house', 'ruined-house', 'home
 const PLANKS: readonly string[] = ['dock', 'boardwalk', 'bridge'];
 const WIDE: Record<string, number> = { 'main-street': 6, 'main-road': 6, 'ring-road': 5, street: 4, trail: 3, lane: 3, quay: 4, dock: 5, boardwalk: 4, bridge: 5, 'cliff-walk': 3, stairs: 3, terrace: 4, elevator: 1 };
 
-export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, second: Second = NONE): { picture: Canvas; data: ViewData } {
+export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, second: Second = NONE, year = false): { picture: Canvas; data: ViewData } {
   const [W, H] = SIZE, id = layout.id, look = looks.places[id] ?? {}, roll = dice(id), pick = <T>(list: readonly T[]): T => list[(roll() * list.length) | 0];
-  const land = LANDS[look.land ?? 'forest'], seas = WATERS[look.water ?? 'salt'], c = new Canvas(W, H), local = layout.frame.space === 'local', city = layout.kind === 'city', front = layout.frame.view === 'front';
+  const land = LANDS[look.land ?? 'forest'], seas = WATERS[look.water ?? 'salt'], c = new Canvas(W, H, year && !look.cave), local = layout.frame.space === 'local', city = layout.kind === 'city', front = layout.frame.view === 'front';
   const [bx0, by0, bx1, by1] = look.town ?? layout.frame.bounds ?? [0, 0, 1, 1];
   // A village is measured in metres, far wider than its houses: fit those. A house has to stay a house, so not too small.
   const homes = local ? ((layout.buildings as Shape[] | undefined) ?? []).map((b) => middle(b.points)) : [], hx = homes.map((p) => p[0]), hy = homes.map((p) => p[1]);
@@ -117,6 +120,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const inside = blank().area(all([[bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1]]));
   if (scenery && toMap && !front) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [mx, my] = toMap(x, y); const g = scenery.at([mx + (wobble(x * 2.6, y * 2.6) - 0.5) * jitter * 2, my + (wobble2(x * 2.6, y * 2.6) - 0.5) * jitter * 2]); ground[y * W + x] = LETTERS.indexOf(look.swap?.[g] ?? g); }
   const kindAt = (want: string) => ofKind(ground, W, H, LETTERS, want), letter = (x: number, y: number): Ground => LETTERS[ground[y * W + x]] as Ground;
+  c.dry = (x, y) => letter(Math.max(0, Math.min(W - 1, x | 0)), Math.max(0, Math.min(H - 1, y | 0))) === 'd'; if (look.seasons === 'mild') c.mild = mild;
 
   // Streets the layout draws: the major roads.
   const ways = front ? [] : kinds('ways', 'main-street', 'main-road', 'ring-road', 'street', 'trail', 'lane', 'quay'), lines = ways.map((s) => all(s.closed ? [...s.points, s.points[0]] : s.points));
@@ -204,18 +208,20 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   let tiers: ReturnType<typeof terraces> | null = null;
   if (front) tiers = terraces(c, kinds('districts', 'level').map((s) => all(s.points)), id);
   else {
-    for (const l of new Set(ground)) { const k = COUNTRY[LETTERS[l] as Ground], m = ofKind(ground, W, H, LETTERS, LETTERS[l]); c.fill(m, k.base); c.speckle(m, k.specks, 0.05, [1, 4], roll); c.speckle(m, [k.light], 0.006, [0, 1], roll); }
-    const shore = water.not(cut).grow(4).not(water).not(cliff); for (const l of new Set(ground)) { const k = COUNTRY[LETTERS[l] as Ground].shore, m = shore.and(ofKind(ground, W, H, LETTERS, LETTERS[l])); c.fill(m, k[0]); c.speckle(m, [k[1], k[2]], 0.06, [1, 2], roll); }
+    for (const l of new Set(ground)) { const k = COUNTRY[LETTERS[l] as Ground], m = ofKind(ground, W, H, LETTERS, LETTERS[l]); c.dyed(LAND[LETTERS[l] as Ground], () => { c.fill(m, k.base); c.speckle(m, k.specks, 0.05, [1, 4], roll); c.speckle(m, [k.light], 0.006, [0, 1], roll); }); }
+    const shore = water.not(cut).grow(4).not(water).not(cliff); for (const l of new Set(ground)) { const k = COUNTRY[LETTERS[l] as Ground].shore, m = shore.and(ofKind(ground, W, H, LETTERS, LETTERS[l])); c.dyed(LETTERS[l] === 'd' ? LAND.d : STREET, () => { c.fill(m, k[0]); c.speckle(m, [k[1], k[2]], 0.06, [1, 2], roll); }); }
     if (look.cave) cavern(c, cliff, front2, roll); else rock(c, cliff, roll, look.falls ? undefined : ['7d6440', '6c5636', '8c7048', 'a08858', '4e3e28']);
   }
   const fields = area(kinds('districts', 'field')), greens = area(kinds('ground', 'green', 'courtyard'));
   const keepOut = street.grow(3).or(planks.grow(3)).or(water.grow(5)).or(cliff.grow(2)).or(town.grow(2)).or(fields.grow(2)).or(spots.reduce((m, { at }) => m.dot(at[0], at[1] - 6, 24, 20), blank())).or(kinds('districts', 'village', 'bandit-camp', 'cruro-camp', 'tribe-land').reduce((m, s) => m.area(all(s.points)), blank()).grow(6)).or(built.grow(4));
   const share = look.farms ?? (grid && !['desert', 'mountain', 'snow', 'ash'].includes(look.land ?? 'forest') ? 0.55 : 0), farmed = share > 0 ? farms(c, kindAt('gsf').not(keepOut), town.far(), 62, share, id) : blank();
   for (const s of kinds('districts', 'field')) if (s.crop === 'carbey') carbey(c, blank().area(all(s.points)).not(water).not(street.grow(2)), roll); else field(c, blank().area(all(s.points)).not(water).not(street.grow(3)), pick(FIELDS));
-  c.fill(town, land.floor[0]); c.speckle(town, [land.floor[1], land.floor[2]], 0.05, [1, 3], roll); { const rim = town.not(town.shrink(1)).where((x, y) => (x + y) % 2 === 0); for (let i = 0; i < rim.on.length; i++) if (rim.on[i]) c.dot(i % W, (i / W) | 0, COUNTRY[LETTERS[ground[i]] as Ground].base); }
-  for (const s of kinds('ground', 'green')) { const m = blank().area(all(s.points)); c.fill(m, '63c74d'); c.speckle(m, ['4c9a45'], 0.08, [1, 3], roll); }
-  for (const s of kinds('ground', 'courtyard')) { const m = blank().area(all(s.points)); c.fill(m.grow(1), '8b9bb4'); c.fill(m.where((x, y) => (((x >> 2) + (y >> 2)) & 1) === 0), 'c0cbdc'); }
-  for (const s of kinds('districts', 'tribe-land')) { const m = blank().area(all(s.points)); c.fill(m.grow(3).not(m).and(water), '6b7a42'); c.fill(m, '4b6b3c'); c.speckle(m, ['557845', '3f5c34', '7a9a4a'], 0.06, [1, 3], roll); }
+  // How a town's own ground goes with the seasons: in the desert it pales as the sand does.
+  const floors = look.land === 'desert' ? DUNES : FLOOR, paved = look.land === 'desert' ? DUNES : STREET;
+  c.dyed(floors, () => { c.fill(town, land.floor[0]); c.speckle(town, [land.floor[1], land.floor[2]], 0.05, [1, 3], roll); }); { const rim = town.not(town.shrink(1)).where((x, y) => (x + y) % 2 === 0); for (let i = 0; i < rim.on.length; i++) if (rim.on[i]) { const l = LETTERS[ground[i]] as Ground; c.dyed(LAND[l], () => c.dot(i % W, (i / W) | 0, COUNTRY[l].base)); } }
+  for (const s of kinds('ground', 'green')) { const m = blank().area(all(s.points)); c.dyed(PLANTS, () => { c.fill(m, '63c74d'); c.speckle(m, ['4c9a45'], 0.08, [1, 3], roll); }); }
+  for (const s of kinds('ground', 'courtyard')) { const m = blank().area(all(s.points)); c.dyed(FLOOR, () => { c.fill(m.grow(1), '8b9bb4'); c.fill(m.where((x, y) => (((x >> 2) + (y >> 2)) & 1) === 0), 'c0cbdc'); }); }
+  for (const s of kinds('districts', 'tribe-land')) { const m = blank().area(all(s.points)); c.dyed(PLANTS, () => { c.fill(m.grow(3).not(m).and(water), '6b7a42'); c.fill(m, '4b6b3c'); c.speckle(m, ['557845', '3f5c34', '7a9a4a'], 0.06, [1, 3], roll); }); }
   if (!front) {
     paintWater(c, water.not(cut.not(sea)), seas, roll); paintWater(c, boiling.and(water), WATERS.hot, roll); const pads = reedy.and(water); c.fill(pads.where((x, y) => (x * 3 + y * 5) % 11 < 2), '3a9a7a'); reeds(c, pads.shrink(2), roll);
     c.fill(cut.grow(1).not(cut).not(sea), '9a8a6a'); c.fill(cut.grow(1).not(cut).not(sea).where((x) => x % 5 === 0), '6e6048'); c.fill(cut.not(sea), '3a94c8'); c.speckle(cut.not(sea), ['5cc4ec', '2b7bb0'], 0.12, [2, 6], roll);
@@ -237,13 +243,15 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     roofAt = (x, y) => (inner.at(x, y) ? ROOFS[pick([q.roofs[which(x, y)], q.roofs[which(x, y)], look.roofs?.[0] ?? 'slate'])] : pick(roofsOf(look.roofs)));
   }
   for (const y of yards) water = water.or(y.water); town = town.not(kept); alleys = alleys.not(kept);
-  c.fill(alleys, land.floor[2]); c.speckle(alleys, [land.road[1]], 0.3, [1, 2], roll);
-  c.fill(street.grow(1).not(water).not(planks), land.edge); c.fill(street, land.road[0]); c.speckle(street, [land.road[1], land.road[2]], 0.05, [1, 2], roll);
+  c.dyed(paved, () => {
+    c.fill(alleys, land.floor[2]); c.speckle(alleys, [land.road[1]], 0.3, [1, 2], roll);
+    c.fill(street.grow(1).not(water).not(planks), land.edge); c.fill(street, land.road[0]); c.speckle(street, [land.road[1], land.road[2]], 0.05, [1, 2], roll);
+  });
   for (const y of yards) paintYard(c, y, roll);
   for (const s of kinds('ways', 'terrace')) { const m = line(s).not(street).not(water); c.fill(m, '9a7350'); c.fill(m.not(m.shrink(1)), '5e4130'); }
   for (const s of kinds('ways', 'cliff-walk')) { const m = line(s); c.fill(m.grow(1), '5e4130'); c.fill(m, 'e4c49a'); street = street.or(m); planks = planks.not(m); }
   for (const s of kinds('ways', 'stairs')) { const m = line(s, 4); c.fill(m.grow(1), '7d5a3e'); c.fill(m, 'ead4aa'); steps(c, all(s.points), 1); street = street.or(m); }
-  c.fill(planks.grow(1).where((x, y) => planks.at(x, y - 1)), '3f2832'); board(c, planks);
+  c.fill(planks.grow(1).where((x, y) => planks.at(x, y - 1)), '3f2832'); c.dyed(STREET, () => board(c, planks));
   for (const s of kinds('ways', 'elevator')) { const p = all(s.points); c.line(p.map(([x, y]) => [x + 2, y + 1] as Point), '3f2832'); c.line(p, 'ead4aa'); const [x, y] = p[(p.length / 2) | 0]; c.box(x - 3, y - 3, x + 3, y + 3, '733e39'); c.box(x - 2, y - 2, x + 2, y + 1, 'fee761'); }
   if (!kinds('walls', ...WALLS).some((s) => s.gated)) for (const s of kinds('districts', 'badge-line')) walk(all([...s.points, s.points[0]]), 1, (x, y) => { if (((x + y) | 0) % 5 < 3) c.dot(x, y, 'fee761'); });
 
@@ -278,14 +286,14 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   for (const { p, at: [x, y], special, name, sprite, shoreside } of places) {
     const own = dice(String(p.id)), roof = special?.roof ? ROOFS[special.roof] : OWN_ROOF[p.kind] ? ROOFS[OWN_ROOF[p.kind]] : name === 'embassy' ? ROOFS.white : name === 'castle' ? roofsOf(look.roofs)[0] : roofsOf(['red', 'green', 'brown', 'slate', 'pink', 'teal', 'violet', 'straw'])[(own() * 8) | 0];
     const dress = { roof, wall: name === 'embassy' ? 'ead4aa' : own() < 0.5 ? 'ffffff' : 'ead4aa', w: special?.wide ?? (name === 'house' ? 12 : 13 + ((own() * 3) | 0)), floors: special?.floors ?? (name === 'hall' ? 1 : name === 'inn' ? (/hostel|hut/.test(String(p.id)) ? 1 : 2) : 2), flag: special?.flag ?? (name === 'embassy' ? '0099db' : undefined), sign: special?.sign ?? (name === 'inn' ? 'fee761' : undefined), chimney: true, lamps };
-    if (shoreside) { const [m, ships] = landing(x, y, water, W, H); decks = decks.or(m); stand.push({ x, y: -50, draw: () => { board(c, m); for (const [bx, by, sail] of ships) boat(c, bx, by, sail); } }); taken.push([x, y, 24]); lamps.push([x, y - 4]); stand.push({ x: x + 5, y, draw: () => post(c, x + 5, y) }); }
-    else if (!tiers && water.at(x, y) && !planks.at(x, y)) { const m = blank(); for (let j = -5; j <= 3; j++) for (let i = -(sprite.wide >> 1) - 2; i <= (sprite.wide >> 1) + 2; i++) m.set(x + i, y + j); decks = decks.or(m); stand.push({ x, y: -40, draw: () => board(c, m) }); }
+    if (shoreside) { const [m, ships] = landing(x, y, water, W, H); decks = decks.or(m); stand.push({ x, y: -50, draw: () => { c.dyed(STREET, () => board(c, m)); for (const [bx, by, sail] of ships) boat(c, bx, by, sail); } }); taken.push([x, y, 24]); lamps.push([x, y - 4]); stand.push({ x: x + 5, y, draw: () => post(c, x + 5, y) }); }
+    else if (!tiers && water.at(x, y) && !planks.at(x, y)) { const m = blank(); for (let j = -5; j <= 3; j++) for (let i = -(sprite.wide >> 1) - 2; i <= (sprite.wide >> 1) + 2; i++) m.set(x + i, y + j); decks = decks.or(m); stand.push({ x, y: -40, draw: () => c.dyed(STREET, () => board(c, m)) }); }
     else if (grid && name !== 'none') for (let j = -7; j <= 5; j++) for (let i = -(sprite.wide >> 1) - 3; i <= (sprite.wide >> 1) + 3; i++) if (Math.abs(i) + Math.abs(j) < (sprite.wide >> 1) + 9) plaza.set(x + i, y + j);
     put(x, y, sprite.wide, () => sprite.draw(c, x, y, dress));
     if (name === 'tent' && /camp/.test(String(p.id))) for (const [i, j] of [[-19, 5], [18, 7], [-9, 15], [10, -10]]) if (!water.at(x + i, y + j)) put(x + i, y + j, 13, () => SPRITES.tent.draw(c, x + i, y + j, dress));
     points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall, ...access(p.access) });
   }
-  plaza = plaza.not(water).not(street).not(kept); c.fill(plaza, land.floor[2]); c.speckle(plaza, [land.road[1]], 0.12, [1, 2], roll);
+  plaza = plaza.not(water).not(street).not(kept); c.dyed(floors, () => { c.fill(plaza, land.floor[2]); c.speckle(plaza, [land.road[1]], 0.12, [1, 2], roll); });
 
   // Districts that are drawn as what's in them.
   for (const s of kinds('districts', 'village', 'bandit-camp', 'cruro-camp', 'tribe-land')) {
@@ -324,7 +332,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const nests = stand.length && (look.swarm || look.flowers) ? [...list('buildings').filter((b) => b.kind === 'sting-nest').map((b) => middle(all(b.points))), ...places.filter((p) => p.name === 'sting-nest').map((p) => p.at)] : [];
   if (nests.length) {
     const own = dice(`${id} stings`), aloft: Point[] = [], by = (far: number): Point => { const [x, y] = nests[(own() * nests.length) | 0], a = own() * 2 * Math.PI, d = far * Math.sqrt(0.08 + 0.92 * own()); return [Math.round(x + d * Math.cos(a)), Math.round(y + d * 0.7 * Math.sin(a))]; };
-    for (let n = 0, turn = 0; n < (look.flowers ?? 0) && turn < 4000; turn++) { const [x, y] = by(34), k = (own() * 5) | 0; if (!free(x, y, 6) || wetNear(water, x, y, 6) || street.at(x, y)) continue; n++; put(x, y, 6, () => flower(c, x, y, k)); }
+    for (let n = 0, turn = 0; n < (look.flowers ?? 0) && turn < 4000; turn++) { const [x, y] = by(34), k = (own() * 5) | 0; if (!free(x, y, 6) || wetNear(water, x, y, 6) || street.at(x, y)) continue; n++; put(x, y, 6, () => c.dyed(FLOWER, () => flower(c, x, y, k))); }
     for (let turn = 0; aloft.length < (look.swarm ?? 0) && turn < 4000; turn++) { const [x, y] = by(74), high = 16 + ((own() * 16) | 0), left = own() < 0.5; if (x < 14 || x > W - 14 || y < 44 || y > H - 8 || aloft.some(([u, v]) => Math.abs(u - x) < 26 && Math.abs(v - y + high) < 16) || points.some(({ at: [u, v] }) => Math.abs(u - x) < 22 && Math.abs(v - 10 - y + high) < 20)) continue; aloft.push([x, y - high]); stand.push({ x, y: H + y, draw: () => sweetSting(c, x, y, high, left) }); }
   }
   // Lamp posts along the streets, so the town isn't dark at night.
@@ -339,8 +347,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     const no = busy.or(covered).or(cliff.grow(1)).or(water.grow(3)), leaf = look.trees ? TREES[look.trees] : undefined;
     for (const s of woods(W, H, letter, (x, y) => !no.at(x, Math.min(H - 1, y)) && !no.at(x - 3, y - 2) && !no.at(x + 3, y - 2) && !taken.some(([u, v, w]) => Math.abs(x - u) < w / 2 + 4 && v - y < 12 && y - v < 9), id, look.wild ?? 1, leaf)) stand.push({ x: s.x, y: s.y, draw: () => s.draw(c) });
   }
-  stand.sort((a, b) => a.y - b.y || a.x - b.x).forEach((s) => s.draw());
-  if (look.falls) mist(c, falling, water, f.to);
+  stand.sort((a, b) => a.y - b.y || a.x - b.x).forEach((s) => c.stand(s.x, s.y, s.draw));
   if (look.fog) fogs(c, look.fog, id);
 
   // What it costs to walk there.
@@ -406,7 +413,7 @@ function fogs(c: Canvas, thick: number, word: string): void {
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
     const rim = Math.max(Math.abs(x - c.w / 2) / (c.w / 2), Math.abs(y - c.h / 2) / (c.h / 2)), k = Math.floor(Math.max(0, f(x * 0.6, y * 2) * 0.6 + g(x * 1.3, y * 3.1) * 0.4 - 0.72 + rim * rim * 0.5) * thick * 6) * 0.13;
     if (k <= 0) continue;
-    const i = y * c.w + x, v = c.px[i], a = Math.min(0.6, k), mix = (s: number, to: number) => Math.min(255, Math.round((((v >> s) & 255) * (1 - a) + to * a) / 4) * 4); c.px[i] = (mix(16, 226) << 16) | (mix(8, 234) << 8) | mix(0, 242);
+    const a = Math.min(0.6, k), mix = (v: number, s: number, to: number) => Math.min(255, Math.round((((v >> s) & 255) * (1 - a) + to * a) / 4) * 4); c.blend(x, y, (v) => (mix(v, 16, 226) << 16) | (mix(v, 8, 234) << 8) | mix(v, 0, 242));
   }
 }
 
@@ -486,13 +493,4 @@ function wall(p: Point[], kind: string, street: Mask, add: (x: number, y: number
       else { c.box(x - 2, y - 7, x + 1, y, '8b9bb4'); c.box(x - 2, y - 8, x + 1, y - 7, 'c0cbdc'); if (i % 2) c.box(x - 1, y - 9, x, y - 9, 'c0cbdc'); c.row(x - 2, x + 1, y, '5a6988'); }
     });
   });
-}
-function mist(c: Canvas, falling: Mask, water: Mask, foot: number): void {
-  const spots: Point[] = []; for (let x = 0; x < c.w; x += 12) if (falling.at(x, foot + 6)) spots.push([x, foot + 14]);
-  for (let y = foot - 26; y < foot + 54; y++) for (let x = 0; x < c.w; x++) {
-    if (!water.at(x, y)) continue;
-    let k = 0; for (const [u, v] of spots) k = Math.max(k, 1 - Math.hypot(x - u, (y - v) * 1.4) / 28);
-    k = Math.floor(Math.max(0, k) * 4) * 0.15; if (!k) continue;
-    const i = y * c.w + x, v = c.px[i], mix = (s: number) => Math.round((((v >> s) & 255) * (1 - k) + 255 * k) / 4) * 4; c.px[i] = (Math.min(255, mix(16)) << 16) | (Math.min(255, mix(8)) << 8) | Math.min(255, mix(0));
-  }
 }

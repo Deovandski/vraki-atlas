@@ -9,14 +9,13 @@ import type { Point } from '../../atlas/model.ts';
 import {
   SNOW_CELL,
   Snow,
+  dressOf,
   seasonsOf,
-  wearOf,
-  type Greens,
+  type Dress,
   type Look,
   type Painted,
   type SeasonRules,
   type Season,
-  type Wear,
 } from '../../atlas/seasons.ts';
 import { makeWeather, type WeatherData } from '../../atlas/weather.ts';
 import type { App } from './app.ts';
@@ -67,7 +66,6 @@ export class Seasons implements Painter {
   onready: () => void = () => {};
   /** Told when the towns look different. */
   onwear: () => void = () => {};
-  private greens: Greens | null = null;
   private now: { look: Look; day: number } | null = null;
   private worn = '';
   private app: App;
@@ -101,31 +99,18 @@ export class Seasons implements Painter {
       this.onready();
     });
     this.gl = this.start();
-    if (!this.gl) return;
-    fetch(`${app.base}/data/seasons/greens.json`)
-      .then((res) => res.json() as Promise<Greens>)
-      .then(
-        (greens) => {
-          this.greens = greens;
-          this.worn = '';
-          this.onready();
-        },
-        () => {
-          /* the towns stay as they were drawn */
-        },
-      );
   }
-  /** How a town at this spot looks now, in the colours around it. */
-  wears(at: Point): Wear | null {
-    const { now, greens, snow } = this;
-    if (!now || !greens) return null;
+  /** How a town at this spot looks now, or nothing for as it was drawn, in summer. */
+  wears(at: Point): Dress | null {
+    const { now, snow } = this;
+    if (!now) return null;
     const cover = snow.cover(Snow.step(now.day)),
       cell = Math.floor(at[1] / SNOW_CELL) * snow.wide + Math.floor(at[0] / SNOW_CELL);
-    return wearOf(greens, at, now.look, cover[cell] ?? 0);
+    return dressOf(now.look, cover[cell] ?? 0);
   }
   private dress(now: { look: Look; day: number } | null): void {
     this.now = now;
-    const worn = now ? `${now.look.to} ${Math.round(now.look.part * 6)} ${Snow.step(now.day)}` : '';
+    const worn = now ? `${now.look.to} ${Math.round(now.look.part * 12)} ${Snow.step(now.day)}` : '';
     if (worn === this.worn) return;
     this.worn = worn;
     this.onwear();
@@ -133,6 +118,11 @@ export class Seasons implements Painter {
   /** Back to the map as it was painted. */
   hide(): void {
     this.dress(null);
+    this.leave();
+  }
+  /** Takes the map away. A place that is open keeps its season. */
+  leave(): void {
+    if (this.app.view === 'world') this.dress(null);
     this.canvas.hidden = true;
     this.ground.classList.remove('has-seasons');
     this.drawn = '';
@@ -248,8 +238,13 @@ export class Seasons implements Painter {
 
   paint(_pen: CanvasRenderingContext2D, seen: Seen, day: number): void {
     const { gl, canvas, ground, app } = this;
-    if (!gl || gl.isContextLost() || !ground.querySelector('.the-map')) {
-      this.hide();
+    // The picture of an open place is shown alone (editor.css), so the map isn't painted behind it either.
+    if (!gl || gl.isContextLost() || !ground.querySelector('.the-map') || ground.querySelector('.pixel-art')) {
+      this.leave();
+      if (app.view === 'world') return;
+      // A place that is open, with no map around it: only its own picture follows the days.
+      this.snow.ahead(Snow.step(day), 60);
+      this.dress({ look: this.look(day), day });
       return;
     }
     const look = this.look(day),

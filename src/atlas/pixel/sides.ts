@@ -4,6 +4,7 @@ import type { Item, Layout, Point } from '../model.ts';
 import { Canvas, Mask, dice, walk } from './canvas.ts';
 import { terraces } from './mountain.ts';
 import { drift } from './nature.ts';
+import { DUNES, GROUNDS } from './seasons.ts';
 import { ROOFS, SPRITES, TREES, tree } from './sprites.ts';
 import type { Scenery } from './scenery.ts';
 import { lighthouseView } from './lighthouses.ts';
@@ -24,21 +25,23 @@ export interface SidePoint { side: string; id: string; kind: string; name: strin
 export interface SideData extends ViewData { of?: string; shared?: true; side: string; n?: number; name?: string; access?: Access; towns?: Record<string, Record<string, string | null>> }
 interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exits: ViewData['exits']; tall: Record<string, number>; walk?: string[] }
 
+/** The second views that lie under the sky: the others have no weather, no night and no seasons. */
+export const OPEN_AIR: readonly string[] = ['outside', 'lighthouse', 'grounds'];
 const plan = (draw: (c: Canvas) => Drawn) => (c: Canvas): Scene => { const { grid, lamps } = draw(c), none = new Mask(c.w, c.h); return { street: none, floor: none, blocked: none, lamps, exits: [], tall: { gatehouse: 42, stairs: 0 }, walk: walkOf(grid) }; };
 /** Sanbi Castle's views, by their ids. */
 const CASTLE: Record<string, (c: Canvas) => Scene> = {
-  'sanbi-castle-grounds': plan(castleGrounds), 'sanbi-castle-1': plan((c) => castleFloor(c, 1)), 'sanbi-castle-2': plan((c) => castleFloor(c, 2)),
+  'sanbi-castle-grounds': plan((c) => c.dyed(GROUNDS, () => castleGrounds(c))), 'sanbi-castle-1': plan((c) => castleFloor(c, 1)), 'sanbi-castle-2': plan((c) => castleFloor(c, 2)),
   'sanbi-castle-southwest': plan((c) => towerFloor(c, 'southwest', 1)), 'sanbi-castle-south': plan((c) => towerFloor(c, 'south', 1)),
   'sanbi-castle-southeast': plan((c) => towerFloor(c, 'southeast', 1)), 'sanbi-castle-south-3': plan((c) => towerFloor(c, 'south', 3)),
 };
 
-export function sideView(side: Side, second: Second, layout: Layout | undefined, looks: Looks, scenery: Scenery): { picture: Canvas; data: SideData } {
+export function sideView(side: Side, second: Second, layout: Layout | undefined, looks: Looks, scenery: Scenery, year = false): { picture: Canvas; data: SideData } {
   const whose = side.shared ? { shared: side.shared } : { of: side.of };
   if (!side.shared && !layout) throw new Error(`drafts/sides.json: ${side.id} is a view of ${side.of}, which has no layout.`);
-  if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout!, looks, scenery, side.coast); return { picture, data: { ...data, ...whose, side: side.side } }; }
+  if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout!, looks, scenery, side.coast, year); return { picture, data: { ...data, ...whose, side: side.side } }; }
   const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, 'tolerideme-castle': insideTolerideme, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[]) => Scene>)[side.id];
   if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
-  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout!, floors);
+  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H, year && OPEN_AIR.includes(side.side)), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout!, floors);
   const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20, ...access(p.access), ...(floorsOf(p, floors) && { floors: floorsOf(p, floors) }) })), none = new Mask(W, H);
   const ways: ViewDoor[] = doors.map((d) => {
     const at = d.point ? mine.find((p) => p.id === d.point)?.at : d.at;
@@ -153,20 +156,21 @@ function insideGandew(c: Canvas, points: SidePoint[], layout: Layout, levelsIn: 
 
 /** Sundeath's mountain in the desert: the two holes of the Pathway in its front, and the wall before them with one door. */
 function outsideSundeath(c: Canvas, points: SidePoint[], layout: Layout): Scene {
+  c.dry = () => true;
   const { w: W, h: H } = c, roll = dice('sundeath outside'), full = new Mask(W, H, new Uint8Array(W * H).fill(1)), blank = () => new Mask(W, H), lamps: Point[] = [], at = (id: string) => points.find((p) => p.id === id)?.at ?? [W / 2, H / 2] as Point;
   const a = drift('sundeath dunes'), b = drift('sundeath slopes'), SAND = ['fbe3ac', 'f6d794', 'f0c97c', 'e8b96a', 'dca658', 'c98f48', 'b07a3c'];
   const paint = (m: Mask, f: (x: number, y: number) => number) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m.at(x, y)) { const v = f(x, y) + ((x + y) % 2 ? 0.18 : -0.18); c.dot(x, y, SAND[Math.max(0, Math.min(6, Math.round(v)))]); } };
-  paint(full, (x, y) => 2 + (a(x * 0.8, y * 3) - 0.5) * 2.4 + 0.5 * Math.sin(y / 11 + 5 * a(x * 0.5, y)) - (y < 70 ? 0.6 : 0));
+  c.dyed(DUNES, () => paint(full, (x, y) => 2 + (a(x * 0.8, y * 3) - 0.5) * 2.4 + 0.5 * Math.sin(y / 11 + 5 * a(x * 0.5, y)) - (y < 70 ? 0.6 : 0)));
   // The mountain: smooth and wide, worn by sand, lit from the left as on the world map.
   const [dx, dy] = at('main-door'), peak: Point = [dx + 22, 34], foot = dy - 38, top = (x: number) => { const u = (x - peak[0]) / (x < peak[0] ? 268 : 262); return Math.abs(u) >= 1 ? 999 : peak[1] + (foot - peak[1]) * (1 - (1 - Math.abs(u)) ** 1.25 * (1 + 0.5 * Math.abs(u))) + 9 * (a(x * 2.4, 3) - 0.5) + 4 * Math.sin(x / 13); };
   const low = (x: number) => foot + 12 * Math.sin(((x - 60) / 520) * Math.PI) + 3 * Math.sin(x / 19), hill = full.where((x, y) => y > top(x) && y < low(x));
-  paint(hill, (x, y) => { const u = (x - peak[0]) / 262, d = (y - peak[1]) / (foot - peak[1]), rib = Math.sin((u / (0.35 + d)) * 9 + 3 * b(x * 1.5, y * 1.2)); return 2.7 + u * 2.6 + rib * 0.95 + (b(x * 3, y * 3) - 0.5) * 1.8; });
-  c.fill(hill.where((x, y) => !hill.at(x, y - 1)), 'fff0c4');
-  const tail = full.where((x, y) => y >= low(x) && y < low(x) + 9 && top(x) < 900); c.fill(tail.where((x, y) => (x * 3 + y * 5) % 7 < 3), 'c98f48');
+  c.dyed(DUNES, () => paint(hill, (x, y) => { const u = (x - peak[0]) / 262, d = (y - peak[1]) / (foot - peak[1]), rib = Math.sin((u / (0.35 + d)) * 9 + 3 * b(x * 1.5, y * 1.2)); return 2.7 + u * 2.6 + rib * 0.95 + (b(x * 3, y * 3) - 0.5) * 1.8; }));
+  c.dyed(DUNES, () => c.fill(hill.where((x, y) => !hill.at(x, y - 1)), 'fff0c4'));
+  const tail = full.where((x, y) => y >= low(x) && y < low(x) + 9 && top(x) < 900); c.dyed(DUNES, () => c.fill(tail.where((x, y) => (x * 3 + y * 5) % 7 < 3), 'c98f48'));
 
   // The two holes, and the roads that go in.
   const court = blank().area([[dx - 176, foot + 4], [dx + 176, foot + 4], [dx + 196, dy + 1], [dx - 196, dy + 1]]), street = blank(), blocked = hill.or(blank());
-  c.fill(court, 'd9b27c'); c.speckle(court, ['ead4aa', 'c99c62'], 0.06, [2, 6], roll);
+  c.dyed(DUNES, () => { c.fill(court, 'd9b27c'); c.speckle(court, ['ead4aa', 'c99c62'], 0.06, [2, 6], roll); });
   const hole = (id: string, rx: number, ry: number) => {
     const [x, y] = at(id), m = full.where((X, Y) => Y <= y && ((X - x) / (rx + 3 * Math.sin(Y / 5))) ** 2 + ((Y - y) / (ry + 2 * Math.sin(X / 7))) ** 2 < 1);
     c.fill(m.grow(7).where((X, Y) => Y <= y).not(m), 'b07a3c'); c.fill(m.grow(4).where((X, Y) => Y <= y).not(m), '8f5f2e'); c.fill(m, '3f2a1c'); c.fill(m.shrink(5).or(m.where((X, Y) => Y > y - 4 && Math.abs(X - x) < rx - 8)), '2a1b14'); c.fill(m.where((X, Y) => ((X - x) / (rx * 0.6)) ** 2 + ((Y - y) / (ry * 0.62)) ** 2 < 1), '170e0c');
@@ -175,7 +179,7 @@ function outsideSundeath(c: Canvas, points: SidePoint[], layout: Layout): Scene 
     const road = blank().area([[x - 5, y - ry * 0.5], [x + 5, y - ry * 0.5], [x + 13, y + 1], [x - 13, y + 1]]); c.fill(road.and(m), '7a5a3a'); return m;
   };
   const h1 = hole('pathway-1', 46, 54), h2 = hole('pathway-2', 33, 42);
-  const roadTo = (pts: Point[], w: number) => { const m = blank().line(pts, w); c.fill(m.grow(1), 'a5714c'); c.fill(m, 'f6e6c4'); c.speckle(m, ['ead4aa', 'fff6dc'], 0.06, [1, 2], roll); for (let i = 0; i < m.on.length; i++) if (m.on[i]) street.on[i] = 1; };
+  const roadTo = (pts: Point[], w: number) => { const m = blank().line(pts, w); c.dyed(DUNES, () => { c.fill(m.grow(1), 'a5714c'); c.fill(m, 'f6e6c4'); c.speckle(m, ['ead4aa', 'fff6dc'], 0.06, [1, 2], roll); }); for (let i = 0; i < m.on.length; i++) if (m.on[i]) street.on[i] = 1; };
   for (const id of ['pathway-1', 'pathway-2']) { const [x, y] = at(id); roadTo([[x, y + 1], [x + (dx - x) * 0.35, y + 14], [dx, dy - 5]], 11); }
   // The ways out leave from the one door: the same roads as in the main view.
   const outs = ((layout.exits as (Item & { kind: string; leads?: string[]; at: Point })[] | undefined) ?? []), ends: Record<string, Point> = { gandew: [20, 372], midridge: [330, 394], flatland: [620, 366] }, exits: ViewData['exits'] = [];
@@ -196,7 +200,7 @@ function outsideSundeath(c: Canvas, points: SidePoint[], layout: Layout): Scene 
   // A few plants of the desert, none on the roads.
   const no = street.grow(12).or(hill.grow(6)).or(court.grow(8)).or(blank().area([[dx - 215, dy - 30], [dx + 215, dy - 30], [dx + 215, dy + 12], [dx - 215, dy + 12]])), taken: Point[] = stand.slice(1).map((s) => [0, s.y]);
   for (let n = 0; n < 190; n++) { const x = Math.round(12 + roll() * (W - 24)), y = Math.round(24 + roll() * (H - 34)), oasis = Math.hypot(x - 20, (y - 340) * 2) < 90; if (no.at(x, y) || no.at(x, y - 8) || (Math.abs(x - dx) < 80 && y > dy) || (!oasis && roll() < 0.6) || taken.some(([u, v]) => Math.abs(u - x) < 15 && Math.abs(v - y) < 9)) continue; taken.push([x, y]); const kinds = TREES[oasis ? 'plains' : 'desert'], kind = kinds[(roll() * kinds.length) | 0]; stand.push({ y, draw: () => tree(c, x, y, kind) }); }
-  stand.sort((p, q) => p.y - q.y).forEach((s) => s.draw());
+  stand.sort((p, q) => p.y - q.y).forEach((s) => c.stand(dx, s.y, s.draw));
   walk([[dx - 172, dy], [dx - 27, dy]], 2, (x, y) => blocked.dot(x, y - 3, 2, 5)); walk([[dx + 27, dy], [dx + 172, dy]], 2, (x, y) => blocked.dot(x, y - 3, 2, 5));
   return { street, floor: court, blocked: blocked.not(h1).not(h2), lamps, exits, tall: { 'main-door': 42, 'pathway-1': 54, 'pathway-2': 42 } };
 }
