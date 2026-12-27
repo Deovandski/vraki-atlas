@@ -119,6 +119,18 @@ They do four things to the wind:
 
 How the air finds its way around is worked out once and kept, because the mountains don't move. The calm behind them is worked out for each day's own wind.
 
+## The light way
+
+> Instead of actual rain etc animation across the world map view, you would get status chip on top of each city/kingdom, and then if you zoomed in, then a "light" non-intrusive version of the rain/snow would appear.
+>
+> Deovandski, 2026-12-27
+
+That was about The Lenders of Vraki, where a day lasts one second. Clouds that cross the map in twenty seconds there would only flicker, so at first that game was to stay without weather. A sign over each city says the same thing calmly. Deovandski asked for it as a part of the Atlas that a game can turn on.
+
+One second is too short even for a sign. So a sign stays for a few days, long enough to take four seconds, and shows noon of the middle one. It is always the real weather of a real day, never an average, so two games that show the same day still agree.
+
+Close by, only the town on the screen gets rain or snow: a drop here and there, which fades out at the border of the town's picture. There is no lightning, and fog is a thin haze. How many drops there are, how the signs look and how close is close are proposals.
+
 ## Who uses it
 
-The Atlas does: clouds, rain and snow drift over its map and its towns. No game does yet. The odds of the other climates, the wind, and how warm the desert is still wait for Deovandski. The Lenders of Vraki will stay without weather, because a day there lasts one second.
+The Atlas does: clouds, rain and snow drift over its map and its towns. The Lenders of Vraki is the first game, with the light way. The odds of the other climates, the wind, and how warm the desert is still wait for Deovandski.

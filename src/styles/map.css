@@ -114,6 +114,7 @@
 /* Dynamic, as in the game: the map's own size, a dot of a picture stays sharp, and one that arrives late comes into view. */
 .layer--details.is-dynamic image { transform: none; }
 .layer--details.is-dynamic .is-dots { image-rendering: pixelated; }
+.layer--details .is-missing { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { .layer--details.is-dynamic .has-come { animation: come .25s; } }
 @keyframes come { from { opacity: 0; } }
 /* The pixel picture under a layout: the drawing over it hides, and a line or an area shows when it's pointed at or picked. */
@@ -154,3 +155,6 @@
 #map[data-close="0"] .trip__stop { display: none; }
 #map .trip__from { fill: #f2c230; stroke: #1b1d22; stroke-width: 2.5px; }
 #map .trip__to { fill: #2fd6e8; stroke: #1b1d22; stroke-width: 2.5px; }
+
+/* ---------- The light weather: a sign over each city (src/scripts/atlas/light-weather.ts) ---------- */
+#map .weather-sign { pointer-events: none; }

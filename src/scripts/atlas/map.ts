@@ -39,7 +39,9 @@ export class MapView {
   /** Everything that moves, once that part is loaded. */
   private life: import('./life.ts').LifeLayer | null = null;
   private lampsAt: typeof import('./life.ts').lampsAt | null = null;
-  private weathers: import('./sky.ts').Weathers | null = null;
+  /** The two ways to show the weather, once each was asked for, and which of them is on. */
+  private weathers: { full?: import('./sky.ts').Weathers; light?: import('./light-weather.ts').LightWeather } = {};
+  private raining: App['weather'] | null = null;
   private clearUp: (() => void) | null = null;
   /** Where the reader was on the world map before going into a place, to come back to. */
   private left: { at: Point; k: number } | null = null;
@@ -84,6 +86,7 @@ export class MapView {
       'villages',
       'pois',
       'cities',
+      'signs',
       'flags',
       'notes',
       'handles',
@@ -215,25 +218,32 @@ export class MapView {
       },
     );
   }
-  /** Clouds and rain, painted with what moves. */
+  /** The weather, painted with what moves: clouds and rain over everything, or the light way. */
   private drawWeather(): void {
-    const { app, life } = this;
-    if (app.hidden.has('weather')) {
+    const { app, life, weathers } = this,
+      way = app.hidden.has('weather') ? null : app.weather;
+    if (this.raining !== way) {
       this.clearUp?.();
       this.clearUp = null;
-      this.weathers?.hide();
+      if (this.raining) weathers[this.raining]?.hide();
+      this.raining = way;
+    }
+    if (!way || this.clearUp || !life) return;
+    const painter = weathers[way];
+    if (painter) {
+      this.clearUp = life.add(painter);
       return;
     }
-    if (this.clearUp || !life) return;
-    if (this.weathers) {
-      this.clearUp = life.add(this.weathers);
-      return;
-    }
-    import('./sky.ts').then(
-      ({ Weathers }) => {
-        this.weathers ??= new Weathers(app, this.svg.parentElement!.querySelector('.atlas__clock')!);
-        this.drawWeather();
-      },
+    const box = this.svg.parentElement!.querySelector<HTMLElement>('.atlas__clock')!,
+      come =
+        way === 'full'
+          ? import('./sky.ts').then(({ Weathers }) => (weathers.full ??= new Weathers(app, box)))
+          : import('./light-weather.ts').then(
+              ({ LightWeather }) =>
+                (weathers.light ??= new LightWeather(app, box, this.groups.signs, () => this.lying())),
+            );
+    loading<unknown>('the weather', come).then(
+      () => this.drawWeather(),
       () => {
         /* the map works without it */
       },

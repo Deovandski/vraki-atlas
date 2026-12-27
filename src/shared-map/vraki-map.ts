@@ -16,7 +16,8 @@
 //
 // It lives in a shadow root, so the page's styles don't reach in and its own don't leak out. A page colours it with
 // --vraki-map-paper, --vraki-map-ink, --vraki-map-rule, --vraki-map-accent and --vraki-map-font, and gives it its size
-// with a height or an aspect-ratio on the element. It sends nothing, and it saves nothing unless a page asks for that
+// with a height or an aspect-ratio on the element. The colours go on something around the element, never on it: the map
+// makes its own from them, and `--vraki-map-accent: var(--accent)` beside its own --accent comes out empty. It sends nothing, and it saves nothing unless a page asks for that
 // (`remember`).
 import { covers, nameOf, spotOf } from '../atlas/actions.ts';
 import { bookOf, holders, levelNumber, NOW } from '../atlas/factions.ts';
@@ -146,6 +147,7 @@ export async function mount(host: HTMLElement, options: Options = {}): Promise<V
     ...begun,
     hidden,
     detail: hidden.has('towns') ? 'none' : 'pixel',
+    weather: options.weather ?? 'full',
     danger: { ...begun.danger, show: was?.danger ?? options.danger ?? 'bandits' },
     region: {
       land: was?.land ?? options.land ?? begun.region.land,

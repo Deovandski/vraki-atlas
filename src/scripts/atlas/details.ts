@@ -126,7 +126,12 @@ export class DetailLayer {
 
   private picture(): SVGImageElement {
     const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-    image.addEventListener('load', () => image.classList.add('has-come'), { once: true });
+    image.addEventListener('load', () => {
+      image.classList.add('has-come');
+      image.classList.remove('is-missing');
+    });
+    // With no signal, nothing rather than the browser's sign for a broken picture: the map under it has the town too.
+    image.addEventListener('error', () => image.classList.add('is-missing'));
     return image;
   }
   /** The towns whose own picture is on the screen, for whoever walks in them. One that is seen from outside has nobody to show. */

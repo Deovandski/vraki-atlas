@@ -176,6 +176,7 @@ async function start(): Promise<void> {
       background?: string;
       detail?: string;
       zooming?: string;
+      weather?: string;
       zoneBy?: string;
       still?: boolean;
       pace?: number;
@@ -185,6 +186,7 @@ async function start(): Promise<void> {
     app.hidden = hiddenLayers(look);
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
     if (look.zooming === 'dynamic') app.zooming = look.zooming;
+    if (look.weather === 'light') app.weather = look.weather;
     if (look.detail === 'none' || (look.detail && app.details[look.detail])) app.detail = look.detail;
     if (look.zoneBy) app.zoneBy = look.zoneBy;
   } catch {
@@ -214,6 +216,7 @@ async function start(): Promise<void> {
           background: app.background,
           detail: app.detail,
           zooming: app.zooming,
+          weather: app.weather,
           zoneBy: app.zoneBy,
           still: app.still,
           pace: app.pace,
@@ -816,6 +819,7 @@ async function start(): Promise<void> {
     } else if (name === 'side') {
       app.open(app.view, value || null);
     } else if (name === 'zoneBy') app.zoneBy = value;
+    else if (name === 'show-weather') app.weather = value === 'light' ? 'light' : 'full';
     else if (name === 'show-lands') app.region.land = value;
     else if (name === 'show-creatures') app.region.creature = value;
     else if (name === 'year') {
