@@ -2,7 +2,7 @@
 
 Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). Nothing here is official until Deovandski approves it.
 
-- `<id>.json`: one place. The ids are the ones in HusbandOutWorld `content/world-map.json` (23 cities, 49 villages, 54 markers with no name yet).
+- `<id>.json`: one place. The ids are the ones in `world/world-map.json` (23 cities, 49 villages, 54 markers with no name yet).
 - `../unplaced.json`: names the World Lore has and no map does: `{id, name, in, kind, why}`.
 
 ## Keys of a place
@@ -22,13 +22,13 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `"gated": true` on a wall puts a gate wherever a street of the layout crosses it. It is only a drawing: the list `gates` below is where the world's roads arrive.
 - `"crop": "carbey"` on a `field` is Tolerideme's pink Domar Carbey, and the town leaves a field with a crop alone. A `canal` through it is its water valley. An `island` is dry ground, whatever the world map has there.
 
-**places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `content/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
+**places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `world/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
 
 **places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
 
 **gates** (cities only; Deovandski approved them on 2026-12-26): where the roads of the world map meet the streets. A road ends at its gate and a boat at its dock, not at the town's marker. The rules are in [white paper 14](../../docs/white-paper/14-where-roads-meet-streets.md).
 - `kind`: `road` (by land) or `dock` (by boat). `name`, `at`, `basis` and `source` as above.
-- `joins`: the stretches of HusbandOutWorld's `content/paths.json` that end here (`sanbi~125` is Sanbi to road circle 125). Several roads may share a gate. An empty list is a gate that only small roads use.
+- `joins`: the stretches of `world/paths.json` that end here (`sanbi~125` is Sanbi to road circle 125). Several roads may share a gate. An empty list is a gate that only small roads use.
 - `way`: the id of the street that starts here, or null when none is drawn.
 - `bends`: corners of the painted road between a circle and the gate, by the circle's number, from the circle inwards.
 - A gate is not an exit. `exits` say what leaves a town and in which direction, and the games count on their ids, so both lists stay.

@@ -9,7 +9,7 @@ export interface Gate extends Item {
   kind: 'road' | 'dock';
   name: string;
   at: Point;
-  /** The stretches of HusbandOutWorld's content/paths.json that end here: "sanbi~125" is Sanbi to road circle 125. */
+  /** The stretches of world/paths.json that end here: "sanbi~125" is Sanbi to road circle 125. */
   joins: string[];
   /** The street of the layout that starts here, when one is drawn. */
   way: string | null;
@@ -60,7 +60,7 @@ export function roadLine(atlas: Atlas, road: Road): Point[] {
   ];
 }
 
-/** A small road to a village that no road between towns reaches: `small_roads` in content/world-map.json. It has a length
+/** A small road to a village that no road between towns reaches: `small_roads` in world/world-map.json. It has a length
  *  and no circles, so nothing is counted on it. */
 export interface SmallRoad {
   /** The village at its end. */
@@ -100,7 +100,7 @@ export function gateProblems(towns: Town[], paths: Stretch[]): string[] {
     for (const g of (t.gates ?? []) as Gate[]) {
       const what = `${t.id}: the gate ${g.id}`;
       for (const j of g.joins) {
-        if (!known.has(j)) out.push(`${what} joins ${j}, which isn't in content/paths.json.`);
+        if (!known.has(j)) out.push(`${what} joins ${j}, which isn't in world/paths.json.`);
         else if (!j.startsWith(`${t.id}~`)) out.push(`${what} joins ${j}, a road of another town.`);
         if (joined.has(j)) out.push(`${what} joins ${j}, and so does ${joined.get(j)}.`);
         joined.set(j, g.id);

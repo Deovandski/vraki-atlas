@@ -3,7 +3,7 @@
  "status": "draft",
  "_about": [
   "How dangerous the ground of Vraki is in any year, for every game: bandits, nature and Hash.",
-  "The levels of 1039 A.G., the year of the novels, are the official map's (HusbandOutWorld: content/zones.json, and 'danger' in content/world-map.json). They are never copied here.",
+  "The levels of 1039 A.G., the year of the novels, are the official map's (world/zones.json, and 'danger' in world/world-map.json). They are never copied here.",
   "types: 'changes' says whether a level changes with the years. 'since' is the first year it is known to hold.",
   "brings: the bandit level a faction brings to the ground it is on. The years come from drafts/factions.json.",
   "set: levels Deovandski sets by hand. 'id' is a zone, or place:<city id>. 'years' are [first year, level] steps, each until the next one. Level 0 goes back to the level that is worked out.",

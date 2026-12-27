@@ -12,10 +12,10 @@ chart:
     - { icon: "🧮", title: "The shapes are filled in", text: "at the build" }
     - { kind: end, icon: "🎨", title: "The layer shows on the map" }
 sheet:
-  reads: "`content/zones.json` in HusbandOutWorld"
+  reads: "`world/zones.json`"
   writes: "Changes to it, through a saved file"
-  checked: "HusbandOutWorld’s own build, which says which corner is wrong and between which zones"
-  code: ["src/atlas/model.ts", "src/scripts/atlas/draw.ts"]
+  checked: "`npm run world` and `tools/test-world.ts`, which say which corner is wrong and between which zones"
+  code: ["src/atlas/model.ts", "src/scripts/atlas/draw.ts", "src/world/check.ts"]
 why:
   - { what: "One zoning under everything", because: "Deovandski, 2026-12-24: “That way, we establish the zoning and all the structural for fauna, beasts, factions, hash, and everything else on top of the same universal zoning”. Before that, the layers had 112 outlines that didn’t fit each other." }
   - { what: "An id never changes, and a name may", because: "Deovandski can rename a zone in the editor without breaking a game that points at it." }

@@ -1,7 +1,7 @@
 name: Website
 
-# Builds the site and deploys it to GitHub Pages: after every merge, and once a day so it follows the official map in
-# HusbandOutWorld (tools/data.ts copies it at build time).
+# Builds the site and deploys it to GitHub Pages: after every merge, and once a day so it follows the pictures of
+# HusbandOutWorld and the backers of The Lenders of Vraki (tools/data.ts copies them at build time).
 # One-time setup: repo Settings > Pages > Build and deployment > Source = "GitHub Actions". Until then it only builds.
 on:
   push:

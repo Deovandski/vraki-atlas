@@ -15,8 +15,8 @@ export interface Applied {
   notes: string[];
 }
 
-export const WORLD = 'lore:content/world-map.json',
-  ZONES = 'lore:content/zones.json',
+export const WORLD = 'atlas:world/world-map.json',
+  ZONES = 'atlas:world/zones.json',
   UNPLACED = 'atlas:drafts/unplaced.json',
   FACTIONS = 'atlas:drafts/factions.json',
   BACKERS = 'game:data/backers.json',
@@ -157,7 +157,7 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     const novels = c.in === 'bandits' ? levelInNovels((now as SetLevel | null)?.years ?? []) : 0;
     if (novels)
       out.asks.push(
-        `Bandits in ${c.id} are set to level ${novels} in 1039 too. When the official map says otherwise, change it in HusbandOutWorld (content/zones.json, or "danger" › "places" in content/world-map.json) with its Q&A line.`,
+        `Bandits in ${c.id} are set to level ${novels} in 1039 too. When the official map says otherwise, change it in world/ (zones.json, or "danger" › "places" in world-map.json) with its Q&A line in HusbandOutWorld.`,
       );
   }
   if (text.has(BACKERS))
@@ -212,7 +212,7 @@ function ask(c: Change, out: Applied): void {
     out.asks.push(`Zone ${c.id} has a new kind or level: check its road circles that keep a value of their own.`);
 }
 
-/** What a change to the factions means for the lore, with the old words, since those are in HusbandOutWorld. */
+/** What a change to the factions means for the lore, with the old words, since the World Lore is in HusbandOutWorld. */
 function askHistory(c: Change, was: Item | null, now: Item | null, out: Applied): void {
   if (c.in === 'factions' && now && now.ruling !== was?.ruling) {
     if (now.ruling === 'approved')

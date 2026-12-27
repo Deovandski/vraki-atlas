@@ -15,10 +15,10 @@ chart:
         { label: "Lenders", steps: [{ title: "The next build" }] },
         { label: "West March", steps: [{ title: "The next deploy" }] } ] }
 sheet:
-  reads: "`views/`, `facts/`, `seasons/` and `docs/white-paper/`, copied by HusbandOutWorld"
+  reads: "`world/`, `views/`, `facts/`, `seasons/` and `docs/white-paper/`, copied by HusbandOutWorld"
   writes: "Factions, people, faces, trade and adventurers go to The Lenders of Vraki, and encounters to Sinoi the Fisherman, straight from this repository"
   checked: "HusbandOutWorld checks each copy, and refuses a `format` it doesn’t know"
-  code: ["views/README.md", "docs/ARCHITECTURE.md", "people/README.md", "danger/README.md", "seasons/README.md"]
+  code: ["world/README.md", "views/README.md", "docs/ARCHITECTURE.md", "people/README.md", "danger/README.md", "seasons/README.md"]
 why:
   - { what: "Pulled, and not pushed", because: "No repository holds a key to another, and Deovandski sees every step before it lands." }
   - { what: "Ids never change", because: "A saved game may point at one." }

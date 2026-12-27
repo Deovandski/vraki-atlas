@@ -13,7 +13,7 @@ const NAMES = ['castle-mood', 'time-keeper'];
 export default async function widgets(): Promise<void> {
   const out = path.join(OUT, 'widgets'),
     lore = asked('lore'),
-    { repo, commit } = json(path.join(OUT, 'index.json')) as Index,
+    { repo, commit } = (json(path.join(OUT, 'index.json')) as Index).lore,
     { base } = json(path.join(ROOT, 'site.config.json')) as { base: string };
   const fetched = async (url: string): Promise<Buffer> => {
     const res = await get(url);

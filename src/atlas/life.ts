@@ -46,7 +46,7 @@ export interface Places {
   sun?: (day: number, at: Point) => [number, number] | null;
   /** Cities a Flinga may fly around. */
   cities: string[];
-  /** The roads with the most travellers (content/travel.json, main_roads). */
+  /** The roads with the most travellers (world/travel.json, main_roads). */
   main: [string, string][];
   /** What a town is known for (trade/trade.json, by region). */
   goods: (town: string) => { id: string; name: string }[];

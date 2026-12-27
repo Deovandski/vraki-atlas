@@ -12,7 +12,7 @@ It started as the road events of Sinoi the Fisherman, and in 1039 A.G. it gives 
 | `brings` | The bandit level a faction brings to the ground it is on |
 | `set` | Bandit levels Deovandski set by hand. `id` is a zone, or `place:<city id>`. `years` are `[first year, level]` steps. Level 0 goes back to the level that is worked out |
 
-- **Nature and Hash** are the official map's (HusbandOutWorld, `content/zones.json` and `"danger"` in `content/world-map.json`), the same in every year. They are never copied here.
+- **Nature and Hash** are the official map's (`world/zones.json` and `"danger"` in `world/world-map.json`), the same in every year. They are never copied here.
 - **Bandits in 1039 A.G.** are the official map's too. In any other year a level is worked out:
   1. A faction is on a piece of ground from `drafts/factions.json`, in the years it holds it.
   2. The ground is as bad as the worst faction on it (`brings`). With none of them there, it is Low.
@@ -39,7 +39,7 @@ An event happens on a circle only when all of this is true:
 
 - `tables`: the circle's zone is on one of these encounter tables. Without it, any table that isn't in `off`.
 - `faction`: that faction is there in that year. Where the official map has it on ground that `drafts/factions.json` doesn't, it is there while it still has at least half of its ground of 1039.
-- `lore`: the animal or plant lives on the circle's land, by HusbandOutWorld's `content/habitats.json`.
+- `lore`: the animal or plant lives on the circle's land, by `world/habitats.json`.
 - The other keys (near a town, on a road, a danger level) are read in `weightOf()`.
 
 **The chance of one event** is the chance of an encounter there, times its weight, divided by the weights of everything that can happen there.
@@ -62,4 +62,4 @@ An event happens on a circle only when all of this is true:
 
 ## After an edit
 
-Run `npm run data`, `npm run danger` (it checks both files against the official map) and `npm test`. A bandit level Deovandski sets in the editor arrives in the saved file, and `tools/apply.ts` writes it into `set`. When it changes 1039, the official map in HusbandOutWorld has to change too, and the tool says so.
+Run `npm run data`, `npm run danger` (it checks both files against the official map) and `npm test`. A bandit level Deovandski sets in the editor arrives in the saved file, and `tools/apply.ts` writes it into `set`. When it changes 1039, `world/` has to change too, and the tool says so.

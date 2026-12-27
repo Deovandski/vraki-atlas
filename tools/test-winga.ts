@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { post, wrongDays, type MailRules, type MailWorld, type Stretch } from '../src/atlas/winga.ts';
 
 const town = (id: string, x: number, more = {}) => ({ id, name: id, kind: 'village', x, y: 0, ...more });
-/** Roads as content/paths.json has them: a stretch between every two stops. */
+/** Roads as world/paths.json has them: a stretch between every two stops. */
 const paths = (roads: { from: string; to: string; ids: number[]; who?: string[] }[]): Stretch[] =>
   roads.flatMap(({ from, to, ids, who = ['walk', 'winga'] }) => {
     const way = [from, ...ids, to];

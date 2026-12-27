@@ -21,16 +21,16 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | How dangerous the ground is in any year, and what a traveller meets on the roads, for every game (a draft) | [danger/](danger), shown in the editor's Danger panel. The format is in its README. |
-| How long Winga mail takes, and what every game keeps about it | HusbandOutWorld, `content/travel.json` (`winga_mail`). Copied at every build, and shown on the site's Mail page, with a map of the ways, the rest stops, the Wingas and the weather. |
+| How long Winga mail takes, and what every game keeps about it | [world/travel.json](world/travel.json) (`winga_mail`), shown on the site's Mail page, with a map of the ways, the rest stops, the Wingas and the weather. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
 | The map in spring, fall, winter and under snow, and the days on which it turns | [seasons/](seasons). The rules are [seasons/seasons.json](seasons/seasons.json), and its [README](seasons/README.md) says how a game takes them. |
 | The map on other websites, without the editor | [src/shared-map/](src/shared-map). The build writes it to `map/` on the site, with an example page, and the websites copy it from there. |
 | The map's pictures | HusbandOutWorld, `Legacy/`. Shrunk for the web at every build. |
-| The official map: places, landmarks, road circles, routes | [HusbandOutWorld](https://github.com/Deovandski/HusbandOutWorld), `content/world-map.json`. Copied at every build, never kept here. |
+| The official map: places, landmarks, road circles, routes | [world/world-map.json](world/world-map.json). What each file of [world/](world) is, and who reads it, is in its [README](world/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | The research behind all of it, and every idea with the reason it was kept or cut | [docs/white-paper/](docs/white-paper/README.md), shown on [husbandoutworld.com](https://www.husbandoutworld.com/white-papers/) too. |
-| The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | HusbandOutWorld, `content/travel.json` (`fares`, `ways`, `private_only`, `guild_rides`). Copied at every build, and only shown here. |
+| The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | [world/travel.json](world/travel.json) (`fares`, `ways`, `private_only`, `guild_rides`). The rules in words are in HusbandOutWorld's World Lore. |
 | The weather of any place on any day, worked out from the date, for every game (a draft) | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md). |
 | What every kingdom and city is like through the year, the winds, and how each region changes over 50 years | [src/atlas/climate.ts](src/atlas/climate.ts) adds it up from the weather's rules, for the Climate/Weather page. |
 | What is traded between the regions, who has the comparative advantage, what the way costs, which prices barely change, and the law, for every game (a draft) | [trade/trade.json](trade/trade.json), shown on the site's Trade page. The format is in its [README](trade/README.md). |
@@ -39,25 +39,27 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
 | Where the sun and the moon are over the map at any time of any day (a draft) | [daylight/](daylight). The numbers are [daylight/daylight.json](daylight/daylight.json), and the sums are in its [README](daylight/README.md). |
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
-| Zones (approved 2026-12-24) | HusbandOutWorld, `content/zones.json`. Copied at every build, never kept here. |
+| Zones (approved 2026-12-24) | [world/zones.json](world/zones.json) |
 
 ## Making a saved file official
 
 ```sh
 npm ci
-node tools/apply.ts vraki-atlas-2026-12-24.json --lore ../HusbandOutWorld          # says what would change
-node tools/apply.ts vraki-atlas-2026-12-24.json --lore ../HusbandOutWorld --write  # changes it
+node tools/apply.ts vraki-atlas-2026-12-24.json          # says what would change
+node tools/apply.ts vraki-atlas-2026-12-24.json --write  # changes it
 ```
 
 When a backer changed, add `--game ../The-Lenders-of-Vraki`.
 
-It changes only the lines it has to: places, circles and zones in the HusbandOutWorld clone, and layouts, waiting names and factions in `drafts/`, and backers in the game's clone. If the official map changed since the file was saved, it lists what clashes. Review both changes and open a pull request for each.
+It changes only the lines it has to: places, circles and zones in `world/`, layouts, waiting names and factions in `drafts/`, and backers in the game's clone. If the official map changed since the file was saved, it lists what clashes. Review the changes and open a pull request.
 
 ## From here to the games
 
 ```
 drafts/layouts/  ->  views/  ->  HusbandOutWorld content/city-views/  ->  Sinoi the Fisherman, The Lenders of Vraki
 ```
+
+The official map goes the same way: `world/`, then a copy in HusbandOutWorld's `content/`, then the games.
 
 A merge here is enough. HusbandOutWorld looks for new layouts and views once a day, at 3:39 AM in Chicago, and keeps one pull request open with them; when that is merged, Sinoi the Fisherman does the same from there at the next 3:39 AM, and The Lenders of Vraki reads the newest ones at each build. To have something sooner, start the City views workflow by hand in either repository (Actions › Run workflow). A layout says `"status": "draft"` until Deovandski approves it, and the games show drafts too.
 
@@ -72,7 +74,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `node tools/scenery.ts --lore <HusbandOutWorld clone>` | Traces the world map's coasts, rivers, forests and mountains again, for the country around each city view. Only after the map's picture changes; then `npm run views` |
 | `npm run build` | The site into `_site/` |
 | `npm run check` | Type check |
-| `npm run data` | Copies the official map from GitHub and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
+| `npm run data` | Gathers what the site shows: the official map, its pictures from HusbandOutWorld and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
 | `npm run dev` | The site, live, while editing |
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
 | `npm run format` | Lays the scripts out, one item per line (CI checks it) |
@@ -84,6 +86,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run seasons` | Writes the examples and the greens of the seasons again, for the games (`-- winter <picture>` puts a painted season in) |
 | `npm run shared-map` | Makes the map for other websites again, after a build (`dist/map/`) |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
+| `npm run world` | Makes `world/paths.json` again after a road, a zone's border or a travel rule changed, and says what doesn't fit together (`-- --check` only looks, and `npm test` does that too; `-- --mail sanbi forway` says how long a letter takes) |
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
 
 ## Layout
@@ -98,6 +101,8 @@ src/styles/editor.css the editor's styles
 src/components/       the header's gear, Settings, and the reusable components
 src/atlas/layers.ts   the layers of the map and the tabs of the panel, one line each
 src/atlas/pixel/      draws a layout as a pixel city view
+world/                the official map and the travel rules
+src/world/            makes the list of paths, and checks that the files in world/ fit together
 drafts/               what isn't official yet: layouts, waiting names, factions, and how the city views look
 views/                the city views the games show (written by tools/views.ts)
 danger/               how dangerous the ground is in any year, and what happens on the roads
@@ -116,7 +121,7 @@ Made from [Deovandski-repo-template](https://github.com/Deovandski/Deovandski-re
 
 ## Putting it online
 
-**Settings › Pages › Source = GitHub Actions**, then run the Website workflow. It builds after every merge and once a day, so the site follows the official map. The pages ask search engines not to list them, but anyone with the address can open them.
+**Settings › Pages › Source = GitHub Actions**, then run the Website workflow. It builds after every merge and once a day, so the site follows the pictures of the map and the backers of the game. The pages ask search engines not to list them, but anyone with the address can open them.
 
 ## Disclosure and license
 

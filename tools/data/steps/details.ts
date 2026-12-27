@@ -51,7 +51,9 @@ async function writeDetails(layouts: Layout[], types: (Kind & { filter: string }
     'tools/data/shared.ts',
     'tools/data/steps/details.ts',
     'tools/draw-towns.ts',
-    'public/data/index.json',
+    'public/data/pictures',
+    'public/data/sketch',
+    'world',
     'node_modules/sharp/package.json',
   ].map((p) => path.join(ROOT, p))) {
     const files = fs.statSync(from).isDirectory()

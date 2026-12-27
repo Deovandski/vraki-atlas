@@ -13,13 +13,13 @@ chart:
         { label: "A village", steps: [{ title: "Its dot", text: "a village has no gate" }] } ] }
     - { kind: end, icon: "🏙️", title: "Arrived", text: "days and fares are the road’s, never the gate’s" }
 sheet:
-  reads: "`gates` in `drafts/layouts/`, and `content/paths.json` and `small_roads` from HusbandOutWorld"
+  reads: "`gates` in `drafts/layouts/`, and `paths.json` and `small_roads` in `world/`"
   checked: "The build, and `tools/test-gates.ts`"
   code: ["src/atlas/gates.ts", "tools/data/steps/gates.ts", "drafts/layouts/README.md"]
 why:
   - { what: "A road ends at a gate, and not at the city’s marker", because: "Deovandski asked on 2026-12-26 to “formalize a world road to city/kingdom internal roads”. Until then a road crossed the roofs and canals to reach the middle of the picture." }
   - { what: "Nothing is counted on a gate", because: "Circles, days and fares stay as they were. The way from the gate to the middle of town is part of arriving." }
-  - { what: "The build stops without a gate", because: "A road that is added in HusbandOutWorld can’t be forgotten here." }
+  - { what: "The build stops without a gate", because: "A road that is added to the map can’t be left without one." }
 papers: [where-roads-meet-streets]
 see: { page: "", name: "The map, with Roads and circles on" }
 ---
