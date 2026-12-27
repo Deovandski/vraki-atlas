@@ -1,0 +1,25 @@
+name: Change request
+description: Something on the Atlas that should look or work differently. One change per issue.
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: >-
+        The name of the city, village or kingdom, or the X and Y of the spot.
+        With the world map open, the line under the map shows X and Y while the mouse moves over it.
+      placeholder: Sanbi, or x 2403, y 1013
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What the issue is
+      description: What is wrong, and how it should be instead.
+    validations:
+      required: true
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures
+      description: Paste screenshots here, or drag them in.
