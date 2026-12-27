@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex, nofollow">
+<title>The shared map: an example</title>
+<style>
+  body { margin: 0 auto; max-width: 1100px; padding: 24px 16px 60vh; font: 17px/1.6 Georgia, serif; background: #fbf7ee; color: #2a2118; }
+  h2 { margin: 2em 0 .3em; }
+  /* The page's own colours, and the size of its map. */
+  #campaign { --vraki-map-paper: #1d1a24; --vraki-map-ink: #efe9f7; --vraki-map-rule: #4a4458; --vraki-map-accent: #c9a6ff; aspect-ratio: auto; height: 560px; }
+  pre { overflow: auto; padding: 12px; background: #efe7d6; font-size: 14px; }
+  button { font: inherit; }
+</style>
+</head>
+<body>
+<h1>The world map of Vraki, on any website</h1>
+<p>This page isn't part of the Atlas. It has two maps from the same script, each with its own layers to begin with. <a href="../">Back to Vraki Atlas</a></p>
+<h2>As a page to read has it</h2>
+<p>Cities, villages, landmarks and roads. Nothing moves, and a pressed city gets a link.</p>
+<div id="reading"></div>
+<h2>As a campaign has it</h2>
+<p>Roads with their circles, the pictures of the towns, and the season of the campaign's own day.</p>
+<div id="campaign" data-vraki-map data-on="towns cities villages roads seasons" data-offer="towns cities villages pois landmarks roads small-roads zones factions danger districts seasons weather daylight" data-day="20 3 1039" data-caption="on"></div>
+<p><button type="button" id="winter">Show the middle of the winter</button> <button type="button" id="forway">Go to Forway</button></p>
+<h2>What the page was told</h2>
+<pre id="told">Press something on one of the maps.</pre>
+<script type="module">
+  import { mount } from './vraki-map.js';
+  await mount(document.querySelector('#reading'), {
+    on: ['cities', 'villages', 'landmarks', 'roads'],
+    link: (p) => (p.kind === 'city' ? `https://www.husbandoutworld.com/lore/cities/#${p.id}` : null),
+  });
+  const campaign = document.querySelector('#campaign');
+  document.querySelector('#winter').addEventListener('click', () => campaign.vrakiMap.day([45, 4, 1039]));
+  document.querySelector('#forway').addEventListener('click', () => { campaign.vrakiMap.select('places/forway'); campaign.vrakiMap.goTo('places/forway'); });
+  addEventListener('vraki-map:press', (e) => { document.querySelector('#told').textContent = JSON.stringify(e.detail, null, 1); });
+</script>
+</body>
+</html>

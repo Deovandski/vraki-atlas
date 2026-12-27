@@ -238,7 +238,7 @@ export class Seasons implements Painter {
 
   paint(_pen: CanvasRenderingContext2D, seen: Seen, day: number): void {
     const { gl, canvas, ground, app } = this;
-    // The picture of an open place is shown alone (editor.css), so the map isn't painted behind it either.
+    // The picture of an open place is shown alone (map.css), so the map isn't painted behind it either.
     if (!gl || gl.isContextLost() || !ground.querySelector('.the-map') || ground.querySelector('.pixel-art')) {
       this.leave();
       if (app.view === 'world') return;
