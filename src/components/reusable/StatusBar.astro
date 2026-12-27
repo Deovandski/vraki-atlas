@@ -1,0 +1,155 @@
+---
+/**
+ * StatusBar: a thin row at the foot of the window that always stays in sight, in the green on black of TerminalScreen.
+ * On the left it says what is still loading and how much of it is there ("Loading the towns · 12 of 70"), for whatever
+ * comes after the page itself: scripts and data that load when they are first needed, and pictures. On the right are
+ * live stats: FPS, the page's memory, what it has downloaded, the processor's cores and the graphics card.
+ *
+ * Put it once in the layout, as a child of <body> after the page's own content, and count what loads late with
+ * loading.ts, which lies beside it:
+ *
+ *   ---
+ *   import StatusBar from '../components/reusable/StatusBar.astro';
+ *   ---
+ *   <StatusBar />
+ *
+ *   import { loading, loadingPicture } from '../components/reusable/loading.ts';
+ *   const res = await loading('the towns', fetch('towns.json'));      // hands back the same promise
+ *   loading('the factions', import('./history.ts')).then(…);
+ *   loading('the towns', drawTown(id), id);                           // counts until `id` has come in once
+ *   loadingPicture('the map', '/map.webp');                           // a picture shown by its address, as in an SVG
+ *
+ * Pictures with loading="lazy" that are on the page from the start count by themselves, once they are on the screen.
+ *
+ * Props:
+ *   label     what screen readers call the row. Default "Status".
+ *   ready     what it says when nothing is loading. Default "Ready".
+ *   wait      milliseconds before something that loads is mentioned. Default 300.
+ *   pictures  what lazy pictures are called, after the word "Loading". Default "the pictures".
+ *
+ * It is sticky, so it covers nothing at the end of the page. On a page shorter than the window, give the content before
+ * it a min-height of 100dvh minus --status-height. Theming (CSS custom properties): --status-height (28px),
+ * --status-size (12px), --status-layer (its z-index, 50), and TerminalScreen's --term-bg, --term-ink, --term-dim,
+ * --term-amber and --term-font.
+ *
+ * The stats are a script of their own (status-stats.ts) that loads once the page is quiet, and rest while the page is
+ * hidden. Accessible: what loads is a progressbar with the same words; it isn't read out by itself, because it changes
+ * all the time. Nothing moves or blinks. Saves nothing, sends nothing.
+ */
+interface Props {
+  label?: string;
+  ready?: string;
+  wait?: number;
+  pictures?: string;
+}
+const { label = 'Status', ready = 'Ready', wait = 300, pictures = 'the pictures' } = Astro.props;
+---
+
+<div class="status-bar" data-status-bar data-wait={wait} data-pictures={pictures} data-llms-skip role="group" aria-label={label} translate="no">
+  <p><span role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" hidden></span><b>{ready}</b></p>
+  <div data-status-stats></div>
+</div>
+<script>
+  import { showLoading } from './loading.ts';
+  const row = document.querySelector<HTMLElement>('[data-status-bar]');
+  if (row) {
+    const { wait, pictures } = row.dataset;
+    showLoading(row, { wait: Number(wait), pictures, ready: row.querySelector('b')!.textContent! });
+    const quiet = window.requestIdleCallback ?? ((then: () => void) => setTimeout(then, 1000)),
+      stats = () => import('./status-stats.ts').then((s) => s.showStats(row.querySelector('[data-status-stats]')!));
+    addEventListener('load', () => quiet(() => void stats().catch(() => {}), { timeout: 4000 })); // the row does without them
+  }
+</script>
+<noscript><style>[data-status-bar]{display:none!important}</style></noscript>
+
+<style>
+  .status-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--status-layer, 50);
+    flex: none;
+    box-sizing: content-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2ch;
+    height: var(--status-height, 28px);
+    padding: 0 12px env(safe-area-inset-bottom);
+    background: var(--term-bg, #000);
+    border-top: 1px solid var(--term-dim, #1f9e0e);
+    margin-top: -1px;
+    color: var(--term-ink, #39ff14);
+    font: var(--status-size, 12px) / 1 var(--term-font, ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace);
+    white-space: nowrap;
+  }
+  .status-bar p {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+  }
+  .status-bar.is-loading p {
+    color: var(--term-amber, #ffb000);
+  }
+  .status-bar [role='progressbar'] {
+    margin-inline-end: 1ch;
+  }
+  .status-bar [role='progressbar'][hidden] {
+    display: none;
+  }
+  .status-bar :global(b) {
+    font-weight: 400;
+  }
+  .status-bar > div {
+    display: flex;
+    gap: 2ch;
+    flex: none;
+  }
+  .status-bar :global([data-stat]) {
+    display: flex;
+    gap: 1ch;
+  }
+  .status-bar :global([data-stat] i) {
+    font-style: normal;
+    color: var(--term-dim, #1f9e0e);
+  }
+  .status-bar :global([data-stat] b) {
+    min-width: 3ch;
+  }
+  .status-bar :global([data-stat='GPU'] b) {
+    max-width: 28ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    margin-block: -0.25em;
+  }
+  /* On a narrow window what is loading comes first, and the graphics card makes room for it. */
+  @media (max-width: 900px) {
+    .status-bar :global([data-stat='CPU']),
+    .status-bar.is-loading :global([data-stat='GPU']) {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .status-bar {
+      padding-inline: 8px;
+      gap: 1.5ch;
+    }
+    .status-bar > div {
+      gap: 1.5ch;
+    }
+    .status-bar :global([data-stat='NET']),
+    .status-bar [role='progressbar'] {
+      display: none;
+    }
+    .status-bar :global([data-stat='GPU'] b) {
+      max-width: 16ch;
+    }
+  }
+  @media print {
+    .status-bar {
+      display: none;
+    }
+  }
+</style>

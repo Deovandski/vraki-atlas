@@ -1,6 +1,7 @@
 // The Detailed View on the world map: every place's picture lies on the map where the place is, however far out the map
 // is zoomed (Static), or comes into view with the zoom, as in The Lenders of Vraki (Dynamic; the rules are in zoom.ts).
 // Loaded when a view is on (map.ts). Far away a small copy is opened; the full one waits until it's close.
+import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { placeSpot } from '../../atlas/actions.ts';
 import type { Point } from '../../atlas/model.ts';
 import type { Dress } from '../../atlas/seasons.ts';
@@ -276,6 +277,7 @@ export class DetailLayer {
     if (made?.year && image === it.image) this.show(image, year, it);
     else if (image.getAttribute('href') !== year.id) {
       delete image.dataset.is;
+      loadingPicture('the towns', year.id);
       image.setAttribute('href', year.id);
     }
   }
@@ -285,7 +287,10 @@ export class DetailLayer {
       key = Wardrobe.key(year, dress);
     if (image.dataset.is === key) return;
     image.dataset.is = key;
-    this.wardrobe.get(year, dress).then(
+    const dressing = this.wardrobe.get(year, dress);
+    // The files of a season come in once: a town that changes a little every day after that is no news.
+    if (year.href) loading('the towns', dressing, `${year.id} ${dress?.from} ${dress?.to} ${!!dress?.cover}`);
+    dressing.then(
       (url) => {
         if (image.dataset.is === key) image.setAttribute('href', url);
       },

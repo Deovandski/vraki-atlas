@@ -8,6 +8,7 @@ import Welcome from '../components/Welcome.astro';
 import PhotoViewer from '../components/reusable/PhotoViewer.astro';
 import NavMenu from '../components/reusable/NavMenu.astro';
 import PixelLoader from '../components/reusable/PixelLoader.astro';
+import StatusBar from '../components/reusable/StatusBar.astro';
 import { LOADER } from '../lib/loader';
 import { BASE, LINK_PREVIEW, NAV, REPO_URL, SITE_NAME, STORAGE_KEY, THEME_COLOR, isCurrent, url } from '../lib/site';
 
@@ -115,6 +116,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <p>Built with AI assistance on Deovandski’s map, with art by Mitsukiven and Feiourm: <a href={`${REPO_URL}/blob/main/AI-DISCLOSURE.md`}>AI disclosure</a>. <a href={url('guide/#privacy')}>Privacy</a>.</p>
     </footer>
   </div>
+
+  <!-- Always in sight at the foot: what is still loading (src/components/reusable/loading.ts counts it), and live stats. -->
+  <StatusBar />
 
   <!-- Text the scripts write, kept in the page so it is translated with it. Read it with t("key") from src/scripts/i18n.ts. -->
   <div id="ui-strings" hidden>

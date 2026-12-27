@@ -4,7 +4,7 @@
 // A browser that doesn't share something shows "n/a". After the typing ends, a few values keep updating (clock,
 // uptime, frame rate, JS heap, viewport, online status).
 
-export {}; // a module, so its names stay its own
+import { gpuName } from '../components/reusable/status-stats.ts';
 
 interface Stats {
   code: {
@@ -180,16 +180,6 @@ async function fromStats(): Promise<void> {
 }
 
 // ---------------------------------------------------------------- this page and the browser
-function webgl(): string {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl');
-    if (!gl) return NA;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-  } catch {
-    return NA;
-  }
-}
 function storageSummary(s: Storage | null): string {
   try {
     if (!s) return NA;
@@ -258,7 +248,7 @@ async function fromBrowser(): Promise<void> {
     'input',
     `${mq('(pointer: coarse)') ? 'touch' : mq('(pointer: fine)') ? 'mouse' : NA}${navigator.maxTouchPoints ? ` · ${navigator.maxTouchPoints} touch points` : ''}`,
   );
-  set('gpu', webgl());
+  set('gpu', gpuName() || NA);
   set('webgpu', yesNo(!!nav.gpu));
   const tz = Intl.DateTimeFormat().resolvedOptions();
   set(

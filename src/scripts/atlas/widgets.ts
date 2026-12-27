@@ -3,6 +3,7 @@
 // the Moody Castle and shows once that is close (Deovandski, 2026-12-26: "Instead of being on the bottom left, it will be
 // when you zoom in into the actual castle on the world map, and it will only appear when you are on the detailed view of
 // the Moody Castle").
+import { loading } from '../../components/reusable/loading.ts';
 import { dateOf } from '../../atlas/clock.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
 import type { App } from './app.ts';
@@ -109,7 +110,9 @@ export class Widgets implements Painter {
       this.draw();
       this.onready();
     };
-    load().catch((error: unknown) => console.warn(error)); // the map works without it
+    loading(id === METER ? 'the Bahyum-meter' : 'the Time Keeper', load()).catch((error: unknown) =>
+      console.warn(error),
+    ); // the map works without it
   }
   /** Set by MapView: something came in, so a map that stands still is painted again. */
   onready: () => void = () => {};

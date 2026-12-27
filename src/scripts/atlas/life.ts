@@ -1,6 +1,7 @@
 // The moving things over the map: Flingas, Wingas, traders and the people in the towns, on a canvas over the SVG.
 // Far away each is a black dot, closer by a small sprite, and then a larger one with more in it. Loaded after the map
 // (map.ts). Who is where is src/atlas/life.ts (the world, from the date) and src/atlas/strolls.ts (a town).
+import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { covers, nameOf, placeSpot } from '../../atlas/actions.ts';
 import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../../atlas/clock.ts';
 import { NOW } from '../../atlas/factions.ts';
@@ -229,11 +230,14 @@ export class LifeLayer {
       if (!res.ok) throw new Error(`${file}: ${res.status}`);
       return res.json() as Promise<T>;
     };
-    Promise.all([
-      get<Index>('life/index.json'),
-      // An older copy of the official map has no list of paths: no Winga flies then.
-      get<{ paths: Stretch[] }>('paths.json').catch(() => ({ paths: [] })),
-    ]).then(
+    loading(
+      'what moves',
+      Promise.all([
+        get<Index>('life/index.json'),
+        // An older copy of the official map has no list of paths: no Winga flies then.
+        get<{ paths: Stretch[] }>('paths.json').catch(() => ({ paths: [] })),
+      ]),
+    ).then(
       ([index, { paths }]) => {
         this.index = index;
         this.paths = paths;
@@ -258,6 +262,7 @@ export class LifeLayer {
       sheet.ready = true;
       if (!this.playing) this.look();
     };
+    loadingPicture('what moves', `${this.app.base}/data/${at.file}`);
     image.src = `${this.app.base}/data/${at.file}`;
     this.sheets.set(at.file, sheet);
     return null;
@@ -507,7 +512,7 @@ export class LifeLayer {
     if (own && (typeof known !== 'object' || known.ground !== own)) return this.settle(id, own);
     if (known) return typeof known === 'object' ? known.town : null;
     this.towns.set(id, 'coming');
-    fetch(`${this.app.base}/data/details/ground/${id}.json`)
+    loading('the towns', fetch(`${this.app.base}/data/details/ground/${id}.json`))
       .then(async (res) => (res.ok ? ((await res.json()) as Ground) : null))
       .then(
         (ground) => {

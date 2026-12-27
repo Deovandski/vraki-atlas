@@ -1,4 +1,5 @@
 // The Mail page: how many days a letter takes, on a map and in a table. It saves nothing and sends nothing.
+import { loading } from '../components/reusable/loading.ts';
 import { bandOf } from '../lib/mail-bands';
 import type { MailTable, MailTown } from '../lib/mail';
 
@@ -149,16 +150,17 @@ if (wings)
     (seen, watch) => {
       if (!seen.some((s) => s.isIntersecting)) return;
       watch.disconnect();
-      import('./mail-wings')
-        .then(({ fly }) => fly(wings))
-        .catch((error: unknown) => {
-          console.error(error);
-          $('wings-says').textContent = 'The Wingas and the weather didn’t load. Try the page again.';
-        });
+      loading(
+        'the Wingas',
+        import('./mail-wings').then(({ fly }) => fly(wings)),
+      ).catch((error: unknown) => {
+        console.error(error);
+        $('wings-says').textContent = 'The Wingas and the weather didn’t load. Try the page again.';
+      });
     },
     { rootMargin: '200px' },
   ).observe(wings);
 if (from)
-  start().catch(() => {
+  loading('the mail', start()).catch(() => {
     $('mail-answer').textContent = 'The days didn’t load. Try the page again.';
   });
