@@ -29,15 +29,18 @@ export interface Index {
   pictures: Record<string, { file: string; size: [number, number] }>;
   sketch: { size: [number, number]; tile: number };
 }
-/** Fetches from GitHub, and tries again when it's busy (429 or 5xx) or drops the connection: 2, 4, 8 and 16 seconds apart. */
+/** The longest wait before `get()` gives up, in seconds. */
+const LONGEST = 64;
+/** Fetches from GitHub, and tries again when it's busy (429 or 5xx) or drops the connection: 2, 4, 8, 16, 32
+ *  and 64 seconds apart, because it has been busy for longer than half a minute (2026-12-27). */
 export async function get(url: string, wait = 2): Promise<Response> {
   let why: unknown;
   try {
     const res = await fetch(url);
-    if (wait > 16 || (res.status !== 429 && res.status < 500)) return res;
+    if (wait > LONGEST || (res.status !== 429 && res.status < 500)) return res;
     why = `${res.status} ${res.statusText}`;
   } catch (error) {
-    if (wait > 16) throw error;
+    if (wait > LONGEST) throw error;
     why = error;
   }
   console.warn(`GitHub didn't answer (${why}). Trying again in ${wait} seconds.`);
