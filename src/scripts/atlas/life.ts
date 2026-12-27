@@ -12,11 +12,12 @@ import { keyOf, type Point } from '../../atlas/model.ts';
 import { PACE, PACES, beat, lasts, paceWords } from '../../atlas/pace.ts';
 import { Town, type Ground, type Hour, type Stroller } from '../../atlas/strolls.ts';
 import { night, sunOver, type Sun } from '../../atlas/sun.ts';
-import { post, type MailRules, type MailWorld, type Stretch } from '../../atlas/winga.ts';
+import { post, storms, type MailRules, type MailWorld, type Stretch } from '../../atlas/winga.ts';
 import type { App } from './app.ts';
 import type { Lamp } from './daylight.ts';
 import type { Seen } from './details.ts';
 import { grounds } from './grounds.ts';
+import { W, climates } from './place-weather.ts';
 import { sceneOf, type SceneHost } from './scene.ts';
 
 /** What it needs from the page around it: the editor's App has all of it, and the Mail page's map (mail-sky.ts) has only this. */
@@ -284,17 +285,8 @@ export class LifeLayer {
       };
       const places = atlas.all('places').map(([, p]) => p),
         circles = atlas.all('circles').map(([, c]) => c),
-        rules = (app.travel as Partial<MailRules>).winga_mail;
-      this.life = new Life({
-        spot,
-        sun: (day, at) => this.sun.risesAndSets(day, at),
-        wayIn: (town, circle) => wayIn(atlas, town, circle),
-        circles,
-        roads: [...app.world.routes, ...app.world.lanes],
-        size: app.world.size,
-        name: (id) => nameOf(atlas, keyOf('places', id)),
-        // The mail times of every game.
-        mail:
+        rules = (app.travel as Partial<MailRules>).winga_mail,
+        mail =
           rules && this.paths.length
             ? post(
                 {
@@ -306,7 +298,19 @@ export class LifeLayer {
                 { winga_mail: rules },
                 this.paths,
               )
-            : { posts: [], days: () => undefined, line: () => [], own: [], rests: [] },
+            : null,
+        bad = rules && storms(rules, W, climates(app));
+      this.life = new Life({
+        spot,
+        sun: (day, at) => this.sun.risesAndSets(day, at),
+        wayIn: (town, circle) => wayIn(atlas, town, circle),
+        circles,
+        roads: [...app.world.routes, ...app.world.lanes],
+        size: app.world.size,
+        name: (id) => nameOf(atlas, keyOf('places', id)),
+        // The mail times of every game.
+        mail: mail ?? { posts: [], days: () => undefined, line: () => [], own: [], rests: [] },
+        held: mail && bad ? (from, to, day) => mail.held(from, to, day, bad) : undefined,
         cities: places.filter((p) => p.kind === 'city').map((p) => String(p.id)),
         main: app.travel.fares?.main_roads ?? [],
         goods: (id) => {

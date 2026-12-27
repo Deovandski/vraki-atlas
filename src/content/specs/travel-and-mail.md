@@ -12,16 +12,18 @@ chart:
         { label: "No", steps: [{ title: "It waits at the nearest one", text: "somebody has to pick it up" }] } ] }
     - { icon: "🧭", title: "Find the way", text: "along the roads and the coast, and a few straight flights" }
     - { icon: "🔢", title: "Count the road circles", text: "two a day, rounded up, at least one day" }
-    - { kind: end, icon: "📬", title: "Days until it lands", text: "an answer takes as long again" }
+    - { icon: "⛈️", title: "Add the storms", text: "a day for each one on the way, from the date’s own weather" }
+    - { kind: end, icon: "📬", title: "Days until it lands", text: "an answer flies back the same way" }
 sheet:
-  reads: "`world/travel.json` and the roads of `world/world-map.json`"
+  reads: "`world/travel.json`, the roads of `world/world-map.json`, and `weather/weather.json` for the storms"
   writes: "`world/paths.json`: every stretch between two road circles, and who can go along it"
   checked: "The rule’s own examples, at every build, `tools/test-winga.ts` and `tools/test-world.ts`"
-  code: ["src/atlas/winga.ts", "src/atlas/travel.ts", "src/world/paths.ts", "src/pages/mail.astro", "src/scripts/mail-wings.ts"]
+  code: ["src/atlas/winga.ts", "src/atlas/travel.ts", "src/world/paths.ts", "src/pages/mail.astro", "src/scripts/mail-wings.ts", "src/scripts/mail-storms.ts"]
 why:
   - { what: "One rule for the mail of every game", because: "Deovandski, 2026-12-26: “so that all games that makes use of it has to deal with the ‘delay’ in communication”." }
   - { what: "One list of paths for travellers and Wingas", because: "Deovandski, 2026-12-26: “an universal pathing system shared by winga and the current pathing system”. Each stretch says who can go along it." }
   - { what: "Places are listed, and not roads", because: "No Shared Boat goes to Aldemeri, Cruro or Hifuna. Every road that starts or ends there follows, so a new one can’t be forgotten." }
+  - { what: "A storm costs a day, and never two in a row", because: "Deovandski chose “One day for each storm” on 2026-12-26. At the very worst a letter takes twice its days." }
 papers: [roads-boats-and-mail]
 see: { page: "mail/", name: "The Mail page" }
 ---
@@ -30,4 +32,6 @@ One road circle is one day for a traveller. A traveller pays by the circle, and 
 
 A Winga flies two circles a day. It follows the roads and the coast, never crosses the open ocean or the open desert, and hands its letters to a fresh Winga at every rest stop, so they fly on through the night. Nobody knows what a letter says before it lands.
 
-The Atlas works out the days with the same steps as HusbandOutWorld, written once in Python there and once in TypeScript here. The rule carries its own worked examples. When this side gets one of them wrong, the build stops. Games don’t have to count at all: HusbandOutWorld publishes the days between every two embassies.
+A storm or snow at noon over the road circles of a day holds the Winga up for that day. The day after, it flies on. The weather comes from the date alone, so the same letter is late in every game. On the big map, the Wingas wait at their stops for the same storms.
+
+The Atlas works out the days with the same steps as HusbandOutWorld, written once in Python there and once in TypeScript here. The rule carries its own worked examples. When this side gets one of them wrong, the build stops. Games don’t have to count at all: HusbandOutWorld publishes the days between every two embassies, without storms, and which spots to ask the weather for.

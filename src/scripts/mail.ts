@@ -1,5 +1,6 @@
 // The Mail page: how many days a letter takes, on a map and in a table. It saves nothing and sends nothing.
 import { loading } from '../components/reusable/loading.ts';
+import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../atlas/clock';
 import { bandOf } from '../lib/mail-bands';
 import type { MailTable, MailTown } from '../lib/mail';
 
@@ -18,7 +19,11 @@ const svg = (tag: string, set: Record<string, string | number>, ...inside: (stri
 };
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const from = $<HTMLSelectElement>('mail-from'),
-  to = $<HTMLSelectElement>('mail-to');
+  to = $<HTMLSelectElement>('mail-to'),
+  date = $<HTMLInputElement>('mail-date'),
+  month = $<HTMLSelectElement>('mail-month'),
+  year = $<HTMLInputElement>('mail-year');
+type StormDays = typeof import('./mail-storms').stormDays;
 
 async function start(): Promise<void> {
   const res = await fetch($('mail').dataset.table!);
@@ -26,6 +31,14 @@ async function start(): Promise<void> {
   const t = (await res.json()) as MailTable,
     town = (id: string) => t.towns.find((x) => x.id === id)!;
   const back = (days: number) => 2 * days || t.sameTownAnswer;
+  let stormDays: StormDays | null = null;
+  /** The day the letter leaves, or null when that isn't a day of the calendar. */
+  const leaves = (): number | null => {
+    const [d, y] = [Number(date.value), Number(year.value)],
+      m = Number(month.value);
+    const right = Number.isInteger(d) && d >= 1 && d <= MONTHS[m].days && Number.isInteger(y) && y >= 1 && y <= 9999;
+    return right ? dayOf(y, m, d) : null;
+  };
 
   function show(): void {
     // The letter flies from the embassy of A to the embassy of B: their own, or the nearest one.
@@ -43,6 +56,21 @@ async function start(): Promise<void> {
         ? []
         : [`${B.name} has no embassy, so the letter waits at ${toAt.name} until somebody picks it up.`]),
     ];
+    // The storms of the days it is on its way, and then those that the answer meets.
+    const day = leaves(),
+      late = day === null || !stormDays ? 0 : stormDays(t, a, b, day),
+      lands = days + late,
+      home = day === null || !stormDays ? 0 : stormDays(t, b, a, day + lands);
+    if (day === null)
+      waits.push(
+        `${MONTHS[Number(month.value)].name} has ${MONTHS[Number(month.value)].days} days, and the year is a number from 1 to 9999. Without a date, this is how long it takes with no storm.`,
+      );
+    else if (a !== b && stormDays)
+      waits.push(
+        late
+          ? `Storms or snow on the way cost it ${many(late, 'day')}. Without them it takes ${many(days, 'day')}. It lands on ${dateWords(day + lands)}`
+          : `No storm holds it up. It lands on ${dateWords(day + lands)}`,
+      );
     $('mail-answer').replaceChildren(
       ...(a === b
         ? [
@@ -50,8 +78,8 @@ async function start(): Promise<void> {
             ` No Winga has to fly inside ${fromAt.name}. An answer comes after ${many(back(0), 'day')}.`,
           ]
         : [
-            el('b', '', many(days, 'day')),
-            ` from ${fromAt.name} to ${toAt.name}, ${many(t.circles[a][b], 'road circle')} on the way. An answer is back after ${many(back(days), 'day')}.`,
+            el('b', '', many(lands, 'day')),
+            ` from ${fromAt.name} to ${toAt.name}, ${many(t.circles[a][b], 'road circle')} on the way. An answer is back after ${many(lands + days + home, 'day')}.`,
           ]),
       ...waits.map((w) => el('span', 'mail-waits', w)),
     );
@@ -109,7 +137,7 @@ async function start(): Promise<void> {
       el(
         'table',
         '',
-        el('caption', '', `From ${fromAt.name} to every other place with Winga mail`),
+        el('caption', '', `From ${fromAt.name} to every other place with Winga mail, without storms`),
         el('thead', '', el('tr', '', ...['To', 'Road circles', 'Days', 'Answer after'].map(head))),
         el(
           'tbody',
@@ -128,6 +156,7 @@ async function start(): Promise<void> {
       ),
     );
   }
+  for (const field of [date, month, year]) field.addEventListener('change', show);
   from.addEventListener('change', show);
   to.addEventListener('change', show);
   $('mail-swap').addEventListener('click', () => {
@@ -142,6 +171,18 @@ async function start(): Promise<void> {
     }
   });
   show();
+  loading(
+    'the storms',
+    import('./mail-storms').then((storms) => {
+      stormDays = storms.stormDays;
+      show();
+    }),
+  ).catch((error: unknown) => {
+    console.error(error);
+    $('mail-answer').append(
+      el('span', 'mail-waits', 'The weather didn’t load, so no storm is counted. Try the page again.'),
+    );
+  });
 }
 // The map of the ways comes to life once it is on the screen: its script and its data are only for those who look.
 const wings = document.getElementById('wings');
@@ -160,7 +201,12 @@ if (wings)
     },
     { rootMargin: '200px' },
   ).observe(wings);
-if (from)
+if (from) {
+  // Today's date, in the year the map opens in.
+  const today = dateOf(dayOnEarth(new Date()));
+  date.value = String(today.date);
+  month.value = String(today.month);
   loading('the mail', start()).catch(() => {
     $('mail-answer').textContent = 'The days didn’t load. Try the page again.';
   });
+}

@@ -30,3 +30,5 @@
 | 2026-12-26 | A map on the Mail page with the ways, the stops, Wingas flying and the weather | Deovandski | Decided | "I love the map you showed on chat with the Winga pathing and the stops" | [09](../09-roads-boats-and-mail.md) |
 | 2026-12-27 | Every shared boat has a bunk, and only a private or a Half-Cruro boat has a crew that protects | Deovandski | Decided | "Crew protection comes with the Half-Cruro guild (or private boat.)" | [09](../09-roads-boats-and-mail.md) |
 | 2026-12-27 | A bit less chance of bandits on the shared wagon | Deovandski | Decided | Adventurers and guards often take it too | [09](../09-roads-boats-and-mail.md) |
+| 2026-12-27 | The day that each storm costs a letter counts from now on | Deovandski | Decided | It waited for the weather, and Deovandski approved that: "Odds are good." | [09](../09-roads-boats-and-mail.md) |
+| 2026-12-27 | A Winga waits one day for a storm, then flies whatever the weather | Claude | Decided | It is how "One day for each storm" was put to Deovandski: 3 days from Sanbi to Forway, and 6 at the very worst | [09](../09-roads-boats-and-mail.md) |

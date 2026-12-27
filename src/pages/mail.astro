@@ -3,6 +3,8 @@
 // world/travel.json, so it's changed there; src/atlas/winga.ts works out the days.
 import Base from '../layouts/Base.astro';
 import { SIZE, STOP_KINDS, network, rule, table } from '../lib/mail';
+import { MONTHS } from '../atlas/clock';
+import { NOW } from '../atlas/factions';
 import { BANDS } from '../lib/mail-bands';
 import { SERIES_URL, SITE_NAME, url } from '../lib/site';
 import '../styles/adventurers.css';
@@ -31,6 +33,12 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
         ))}
         <button type="button" id="mail-swap">Swap</button>
       </div>
+      <fieldset class="mail-pick mail-leaves">
+        <legend>It leaves on</legend>
+        <label>Day <input id="mail-date" inputmode="numeric" maxlength="3" value="1" autocomplete="off" /></label>
+        <label>Month <select id="mail-month">{MONTHS.map((m, i) => <option value={i}>{m.name}, {m.season.toLowerCase()}</option>)}</select></label>
+        <label>Year, A.G. <input id="mail-year" inputmode="numeric" maxlength="4" value={NOW} autocomplete="off" /></label>
+      </fieldset>
       <p class="mail-answer" id="mail-answer" aria-live="polite"></p>
       <noscript><p>The days need JavaScript.</p></noscript>
       <div class="mail-map" data-no-zoom>
@@ -38,11 +46,11 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
         <svg id="mail-map" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true"></svg>
       </div>
       <ul class="mail-key" aria-label="What the colours mean">{BANDS.map((b) => <li><i class={`band-${b.id}`}></i>{b.label}</li>)}</ul>
-      <p class="mail-note">A number is a town that Wingas fly to, and how many days a letter takes to get there. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. The dashed line is the way the Winga flies. Press a place on the map to send the letter there.</p>
+      <p class="mail-note">A number is a town that Wingas fly to, and how many days a letter takes to get there without storms. A small dot is a place with no embassy, in the colour of the embassy that keeps its letters. The dashed line is the way the Winga flies. Press a place on the map to send the letter there.</p>
       <div class="adv-table" id="mail-table"></div>
 
       <h2 id="ways">Where they fly, and where they rest</h2>
-      <p>Every way a Winga with mail can take, the Wingas that are on their way, and the weather, all of the same day. Along the roads and the coast there is a stop after each day of flying, where the letters are handed to a fresh Winga. So they go on through the night. Press a Winga or a stop to read what it is. Storms don’t hold these Wingas up yet: that waits until Deovandski approves the weather.</p>
+      <p>Every way a Winga with mail can take, the Wingas that are on their way, and the weather, all of the same day. Along the roads and the coast there is a stop after each day of flying, where the letters are handed to a fresh Winga. So they go on through the night. Press a Winga or a stop to read what it is. In a storm or snow a Winga waits for a day, at the last stop before it.</p>
       <div class="wings" id="wings" data-base={url('').replace(/\/$/, '')} data-no-zoom>
         <div class="wings__view" tabindex="0" role="group" aria-label="Map of the ways of the Wingas">
           <div class="wings__map">
@@ -98,6 +106,7 @@ const decides = ['What people write to each other, and what comes of it.', 'Whet
       <ul>
         <li>A Winga follows the roads and the coast. It never flies over the open ocean or the open desert: there the Sunpathing Towers guide it. The way is the one with the fewest road circles, and where two roads share a circle, the letter changes roads. The file lists the circles of every way.</li>
         <li>A few ways go straight through the air. Such a flight counts as if it had a road circle about every 100 km, and the file gives those spots by their place on the map.</li>
+        <li>Storms aren’t in that file, because they come and go with the date. A game works them out from <a href={url('climate/')}>the weather</a>, which is the same everywhere: when noon’s weather is a storm or snow over a road circle that the letter would fly that day, it waits, and the day after it flies on whatever the weather. The rule has worked examples (<code>storm_examples</code>) to check with.</li>
         <li>Where anybody can go is one list, for travellers and Wingas: <a href={`${SERIES_URL}data/paths.json`}><code>/data/paths.json</code></a>. Each stretch between two road circles says who can go along it, what ground it crosses, and how dangerous that is in 1039 A.G.</li>
         <li>The nearest embassy is the one with the fewest road circles for a traveller, and the nearer one on the map when two have as many. A place on no road counts from its nearest road circle.</li>
         <li>Lands past the edge of the map have no mail, because nobody has counted the way there.</li>

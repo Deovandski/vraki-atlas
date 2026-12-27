@@ -1,8 +1,20 @@
 // How long Winga mail takes, on a small made-up map. Run with `npm test`. The real map is checked against the rule's own
 // examples at every build (src/pages/mail.astro).
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
-import { post, wrongDays, type MailRules, type MailWorld, type Stretch } from '../src/atlas/winga.ts';
+import { makeWeather, type WeatherData } from '../src/atlas/weather.ts';
+import { covers } from '../src/atlas/actions.ts';
+import {
+  heldUp,
+  post,
+  storms,
+  wrongDays,
+  wrongStorms,
+  type MailRules,
+  type MailWorld,
+  type Stretch,
+} from '../src/atlas/winga.ts';
 
 const town = (id: string, x: number, more = {}) => ({ id, name: id, kind: 'village', x, y: 0, ...more });
 /** Roads as world/paths.json has them: a stretch between every two stops. */
@@ -49,6 +61,8 @@ const rules: MailRules = {
     max_weight: 4,
     since: 680,
     leaves: 'Sunnulow',
+    storm_days: 1,
+    held_by: ['storm', 'snow'],
     keeps: [],
     outposts: {},
     rest_stops: [],
@@ -186,3 +200,62 @@ test('there is no mail past the edge of the map', () => {
   );
 });
 test('an example that no longer fits is noticed', () => assert.equal(wrongDays(mail, rules.winga_mail).length, 2));
+
+test('a storm over the road circles of a day costs a letter that day, and the day after it flies on', () => {
+  // From a to b are the circles 1 to 5: two on the first day, two on the second, one on the third.
+  const from = (bad: (day: number, x: number) => boolean) => mail.held('a', 'b', 100, (day, at) => bad(day, at[0]));
+  assert.deepEqual(
+    from(() => false),
+    [],
+  );
+  assert.deepEqual(
+    from((day, x) => day === 100 && x === 20),
+    [0],
+  );
+  // A storm over circle 3 on the first day is gone when it gets there.
+  assert.deepEqual(
+    from((day, x) => day === 100 && x === 30),
+    [],
+  );
+  // Held up on the first day, it meets the storm that it would have missed.
+  assert.deepEqual(
+    from((day, x) => (day === 100 && x === 10) || (day === 102 && x === 40)),
+    [0, 1],
+  );
+  assert.deepEqual(
+    from((day, x) => day === 102 && x === 40),
+    [],
+  );
+});
+test('storms never take more than its days from a letter, and the way back meets them the other way round', () => {
+  assert.deepEqual(
+    mail.held('a', 'b', 7, () => true),
+    [0, 1, 2],
+  );
+  assert.deepEqual(mail.stops('b', 'a'), mail.stops('a', 'b').toReversed());
+  assert.deepEqual(
+    mail.held('a', 'a', 7, () => true),
+    [],
+  );
+  assert.deepEqual(
+    heldUp([[0, 0]], { circles_per_day: 2, storm_days: 2 }, 7, () => true),
+    [0, 0],
+  );
+});
+test('the real rule’s examples with storms come out, with the real map and weather', () => {
+  const read = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')) as T;
+  const data = read<WeatherData>('weather/weather.json'),
+    real = read<MailRules>('world/travel.json'),
+    { zones } = read<{ zones: { id: string; shapes: [number, number][][] }[] }>('world/zones.json');
+  const W = makeWeather(data),
+    mail = post(read<MailWorld>('world/world-map.json'), real, read<{ paths: Stretch[] }>('world/paths.json').paths);
+  const climateAt = (at: [number, number]) =>
+      W.climate(W.zoneClimate[zones.find((z) => covers(z.shapes, at))?.id ?? ''] ?? 'coast'),
+    bad = storms(real.winga_mail, W, climateAt);
+  assert.ok(real.winga_mail.storm_examples!.length >= 5);
+  assert.deepEqual(wrongStorms(mail, real.winga_mail, bad), []);
+  assert.equal(
+    wrongStorms(mail, real.winga_mail, () => false).length,
+    real.winga_mail.storm_examples!.filter(([a, b, , days]) => mail.days(a, b) !== days).length,
+  );
+});

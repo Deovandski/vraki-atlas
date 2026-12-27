@@ -8,7 +8,9 @@
 //   mail.answer('sanbi', 'forway')   // 6 days until an answer is back
 //   mail.line('sanbi', 'forway')     // the way it flies on the map, from door to door
 //   mail.nearest('cruro')            // 'tastyleaf': Winga mail flies only between embassies, so Cruro's waits there
+//   mail.held('sanbi', 'forway', 379386, storms(rule, W, climateAt))   // the days that storms take, for a letter that leaves then
 import type { Said } from '../people/adventurers.ts';
+import type { Climate, Kind, makeWeather } from './weather.ts';
 
 export interface WingaRule {
   circles_per_day: number;
@@ -19,6 +21,9 @@ export interface WingaRule {
   max_weight: number;
   since: number;
   leaves: string;
+  /** What each storm on the way costs a letter, in days, and the weather that counts as one. */
+  storm_days: number;
+  held_by: Kind[];
   keeps: (Said & { q?: string })[];
   /** Towns with no embassy that get mail all the same, each with the place in it that Wingas fly to. */
   outposts: Record<string, string>;
@@ -28,6 +33,8 @@ export interface WingaRule {
   examples: [from: string, to: string, circles: number, days: number][];
   way_examples?: [from: string, to: string, circles: number, days: number][];
   nearest_examples: [place: string, embassy: string][];
+  /** `leaves` is a day counted as the weather counts it (weather/README.md), and `days` has the storms in it. */
+  storm_examples?: [from: string, to: string, leaves: number, days: number][];
 }
 export interface OwnLine {
   from: string;
@@ -70,6 +77,36 @@ export interface MailWorld {
 type Stop = string | number; // a place by its id, a road circle by its number
 type Spot = [x: number, y: number];
 
+/** Does the weather of a day keep a Winga from flying over a spot of the map? */
+export type Storms = (day: number, at: Spot) => boolean;
+/** Noon's weather is the day's. */
+const NOON = 8;
+export const storms =
+  (
+    rule: Pick<WingaRule, 'held_by'>,
+    weather: ReturnType<typeof makeWeather>,
+    climateAt: (at: Spot) => Climate,
+  ): Storms =>
+  (day, at) =>
+    rule.held_by.includes(weather.at(day, NOON, at[0], at[1], climateAt(at)).kind);
+
+/** The days that storms take from a letter that leaves on `day`: for each day lost, how many days it has flown by then.
+ *  A Winga waits when there is a storm at noon over a stop it would fly that day. The day after, it flies whatever the
+ *  weather, so no letter takes more than twice its days (World Lore Q&A › Travel, Q22). */
+export function heldUp(
+  stops: Spot[],
+  rule: Pick<WingaRule, 'circles_per_day' | 'storm_days'>,
+  day: number,
+  bad: Storms,
+): number[] {
+  const { circles_per_day: pace, storm_days: costs } = rule,
+    lost: number[] = [];
+  for (let flown = 0; flown * pace < stops.length; flown++)
+    if (stops.slice(flown * pace, (flown + 1) * pace).some((at) => bad(day + flown + lost.length, at)))
+      lost.push(...Array<number>(costs).fill(flown));
+  return lost;
+}
+
 export interface Post {
   /** Every named city and village on this side of the map's edge, with an embassy or not. */
   towns: string[];
@@ -97,6 +134,10 @@ export interface Post {
   spot(stop: RestStop): Spot;
   /** Days one way, or undefined where a place gets no mail. */
   days(from: string, to: string): number | undefined;
+  /** The road circles and the spots in the air that a letter flies over, which make its days (heldUp). */
+  stops(from: string, to: string): Spot[];
+  /** The days that storms take from a letter which leaves on that day (heldUp). It lands that many days later. */
+  held(from: string, to: string, day: number, bad: Storms): number[];
   /** Days until an answer is back. */
   answer(from: string, to: string): number | undefined;
 }
@@ -204,6 +245,7 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
       for (let at: Stop | null = town(b); at !== null; at = best.get(at)?.before ?? null) out.unshift(at);
     return out;
   };
+  const stops = (a: string, b: string) => way(a, b).flatMap((at) => (counts.has(at) ? [spots.get(at)!] : []));
   // The mail of an outpost starts and ends at its own place, not in the middle of the town.
   const line = (a: string, b: string) =>
     way(a, b)
@@ -253,6 +295,8 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
       return [...pieces.values()];
     },
     own,
+    stops,
+    held: (a, b, day, bad) => heldUp(stops(a, b), rule, day, bad),
     rests: [...rule.rest_stops.flatMap((s) => s.by), ...posts].flatMap((id) => (spots.has(id) ? [spots.get(id)!] : [])),
     spot: (s) =>
       s.x === undefined || s.y === undefined ? spots.get(s.kind === 'winga-rest' ? s.by[0] : s.id)! : [s.x, s.y],
@@ -263,6 +307,13 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
     },
   };
 }
+
+/** The same for its examples with a storm, which need the weather. */
+export const wrongStorms = (mail: Post, rule: WingaRule, bad: Storms): string[] =>
+  (rule.storm_examples ?? []).flatMap(([a, b, leaves, days]) => {
+    const here = (mail.days(a, b) ?? NaN) + mail.held(a, b, leaves, bad).length;
+    return here === days ? [] : [`${a} to ${b}, leaving on day ${leaves}: ${here} days here, ${days} in the rule`];
+  });
 
 /** The rule's own examples that this port gets wrong. */
 export const wrongDays = (mail: Post, rule: WingaRule): string[] => [

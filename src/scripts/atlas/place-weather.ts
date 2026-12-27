@@ -16,8 +16,18 @@ export interface Here {
   always: boolean;
 }
 
-export const zoneAt = (app: Host, at: Point): string =>
+export const zoneAt = (app: Pick<App, 'atlas'>, at: Point): string =>
   String(app.atlas.all('zones').find(([, z]) => covers(z.shapes as Point[][], at))?.[1].id ?? '');
+/** The climate of any spot of the map, found once for each. */
+export function climates(app: Pick<App, 'atlas'>): (at: Point) => Climate {
+  const known = new Map<string, Climate>();
+  return (at) => {
+    const id = String(at),
+      here = known.get(id) ?? W.climate(W.zoneClimate[zoneAt(app, at)] ?? 'coast');
+    known.set(id, here);
+    return here;
+  };
+}
 /** The weather of a place of the map at a moment, or nothing for one that isn't on it. */
 export function weatherAt(app: Host, id: string, day: number): Here | null {
   const p = app.atlas.get(keyOf('places', id)),

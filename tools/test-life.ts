@@ -270,3 +270,18 @@ test('the ground of a town says where its lamps are', () => {
     for (const [x, y] of ground.lamps!) assert.ok(x >= 0 && y >= 0 && x <= 640 && y <= 400, `${id}: ${x}, ${y}`);
   assert.ok(views[0][1].lamps!.length > 5);
 });
+test('a storm holds a Winga at the last stop before it, or at home, and its letters land a day later for each', () => {
+  const winga = new Set<Kind>(['winga']),
+    calm = { ...places, mail: { ...mail, days: () => 3, rests: [[400, 100]] as [number, number][] } },
+    says = (held: number[]) => {
+      const life = new Life({ ...calm, held: () => held });
+      return over(summer, 40, (now) => life.at(now, winga).filter((m) => / with mail from forway /.test(m.says())));
+    };
+  // On its third day the stop at 400 is behind a letter from Forway.
+  const waits = says([2]).filter((m) => / waiting for a storm to pass: day \d of 4\.$/.test(m.says()));
+  assert.ok(waits.length > 3);
+  assert.ok(waits.every((m) => m.rests && String(m.at) === '400,100'));
+  // Before its first stop there is only home: it leaves a day later, on its second day of four.
+  const late = says([0]).map((m) => m.says());
+  assert.ok(late.length > 5 && late.every((says) => /: day [234] of 4\.$/.test(says)), String(late.slice(0, 5)));
+});
