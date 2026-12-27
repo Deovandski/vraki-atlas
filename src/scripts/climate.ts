@@ -18,6 +18,7 @@ import {
 } from '../atlas/climate';
 import { loading } from '../components/reusable/loading.ts';
 import { MONTHS, YEAR, dateWords } from '../atlas/clock';
+import type { Asked } from '../atlas/odds';
 import { makeWeather, type Kind, type WeatherData } from '../atlas/weather';
 import type { ClimateTable } from '../lib/climate';
 import { band, chart, el, line, svg, type Told } from './climate-charts';
@@ -696,6 +697,8 @@ async function start(): Promise<void> {
 
   town.addEventListener('change', weather);
   year.addEventListener('change', oneYear);
+  /** The Odds tab, once somebody opened it. */
+  let odds: Promise<import('./climate-odds').Odds | null> | null = null;
   const turn = (by: number) => {
     year.value = String(Math.max(0, Math.min(9999, (yearOf(year, 0) ?? t.last) + by)));
     oneYear();
@@ -707,8 +710,20 @@ async function start(): Promise<void> {
   document.addEventListener('switch:change', (e) => {
     const { id, hash, source } = (e as CustomEvent<{ id: string; hash?: string; source: string }>).detail;
     if (hash && source === 'user') history.replaceState(null, '', hash);
+    if (id === 'tab-odds' && !odds)
+      odds = import('./climate-odds').then(
+        ({ Odds }) => new Odds(W, data, t, warm),
+        (err) => {
+          console.error(err);
+          odds = null;
+          $('od-says').textContent = 'The odds didn’t load. Try the page again.';
+          return null;
+        },
+      );
+    if (id.startsWith('odds-')) void odds?.then((o) => o?.ask(id.slice(5) as Asked));
     if (id === 'unit-c' || id === 'unit-f') {
       fahrenheit = id === 'unit-f';
+      void odds?.then((o) => o?.draw());
       weather();
       windsMap();
       void climate();
@@ -720,8 +735,8 @@ async function start(): Promise<void> {
   });
   weather();
   void climate();
-  if (location.hash === '#climate')
-    document.dispatchEvent(new CustomEvent('switch:select', { detail: { hash: '#climate' } }));
+  if (location.hash === '#climate' || location.hash === '#odds')
+    document.dispatchEvent(new CustomEvent('switch:select', { detail: { hash: location.hash } }));
 }
 if (town)
   loading('the climate', start()).catch((e) => {

@@ -179,10 +179,11 @@ async function start(): Promise<void> {
       weather?: string;
       zoneBy?: string;
       still?: boolean;
-      pace?: number;
+      day_takes?: number;
     };
     app.still = !!look.still;
-    app.pace = paceOf(look.pace);
+    // It was `pace` until 2026-12-27, and every browser had kept the usual speed of that time under it.
+    app.pace = paceOf(look.day_takes);
     app.hidden = hiddenLayers(look);
     if (look.background === 'sketch' || look.background === 'none') app.background = look.background;
     if (look.zooming === 'dynamic') app.zooming = look.zooming;
@@ -219,7 +220,7 @@ async function start(): Promise<void> {
           weather: app.weather,
           zoneBy: app.zoneBy,
           still: app.still,
-          pace: app.pace,
+          day_takes: app.pace,
         }),
       );
     } catch {

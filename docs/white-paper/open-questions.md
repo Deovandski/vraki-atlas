@@ -12,7 +12,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | How many ruined rooms does Bahyum Castle have at least, and how rare is a brand-new room? | [06](06-places-that-never-stay-the-same.md) |
 | Does a straight flight count a road circle about every 100 km? | [09](09-roads-boats-and-mail.md) |
 | Is a steady good always sold at the ceiling price of its grant? | [10](10-trade-and-two-kinds-of-prices.md) |
-| How often does it rain in each climate, and how warm is the desert? | [11](11-weather-from-the-date.md) |
+| How warm is the desert, and how high are the mountains that the World Lore gives no height for? | [11](11-weather-from-the-date.md) |
 | Are the bandits' levels right in the years before and after 1039 A.G.? They are worked out | [12](12-danger-on-the-road.md) |
 | How many traders, Wingas and Flingas should be on the map, and how often does one leave? | [13](13-a-map-that-moves.md) |
 | Does a small road to a village take a traveller days, and how many? | [14](14-where-roads-meet-streets.md) |

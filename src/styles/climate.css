@@ -110,4 +110,26 @@
 .wm-key ol { display: flex; margin: 0; padding: 0; list-style: none; }
 .wm-key li { flex: 1; text-align: center; line-height: 1.25; }
 .wm-key i { display: block; height: 14px; margin-bottom: 3px; }
-#weather, #trend { scroll-margin-top: 16px; }
+
+/* The odds of a day: the day's weather over the grey map, and a chip on each kingdom and city. On a phone the map scrolls sideways. */
+.od-scroll { overflow-x: auto; margin: 6px 0 8px; border-radius: 12px; }
+.od-map { min-width: 900px; margin: 0; overflow: hidden; }
+.od-map canvas { opacity: .62; }
+.od-map .cl-tip { z-index: 4; }
+.od-chips { position: absolute; inset: 0; pointer-events: none; }
+.od-pin { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; padding: 0 0 3px; border: 0; background: none; color: var(--ink); font: inherit; line-height: 1.15; cursor: pointer; pointer-events: auto; }
+.od-pin.below { transform: translate(-50%, 0); padding: 3px 0 0; }
+.od-pin:is(:hover, :focus-visible) { z-index: 3; }
+.od-pin.never { opacity: .75; }
+.od-name { font-size: 12px; font-weight: 700; color: #07090a; -webkit-text-stroke: 3px #fff; paint-order: stroke; white-space: nowrap; }
+.od-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); white-space: nowrap; font-size: calc(14px * var(--scale)); line-height: 1.35; }
+.od-pin .od-chip { font-size: 13px; padding: 1px 7px; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
+.od-chip i { width: 10px; height: 10px; border-radius: 50%; }
+.od-chip.came { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.od-tick { font-weight: 700; }
+.od-table { width: 100%; }
+.od-table th[scope=row] { white-space: nowrap; text-align: start; }
+.od-table :is(th, td) { vertical-align: top; }
+.od-set { display: flex; flex-wrap: wrap; gap: 5px; }
+.climate .od-row p { margin: 4px 0 0; color: var(--ink-soft); font-size: calc(14px * var(--scale)); }
+#weather, #trend, #odds { scroll-margin-top: 16px; }
