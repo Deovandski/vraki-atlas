@@ -6,6 +6,7 @@ import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../../atlas/clock.
 import { NOW } from '../../atlas/factions.ts';
 import { wayIn } from '../../atlas/gates.ts';
 import { Life, type Kind, type Mover } from '../../atlas/life.ts';
+import { MOVING } from '../../atlas/layers.ts';
 import { keyOf, type Point } from '../../atlas/model.ts';
 import { PACE, PACES, beat, nextPace, paceWords } from '../../atlas/pace.ts';
 import { Town, type Ground, type Hour, type Stroller } from '../../atlas/strolls.ts';
@@ -18,7 +19,8 @@ import { grounds } from './grounds.ts';
 import { sceneOf, type SceneHost } from './scene.ts';
 
 /** What it needs from the page around it: the editor's App has all of it, and the Mail page's map (mail-sky.ts) has only this. */
-export type LifeHost = SceneHost & Pick<App, 'travel' | 'base' | 'hidden' | 'still' | 'pace' | 'say' | 'keepLook'>;
+export type LifeHost = SceneHost &
+  Pick<App, 'travel' | 'base' | 'hidden' | 'still' | 'pace' | 'say' | 'keepLook' | 'guest'>;
 interface Sheet {
   file: string;
   w: number;
@@ -107,8 +109,8 @@ export class LifeLayer {
     this.sun = sunOver(app.world);
     // The novels' year, on today's date: in 1039 A.G. the Flingas stayed for the winter.
     const { month, date, time } = dateOf(dayOnEarth(new Date()));
-    this.day = dayOf(NOW, month, date) + time;
-    this.playing = !app.still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.day = app.guest?.day ?? dayOf(NOW, month, date) + time;
+    this.playing = !app.still && app.guest?.clock !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'atlas__life';
     this.canvas.setAttribute('aria-hidden', 'true');
@@ -267,7 +269,9 @@ export class LifeLayer {
   draw(): void {
     const { app } = this;
     this.life = null;
-    this.box.hidden = !!app.side && sceneOf(app).inside;
+    this.box.hidden =
+      (!!app.side && sceneOf(app).inside) ||
+      (!!app.guest && (!app.guest.clock || MOVING.every((id) => app.hidden.has(id))));
     if (this.index) {
       const { atlas } = app,
         zones = atlas.all('zones'),

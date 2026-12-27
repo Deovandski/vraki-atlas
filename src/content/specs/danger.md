@@ -16,7 +16,7 @@ sheet:
   reads: "`danger/`, `drafts/factions.json`, and the levels, roads and habitats of HusbandOutWorld"
   writes: "`danger.json` for the editor, and `danger-years.json` for the games"
   checked: "`npm run danger` and `tools/test-danger.ts`"
-  code: ["danger/README.md", "danger/encounters.json", "danger/danger.json", "src/danger/encounters.ts", "tools/danger.ts"]
+  code: ["danger/README.md", "danger/encounters.json", "danger/danger.json", "src/danger/encounters.ts", "src/scripts/atlas/draw-danger.ts", "tools/danger.ts"]
 why:
   - { what: "The odds live here, and not in one game", because: "Deovandski, 2026-12-26: “set it at the atlas level and have that game just inherit it”." }
   - { what: "Only the bandits change with the years", because: "Deovandski, 2026-12-26: “Hash bands, nature is basically constant since A.G of 0. Bandit threat level does change over time.”" }

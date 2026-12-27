@@ -20,9 +20,10 @@
     "life": "node tools/life.ts",
     "seasons": "node tools/seasons.ts",
     "world": "node tools/world.ts",
+    "shared-map": "node tools/shared-map.ts",
     "format": "prettier --write \"src/**/*.ts\" \"tools/**/*.ts\"",
     "check": "astro sync && tsc --noEmit --runExternalCode",
-    "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/i18n.ts build && node tools/stats.ts",
+    "build": "node tools/data.ts && astro build && node tools/prune-originals.ts && node tools/shared-map.ts && node tools/i18n.ts build && node tools/stats.ts",
     "preview": "node tools/i18n.ts serve",
     "perf": "node tools/perf-budget.ts",
     "i18n": "node tools/i18n.ts",
@@ -37,7 +38,8 @@
     "linkedom": "^0.18.15",
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   },
   "overrides": {
     "svgo": {

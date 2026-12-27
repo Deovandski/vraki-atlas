@@ -12,7 +12,7 @@ import type { Side } from '../../atlas/pixel/sides.ts';
 import { MISSING, counted } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import { esc } from './draw.ts';
-import type { MapView } from './map.ts';
+import type { Hands } from './hands.ts';
 
 export const option = (value: string, words: string, chosen: unknown) =>
   `<option value="${esc(value)}"${String(chosen ?? '') === value ? ' selected' : ''}>${esc(words)}</option>`;
@@ -565,7 +565,7 @@ export function renameZone(app: App, input: HTMLInputElement): void {
 /** One field of the selected item was changed. */
 export function editField(
   app: App,
-  map: MapView,
+  hands: Hands,
   name: string,
   input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
 ): void {
@@ -590,7 +590,7 @@ export function editField(
   if (name === 'x' || name === 'y') {
     const spot = act.spotOf(it);
     if (!spot || value === '' || !Number.isFinite(no)) return wrong('X and Y are numbers.');
-    return map.moveTo(key, name === 'x' ? [no, spot[1]] : [spot[0], no]);
+    return hands.moveTo(key, name === 'x' ? [no, spot[1]] : [spot[0], no]);
   }
   let target: Key = key,
     item: Item = { ...it };

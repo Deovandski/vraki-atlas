@@ -12,6 +12,8 @@ The Settings menu (the gear, top right) saves your Text size choice in your brow
 
 **Your changes to the facts.** The Facts page saves them the same way, under the key `vraki-atlas-facts` for Bahyum Castle and `vraki-atlas-facts-<place>` for any other place. A game's file opened there to be checked is only read, never saved or sent. **Start over** on that page removes your changes to the place it shows.
 
+**The map on other websites.** The files under `/vraki-atlas/map/` are the map without the editor, for the project's other websites to copy. That map saves nothing in the browser and sends nothing, and it opens only the files that are served with it.
+
 **Offline copies.** So the site (and the app, if you install it) opens without a connection, a service worker saves copies of the home page and of every page you open, with their styles, scripts and fonts, in your browser's Cache Storage. Images, the map's data and anything from other websites are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.
 
 **Stats for nerds.** The debug page (Settings › DEBUG, `/debug/`) shows what your browser tells the page about itself: browser and device, screen, storage use, connection, page timings. It reads this only to show it to you on that page. Nothing is saved and nothing is sent anywhere; the page only asks this website for its build file (`stats.json`) and times three small requests to it.

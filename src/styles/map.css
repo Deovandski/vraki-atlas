@@ -1,0 +1,126 @@
+/* The map as it is drawn (src/scripts/atlas/map.ts): its pictures, pins, roads, zones, and what the layers colour. The
+   editor uses it (after editor.css, which styles its buttons and its panel), and so does the map that other websites show
+   (src/shared-map/), where it lives in a shadow root of its own. So nothing here may count on the page around it, except
+   for the colours --paper, --ink, --rule and the typeface --sans. */
+.atlas__ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.atlas__seasons { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.atlas__seasons[hidden] { display: none; }
+.atlas__ground.has-seasons .the-map { visibility: hidden; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
+#map:active { cursor: grabbing; }
+#map.is-armed { cursor: crosshair; }
+#map:focus-visible { outline-offset: -3px; }
+.atlas__zoom { position: absolute; inset-inline-end: 12px; top: 12px; display: grid; gap: 6px; }
+.atlas__zoom button { width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; display: grid; place-items: center; background: var(--paper); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+
+/* ---------- What is drawn ---------- */
+#map .fix { transform: scale(var(--inv)); }
+#map path, #map circle, #map rect { vector-effect: non-scaling-stroke; }
+#map .fix * { vector-effect: none; }
+#map .hit { fill: transparent; stroke: none; }
+#map text { font: 600 13px var(--sans); fill: #fff; stroke: #10181c; stroke-width: 3.5px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+.pin { cursor: pointer; stroke: #10181c; stroke-width: 1.5; fill: #fff; }
+.pin--city { fill: #ff5ab3; }
+.pin--village, .pin--place { fill: #ffd84d; }
+.pin--poi { fill: #6fe3ff; }
+.pin--landmark { fill: #ffa04d; }
+.pin--unnamed { fill: #cfd6d8; }
+.pin--exit { fill: #9dff8a; }
+.pin--gate { fill: #ffffff; }
+.pin--dock { fill: #8fd0ff; }
+.pin--door { fill: #e3b5ff; }
+.pin--still { pointer-events: none; }
+/* A press on one of these goes in. */
+#map .pin__door { fill: #10181c; stroke: none; pointer-events: none; }
+.pin--way:is(.pin--landmark, .pin--place) { fill: #e3b5ff; }
+.pin--note { fill: #fff27a; }
+#map .pin--city text { font-size: 15px; }
+#map .pin--circle text { font-size: 11px; }
+/* Labels and small pins wait until the map is close enough (data-close, map.ts). */
+#map:is([data-close="0"], [data-close="1"]) :is(.pin--village, .pin--poi, .pin--unnamed, .pin--circle):not(.is-selected) text,
+#map:is([data-close="0"], [data-close="1"]):not(.in-layout) .pin--gate,
+#map:is([data-close="2"], [data-close="3"]):not(.in-layout) .pin--gate text,
+#map[data-close="2"] :is(.pin--unnamed, .pin--circle, .pin--landmark):not(.is-selected) text,
+#map[data-close="3"] .pin--landmark:not(.is-selected) text,
+#map:is([data-close="0"], [data-close="1"]) .pin--landmark:not(.is-selected),
+#map:is([data-close="0"], [data-close="1"]) .district .zone__name,
+#map:is([data-close="0"], [data-close="1"]):not(.in-layout) .pin--door,
+#map:is([data-close="2"], [data-close="3"]):not(.in-layout) .pin--door text,
+#map[data-close="0"] .pin__door,
+#map[data-close="0"] .zone__name { display: none; }
+#map[data-close="0"] :is(.pin--village, .pin--poi, .pin--unnamed) .fix { transform: scale(calc(var(--inv) * .7)); }
+#map[data-close="0"] .pin--circle .fix { transform: scale(calc(var(--inv) * .55)); }
+.road { fill: none; stroke: rgba(16, 24, 28, .6); stroke-width: 2; pointer-events: none; }
+.road--private { stroke: #fff; stroke-width: 3; stroke-dasharray: 7 5; }
+.road--small { stroke: #ffe7a3; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.road--small.road--boat { stroke: #bfe6ff; }
+.zone path { fill-opacity: .38; stroke: #fff; stroke-width: 1.2; cursor: pointer; }
+.zone:hover path { fill-opacity: .5; }
+.zone.is-selected path { fill-opacity: .6; stroke: #ff2e88; stroke-width: 3; }
+.district { pointer-events: none; }
+.district path { fill-opacity: .3; stroke: #fff; stroke-width: 1.5; }
+.district.is-proposed path { stroke-dasharray: 7 5; }
+.part { cursor: pointer; }
+#map .part .hit { stroke: transparent; stroke-width: 16; }
+#map .part:not(.is-area) path { fill: none; }
+.part__line { stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px #10181c); }
+.part.is-area .part__line { fill-opacity: .55; stroke-width: 1.5; }
+.part--buildings.is-area .part__line { fill-opacity: .9; }
+#map :is(.district, .part--district) .zone__name { font-size: 14px; letter-spacing: .06em; fill: #ffe9a8; }
+.part--district.is-area .part__line { fill-opacity: .28; stroke: #fff; stroke-width: 2; }
+.part--walls .part__line { stroke-width: 6; }
+.part.is-proposed .part__line { stroke-dasharray: 7 5; }
+.part.is-proposed.is-area .part__line { stroke-dasharray: 3 3; }
+.part.is-selected .part__line { stroke: #ff2e88; stroke-width: 5; }
+.pin.is-selected { stroke: #ff2e88; stroke-width: 4; }
+#map .pin.is-selected text { fill: #ffd1e6; }
+.corner { fill: #fff; stroke: #ff2e88; stroke-width: 2.5; cursor: move; }
+.corner--new { fill: #ff2e88; stroke: #fff; stroke-width: 1.5; }
+.corner.is-selected { fill: #ff2e88; stroke: #fff; }
+.draft { fill: rgba(255, 46, 136, .2); stroke: #ff2e88; stroke-width: 3; }
+.blank { fill: #dfe5cf; }
+.grid { fill: none; stroke: rgba(0, 0, 0, .13); stroke-width: 1; }
+
+/* ---------- Factions ---------- */
+#map .ground { fill-rule: evenodd; stroke: rgba(255, 255, 255, .28); stroke-width: 1; pointer-events: none; }
+#map .ground:not(.is-held) { fill: transparent; }
+#map .ground.is-held { stroke: #fff; stroke-width: 2; stroke-dasharray: 7 5; }
+#map .ground.is-sure { stroke-dasharray: none; stroke-width: 2.5; }
+#map.is-picking .ground { pointer-events: all; cursor: pointer; }
+#map.is-picking .ground:hover { stroke: #ffd1e6; stroke-width: 3; }
+#map .ground.is-chosen { stroke: #ff2e88; stroke-width: 4; }
+#map.is-picking :is(.pin, .zone), #map .layer--flags { pointer-events: none; }
+#map:is(.has-factions, .has-danger) .zone path { fill-opacity: 0; }
+#map .flag { stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+
+/* ---------- Danger ---------- */
+.peril { stroke: #10181c; stroke-width: 1.5; pointer-events: none; }
+#map.is-picking .peril { pointer-events: all; cursor: pointer; }
+#map.is-picking .peril:hover { stroke: #ffd1e6; stroke-width: 3; }
+#map .peril.is-chosen { stroke: #ff2e88; stroke-width: 4; }
+#map .peril text { font-size: 10px; stroke-width: 2.5px; }
+#map:is([data-close="0"], [data-close="1"]) .peril text { display: none; }
+#map[data-close="0"] .peril .fix { transform: scale(calc(var(--inv) * .5)); }
+#map[data-close="1"] .peril .fix { transform: scale(calc(var(--inv) * .75)); }
+#map.has-danger .layer--roads .pin--circle { display: none; } /* the same circles, coloured by the danger */
+.atlas__map:has(#map.has-danger) .atlas__life { opacity: .3; } /* what moves would hide the levels and the numbers */
+
+/* ---------- The pictures of the towns ---------- */
+.layer--details { pointer-events: none; }
+.layer--details image { transform: scale(max(1, calc(var(--least) * var(--inv)))); }
+/* Dynamic, as in the game: the map's own size, a dot of a picture stays sharp, and one that arrives late comes into view. */
+.layer--details.is-dynamic image { transform: none; }
+.layer--details.is-dynamic .is-dots { image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) { .layer--details.is-dynamic .has-come { animation: come .25s; } }
+@keyframes come { from { opacity: 0; } }
+/* The pixel picture under a layout: the drawing over it hides, and a line or an area shows when it's pointed at or picked. */
+.pixel-art { image-rendering: pixelated; }
+/* It stands alone: whatever was under the layout goes once the pixel picture is there (it would stick out around it). */
+.layer--art:has(> .pixel-art) > :not(.pixel-art) { display: none; }
+.on-pixel-art .part .part__line { opacity: 0; fill-opacity: .15; }
+.on-pixel-art .part:hover .part__line { opacity: .7; }
+.on-pixel-art .part.is-selected .part__line { opacity: 1; }
+.on-pixel-art .part:not(:hover, .is-selected, .part--district) .zone__name { opacity: 0; }
+/* A district lies over the picture whenever its layer is on. */
+.on-pixel-art .part.part--district .part__line { opacity: 1; }
+.on-pixel-art .part.part--district:not(.is-selected) .part__line { fill-opacity: .28; }
