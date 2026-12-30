@@ -69,7 +69,7 @@ export interface Look {
 export interface Thing { /** The middle of its yard, in the layout's units, when that isn't the place's own spot. */ middle?: Point; draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number }
 export interface Looks { places: Record<string, Look>; things: Record<string, Thing> }
 
-type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number; /** A wall with a gate on every road through it. */ gated?: boolean; /** What a field grows, when it isn't left to chance. */ crop?: string };
+type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number; /** Metres from one street lamp to the next, down the middle of the road. */ lamps?: number; /** A wall with a gate on every road through it. */ gated?: boolean; /** What a field grows, when it isn't left to chance. */ crop?: string };
 type Spot = Item & { kind: string; at: Point; ref?: string | null; name?: string | null; basis?: string; leads?: string[]; access?: Access };
 export interface ViewPoint { id: string; ref: string | null; kind: string; name: string | null; basis: string; at: Point; tall: number; access?: Access; floors?: string[] }
 export interface ViewData extends Joined {
@@ -343,7 +343,10 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     for (let turn = 0; aloft.length < (look.swarm ?? 0) && turn < 4000; turn++) { const [x, y] = by(74), high = 16 + ((own() * 16) | 0), left = own() < 0.5; if (x < 14 || x > W - 14 || y < 44 || y > H - 8 || aloft.some(([u, v]) => Math.abs(u - x) < 26 && Math.abs(v - y + high) < 16) || points.some(({ at: [u, v] }) => Math.abs(u - x) < 22 && Math.abs(v - 10 - y + high) < 20)) continue; aloft.push([x, y - high]); stand.push({ x, y: H + y, draw: () => sweetSting(c, x, y, high, left) }); }
   }
   // Lamp posts along the streets, so the town isn't dark at night.
-  if (city) lines.forEach((p) => walk(p, 74, (x0, y0, ux, uy) => { const x = Math.round(x0 - uy * 4), y = Math.round(y0 + ux * 4); if (x > 6 && y > 12 && x < W - 6 && y < H - 4 && free(x, y, 6) && !water.at(x, y) && !street.at(x, y) && !planks.at(x, y)) { stand.push({ x, y, draw: () => post(c, x, y, light) }); lamps.push([x, y - 5]); } }));
+  // Where the layout says that they stand in the middle of the road (Sanbi), a small garden of blue flowers is around each.
+  const inMiddle = (n: number): boolean => ways[n].lamps !== undefined;
+  if (city) lines.forEach((p, n) => inMiddle(n) && walk(p, 74, (x0, y0) => { const x = Math.round(x0), y = Math.round(y0) + 2; if (x > 6 && y > 12 && x < W - 6 && y < H - 4 && free(x, y, 6) && !water.at(x, y) && !planks.at(x, y)) { stand.push({ x, y, draw: () => { post(c, x, y, light); c.dyed(FLOWER, () => { c.row(x - 2, x + 2, y, '3e8948'); c.dots([[x - 2, y - 1], [x + 2, y - 1], [x, y]], '7ea2f0'); }); } }); lamps.push([x, y - 5]); } }));
+  if (city) lines.forEach((p, n) => inMiddle(n) || walk(p, 74, (x0, y0, ux, uy) => { const x = Math.round(x0 - uy * 4), y = Math.round(y0 + ux * 4); if (x > 6 && y > 12 && x < W - 6 && y < H - 4 && free(x, y, 6) && !water.at(x, y) && !street.at(x, y) && !planks.at(x, y)) { stand.push({ x, y, draw: () => post(c, x, y, light) }); lamps.push([x, y - 5]); } }));
 
   // Mountains and trees, where nothing else is.
   if (!front) {

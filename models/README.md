@@ -14,6 +14,7 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `made/<model>.glb` | The model to use, whichever way it was made | `npm run models` |
 | `made/<model>.light.glb` | The same thing with at most 1,000 triangles, for whoever sees it from across a street | `npm run models` |
 | `made/index.json` | Every model, with its size, its number of triangles, its light model and what one bumps into | `npm run models` |
+| `made/street-lamps.json` | Where the street lamps of a town stand | `npm run models`, from the roads in [drafts/layouts/](../drafts/layouts) |
 | `made/<model>.png` | A picture of it beside somebody of 1.7 metres, with a line on the ground at every metre | `npm run models` |
 
 **A game takes `made/`, `places/`, `houses.json` and `kinds.json`.** `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
@@ -52,6 +53,10 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/atlas/pixel/castle.ts`), so a bed that moves here moves there. People, food and papers are only in the picture.
 
 **From the units of a view to metres:** a second view says how large its unit is, in `metres_per_unit` of `views/sides/<id>.json`. It is worked out from `measures` in `drafts/sides.json`, where a length in metres lies between two spots of the picture. `storey` is the height of the floor, up to the next one. A view without a scale can't have furniture yet: `npm run models` says so.
+
+## `made/street-lamps.json`, format 1
+
+Street lamps stand in rows, so they are told by the road, and every spot is worked out from it. Each line of `roads` is one road of one town: `place` and `way` are its ids in `drafts/layouts/`, `model` is what every lamp on it looks like, and `at` is a list of `[x, y, faces]`, in the units of the layout and in degrees as in `places/`. How sure a road's lamps are is its `lamps_basis` in the layout. A town that isn't in the file hasn't been told, so a game may choose.
 
 ## What one walks under, over and into
 
