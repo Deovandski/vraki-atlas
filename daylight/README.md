@@ -29,6 +29,8 @@ A day is a number, `year × 365 + (day of the year − 1) + the time of day`, th
 6. **The moon** goes round once in 29.53 days, full on Paulin 72nd, 1039 A.G. It follows the sun by its age: a full moon rises as the sun sets, a new one is up by day. Its light makes the night less dark.
 7. **The colour of the night is the moon's,** `#61f878`, as the World Lore says of the night sky (Deovandski, 2026-12-26: "Make sure night uses the moon color from the [world] lore"). `look.night` and `look.moonlight` say how much of it is left: a green that is nearly black without a moon, a brighter one under a full moon. `look.dark` and `look.moonlit` say how much of what lies under it the night hides, and that is nearly all of it (Deovandski, 2026-12-26: "Forests needs to be darker so the light on the city feels more realistic").
 
+**The lamps are white.** `lamps.colour` is the light of a Fost stone (Deovandski, 2026-12-30: "make sure to switch over the light in the houses from yellow to white (fost stone lamps.)"), and there are no candles or oil lamps in Vraki. `lamps.torches` lists the towns whose streets are lit by fire, which stays yellow: Gandew and Sundeath. So do campfires, everywhere. Where the lamps of a town are is `lamps` in its [city view](../views/README.md).
+
 Nothing is saved, and nothing is left to chance.
 
 ## Sunrise and sunset, for checking a port

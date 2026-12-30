@@ -39,7 +39,9 @@ The sun and the moon were drawn too at first, as two small discs that crossed th
 
 The first version stopped at the edge of a town's picture. Deovandski said yes to the towns as well, so now each one gets the light of its own spot. When it gets dark in Tastyleaf, Gandew is still in the sun.
 
-A dark town needs lamps. The pictures already had them along the streets, only nobody had to light them before. Now each one makes a hole in the dark, with a little yellow in it, and a street shows as a string of lights.
+A dark town needs lamps. The pictures already had them along the streets, only nobody had to light them before. Now each one makes a hole in the dark, and a street shows as a string of lights.
+
+That light was yellow at first, as it would be on Earth. In Vraki it is wrong. There are no candles and no oil lamps there: a lamp is a few Fost stones behind glass, and they shine white. "Make sure to switch over the light in the houses from yellow to white," Deovandski wrote (2026-12-30), and houses have such lamps in the villages as well as in the cities. So each house has one by its door now, and the villages, which used to be black at night, have lights. With so many lamps the cities were as light at midnight as at noon at first, so the more of them a town has, the less far each one reaches. Fire stays yellow: the campfires, and the streets of Gandew and Sundeath, where the World Lore has torches.
 
 For a while that light was hard to see, because the night was too kind. It let half of the day through, and a forest at midnight was as easy to read as one at noon with a cloud over it. "The dark shade for night still feels too day," Deovandski wrote. "Forests needs to be darker so the light on the city feels more realistic" (2026-12-26). A lamp is only as bright as what is around it is dark. So the night hides nearly all of the country now, and leaves a very dark green.
 

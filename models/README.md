@@ -74,19 +74,19 @@ A game that fills the streets between the named houses needs to know how a town 
 | Key | What it is |
 |---|---|
 | `id` | Its own. It never changes once it is out |
-| `place` or `kingdom` | The town, by its id in `drafts/layouts/`, or a kingdom of `kingdoms` below |
-| `about`, `is` | `order` is `loose` (a bit out of line, no two rows alike) or `strict` (in line, all alike). `gap` is `none` (wall to wall). `storeys` is [the least, the most], with the ground floor counted. `storey` (the height of one, up to the next), `wide` (along the street) and `deep` are [the least, the most] in metres. Two numbers that are the same mean that every house has it |
+| `place` or `kingdom` | The town, by its id in `drafts/layouts/`, or a kingdom of `kingdoms` below. With neither, it is true everywhere |
+| `about`, `is` | `order` is `loose` (a bit out of line, no two rows alike) or `strict` (in line, all alike). `gap` is `none` (wall to wall). `storeys` is [the least, the most], with the ground floor counted. `storey` (the height of one, up to the next), `wide` (along the street) and `deep` are [the least, the most] in metres. Two numbers that are the same mean that every house has it. `walls`, `roofs`, `doors`, `windows`, `light` (in a house and on it) and `street-light` are a list of colours, each written `rrggbb`, and a house has one of them. `lamp` is the model that hangs on the front wall |
 | `where`, `of` | Only `near` the spot `of`, or `far` from it. Without them it is true of the whole town. Where near ends isn't told, so each game goes from one to the other in its own way |
 | `say` | The fact in words. It wins where `is` is too short for it |
 | `basis`, `source` | As in `places/` |
 
-**`kingdoms`** lists the towns and villages that build as one: an `id` and its `places`. A fact of a kingdom is true in each of them.
+**`kingdoms`** lists the towns and villages that build as one: an `id` and its `places`. A fact of a kingdom is true in each of them. A place may be in more than one, such as `sanbi` and `sanbi-villages`, and then only one of them says a thing.
 
-**What comes first:** a house with something of its own, then the rule of its town, then the one of its kingdom. It is how they usually build, and not a rule for each house. Every size in metres is `proposed` so far: no source says how large a house is.
+**What comes first:** a house with something of its own, then the rule of its town, then the one of its kingdom, and last what is true everywhere. It is how they usually build, and not a rule for each house. Deovandski confirmed the widths in the two cities and the height of a storey (2026-12-30). How deep a house is, and every size in Tolerideme's villages, is `proposed`.
 
 ## `shapes/<model>.json`, format 1
 
-`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `water` or `fire`, for a reader that has a stone or a water of its own.
+`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `water` or `fire`, for a reader that has a stone or a water of its own. **`"glows": true`** is for one that gives light, such as the glass of a lamp. In the `.glb` it is the material's `emissiveFactor`, in the same colour.
 
 Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `sources`), and may have `at` and `turn`. **`"near": true`** is for a part that nobody misses from across the street, such as the joints between stones: the light model leaves it out.
 

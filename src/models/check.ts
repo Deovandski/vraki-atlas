@@ -113,6 +113,8 @@ export function shapeProblems(s: Shape, byHand = false): string[] {
   for (const id of twice([...s.paints, ...s.parts].map((x) => x.id))) out.push(`has "${id}" twice`);
   for (const p of s.paints) {
     if (!/^[0-9a-f]{6}$/.test(p.colour)) out.push(`${p.id}: "${p.colour}" is no colour, write rrggbb`);
+    out.push(...strange(p, ['id', 'colour', 'material', 'glows']).map((x) => `${p.id}: ${x}`));
+    if (p.glows !== undefined && p.glows !== true) out.push(`${p.id}: has "glows": true, or not at all`);
     if (!MATERIALS.includes(p.material)) out.push(`${p.id}: no material is called "${p.material}"`);
     if (!s.parts.some((q) => q.paint === p.id) && !byHand) out.push(`${p.id}: no part has this paint`);
   }
@@ -266,21 +268,34 @@ export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: 
 }
 
 /** The words a fact about houses may have. A new one may come at any time, and a reader leaves out what it doesn't know. */
-const HOUSES: Record<HouseFact['about'], readonly string[] | null> = {
+const HOUSES: Record<HouseFact['about'], readonly string[] | 'numbers' | 'colours' | 'model'> = {
   gap: ['none'],
   order: ['loose', 'strict'],
-  storeys: null,
-  storey: null,
-  wide: null,
-  deep: null,
+  storeys: 'numbers',
+  storey: 'numbers',
+  wide: 'numbers',
+  deep: 'numbers',
+  walls: 'colours',
+  roofs: 'colours',
+  doors: 'colours',
+  windows: 'colours',
+  light: 'colours',
+  'street-light': 'colours',
+  lamp: 'model',
 };
-export function houseProblems(h: Houses, atlas: Atlas): string[] {
+export function houseProblems(h: Houses, atlas: Atlas, models: string[]): string[] {
   const out = h.format === FORMAT ? [] : [`its format is ${h.format}, not ${FORMAT}`];
   out.push(...twice(h.facts.map((f) => f.id)).map((id) => `has the id "${id}" twice`));
   out.push(
-    ...twice(h.facts.map((f) => [f.place ?? `the kingdom ${f.kingdom}`, f.about, f.where ?? 'all'].join(' '))).map(
-      (x) => `says two things of ${x}`,
-    ),
+    ...twice(
+      h.facts.map((f) =>
+        [f.place ?? (f.kingdom ? `the kingdom ${f.kingdom}` : 'everywhere'), f.about, f.where ?? 'all'].join(' '),
+      ),
+    ).map((x) => `says two things of ${x}`),
+    // A village can be in two of the lists, and then only one of them may say how its roofs look.
+    ...twice(
+      h.facts.flatMap((f) => (h.kingdoms?.find((k) => k.id === f.kingdom)?.places ?? []).map((p) => `${p} ${f.about}`)),
+    ).map((x) => `says two things of ${x}, for two kingdoms it is in`),
   );
   for (const k of h.kingdoms ?? []) {
     const bad = strange(k, ['id', 'places', 'basis', 'source']);
@@ -296,15 +311,21 @@ export function houseProblems(h: Houses, atlas: Atlas): string[] {
       spots = atlas.points.get(f.place ?? '');
     if (!ID.test(f.id)) bad.push('needs an id of small letters, numbers and dashes');
     if (words === undefined) bad.push(`is about "${f.about}", which nobody reads`);
-    else if (words && !words.includes(f.is as string)) bad.push(`"is" has to be one of: ${words.join(', ')}`);
-    else if (!words) {
+    else if (words === 'model') {
+      if (!models.includes(f.is as string)) bad.push(`there is no model called "${String(f.is)}"`);
+    } else if (words === 'colours') {
+      if (!Array.isArray(f.is) || !f.is.length || !f.is.every((c) => /^[0-9a-f]{6}$/.test(String(c))))
+        bad.push('needs a list of colours in "is", each written rrggbb');
+    } else if (words !== 'numbers') {
+      if (!words.includes(f.is as string)) bad.push(`"is" has to be one of: ${words.join(', ')}`);
+    } else {
       const [lo, hi] = numbers(f.is, 2) ? (f.is as [number, number]) : [0, 0];
       if (f.about === 'storeys' && !(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 1 && hi >= lo))
         bad.push('needs the least and the most storeys in "is", whole numbers from 1 up');
       if (f.about !== 'storeys' && !(lo >= 2 && hi >= lo && hi <= 60))
         bad.push('needs the least and the most metres in "is", from 2 to 60');
     }
-    if (!f.place === !f.kingdom) bad.push('is about a "place" or a "kingdom"');
+    if (f.place && f.kingdom) bad.push('is about a "place" or a "kingdom", not both');
     if (f.kingdom && !h.kingdoms?.some((k) => k.id === f.kingdom))
       bad.push(`there is no kingdom called "${f.kingdom}"`);
     if (f.kingdom && f.of) bad.push('"of" is a spot of one town, so it can\'t be told of a kingdom');

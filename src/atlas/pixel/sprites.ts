@@ -1,5 +1,5 @@
 // What stands in a pixel city view. Every drawing is given the middle of its foot, and says how tall it is.
-import { WINDOW, dice, type Canvas } from './canvas.ts';
+import { FOST, WINDOW, dice, type Canvas } from './canvas.ts';
 import { DRAWINGS, turns } from './seasons.ts';
 import { MOATED, WALLED, nest, sanbiCastle, smartLadies, toleridemeCastle, type Yard } from './landmarks.ts';
 
@@ -15,18 +15,19 @@ export const ROOFS: Record<string, Roof> = {
 };
 const DARK = '3f2832', WOOD = 'b86f50', PLANK = '733e39';
 export type Draw = (c: Canvas, x: number, y: number, o: Dress) => void;
-export interface Dress { roof: Roof; wall: string; w: number; floors: number; sign?: string; flag?: string; chimney?: boolean; lamps: [number, number][] }
+export interface Dress { roof: Roof; wall: string; w: number; floors: number; sign?: string; flag?: string; chimney?: boolean; /** A Fost lamp hangs over the door of a house. */ lit?: boolean; lamps: [number, number][] }
 
 function shadow(c: Canvas, x: number, y: number, w: number): void { for (let i = -(w >> 1); i < (w >> 1) + 3; i++) for (const j of [0, 1]) c.shade(x + i + 1, y + j + 1); }
 const side = (wall: string) => (wall === 'ffffff' || wall === 'c0cbdc' ? '9fadc2' : 'b8956a');
 
-export const house: Draw = (c, x, y, { roof, wall, w, chimney }) => {
+export const house: Draw = (c, x, y, { roof, wall, w, chimney, lit, lamps }) => {
   const l = x - (w >> 1), r = l + w - 1, t = y - 5; shadow(c, x, y, w);
   c.box(l, y - 4, r, y, wall); c.col(r, y - 4, y, side(wall));
   for (let j = 0; j < 5; j++) c.row(l - 1 + (j === 4 ? 1 : 0), r + 1 - (j === 4 ? 1 : 0), t - j, roof[j < 1 ? 1 : 0]);
   c.row(l, r, t - 4, roof[2]); for (let i = l + 1; i < r; i += 3) c.dot(i, t - 2, roof[1]);
   c.row(l - 2, r + 2, t + 1, DARK); if (chimney) c.box(r - 2, t - 7, r - 1, t - 4, PLANK);
   c.box(x - 1, y - 2, x, y, DARK); for (let i = l + 2; i < r - 1; i += 4) if (Math.abs(i - x + 1) > 2) c.box(i, y - 3, i + 1, y - 2, WINDOW);
+  if (lit) { c.row(x - 2, x + 1, y - 3, DARK); c.row(x - 1, x, y - 3, FOST); lamps.push([x, y - 3]); }
 };
 export const hall: Draw = (c, x, y, { roof, wall, w, floors, flag, sign, lamps }) => {
   const l = x - (w >> 1), r = l + w - 1, h = 5 * floors + 1, t = y - h; shadow(c, x, y, w);
@@ -87,7 +88,7 @@ const lighthouse: Draw = (c, x, y, { lamps }) => {
   c.box(x - 5, y - 22, x - 3, y - 10, '3e8948'); c.dot(x - 4, y - 9, '3e8948'); c.box(x + 3, y - 22, x + 5, y - 10, '0099db'); c.dot(x + 4, y - 9, '0099db');
   c.box(x - 8, y - 28, x + 8, y - 26, '8b9bb4'); c.row(x - 8, x + 8, y - 26, '5a6988'); c.row(x - 7, x + 7, y - 29, 'c0cbdc');
   c.round(x, y - 32, 6, 6, '262b44'); c.box(x - 6, y - 32, x + 6, y - 30, '262b44'); c.box(x - 5, y - 35, x - 1, y - 31, '2ce8f5'); c.box(x + 1, y - 35, x + 5, y - 31, '2ce8f5'); c.dots([[x - 5, y - 35], [x + 5, y - 35]], '262b44'); c.dots([[x - 3, y - 33], [x + 3, y - 33]], 'ffffff');
-  c.box(x - 2, y - 41, x + 2, y - 38, '3a4466'); c.box(x - 1, y - 40, x + 1, y - 39, 'fee761'); c.row(x - 1, x + 1, y - 42, '262b44'); c.dot(x, y - 43, '262b44'); c.box(x - 1, y - 3, x + 1, y, PLANK);
+  c.box(x - 2, y - 41, x + 2, y - 38, '3a4466'); c.box(x - 1, y - 40, x + 1, y - 39, FOST); c.row(x - 1, x + 1, y - 42, '262b44'); c.dot(x, y - 43, '262b44'); c.box(x - 1, y - 3, x + 1, y, PLANK);
   lamps.push([x - 3, y - 33], [x + 3, y - 33], [x, y - 39]);
 };
 /** The Moody Castle of Bahyum, as on the world map: a crag of a tower full of windows, with redtrees growing on it. */
@@ -101,7 +102,7 @@ const moody: Draw = (c, x, y, { lamps }) => {
   }
   for (let j = 16; j < 88; j += 13) for (let i = -18 + ((j / 13) | 0) % 2 * 4; i < 18; i += 8) { const lean = 1 - (j / 92) * 0.42; c.box(x + i * lean, y - j - 5, x + i * lean + 2, y - j, '2b2422'); c.box(x + i * lean, y - j - 3, x + i * lean + 1, y - j - 1, WINDOW); }
   for (const [i, j, h] of [[-27, 20, 24], [24, 8, 30], [-22, 58, 18], [17, 52, 22]]) { c.box(x + i, y - j - h, x + i + 7, y - j, '7d6c62'); c.box(x + i + 5, y - j - h, x + i + 7, y - j, '4f433f'); for (let q = 0; q < 6; q++) c.row(x + i - 1 + (q >> 1), x + i + 8 - (q >> 1), y - j - h - q, q ? '54443f' : '3f3432'); c.box(x + i + 2, y - j - h + 4, x + i + 3, y - j - h + 7, WINDOW); }
-  c.box(x - 28, y - 9, x + 27, y, 'c4a27a'); c.box(x - 28, y - 10, x + 27, y - 9, 'e4c49a'); c.row(x - 28, x + 27, y, '7d5a3e'); for (let i = -24; i < 24; i += 7) if (Math.abs(i) > 5) { c.box(x + i, y - 7, x + i + 2, y - 3, '733e39'); c.box(x + i, y - 6, x + i + 1, y - 4, 'fee761'); lamps.push([x + i, y - 5]); }
+  c.box(x - 28, y - 9, x + 27, y, 'c4a27a'); c.box(x - 28, y - 10, x + 27, y - 9, 'e4c49a'); c.row(x - 28, x + 27, y, '7d5a3e'); for (let i = -24; i < 24; i += 7) if (Math.abs(i) > 5) { c.box(x + i, y - 7, x + i + 2, y - 3, '733e39'); c.box(x + i, y - 6, x + i + 1, y - 4, FOST); lamps.push([x + i, y - 5]); }
   c.round(x, y - 6, 5, 6, '2b2422', true); c.box(x - 5, y - 6, x + 5, y, '2b2422'); c.box(x - 3, y - 6, x + 3, y, PLANK); c.col(x, y - 6, y, '2b2422');
   for (const [i, j, r, k] of [[-12, 94, 10, '7a1f3d'], [2, 98, 12, '7a1f3d'], [13, 92, 8, '7a1f3d'], [-20, 78, 7, '7a1f3d'], [-10, 97, 8, 'b0288a'], [4, 101, 9, 'b0288a'], [14, 94, 5, 'b0288a'], [-21, 80, 5, 'b0288a'], [-8, 100, 5, 'e85fd0'], [6, 104, 6, 'e85fd0'], [-22, 82, 3, 'e85fd0'], [15, 96, 3, 'e85fd0']] as [number, number, number, string][]) c.round(x + i, y - j, r, Math.round(r * 0.62), k);
   c.dots([[x - 6, y - 102], [x + 9, y - 106], [x + 3, y - 104], [x - 22, y - 83]], 'ffb0f0');
@@ -158,7 +159,7 @@ const stadium: Draw = (c, x, y) => { c.round(x, y - 6, 14, 8, '8b9bb4'); c.round
 const bell: Draw = (c, x, y, o) => { hall(c, x, y, { ...o, w: 8, roof: ROOFS.white, wall: 'c0cbdc', floors: 2 }); c.box(x - 1, y - 20, x + 1, y - 17, 'fee761'); };
 const tent: Draw = (c, x, y, { sign, lamps }) => { for (let j = 0; j < 7; j++) c.row(x - 7 + j, x + 7 - j, y - j, j % 2 ? sign ?? 'be4a2f' : PLANK); c.box(x - 1, y - 3, x + 1, y, DARK); lamps.push([x, y - 1]); };
 const mill: Draw = (c, x, y, o) => { house(c, x, y, { ...o, w: 9, roof: ROOFS.brown }); for (const r of [4, 5]) c.ring(x - 8, y - 4, r, PLANK); c.row(x - 12, x - 4, y - 4, WOOD); c.col(x - 8, y - 8, y, WOOD); };
-const lift: Draw = (c, x, y, { lamps }) => { shadow(c, x, y, 14); c.box(x - 7, y - 9, x + 6, y, WOOD); c.box(x - 7, y - 10, x + 6, y - 9, PLANK); c.box(x - 4, y - 7, x + 3, y, DARK); c.box(x - 3, y - 6, x + 2, y - 1, 'fee761'); c.col(x - 1, y - 6, y - 1, WOOD); c.ring(x, y - 13, 4, 'c0cbdc'); lamps.push([x, y - 3]); };
+const lift: Draw = (c, x, y, { lamps }) => { shadow(c, x, y, 14); c.box(x - 7, y - 9, x + 6, y, WOOD); c.box(x - 7, y - 10, x + 6, y - 9, PLANK); c.box(x - 4, y - 7, x + 3, y, DARK); c.box(x - 3, y - 6, x + 2, y - 1, FOST); c.col(x - 1, y - 6, y - 1, WOOD); c.ring(x, y - 13, 4, 'c0cbdc'); lamps.push([x, y - 3]); };
 const geyser: Draw = (c, x, y) => { c.round(x, y, 7, 3, 'c79a6b'); c.round(x, y, 5, 2, '4fc1ee'); for (let j = 2; j < 13; j++) c.row(x - 1 - (j >> 2), x + 1 + (j >> 2), y - j, j % 3 ? 'c0e8ff' : 'ffffff'); };
 const bigTree: Draw = (c, x, y) => { c.box(x - 4, y - 16, x + 4, y, PLANK); c.box(x - 4, y - 16, x - 2, y, WOOD); for (const [dx, dy, r, k] of [[0, -26, 16, '265c42'], [-11, -22, 10, '265c42'], [11, -22, 10, '265c42'], [-2, -30, 13, '3e8948'], [-9, -26, 7, '3e8948'], [-4, -34, 7, '63c74d']] as [number, number, number, string][]) c.round(x + dx, y + dy, r, Math.round(r * 0.75), k); };
 /** The Tastyleaf Tree, as on the world map: a black trunk with wide roots and a crown of pale blue leaves. */

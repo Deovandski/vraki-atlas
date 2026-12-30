@@ -262,8 +262,8 @@
  ],
  "measures": [
   {"id": "sanbi-castle-house", "name": "Sanbi Castle's house, from its west end to its east end", "metres": 40, "basis": "stated", "source": "Deovandski, 2026-12-30: Sanbi Castle's house is 40 metres long", "spans": {"sanbi-castle-grounds": [[150, 138], [490, 138]], "sanbi-castle-1": [[36, 188], [604, 188]], "sanbi-castle-2": [[36, 188], [604, 188]]}},
-  {"id": "sanbi-castle-storey", "name": "One floor of Sanbi Castle's house, up to the next", "metres": 4, "basis": "proposed", "source": "An estimate from the pictures in Vol 1 and Vol 2, by Mitsukiven and Feiourm. Not confirmed", "storey_of": ["sanbi-castle-1", "sanbi-castle-2"]},
-  {"id": "sanbi-castle-tower", "name": "One of Sanbi Castle's towers, from outside to outside", "metres": 8, "basis": "proposed", "source": "Worked out: on the grounds a tower is drawn a fifth as wide as the house is long", "spans": {"sanbi-castle-southwest": [[132, 200], [508, 200]], "sanbi-castle-south": [[132, 200], [508, 200]], "sanbi-castle-southeast": [[132, 200], [508, 200]], "sanbi-castle-south-3": [[132, 200], [508, 200]]}}
+  {"id": "sanbi-castle-storey", "name": "One floor of Sanbi Castle's house, up to the next", "metres": 4, "basis": "stated", "source": "An estimate from the pictures in Vol 1 and Vol 2, by Mitsukiven and Feiourm. Deovandski, 2026-12-30, of floors of 4 metres and towers of 8 metres across: \"Makes sense\"", "storey_of": ["sanbi-castle-1", "sanbi-castle-2"]},
+  {"id": "sanbi-castle-tower", "name": "One of Sanbi Castle's towers, from outside to outside", "metres": 8, "basis": "stated", "source": "Worked out: on the grounds a tower is drawn a fifth as wide as the house is long. Deovandski, 2026-12-30: \"Makes sense\"", "spans": {"sanbi-castle-southwest": [[132, 200], [508, 200]], "sanbi-castle-south": [[132, 200], [508, 200]], "sanbi-castle-southeast": [[132, 200], [508, 200]], "sanbi-castle-south-3": [[132, 200], [508, 200]]}}
  ],
  "towns": [
   {"view": "embassy", "town": "sanbi", "general": "Lofinghy Sanbi Forway Aquamarine-General", "basis": "stated", "source": "Vol 3, Chapter V; Characters.md"}

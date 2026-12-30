@@ -43,7 +43,7 @@ Neither picture shows the body, or both ends of the basin. The body follows the 
 
 A size in metres is written down once. Deovandski gave the castle's: its house is 40 metres long (2026-12-30). The Atlas knows where that house begins and ends on the picture of the grounds and on both floor plans. From the one number it works out how large everything else on those pictures is. A tower comes out at 8 metres across.
 
-How high a floor is can't be read from a plan. It stands at 4 metres, an estimate from the illustrations that nobody has confirmed.
+How high a floor is can't be read from a plan. The illustrations suggested 4 metres. Deovandski confirmed both that and the towers the same day: "Makes sense".
 
 ## The rooms of the castle
 
@@ -60,9 +60,9 @@ Between the named houses there are hundreds that nobody will ever name. A game f
 - **In Sanbi** the houses are a bit disorganized. Near the castle they are usually three storeys tall and stand wall to wall. Farther from the center they go down to one or two storeys.
 - **In Tolerideme** they are strictly organized, and packed almost down to the millimeter. They are about five floors tall and nearly identical.
 
-Tolerideme's rule holds for its whole kingdom, villages included. The World Lore says that each village under its protection acts like an extended version of it, and names them: fourteen, from Tobame to Totame. Bahyum and Waterfall lie in the same region, but they aren't part of it.
+Being strictly organized holds for the whole kingdom of Tolerideme, villages included. The World Lore says that each village under its protection acts like an extended version of it, and names them: fourteen, from Tobame to Totame. Bahyum and Waterfall lie in the same region, but they aren't part of it. The five floors stay in the city, whose houses are glued together as in a Greek village. The villages have "smaller houses" (Deovandski, 2026-12-30). How much smaller is an estimate: one floor or two, and 5 to 6 metres wide.
 
-How large a house is stands nowhere. The one thing to measure is an old sketch by Deovandski of a home with a single room. Next to its bed, the home is about 5 metres wide and a bit less deep. The list starts from there: 5 to 10 metres wide in Sanbi, where no two houses have to be alike, and 7 in Tolerideme, where they nearly are. A storey is 3 metres high. All of these are estimates.
+How large a house is stands nowhere. The one thing to measure is an old sketch by Deovandski of a home with a single room. Next to its bed, the home is about 5 metres wide and a bit less deep. The list starts from there: 5 to 10 metres wide in Sanbi, where no two houses have to be alike, and 7 in Tolerideme, where they nearly are. A storey is 3 metres high. Those began as estimates, and Deovandski confirmed them. How deep a house is still is one.
 
 In the Atlas's own picture of Sanbi, every roof was blue. The World Lore says orange or blue, and an illustration in volume 1 shows them side by side, so now half of them are orange.
 
@@ -85,6 +85,16 @@ There was no road around the castle either, and there should be one, with bigger
 **What they are made of** is in two illustrations by Mitsukiven and Feiourm: large flat stones, no two alike, in grey mortar. One shows the fountain and the other the castle's gate. That the rest of Sanbi looks the same is a guess, and the Atlas marks each road as drawn or as a guess.
 
 In the Atlas's picture of the town the road around the castle was there already, because the drawing program puts one around every castle. But the program draws the castle several times too large, so that one can see it. A picture like that can't tell a game where to walk, and a list in metres can.
+
+## A white lamp by the door
+
+Two houses of a village of Sanbi are drawn in volume 2, at night, by Mitsukiven and Feiourm. They have white plaster with a few stones showing through, a blue roof, a blue door under a pale beam, and a window with four panes. By the door hangs a lamp.
+
+![A Fost lamp beside a person of 1.7 metres: a small box of white light, about as high as a forearm is long, in a frame of dark wood that is open at the top.](../../models/made/fost-lamp.png)
+
+The lamp is the second model. A few stones lie behind glass, in a wooden frame that is open on top for salt water, and they shine white. Its size comes from the women who stand under it in the picture. In the model file the glass gives light by itself, so a game doesn't have to know what a Fost stone is.
+
+"Houses in villages and the city too have fost stone lamps," Deovandski wrote. So the lamp is told for both, together with the colour of its light, which is the same everywhere in Vraki. The pictures of the fourteen villages follow the illustration now. Before, they had green and brown roofs that came from nowhere.
 
 ## Seen from across the street
 
