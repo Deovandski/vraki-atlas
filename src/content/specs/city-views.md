@@ -14,15 +14,16 @@ chart:
         { label: "No", steps: [{ title: "Use the drawn one", text: "Pixel (AI)" }] } ] }
     - { kind: store, icon: "🖼️", title: "A picture and its data", code: "views/" }
 sheet:
-  reads: "`drafts/layouts/`, `drafts/scenery.json`, `drafts/pixel.json` and `drafts/pictures/`"
+  reads: "`drafts/layouts/`, `shops/shops.json`, `drafts/scenery.json`, `drafts/pixel.json` and `drafts/pictures/`"
   writes: "`views/`, which is committed and never edited by hand"
-  checked: "`npm run views -- --check`, `tools/test-views.ts` and `tools/test-towns.ts`"
-  code: ["src/atlas/pixel/", "tools/views.ts", "tools/scenery.ts", "views/README.md", "drafts/layouts/README.md"]
+  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-shops.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
+  code: ["src/atlas/pixel/", "tools/views.ts", "tools/scenery.ts", "views/README.md", "shops/README.md", "drafts/layouts/README.md"]
 why:
   - { what: "The same layout always gives the same picture, pixel for pixel", because: "When a street moves, only that town’s picture changes, so a person can look at the one that did." }
   - { what: "A layout holds only the major roads", because: "Deovandski, 2026-12-24: “all of them are the major roads. so it’s actually much bigger city”." }
   - { what: "A picture has a type", because: "Deovandski wanted the games to use the pixel art now, and “replace it as needed as well, while also supporting different types of background”." }
   - { what: "The pictures are committed, though they could be built", because: "The other repositories copy files and never run this one’s code, and a pull request shows each picture that changed." }
+  - { what: "A shop looks the same in every town", because: "So that a player knows a blacksmith again anywhere, and so that a game that only knows houses can still tell one apart.", guess: true }
 papers: [every-town-has-a-layout, towns-from-above]
 see: { page: "", name: "The map, with a town’s layout open" }
 ---
@@ -37,5 +38,7 @@ Beside each picture is a data file, the same for every type of picture:
 - where the ways out are, and where each one leads;
 - where one can walk, as a grid of 160 by 100 squares;
 - where light comes from at night.
+
+The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, and never moves a place that was there before.
 
 There are two pixel types. **Pixel (AI)** is the drawn one. **Pixel (Mitsukiven & Feiourm)** is for the pictures by the illustrators, who go over the drawn ones place by place. Where they have none yet, the drawn one shows.

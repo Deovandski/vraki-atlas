@@ -1,0 +1,44 @@
+# Shops and markets
+
+The types of shop in Vraki, for every game in any engine: what each one sells, who works there, which towns have one, and what it looks like. Deovandski asked for it on 2026-12-30: "have physical locations for the different type of markets. And you can actually pull the different type of markets from [Sinoi] the game alongside common medieval ones like blacksmith. The idea is so that we establish all those points on the actual map."
+
+[shops.json](shops.json) is the one list. **Where each shop stands is in the layout of its town** (`drafts/layouts/<town>.json`, under `places`), as a spot whose `kind` is the type's `id`. So it comes out in [views/](../views), where the games already read the places of a town. The Atlas shows them on the world map with the layer **Shops and markets**.
+
+| Key | What it says |
+|---|---|
+| `id` | The type. A spot of this `kind` is such a shop. It never changes |
+| `name`, `sells` | Its name, and what it sells |
+| `near` | What it stands close to: `market`, `water`, `road` (a way out of town), `inn`, `homes`, `middle` or `edge` |
+| `towns` | The towns that have one |
+| `people` | Only on a trade that goes by its people: a town has the shop when at least that many of its people have one of the trades in `makers`, in 1039 A.G. The program works out `towns` then, so don't edit those by hand |
+| `makers` | Trades of `people/trades.json`, for a game that wants somebody behind the counter |
+| `already` | A named place that is this shop already, by town. That town gets no second one |
+| `at_market` | The towns with no room for one. There it sells on the market square, so the market's spot is its spot |
+| `front` | What it looks like (below). A market has none: it is an open square with stalls |
+| `basis`, `source` | Whose word the line is: `written`, `ruled` or `proposed`, as in the [fact sheets](../facts/README.md) |
+
+## What a shop looks like
+
+`front` is the same in every town, so that a player knows a blacksmith again anywhere. A game that only knows houses can use it as well: a house with these colours over the door is no plain house any more.
+
+- `awning`: the two colours of the stripes over the door.
+- `board`: the colour of the small sign beside the door.
+- `sign`: the picture on that sign, five rows of five dots. A dot `.` is empty, and each letter is a colour of `ink`.
+- `chimney`: it smokes.
+
+Colours are written `rrggbb`.
+
+## For a game
+
+- **Go by `kind`, and skip one you don't know.** More types may come.
+- **What a shop sells for, when it is open and what it does belong to each game.** Usual prices are in [trade/](../trade).
+- A town with several shops may open them all from its market, as Sinoi the Fisherman does. `market` is the spot for that.
+- `format` goes up only when an older reader would misread the file.
+
+## What is decided
+
+Deovandski named the markets of Sinoi the Fisherman and the blacksmith. The other medieval trades, the rule of four people, the looks and where every shop stands are proposals.
+
+## After an edit
+
+`npm run shops` says what is missing or wrong. `npm run shops -- --write` works out the towns of the trades again and gives every shop without a spot one. It never moves a spot that is there. Then run `npm run views`, look at the towns that changed, and commit it all.

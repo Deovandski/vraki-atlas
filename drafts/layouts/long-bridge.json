@@ -66,7 +66,8 @@
   {"id": "house-46", "kind": "house", "name": null, "points": [[-173.6, 65.7], [-184.6, 69.0], [-186.8, 61.4], [-175.8, 58.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
  "places": [
-  {"id": "inn-1", "ref": null, "kind": "inn", "name": "Long Bridge Rest", "at": [-87.8, 40.4], "from": null, "to": null, "basis": "proposed", "source": "the resting point the village grew around; its road inn stands on the Forway to Sanbi road"}
+  {"id": "inn-1", "ref": null, "kind": "inn", "name": "Long Bridge Rest", "at": [-87.8, 40.4], "from": null, "to": null, "basis": "proposed", "source": "the resting point the village grew around; its road inn stands on the Forway to Sanbi road"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-140.3, 40.1], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [230.0, -55.9], "from": null, "to": null, "basis": "drawn", "source": "the forway to sanbi road", "leads": ["sanbi"]},

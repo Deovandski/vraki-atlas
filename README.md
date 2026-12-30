@@ -30,6 +30,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | The official map: places, landmarks, road circles, routes | [world/world-map.json](world/world-map.json). What each file of [world/](world) is, and who reads it, is in its [README](world/README.md). |
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | The research behind all of it, and every idea with the reason it was kept or cut | [docs/white-paper/](docs/white-paper/README.md), shown on [husbandoutworld.com](https://www.husbandoutworld.com/white-papers/) too. |
+| The shops and markets: every type, which towns have it and what it looks like, for every game (a draft) | [shops/shops.json](shops/shops.json). Where each one stands is in the layouts. The format is in its [README](shops/README.md). |
 | The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | [world/travel.json](world/travel.json) (`fares`, `ways`, `private_only`, `guild_rides`). The rules in words are in HusbandOutWorld's World Lore. |
 | The weather of any place on any day, worked out from the date, for every game | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md), and so is the light way to show it, which a game or website can turn on. |
 | What every kingdom and city is like through the year, the winds, how each region changes over 50 years, and the odds of any day | [src/atlas/climate.ts](src/atlas/climate.ts) and [src/atlas/odds.ts](src/atlas/odds.ts) add it up from the weather's rules, for the Climate/Weather page. |
@@ -87,6 +88,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run preview` | Serves `_site/` the way GitHub Pages does |
 | `npm run seasons` | Writes the examples and the greens of the seasons again, for the games (`-- winter <picture>` puts a painted season in) |
 | `npm run shared-map` | Makes the map for other websites again, after a build (`dist/map/`) |
+| `npm run shops` | Checks the list of shops against the layouts (`-- --write` gives every shop without a spot one; then `npm run views`) |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run world` | Makes `world/paths.json` again after a road, a zone's border or a travel rule changed, and says what doesn't fit together (`-- --check` only looks, and `npm test` does that too; `-- --mail sanbi forway` says how long a letter takes) |
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |

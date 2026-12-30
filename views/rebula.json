@@ -5,9 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-241.612, -151.036], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/rebula.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
+ "lamps": [[272, 142]],
  "points": [
-  {"id": "gate-1", "ref": null, "kind": "gate", "name": null, "basis": "proposed", "at": [170, 74], "tall": 13}
+  {"id": "gate-1", "ref": null, "kind": "gate", "name": null, "basis": "proposed", "at": [170, 74], "tall": 13},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [276, 144], "tall": 18}
  ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["minala"], "at": [86, 20]}

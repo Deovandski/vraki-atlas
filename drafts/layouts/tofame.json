@@ -71,7 +71,9 @@
   {"id": "house-49", "kind": "house", "name": null, "points": [[-2.9, 211.5], [0.2, 202.0], [7.7, 204.5], [4.5, 213.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-50", "kind": "house", "name": null, "points": [[45.8, -213.0], [48.5, -222.0], [55.6, -219.9], [52.9, -210.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [95.8, -135.1], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [69.2, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to tosame, the nearest place by land; no road is drawn here", "leads": ["tosame"], "km": 145}
  ],

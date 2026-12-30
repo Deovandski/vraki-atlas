@@ -73,7 +73,15 @@
  "places": [
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [-1.6, -11.8], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [-40.1, 5.9], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "at": [179.2, -148.1], "from": null, "to": null, "basis": "proposed", "source": "a spot to pitch a tent, for the games' city view; where it stands is Claude's proposal"}
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "at": [179.2, -148.1], "from": null, "to": null, "basis": "proposed", "source": "a spot to pitch a tent, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [-14.9, 7.4], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [-148.2, -48.9], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "at": [56.2, -19.2], "from": null, "to": null, "basis": "proposed", "source": "the fishing store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "at": [-91.9, -34.1], "from": null, "to": null, "basis": "proposed", "source": "the camping store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "at": [-68.2, -1.5], "from": null, "to": null, "basis": "proposed", "source": "the goods store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "at": [23.6, -10.4], "from": null, "to": null, "basis": "proposed", "source": "the steen seller (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "toy-store-1", "ref": null, "kind": "toy-store", "name": null, "at": [74, 4.5], "from": null, "to": null, "basis": "proposed", "source": "the toy store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-89, 31.1], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [230.0, -185.3], "from": null, "to": null, "basis": "drawn", "source": "the midridge to freeish road", "leads": ["freeish"]},

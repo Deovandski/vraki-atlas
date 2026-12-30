@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-306.004, -159.018], "scale": 1.173},
  "pictures": {"pixel": {"file": "pixel/cliffbay.png", "size": [640, 400], "made": "code"}},
- "lamps": [[437, 325], [443, 325], [440, 319]],
- "points": [],
+ "lamps": [[352, 254], [437, 325], [443, 325], [440, 319]],
+ "points": [
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [356, 256], "tall": 18}
+ ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["ganyrami"], "at": [626, 178]},
   {"id": "boat-2", "kind": "boat", "leads": ["deltacross", "triangle"], "at": [626, 134]},

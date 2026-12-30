@@ -64,7 +64,9 @@
   {"id": "house-40", "kind": "house", "name": null, "points": [[-75.7, -192.6], [-79.9, -204.7], [-73.1, -207.1], [-68.8, -195.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-41", "kind": "house", "name": null, "points": [[-50.8, -202.7], [-53.8, -213.0], [-45.3, -215.6], [-42.2, -205.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [-1.5, 9.5], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-71.9, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to fastwater, the nearest place by land; no road is drawn here", "leads": ["fastwater"], "km": 152}
  ],

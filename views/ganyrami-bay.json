@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-300.65, -180.575], "scale": 1.111},
  "pictures": {"pixel": {"file": "pixel/ganyrami-bay.png", "size": [640, 400], "made": "code"}},
- "lamps": [[379, 341], [385, 341], [382, 335]],
- "points": [],
+ "lamps": [[408, 54], [379, 341], [385, 341], [382, 335]],
+ "points": [
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [412, 56], "tall": 18}
+ ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["sanbi", "triangle"], "at": [626, 254]},
   {"id": "trail-2", "kind": "trail", "leads": ["ganyrami"], "at": [254, 20]}

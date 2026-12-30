@@ -5,9 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-236.507, -149.198], "scale": 1.331},
  "pictures": {"pixel": {"file": "pixel/long-bridge.png", "size": [640, 400], "made": "code"}},
- "lamps": [[198, 250]],
+ "lamps": [[124, 250], [198, 250]],
  "points": [
-  {"id": "inn-1", "ref": null, "kind": "inn", "name": "Long Bridge Rest", "basis": "proposed", "at": [198, 252], "tall": 18}
+  {"id": "inn-1", "ref": null, "kind": "inn", "name": "Long Bridge Rest", "basis": "proposed", "at": [198, 252], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [128, 252], "tall": 18}
  ],
  "exits": [
   {"id": "road-1", "kind": "road", "leads": ["sanbi"], "at": [626, 118]},

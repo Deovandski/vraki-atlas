@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-242.387, -163.123], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/northpoint.png", "size": [640, 400], "made": "code"}},
- "lamps": [[118, 250], [124, 250], [121, 244]],
- "points": [],
+ "lamps": [[128, 250], [118, 250], [124, 250], [121, 244]],
+ "points": [
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [132, 252], "tall": 18}
+ ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["winga-beak"], "at": [298, 388]},
   {"id": "boat-2", "kind": "boat", "leads": ["sanbi"], "at": [346, 388]},

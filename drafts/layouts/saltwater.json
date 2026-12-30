@@ -71,7 +71,9 @@
   {"id": "house-45", "kind": "house", "name": null, "points": [[-89.4, -71.3], [-100.5, -77.9], [-96.3, -84.8], [-85.2, -78.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-46", "kind": "house", "name": null, "points": [[13.5, -167.8], [16.0, -179.0], [22.9, -177.5], [20.4, -166.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [-2.4, 5.2], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [-41.0, 112.8], "from": null, "to": null, "basis": "drawn", "source": "the sanbi to triangle road, by boat here", "leads": ["fastwater", "ganyrami-bay", "northpoint", "triangle"]},
   {"id": "boat-2", "ref": null, "kind": "boat", "name": null, "at": [-41.0, 112.8], "from": null, "to": null, "basis": "drawn", "source": "the sanbi to triangle road, by boat here", "leads": ["sanbi"]},

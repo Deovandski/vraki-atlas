@@ -72,7 +72,9 @@
   {"id": "house-50", "kind": "house", "name": null, "points": [[-81.9, -209.6], [-84.7, -219.4], [-76.7, -221.7], [-73.8, -212.0]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-51", "kind": "house", "name": null, "points": [[-105.2, -200.7], [-109.4, -211.7], [-101.5, -214.7], [-97.3, -203.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "at": [40.2, 99.1], "from": null, "to": null, "basis": "proposed", "source": "the herb dryer (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-96.2, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to tomame, the nearest place by land; no road is drawn here", "leads": ["tomame"], "km": 106}
  ],

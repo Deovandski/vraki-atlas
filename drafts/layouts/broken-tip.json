@@ -55,7 +55,11 @@
   {"id": "ruined-house-35", "kind": "ruined-house", "name": null, "points": [[-19.4, 173.6], [-20.4, 183.9], [-29.2, 183.0], [-28.1, 172.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "World Lore › Villages › Broken Tip: flattened by adventurers a long time ago. Its spot is proposed"},
   {"id": "ruined-house-36", "kind": "ruined-house", "name": null, "points": [[2.0, 194.8], [0.4, 206.5], [-7.3, 205.5], [-5.8, 193.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "World Lore › Villages › Broken Tip: flattened by adventurers a long time ago. Its spot is proposed"}
  ],
- "places": [],
+ "places": [
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "at": [2.3, -20.9], "from": null, "to": null, "basis": "proposed", "source": "the tanner (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "paper-and-ink-1", "ref": null, "kind": "paper-and-ink", "name": null, "at": [-6.5, 68], "from": null, "to": null, "basis": "proposed", "source": "the paper and ink maker (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-15.4, 195.4], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "lane-2", "ref": null, "kind": "lane", "name": null, "at": [-15.6, 230.0], "from": null, "to": null, "basis": "proposed", "source": "to the flatland to gandew road", "leads": ["flatland", "gandew"], "km": 58}
  ],

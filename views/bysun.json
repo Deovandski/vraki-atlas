@@ -5,8 +5,11 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-229.112, -162.611], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/bysun.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[536, 54], [368, 334]],
+ "points": [
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "basis": "proposed", "at": [372, 336], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [540, 56], "tall": 18}
+ ],
  "exits": [
   {"id": "lane-2", "kind": "lane", "leads": ["blood", "sundeath"], "at": [606, 20]}
  ],

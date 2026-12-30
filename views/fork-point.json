@@ -5,12 +5,19 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-181.025, -135.898], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/fork-point.png", "size": [640, 400], "made": "code"}},
- "lamps": [[236, 73], [84, 107], [74, 117], [55, 122], [92, 124], [65, 132], [270, 184], [306, 216], [298, 223], [314, 223]],
+ "lamps": [[236, 73], [84, 107], [74, 117], [55, 122], [92, 124], [65, 132], [228, 170], [184, 174], [270, 184], [306, 216], [298, 223], [314, 223], [336, 226], [368, 242], [300, 246], [288, 274], [276, 306]],
  "points": [
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [306, 222], "tall": 18},
   {"id": "dock-2", "ref": null, "kind": "dock", "name": null, "basis": "proposed", "at": [236, 77], "tall": 6},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "basis": "proposed", "at": [270, 186], "tall": 18},
-  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "basis": "proposed", "at": [74, 118], "tall": 8}
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "basis": "proposed", "at": [74, 118], "tall": 8},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "basis": "proposed", "at": [340, 228], "tall": 18},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "basis": "proposed", "at": [304, 248], "tall": 18},
+  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "basis": "proposed", "at": [372, 244], "tall": 18},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "basis": "proposed", "at": [232, 172], "tall": 18},
+  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "basis": "proposed", "at": [292, 276], "tall": 18},
+  {"id": "toy-store-1", "ref": null, "kind": "toy-store", "name": null, "basis": "proposed", "at": [188, 176], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [280, 308], "tall": 18}
  ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["minala"], "at": [14, 62]},

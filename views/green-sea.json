@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-308.25, -134.211], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/green-sea.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[452, 150]],
+ "points": [
+  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "basis": "proposed", "at": [456, 152], "tall": 18}
+ ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["sanbi-east"], "at": [14, 294]}
  ],
