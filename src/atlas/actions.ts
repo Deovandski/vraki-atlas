@@ -72,6 +72,24 @@ export const PART_KINDS: Record<string, string[]> = {
     'trader',
     'food-stall',
     'lighthouse',
+    // The types of shop (shops/shops.json) that have no line above. tools/test-shops.ts compares the two.
+    'fishmonger',
+    'blacksmith',
+    'stable',
+    'nari-gel-shop',
+    'fishing-store',
+    'camping-store',
+    'goods-store',
+    'steen-seller',
+    'toy-store',
+    'butcher',
+    'baker',
+    'cheesemaker',
+    'brewer',
+    'tanner',
+    'paper-and-ink',
+    'herb-dryer',
+    'wood-and-stone',
   ],
   exits: ['road', 'lane', 'trail', 'boat'],
   gates: ['road', 'dock'],
@@ -117,7 +135,7 @@ export function nameOf(atlas: Atlas, key: Key, item?: Item | null): string {
   }
   if (l?.part === 'exits' && !it.name && Array.isArray(it.leads) && it.leads.length)
     return `To ${it.leads.map((p) => nameOf(atlas, keyOf('places', String(p)))).join(' and ')}`;
-  return String(it.name || it.kind || id);
+  return String(it.name || String(it.kind ?? '').replaceAll('-', ' ') || id);
 }
 
 /** Where a spot of a layout is on the world map: the same numbers, the fit from the city picture, or the place itself. */

@@ -76,6 +76,7 @@ async function start(): Promise<void> {
     shut: typeof import('./shut.ts') | undefined,
     areas: typeof import('./draw-regions.ts') | undefined,
     levels: { drawn: typeof import('./draw-danger.ts'); data: import('./draw-danger.ts').Data } | undefined,
+    stores: typeof import('./draw-shops.ts') | undefined,
     tries: import('./try-out.ts').TryOut | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
@@ -291,8 +292,10 @@ async function start(): Promise<void> {
     };
   const notLoaded = (what: string) => () =>
     app.say(`${what} could not be loaded. Check your connection and try again.`);
+  const underLayer = (app: App, id: string): string =>
+    (id === 'shops' ? stores?.choices(app) : id === 'shops-about' ? stores?.about(app) : areas?.choices(app, id)) ?? '';
   const views: Record<string, (app: App, el: HTMLElement) => void> = {
-    layers: (app, el) => groups.layersPanel(app, el, areas?.choices),
+    layers: (app, el) => groups.layersPanel(app, el, underLayer),
     add: (app, el) => panels.addPanel(app, el, shut?.shutPlaces),
     selected: panels.selectedPanel,
     factions: later(() => ages?.historyPanel),
@@ -309,6 +312,14 @@ async function start(): Promise<void> {
         if (!map.mail)
           loading('the mail ways', tries.mail(), 'mail-ways').then(() => app.redraw(), notLoaded('The mail ways'));
       }),
+    shops: () => {
+      if (stores) return;
+      loading('the shops', import('./draw-shops.ts'), 'shops').then((loaded) => {
+        stores = loaded;
+        map.shops = loaded.shops;
+        app.redraw();
+      }, notLoaded('The shops'));
+    },
     'trip-planner': () => withTries(() => app.redraw()),
     ...Object.fromEntries(['water', 'economy', 'lands', 'creatures', 'measures'].map((id) => [id, withRegions])),
   };
@@ -899,6 +910,7 @@ async function start(): Promise<void> {
     else if (name === 'show-weather') app.weather = value === 'light' ? 'light' : 'full';
     else if (name === 'show-lands') app.region.land = value;
     else if (name === 'show-creatures') app.region.creature = value;
+    else if (name === 'show-shops') app.region.shop = value;
     else if (name === 'year') {
       const y = parseInt(value, 10);
       app.year = Number.isFinite(y) ? y : null;

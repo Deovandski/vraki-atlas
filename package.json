@@ -12,6 +12,7 @@
     "dev": "node tools/data.ts && astro dev",
     "test": "node --test tools/test-*.ts",
     "views": "node tools/views.ts",
+    "shops": "node tools/shops.ts",
     "facts": "node tools/facts.ts",
     "danger": "node tools/danger.ts",
     "people": "node tools/people.ts",

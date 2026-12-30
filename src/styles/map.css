@@ -129,6 +129,14 @@
 .on-pixel-art .part.part--district .part__line { opacity: 1; }
 .on-pixel-art .part.part--district:not(.is-selected) .part__line { fill-opacity: .28; }
 
+/* ---------- Shops and markets ---------- */
+#map .shop__board { stroke: #10181c; stroke-width: 1.5; }
+#map .shop text { font-size: 12px; }
+#map:is([data-close="0"], [data-close="1"], [data-close="2"]) .shop--one,
+#map[data-close="3"] .shop--one text,
+#map:is([data-close="3"], [data-close="4"]) .shop--far { display: none; }
+#map[data-close="0"] .shop--town .fix { transform: scale(calc(var(--inv) * .7)); }
+
 /* ---------- The regions ---------- */
 #map .region { fill: var(--region); fill-rule: evenodd; fill-opacity: .42; stroke: var(--region); stroke-width: 2.5; pointer-events: none; }
 #map .region--water, #map .region--lands { stroke: #fff; stroke-width: 1.5; }

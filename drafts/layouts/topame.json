@@ -73,7 +73,9 @@
   {"id": "house-51", "kind": "house", "name": null, "points": [[149.4, 145.9], [158.1, 155.3], [152.3, 160.6], [143.6, 151.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-52", "kind": "house", "name": null, "points": [[141.6, 177.6], [148.0, 185.8], [141.9, 190.5], [135.6, 182.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "paper-and-ink-1", "ref": null, "kind": "paper-and-ink", "name": null, "at": [-6.7, -7.9], "from": null, "to": null, "basis": "proposed", "source": "the paper and ink maker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [190.6, 230.0], "from": null, "to": null, "basis": "proposed", "source": "to unnamed-16, the nearest place by land; no road is drawn here", "leads": ["unnamed-16"], "km": 116}
  ],

@@ -33,6 +33,8 @@ export class MapView {
   perils: ((app: App) => string) | null = null;
   /** Draws the waters, the lands, the economic regions and where a creature lives, once that part is loaded. */
   regions: ((app: App) => Record<string, string>) | null = null;
+  /** Draws the shops and markets, once that part is loaded. */
+  shops: ((app: App) => string) | null = null;
   /** Draws the ways of the Winga mail, once that part is loaded (try-out.ts). */
   mail: (() => string) | null = null;
   /** The road circles with a ring, and the ones that are done. */
@@ -91,6 +93,7 @@ export class MapView {
       'mail-ways',
       'trip',
       'landmarks',
+      'shops',
       'unnamed',
       'villages',
       'pois',
@@ -151,6 +154,7 @@ export class MapView {
     groups.flags.innerHTML = world && !app.hidden.has('factions') ? (this.ages?.flags(app) ?? '') : '';
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look, app.view) : ''));
     on('mail-ways', () => (world ? (this.mail?.() ?? '') : ''));
+    on('shops', () => (world ? (this.shops?.(app) ?? '') : ''));
     on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
     const spots = world ? draw.places(app.atlas, look, app.second) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');

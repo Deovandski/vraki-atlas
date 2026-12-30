@@ -80,7 +80,10 @@
   {"id": "waterfall-waterfall-mill-right", "ref": "waterfall-waterfall-mill-right", "kind": "landmark", "name": null, "at": [2342, 552], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [2370, 650], "from": null, "to": null, "basis": "proposed", "source": "the market, for the games' city view; where it stands is Claude's proposal"},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "at": [2328.2, 550], "from": null, "to": null, "basis": "proposed", "source": "a workshop with a bench to use, for the games' city view; where it stands is Claude's proposal"},
-  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2366.4, 640.9], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"}
+  {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "at": [2366.4, 640.9], "from": null, "to": null, "basis": "proposed", "source": "a loan shark's door, for the games' city view; where it stands is Claude's proposal"},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [2365.5, 663.6], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [2347.3, 630.9], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "tailor-1", "ref": null, "kind": "tailor", "name": null, "at": [2316.4, 545.5], "from": null, "to": null, "basis": "proposed", "source": "the tailor (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "boat", "name": null, "at": [2306.7, 525.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes: its circles are on the water", "leads": ["bahyum", "tolerideme"]},

@@ -57,7 +57,10 @@
   {"id": "house-38", "kind": "house", "name": null, "points": [[176.1, 59.9], [185.3, 61.4], [183.9, 69.6], [174.8, 68.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-39", "kind": "house", "name": null, "points": [[197.4, 66.6], [208.8, 68.7], [207.2, 77.3], [195.8, 75.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [52.3, 14.7], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [224.2, 59.1], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "lane-2", "ref": null, "kind": "lane", "name": null, "at": [230.0, 62.4], "from": null, "to": null, "basis": "proposed", "source": "to the forway to deltacross road", "leads": ["deltacross", "forway"], "km": 37}
  ],

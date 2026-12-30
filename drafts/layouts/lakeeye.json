@@ -66,7 +66,9 @@
   {"id": "house-41", "kind": "house", "name": null, "points": [[202.6, 114.4], [213.7, 120.6], [209.7, 127.7], [198.7, 121.6]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-42", "kind": "house", "name": null, "points": [[204.7, 145.9], [214.7, 152.5], [210.4, 159.0], [200.4, 152.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "cheesemaker-1", "ref": null, "kind": "cheesemaker", "name": null, "at": [29.9, 49.9], "from": null, "to": null, "basis": "proposed", "source": "the cheesemaker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [230.0, 150.9], "from": null, "to": null, "basis": "proposed", "source": "to likenia, the nearest place by land; no road is drawn here", "leads": ["likenia"], "km": 102}
  ],

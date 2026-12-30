@@ -1,0 +1,87 @@
+// The types of shop in Vraki (shops/shops.json; the format is in shops/README.md), and which spots of a town's layout are
+// one. No screen code. A shop is a spot whose kind is the type's id, or a named place that the type's line calls one already.
+
+export type Near = 'market' | 'water' | 'road' | 'inn' | 'homes' | 'middle' | 'edge';
+export const NEAR: readonly Near[] = ['market', 'water', 'road', 'inn', 'homes', 'middle', 'edge'];
+export interface ShopType {
+  id: string;
+  name: string;
+  sells: string;
+  near: Near;
+  towns: string[];
+  people?: number;
+  makers: string[];
+  already?: Record<string, string>;
+  at_market?: string[];
+  front?: {
+    awning: [string, string];
+    board: string;
+    ink: Record<string, string>;
+    sign: string[];
+    chimney?: boolean;
+  };
+  basis: 'written' | 'ruled' | 'proposed';
+  source: string;
+}
+export interface Shops {
+  format: number;
+  status: string;
+  _about: string[];
+  types: ShopType[];
+}
+export interface Spot {
+  id: string | number;
+  kind: string;
+  name?: string | null;
+}
+
+/** The types a spot of a town is: more than one where a named place does two things, such as the Finger Cake Factory. */
+export const typesOf = (shops: Shops, town: string, spot: Spot): ShopType[] =>
+  shops.types.filter(
+    (t) =>
+      t.id === spot.kind ||
+      t.already?.[town] === spot.id ||
+      (isMarket(shops, town, spot) && t.at_market?.includes(town)),
+  );
+const isMarket = (shops: Shops, town: string, spot: Spot): boolean =>
+  spot.kind === 'market' || shops.types.find((t) => t.id === 'market')?.already?.[town] === spot.id;
+
+/** The types a town should have and has no spot for, in the order of the list. */
+export const missing = (shops: Shops, town: string, spots: Spot[]): ShopType[] =>
+  shops.types.filter((t) => t.towns.includes(town) && !spots.some((s) => typesOf(shops, town, s).includes(t)));
+
+/** What is wrong between the list and the layouts, in words. */
+export function check(shops: Shops, layouts: Record<string, Spot[]>, trades: string[]): string[] {
+  const wrong: string[] = [],
+    seen = new Set<string>();
+  if (shops.format !== 1) wrong.push(`format ${shops.format} is not one this code knows.`);
+  for (const t of shops.types) {
+    if (seen.has(t.id)) wrong.push(`${t.id} is in the list twice.`);
+    seen.add(t.id);
+    if (!/^[a-z]+(-[a-z]+)*$/.test(t.id)) wrong.push(`${t.id}: an id is small letters and hyphens.`);
+    if (!NEAR.includes(t.near)) wrong.push(`${t.id}: "${t.near}" is not something a shop stands near.`);
+    if (!['written', 'ruled', 'proposed'].includes(t.basis)) wrong.push(`${t.id}: whose word is it?`);
+    if (!t.source) wrong.push(`${t.id} has no source.`);
+    for (const m of t.makers) if (!trades.includes(m)) wrong.push(`${t.id}: nobody has the trade "${m}".`);
+    if (t.people && !t.makers.length) wrong.push(`${t.id} counts its makers and names none.`);
+    for (const town of t.towns) {
+      if (!layouts[town]) wrong.push(`${t.id}: there is no town ${town}.`);
+      else if (missing(shops, town, layouts[town]).includes(t)) wrong.push(`${town} has no spot for its ${t.id}.`);
+    }
+    if (t.id === 'market' ? t.front : !t.front) wrong.push(`${t.id}: a shop has a front, and a market has none.`);
+    for (const row of t.front?.sign ?? [])
+      if (row.length !== 5 || [...row].some((l) => l !== '.' && !t.front!.ink[l]))
+        wrong.push(`${t.id}: the row "${row}" of its sign has a letter without a colour, or is not five wide.`);
+    for (const town of t.at_market ?? [])
+      if (!t.towns.includes(town)) wrong.push(`${t.id}: ${town} is at the market and not in its towns.`);
+      else if (layouts[town]?.some((s) => s.kind === t.id || t.already?.[town] === s.id))
+        wrong.push(`${town} has a spot for its ${t.id}, so it isn't at the market.`);
+    for (const [town, id] of Object.entries(t.already ?? {}))
+      if (!layouts[town]?.some((s) => s.id === id)) wrong.push(`${t.id}: ${town} has no place ${id}.`);
+  }
+  for (const [town, spots] of Object.entries(layouts))
+    for (const s of spots)
+      for (const t of typesOf(shops, town, s))
+        if (!t.towns.includes(town)) wrong.push(`${town} has a ${t.id} (${s.id}), and the list doesn't say so.`);
+  return wrong;
+}

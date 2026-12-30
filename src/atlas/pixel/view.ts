@@ -13,6 +13,7 @@ import { CROPS, DUNES, FLOOR, FLOWER, LAND, PLANTS, STREET, mild } from './seaso
 import { LETTERS, WET, type Ground, type Scenery } from './scenery.ts';
 import { ROOFS, SPRITES, TREES, boat, ruins, tree, type Roof } from './sprites.ts';
 import { flower, sweetSting, type Yard } from './landmarks.ts';
+import { FRONTS, SHOP, shopfront } from './shops.ts';
 import { lanes, nearest, pack, small } from './town.ts';
 import { gates } from './gates.ts';
 import { groundOf, paintYard } from './yards.ts';
@@ -92,9 +93,11 @@ const LANDS = {
 } as const;
 
 /** What a place is drawn as when drafts/pixel.json doesn't say: by its kind, then by the words in its id. */
-const BY_KIND: Record<string, string> = { inn: 'inn', gate: 'arch', 'tribe-hut': 'cruro-hut', home: 'house', market: 'market', trader: 'stall', workshop: 'hall', 'food-stall': 'stall', lender: 'hall', camp: 'tent', dock: 'none', pier: 'none', restaurant: 'hall', scientist: 'hall', tailor: 'hall', embassy: 'embassy', lighthouse: 'lighthouse' };
+const BY_KIND: Record<string, string> = { inn: 'inn', gate: 'arch', 'tribe-hut': 'cruro-hut', home: 'house', market: 'market', trader: 'stall', workshop: 'hall', 'food-stall': 'stall', lender: 'hall', camp: 'tent', dock: 'none', pier: 'none', scientist: 'hall', embassy: 'embassy', lighthouse: 'lighthouse' };
 /** Kinds that look the same in every town, so a player knows them. */
-const OWN_ROOF: Record<string, string> = { workshop: 'slate', lender: 'bark', restaurant: 'pink', home: 'brown', scientist: 'teal', tailor: 'violet' };
+const OWN_ROOF: Record<string, string> = { workshop: 'slate', lender: 'bark', home: 'brown', scientist: 'teal' };
+// Every kind of shop has a front of its own (shops.ts).
+for (const [kind, front] of Object.entries(FRONTS)) { SPRITES[`shop-${kind}`] = { draw: shopfront(front), ...SHOP }; BY_KIND[kind] = `shop-${kind}`; }
 const BY_WORD: [RegExp, string][] = [[/embassy/, 'embassy'], [/castle$|palace/, 'castle'], [/market/, 'market'], [/fountain/, 'fountain'], [/geyser/, 'geyser'], [/quarry|pit$/, 'pit'], [/mining|mine/, 'mine'], [/stadium/, 'stadium'], [/bell/, 'bell'], [/factory|extract|processing/, 'factory'], [/statue|homage/, 'statue'], [/farm|herd/, 'farm'], [/hive/, 'hive'], [/ruin/, 'ruin'], [/camp$/, 'tent'], [/hut$/, 'hut'], [/dock|port$|wharf/, 'none'], [/mill/, 'mill'], [/elevator/, 'lift']];
 const WATERSIDE = (p: Spot) => p.kind === 'dock' || p.kind === 'pier' || /dockyard$|-docks?$|-port$|wharf$/.test(String(p.id));
 const HOUSES: readonly string[] = ['house', 'stilt-house', 'ruined-house', 'home', 'to-go-restaurant'];
@@ -180,7 +183,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     const past: Point = [last[0] < 6 ? -4 : last[0] > W - 7 ? W + 4 : last[0], last[1] < 6 ? -4 : last[1] > H - 7 ? H + 4 : last[1]];
     (boatly ? wakes : outRoads).push([past, ...way]);
   }
-  if (!nodes.length && !front && spots.length > 1 && !kinds('districts', 'tribe-land').length && look.houses !== 0) for (const s of spots.slice(1)) if (!water.at(...s.at)) outRoads.push([s.at, spots[0].at]);
+  if (!nodes.length && !front && spots.length > 1 && !kinds('districts', 'tribe-land').length && look.houses !== 0) for (const s of spots.slice(1)) if (!water.at(...s.at) && !(s.p.kind in FRONTS)) outRoads.push([s.at, spots[0].at]);
   const roads = outRoads.reduce((m, r) => m.or(blank().line(r, city ? 4 : 5)), blank());
   // The public ways through a town that is closed to visitors: wider than its other streets.
   const open = of(second.ways, id).map((s) => ({ ...s, points: all(s.points) }));
@@ -270,7 +273,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
 
   const places = spread(spots.map(({ p, at }) => {
     const mine = yards.find((y) => y.p === p);
-    return { p, at: mine ? [mine.at[0], mine.at[1] + mine.yard.up] as Point : at, ...dressOf(p), shoreside: WATERSIDE(p) };
+    return { p, at: mine ? [mine.at[0], mine.at[1] + mine.yard.up] as Point : at, ...dressOf(p), shoreside: WATERSIDE(p), shop: p.kind in FRONTS };
   }), water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined), walls.filter((s) => s.gated).flatMap((s) => { const out: Point[] = []; walk(all(s.closed ? [...s.points, s.points[0]] : s.points), 3, (x, y) => out.push([x, y])); return out; }));
   // The doors to its other views: one of its places, one of the layout's own buildings, or a doorway that is drawn here.
   const doors: ViewDoor[] = of(second.doors, id).map((d) => {
@@ -428,8 +431,14 @@ function aside(owner: { at: Point; sprite: { tall: number; yard?: Yard } }, p: {
   const clear = 14 + p.sprite.wide / 2; if (dy < 0 && owner.at[1] - p.at[1] < owner.sprite.tall && owner.sprite.tall > 2 * ry && Math.abs(dx) < clear) { p.at = [owner.at[0] + (dx < 0 ? -clear - 1 : clear + 1), p.at[1]]; return true; }
   return false;
 }
-/** Moves the places apart until each can be pressed by itself, and off the water's edge. */
-function spread<T extends { at: Point; sprite: { wide: number; tall: number; yard?: Yard }; shoreside: boolean }>(places: T[], water: Mask, planks: Mask, W: number, H: number, only?: Mask, rampart: Point[] = []): T[] {
+/** Moves the places apart until each can be pressed by itself, and off the water's edge. Shops come after the rest and make
+ *  room for it, so a new shop never moves a place that the games know. */
+function spread<T extends { at: Point; sprite: { wide: number; tall: number; yard?: Yard }; shoreside: boolean; shop: boolean }>(places: T[], water: Mask, planks: Mask, W: number, H: number, only?: Mask, rampart: Point[] = []): T[] {
+  const first = settle(places.filter((p) => !p.shop), [], water, planks, W, H, only, rampart), after = settle(places.filter((p) => p.shop), first, water, planks, W, H, only, rampart);
+  return places.map((p) => (p.shop ? after : first).shift()!);
+}
+/** `held` is what stands already: it makes the others move and stays where it is. */
+function settle<T extends { at: Point; sprite: { wide: number; tall: number; yard?: Yard }; shoreside: boolean }>(places: T[], held: T[], water: Mask, planks: Mask, W: number, H: number, only: Mask | undefined, rampart: Point[]): T[] {
   const dry = water.not(planks).grow(4), wetFar = water.not(planks), step = only?.shrink(4), out = places.map((p) => ({ ...p, at: [...p.at] as Point }));
   let crowded = false; // no room left on the ground: a house may stand on a deck over the water
   const move = (p: (typeof out)[number]) => {
@@ -447,7 +456,7 @@ function spread<T extends { at: Point; sprite: { wide: number; tall: number; yar
     if (!rampart.length || p.sprite.yard || p.shoreside) return;
     const half = p.sprite.wide / 2 + 5, tall = p.sprite.tall, hits = (X: number, Y: number) => rampart.some(([x, y]) => Math.abs(x - X) < half && y > Y - tall * 0.8 && y < Y + 12), [x, y] = p.at;
     if (!hits(x, y)) return;
-    for (let r = 1; r < 40; r++) for (let i = 0; i < 24; i++) { const X = x + r * Math.cos((i * Math.PI) / 12), Y = y + r * Math.sin((i * Math.PI) / 12); if (!hits(X, Y) && !out.some((q) => q !== p && Math.abs(q.at[0] - X) < 25 && Math.abs(q.at[1] - Y) < 24)) { p.at = [X, Y]; return; } }
+    for (let r = 1; r < 40; r++) for (let i = 0; i < 24; i++) { const X = x + r * Math.cos((i * Math.PI) / 12), Y = y + r * Math.sin((i * Math.PI) / 12); if (!hits(X, Y) && ![...out, ...held].some((q) => q !== p && Math.abs(q.at[0] - X) < 25 && Math.abs(q.at[1] - Y) < 24)) { p.at = [X, Y]; return; } }
   };
   out.forEach(move); out.forEach(clear);
   for (let turn = 0; turn < 80; turn++) {
@@ -460,6 +469,13 @@ function spread<T extends { at: Point; sprite: { wide: number; tall: number; yar
       moved = true;
       const px = needX - Math.abs(dx), py = needY - Math.abs(dy);
       if (px <= py) { const s = dx < 0 || (dx === 0 && i % 2) ? -1 : 1; a.at[0] += (s * px) / 2 + s * 0.6; b.at[0] -= (s * px) / 2 + s * 0.6; } else { const s = dy < 0 ? -1 : 1; a.at[1] += (s * py) / 2 + s * 0.6; b.at[1] -= (s * py) / 2 + s * 0.6; }
+    }
+    for (const a of out) for (const b of held) {
+      if (b.sprite.yard) { if (aside(b as typeof b & { sprite: { yard: Yard } }, a)) moved = true; continue; }
+      const needX = Math.max(25, (a.sprite.wide + b.sprite.wide) / 2 + 3), dx = a.at[0] - b.at[0], dy = a.at[1] - b.at[1], low = dy > 0 ? a : b, needY = Math.max(24, low.sprite.tall > 56 ? low.sprite.tall + 4 : Math.min(46, low.sprite.tall + 4)), px = needX - Math.abs(dx), py = needY - Math.abs(dy);
+      if (px <= 0 || py <= 0) continue;
+      moved = true;
+      if (px <= py) a.at[0] += (dx < 0 ? -1 : 1) * (px + 0.6); else a.at[1] += (dy < 0 ? -1 : 1) * (py + 0.6);
     }
     out.forEach(clear); out.forEach(move);
     if (!moved) break;

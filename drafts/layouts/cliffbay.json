@@ -71,7 +71,9 @@
   {"id": "house-45", "kind": "house", "name": null, "points": [[29.0, 127.5], [29.3, 138.7], [22.2, 138.9], [21.9, 127.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-46", "kind": "house", "name": null, "points": [[1.3, 125.5], [1.2, 136.9], [-7.0, 136.9], [-7.0, 125.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-2.5, 59.2], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [120.0, 0.0], "from": null, "to": null, "basis": "drawn", "source": "the ganyrami to cliffbay road, by boat here", "leads": ["ganyrami"]},
   {"id": "boat-2", "ref": null, "kind": "boat", "name": null, "at": [120.0, 0.0], "from": null, "to": null, "basis": "drawn", "source": "the cliffbay to deltacross road, by boat here", "leads": ["deltacross", "triangle"]},

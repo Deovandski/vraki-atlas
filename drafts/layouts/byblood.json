@@ -64,7 +64,10 @@
   {"id": "house-39", "kind": "house", "name": null, "points": [[188.2, -116.8], [196.9, -122.2], [201.2, -115.3], [192.5, -109.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-40", "kind": "house", "name": null, "points": [[199.9, -91.9], [210.7, -97.2], [214.3, -89.8], [203.5, -84.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [69.8, -67.3], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "at": [46.1, -123.6], "from": null, "to": null, "basis": "proposed", "source": "the tanner (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [230.0, -119.3], "from": null, "to": null, "basis": "drawn", "source": "the byblood to woodland road", "leads": ["woodland"]}
  ],

@@ -19,7 +19,7 @@ Written by `npm run views` from `drafts/`. **Never edit this folder by hand:** c
 | `pictures` | By type: `file`, `size` in the picture's own pixels, and `made`, `code` or `hand`. A larger picture covers the same units, in the same shape |
 | `points` | The layout's places: `id` (stable), `ref` (the landmark's id in `world-map.json`, where its name is), `kind`, `name`, `basis`, `at` (the middle of its foot) and `tall` (how high it is drawn, so a mark can stand on top) |
 | `exits` | The ways out, on the picture's border: `id`, `kind`, `leads` (ids of the places it goes to), `at` |
-| `lamps` | Where light comes from at night: the lamps on the houses and along the streets. Their colour is `lamps` in [daylight.json](../daylight/daylight.json): the white of Fost stones, and fire in the towns it lists |
+| `lamps` | Where light comes from at night |
 | `walk` | What the ground is, for finding a way through the streets: 100 rows of 160 cells, 4 units each. `12s3f` is 12 cells of street and 3 of town ground. `s` street, `f` town ground, `o` open country, `p` pier or bridge, `w` water, `x` blocked |
 
 These are only there when a view has them. A reader that doesn't know one of them, or a word in it, carries on without it:
