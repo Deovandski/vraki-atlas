@@ -247,13 +247,11 @@
   {"view": "sanbi-castle-1", "rooms": ["atrium", "storage"], "at": [212, 146]},
   {"view": "sanbi-castle-1", "rooms": ["atrium", "kitchen"], "at": [414, 146]},
   {"view": "sanbi-castle-1", "rooms": ["atrium", "parlor"], "at": [414, 242]},
-  {"view": "sanbi-castle-1", "rooms": ["kitchen", "parlor"], "at": [450, 196]},
   {"view": "sanbi-castle-1", "rooms": ["atrium", "bath-1"], "at": [212, 228]},
   {"view": "sanbi-castle-1", "rooms": ["atrium", "bath-2"], "at": [212, 280]},
   {"view": "sanbi-castle-2", "rooms": ["gallery", "dining-room"], "at": [212, 198]},
   {"view": "sanbi-castle-2", "rooms": ["gallery", "king-maids-office"], "at": [414, 146]},
   {"view": "sanbi-castle-2", "rooms": ["gallery", "monarchy-office"], "at": [414, 242]},
-  {"view": "sanbi-castle-2", "rooms": ["king-maids-office", "monarchy-office"], "at": [450, 196]},
   {"view": "sanbi-castle-south-3", "rooms": ["common", "storage"], "at": [260, 164]},
   {"view": "sanbi-castle-south-3", "rooms": ["common", "bedroom"], "at": [334, 196]},
   {"view": "sanbi-castle-south-3", "rooms": ["bedroom", "bathroom"], "at": [388, 236]}

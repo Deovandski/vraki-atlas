@@ -1,18 +1,29 @@
 {
  "format": 1,
  "_about": [
-  "How the houses of a town stand and how tall they are, where nothing else says it. The format is in README.md, under houses.json.",
-  "Deovandski, 2026-12-30, asked for the facts about Sanbi and Tolerideme to be kept here, so that Vraki-Wanderer can read them.",
-  "A house that has something of its own, such as a village leader's two floors or a named house, comes before the rule of its town.",
-  "A town that isn't here has nothing told about its houses."
+  "How the houses of a town stand, and how large they are, where nothing else says it. The format is in README.md, under houses.json.",
+  "Deovandski, 2026-12-30, asked for the facts about Sanbi and Tolerideme to be kept here, so that Vraki-Wanderer can read them, and for the sizes and the rule for the whole Tolerideme Kingdom.",
+  "No source says how large a house is, so every size here is an estimate until Deovandski rules on it.",
+  "A house that has something of its own, such as a village leader's two floors or a named house, comes before the rule of its town, and the rule of a town before the one of its kingdom.",
+  "A town that isn't here, and isn't in a kingdom that is, has nothing told about its houses."
+ ],
+ "kingdoms": [
+  {"id": "tolerideme", "places": ["tolerideme", "tobame", "tocame", "todame", "tofame", "togame", "tohame", "tojame", "tolame", "tomame", "toname", "topame", "torame", "tosame", "totame"], "basis": "stated", "source": "HusbandOutWorld, Villages.md > Tolerideme Region: each of these villages is under the \"protection\" of Tolerideme and \"acts like an extended version of the kingdom\". Bahyum, Broken Redtree, Waterfall and Wingarest are only in its region"}
  ],
  "facts": [
   {"id": "sanbi-order", "place": "sanbi", "about": "order", "is": "loose", "say": "The houses are a bit disorganized.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
   {"id": "sanbi-gap", "place": "sanbi", "about": "gap", "is": "none", "where": "near", "of": "sanbi-sanbi-castle", "say": "Close to the castle the houses are glued to each other.", "basis": "stated", "source": "HusbandOutWorld, Kingdoms.md > Sanbi > Roads; World Lore Q&A > Old Notes, O19"},
   {"id": "sanbi-storeys-near", "place": "sanbi", "about": "storeys", "is": [3, 3], "where": "near", "of": "sanbi-sanbi-castle", "say": "Houses near a castle are usually three storeys tall.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
   {"id": "sanbi-storeys-far", "place": "sanbi", "about": "storeys", "is": [1, 2], "where": "far", "of": "sanbi-sanbi-castle", "say": "They go down to one or two storeys the farther they are from the center.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
-  {"id": "tolerideme-order", "place": "tolerideme", "about": "order", "is": "strict", "say": "The houses are very strictly organized.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
-  {"id": "tolerideme-gap", "place": "tolerideme", "about": "gap", "is": "none", "say": "They are very neatly packed, almost down to the millimeter.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
-  {"id": "tolerideme-storeys", "place": "tolerideme", "about": "storeys", "is": [5, 5], "say": "All constructions tend to be vertical, about five floors, and nearly identical.", "basis": "stated", "source": "HusbandOutWorld, Kingdoms.md > Tolerideme"}
+  {"id": "sanbi-wide", "place": "sanbi", "about": "wide", "is": [5, 10], "say": "A house without a name is between 5 and 10 metres wide, and no two in a row have to be alike.", "basis": "proposed", "source": "The least: World Lore/Pictures/One Room Home 2020.png, Deovandski's sketch of a one-room home: next to a bed of 2 metres it is about 5 metres wide and 4.3 deep. The most is an estimate"},
+  {"id": "sanbi-deep", "place": "sanbi", "about": "deep", "is": [4.5, 9], "say": "It is between 4.5 and 9 metres deep.", "basis": "proposed", "source": "The least: the same sketch. The most is an estimate"},
+  {"id": "sanbi-storey", "place": "sanbi", "about": "storey", "is": [3, 3], "say": "A storey is about 3 metres high.", "basis": "proposed", "source": "An estimate: lower than the 4 metres of Sanbi Castle, which is an estimate too"},
+  {"id": "tolerideme-order", "kingdom": "tolerideme", "about": "order", "is": "strict", "say": "The houses are very strictly organized.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "tolerideme-gap", "kingdom": "tolerideme", "about": "gap", "is": "none", "say": "They are very neatly packed, almost down to the millimeter.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "tolerideme-storeys", "place": "tolerideme", "about": "storeys", "is": [5, 5], "say": "All constructions tend to be vertical, about five floors, and nearly identical.", "basis": "stated", "source": "HusbandOutWorld, Kingdoms.md > Tolerideme"},
+  {"id": "tolerideme-kingdom-storeys", "kingdom": "tolerideme", "about": "storeys", "is": [5, 5], "say": "The villages build as the city does.", "basis": "proposed", "source": "Claude's reading: Kingdoms.md says the five floors of Tolerideme, and Villages.md says each of these villages acts like an extended version of the kingdom"},
+  {"id": "tolerideme-wide", "kingdom": "tolerideme", "about": "wide", "is": [7, 7], "say": "Every house without a name is 7 metres wide: they are nearly identical.", "basis": "proposed", "source": "That they are alike is the lore's (Kingdoms.md > Tolerideme). The number is an estimate"},
+  {"id": "tolerideme-deep", "kingdom": "tolerideme", "about": "deep", "is": [9, 9], "say": "It is 9 metres deep.", "basis": "proposed", "source": "As tolerideme-wide"},
+  {"id": "tolerideme-storey", "kingdom": "tolerideme", "about": "storey", "is": [3, 3], "say": "A storey is 3 metres high.", "basis": "proposed", "source": "An estimate"}
  ]
 }

@@ -1,6 +1,10 @@
 // Sanbi Castle, from Deovandski's floor plans (Kingdoms.md › Sanbi's Castle, pictures 43 to 48) and Volumes 1 and 2: its grounds inside
 // the wall, the two floors of the castle, and the towers. Seen from above, with the walls' fronts showing, on a grid of 4 pixels a cell.
 // The rooms, doors and furniture were laid out with the Sinoi the Fisherman project, so the two fit each other to the pixel.
+// What stands on the two floors of the house, and how large it is, is models/places/ (.claude/rules/models.md): it is only drawn here.
+import first from '../../../models/places/sanbi-castle-1.json' with { type: 'json' };
+import second from '../../../models/places/sanbi-castle-2.json' with { type: 'json' };
+import type { Place, Thing } from '../../models/model.ts';
 import type { Point } from '../model.ts';
 import type { Canvas } from './canvas.ts';
 
@@ -80,14 +84,77 @@ const THINGS = {
 /** A lamp of glowing stone on a stand. */
 const lamp = (c: Canvas, x: number, y: number, lamps: Point[]) => { rect(c, x - 4, y - 6, 13, 13, 'e9fff430'); rect(c, x, y + 4, 5, 9, '5f3a20'); rect(c, x - 1, y - 3, 7, 7, 'e9fff4'); rect(c, x + 1, y - 1, 3, 3, 'b6f0d4'); lamps.push([x + 2, y]); };
 
+// ---- The things of models/places/, drawn as large as they are there.
+/** Its top left corner, how wide it is, how far its top goes back, how much of its front shows, its colour, and where it looks. */
+type Piece = (c: Canvas, x: number, y: number, w: number, d: number, f: number, k: string | undefined, t: Thing, lamps: Point[]) => void;
+/** A colour, lighter (over 1) or darker. */
+const shade = (k: string, by: number) => [0, 2, 4].map((i) => Math.min(255, Math.round(part(k, i) * by)).toString(16).padStart(2, '0')).join('');
+const block = (c: Canvas, x: number, y: number, w: number, d: number, f: number, top: string) => chest(c, x, y, w, d + f, top, shade(top, 0.64), f);
+/** The back of a seat is on the side away from where it looks. */
+const back = (c: Canvas, x: number, y: number, w: number, h: number, faces: number, n: number, k: string) => { if (faces === 180) rect(c, x, y, w, n, k); else if (faces === 0) rect(c, x, y + h - n, w, n, k); else rect(c, faces === 90 ? x : x + w - n, y, n, h, k); };
+/** Rows of small things on the front of a shelf that looks south, and on top of one that doesn't. */
+const rows = (c: Canvas, x: number, y: number, w: number, d: number, f: number, colours: string[], south: boolean) => {
+  if (south) for (let i = 2; i < w - 3; i += 3) for (const [n, j] of [d + 1, d + 1 + (f >> 1)].entries()) rect(c, x + i, y + j, 2, (f >> 1) - 2, colours[(i * (n ? 5 : 7) + n * 2 + 1) % colours.length]);
+  else for (let i = 2; i < (w > d ? w : d) - 3; i += 3) rect(c, w > d ? x + i : x + 2, w > d ? y + 2 : y + i, w > d ? 2 : w - 4, w > d ? d - 3 : 2, colours[(i * 7 + 1) % colours.length]);
+};
+export const PIECES: Record<string, Piece> = {
+  bathtub: (c, x, y, w, d, f) => { block(c, x, y, w, d, f, 'f6f4ea'); rect(c, x + 4, y + 3, w - 8, d - 5, '6fb7d8'); rect(c, x + 6, y + 4, 6, 1, 'e2f6fd'); },
+  barrel: (c, x, y, w, d, f) => { rect(c, x + 1, y + d + f - 3, w, 4, '00000030'); rect(c, x, y + 1, w - 1, d + f - 4, '8a5a30'); rect(c, x, y, w - 1, 4, 'a9764a'); for (const j of [5, 9]) rect(c, x - 1, y + j, w + 1, 1, '474052'); },
+  bench: (c, x, y, w, d, f) => block(c, x, y, w, d, f, 'a8713f'),
+  blackboard: (c, x, y, w, d) => { rect(c, x, y, w, d, WOOD); rect(c, x + 1, y + 1, w - 1, d - 2, '474e5c'); for (let j = 4; j < d - 3; j += 5) rect(c, x + 2, y + j, 1, 3, 'eef6e8'); },
+  bookshelf: (c, x, y, w, d, f, k = '7a4b2a', t) => { block(c, x, y, w, d, f, k); rows(c, x, y, w, d, f, BOOKS, t.faces === 180); },
+  cabinet: (c, x, y, w, d, f, k = '7a4b2a', t) => {
+    block(c, x, y, w, d, f, k); if (t.faces !== 180) { rect(c, x + 2, y + d + 2, w - 4, f - 4, shade(k, 0.5)); return; }
+    for (let i = 3; i < w - 10; i += 15) { rect(c, x + i, y + d + 1, 13, f - 2, shade(k, 0.4)); for (let n = 0; n < 4; n++) for (const j of [2, 8]) { rect(c, x + i + 1 + n * 3, y + d + j, 2, 4, [...JARS, 'a9def2'][(i + n * 2 + j) % 5]); rect(c, x + i + 1 + n * 3, y + d + j, 1, 1, 'ffffffa0'); } }
+  },
+  chair: (c, x, y, w, d, f, k = 'd9a441', t) => { const n = t.size![1] > 1.3 ? 5 : 2, seat = k === 'a8303c' ? k : 'b8433a'; rect(c, x + 1, y + d + f - 2, w, 3, '00000030'); rect(c, x, y + f - 3, w, d + 3, shade(k, 0.7)); rect(c, x + 1, y + f - 2, w - 2, d - 1, seat); back(c, x, y + f - 3 - (t.faces === 180 ? n : 0), w, d + 3 + (t.faces === 180 ? n : 0), t.faces, t.faces === 180 ? n + 2 : 2, k); if (t.faces === 0) rect(c, x, y + f + d - n - 1, w, n + 1, shade(k, 0.85)); },
+  /** A round lamp of glowing water that hangs from the ceiling. */
+  chandelier: (c, x, y, w, d, f, _, t, lamps) => { const [X, Y] = t.at!, r = (w >> 1) - 1; void f; void x; void y; void d; c.round(X, Y, r, r * 0.75, '2f7f96'); c.round(X, Y - 1, r - 1, r * 0.75 - 1, '7fdcea'); c.round(X, Y - 1, r * 0.45, r * 0.35, 'f2ffff'); lamps.push([X, Y]); },
+  couch: (c, x, y, w, d, f, k = 'a8443f', t) => { block(c, x, y, w, d, f, k); const [lit, side] = [shade(k, 1.22), shade(k, 0.82)], h = d + f - (t.faces === 0 ? 0 : 3); if (t.faces % 180) { rect(c, x, y, w, 3, side); rect(c, x, y + h - 4, w, 4, side); } else { rect(c, x, y, 4, h, side); rect(c, x + w - 4, y, 4, h, side); } back(c, x, y, w, h, t.faces, 4, lit); },
+  counter: (c, x, y, w, d, f, k = 'c48a52') => { chest(c, x, y, w, d + f, k, '56301f', f); for (let i = 5; i < w - 4; i += 8) rect(c, x + i, y + d + 2, 1, f - 3, '3b2116'); },
+  crate: (c, x, y, w, d, f) => { chest(c, x, y, w, d + f, 'b98d55', '8a6235', f); rect(c, x + 1, y + d + 1, w - 2, 1, '5f3a20'); rect(c, x + (w >> 1), y + d, 1, f, '5f3a20'); },
+  dartboard: (c, x, y, w) => { rect(c, x, y - 15, w, 13, '3a5fa8'); rect(c, x + 1, y - 14, w - 2, 11, 'e08a34'); rect(c, x + 4, y - 13, w - 8, 9, '7e4f9a'); const X = x + (w >> 1); c.round(X, y - 9, 3, 3, 'b8433a'); rect(c, X - 1, y - 11, 2, 2, '3b9a57'); rect(c, X, y - 9, 2, 2, '3b9a57'); },
+  desk: (c, x, y, w, d, f, k = '8f5a34') => { block(c, x, y, w, d, f, k); const [i, j] = w > d ? [w * 0.18, d * 0.25] : [w * 0.2, d * 0.15]; rect(c, x + i, y + j, 7, 5, 'f5efda'); rect(c, x + i + 1, y + j + 2, 5, 1, '8b9bb4'); if (w > d) { rect(c, x + w * 0.6, y + j + 1, 6, 4, 'e6dcc0'); rect(c, x + w * 0.45, y + j, 3, 3, '3a5fa8'); rect(c, x + w * 0.85, y + j, 2, 4, '2b4a86'); } else { rect(c, x + i + 1, y + d * 0.55, 6, 5, 'e6dcc0'); rect(c, x + w * 0.55, y + d * 0.42, 3, 3, '2b2230'); rect(c, x + i, y + d * 0.8, 7, 4, 'f5efda'); } },
+  /** A door that is only seen from above: the wall it is in stands with its back to us. */
+  door: (c, x, y, w, _, __, k = WOOD) => { rect(c, x, y - 1, w, 3, k); rect(c, x, y - 1, w, 1, shade(k, 1.3)); rect(c, x + w - 4, y, 2, 1, 'ffd166'); },
+  fireplace: (c, x, y, w, d, f, k = 'a7a294', t, lamps) => { block(c, x, y, w, d, f, k); rect(c, x, y + 3, w - 3, d - 4, '33261f'); rect(c, x + 1, y + 6, w - 5, d - 10, 'e0672a'); rect(c, x + 2, y + 9, w - 7, d - 16, 'ffd166'); lamps.push([Math.round(t.at![0]) - 4, Math.round(t.at![1])]); },
+  lamp: (c, x, y, w, d, f, _, t, lamps) => { void w; lamp(c, x, y + d + f - 13, lamps); void t; },
+  mannequin: (c, x, y, w, d, f, k = 'd7638b') => { const X = x + (w >> 1) - 4, Y = y + d + f - 15; rect(c, X + 1, Y + 13, 7, 2, '00000030'); rect(c, X + 3, Y, 3, 3, '6d7482'); rect(c, X + 1, Y + 3, 7, 6, k); rect(c, X + 2, Y + 6, 5, 2, 'e9c46a'); rect(c, X, Y + 8, 9, 3, k); rect(c, X + 4, Y + 11, 1, 3, '474e5c'); },
+  oven: (c, x, y, w, d, f, k = 'c98a86', t, lamps) => { block(c, x, y, w, d, f, k); for (let j = 2; j < d; j += 4) for (let i = (j >> 2) % 2 ? 1 : 4; i < w - 2; i += 6) rect(c, x + i, y + j, 3, 1, shade(k, 0.82)); rect(c, x, y + 5, w - 4, d - 8, '33261f'); rect(c, x + 1, y + 8, w - 6, d - 14, 'e0672a'); rect(c, x + 2, y + 11, w - 8, d - 20, 'ffd166'); lamps.push([Math.round(t.at![0]) - 4, Math.round(t.at![1])]); },
+  /** On a wall that looks south one sees it. On the others it is a strip along the wall. */
+  painting: (c, x, y, w, d, _, __, t) => {
+    if (t.faces === 180) { rect(c, x, y - 15, w, 13, '3a5fa8'); rect(c, x + 1, y - 14, w - 2, 11, 'dfe4e4'); for (let i = 4; i < w - 5; i += 5) { rect(c, x + i, y - 11, 3, 3, i % 2 ? 'c98d62' : 'd99a6c'); rect(c, x + i, y - 12, 3, 1, '3b3140'); rect(c, x + i - 1, y - 8, 5, 5, i % 3 ? '3a5fa8' : '7e6bc4'); } return; }
+    if (t.faces === 0) { rect(c, x, y - 1, w, 2, 'd9a441'); return; }
+    rect(c, x, y, 4, d, WOOD); rect(c, x + 1, y + 1, 3, d - 2, t.id === 'world-map' ? '3f83b5' : 'e8dfc6'); if (t.id === 'world-map') { rect(c, x + 1, y + 5, 2, d - 14, '69a552'); rect(c, x + 2, y + 10, 2, d - 18, 'd9bd8b'); } else rect(c, x + 1, y + 4, 2, d - 8, '5b8fb5');
+  },
+  platform: (c, x, y, w, d, f, k = '7a4b2a') => { rect(c, x, y, w, d + f, k); rect(c, x + w - 2, y, 2, d + f, shade(k, 1.35)); rect(c, x, y + d + f - 2, w, 2, shade(k, 0.7)); },
+  rack: (c, x, y, w, d, f, __, t) => { if (t.faces === 180) { y += d + f; rect(c, x, y - 14, w, 1, WOOD); for (let i = 2; i < w - 4; i += 6) { rect(c, x + i + 1, y - 13, 1, 2, WOOD); rect(c, x + i, y - 11, 4, 7, i % 4 ? '8a5a8f' : 'b0675a'); } } else for (let j = 0; j < d; j += 3) rect(c, x, y + j, 3, 2, ['b8433a', '3a5fa8', 'd9a441'][(j / 3) % 3]); },
+  rug: (c, x, y, w, d, _, k = '2f6ea5') => THINGS.rug(c, x, y, w, d, k),
+  shelf: (c, x, y, w, d, f, k = '7a4b2a', t) => { block(c, x, y, w, d, f, k); rows(c, x, y, w, d, f, t.id === 'towels' ? ['7e6bc4', '6a58ad', 'e8a0bf'] : BOOKS, t.faces === 180); },
+  sink: (c, x, y, w, d, f, _, t) => { block(c, x, y, w, d, f, 'c9d3d8'); rect(c, x + 2, y + 2, w - 4, d - 3, '6fb7d8'); const [i, j] = t.faces === 270 ? [w - 2, d >> 1] : t.faces === 90 ? [0, d >> 1] : [w >> 1, 0]; rect(c, x + i, y + j - 3, 2, 5, '8a7f70'); },
+  stool: (c, x, y, w, d, f, k = 'a8713f') => { rect(c, x + 1, y + d + f - 3, w, 3, '00000030'); rect(c, x + 1, y + d, w - 2, f - 1, '5f3a20'); rect(c, x, y, w, d, k); rect(c, x, y, w, 1, 'ffffff40'); },
+  table: (c, x, y, w, d, f, k = 'c48a52') => { block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, 1, shade(k, 1.2)); },
+  toilet: (c, x, y, w, d, f) => { block(c, x, y, w, d, f, 'b98d55'); rect(c, x + 2, y + 2, w - 4, d - 4, '33261f'); },
+  worktop: (c, x, y, w, d, f, k = 'c48a52') => { block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, 1, shade(k, 1.15)); },
+};
+/** Every thing of one floor: what lies on the ground first, then from the back to the front, and what hangs from the ceiling last. */
+function furnish(c: Canvas, place: Place, metres: number, lamps: Point[]): void {
+  const px = (m: number) => Math.max(1, Math.round(m / metres)), order = (t: Thing) => (t.kind === 'rug' || t.kind === 'platform' ? 0 : t.kind === 'chandelier' ? 2000 : 500 + t.at![1] + (t.size![t.faces % 180 ? 0 : 2] / metres) / 2);
+  for (const t of [...place.things].sort((a, b) => order(a) - order(b))) {
+    const [wide, high, deep] = t.size!, [w, d] = t.faces % 180 ? [px(deep), px(wide)] : [px(wide), px(deep)], f = deep < 0.1 ? 0 : Math.min(14, Math.max(t.kind === 'platform' ? 1 : 4, Math.round(high * 7))), draw = PIECES[t.kind];
+    if (!draw) throw new Error(`models/places/${place.view}.json: ${t.id} is a ${t.kind}, which has no drawing in src/atlas/pixel/castle.ts.`);
+    draw(c, Math.round(t.at![0] - w / 2), Math.round(t.at![1] + d / 2) - d - f, w, d, f, t.colour, t, lamps);
+  }
+}
+
 const blank = (k: string): Grid => Array.from({ length: ROWS }, () => Array<string>(COLS).fill(k));
 const put = (g: Grid, x: number, y: number, w: number, h: number, k: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < COLS) g[j][i] = k; };
 
 /** One floor of the castle: three parts in a row, the spiral stairs in the middle one, and a chimney at the east end. */
-export function castleFloor(c: Canvas, n: 1 | 2): Drawn {
+export function castleFloor(c: Canvas, n: 1 | 2, metres: number): Drawn {
   const g = blank('g'), lamps: Point[] = [], up = n === 2, doors = [28, 76, 123], t = THINGS;
   put(g, 9, 20, 142, 56, '#'); put(g, 10, 24, 43, 50, up ? 'w' : 's'); put(g, 55, 24, 48, 50, 's'); put(g, 105, 24, 45, 23, 'w'); put(g, 105, 51, 45, 23, 'w');
-  put(g, 103, 34, 2, 5, 's'); put(g, 103, 58, 2, 5, 's'); put(g, 109, 47, 7, 4, 'w');
+  put(g, 103, 34, 2, 5, 's'); put(g, 103, 58, 2, 5, 's');
   if (up) put(g, 53, 46, 2, 7, 's');
   else {
     for (const x of doors) { put(g, x, 0, 8, 24, 'p'); put(g, x, 74, 8, 26, 'p'); }
@@ -100,19 +167,18 @@ export function castleFloor(c: Canvas, n: 1 | 2): Drawn {
   for (const y of [112, 250]) for (const x of [36, 600]) { rect(c, x, y, 4, 36, 'a9def2'); rect(c, x, y + 17, 4, 2, WALL.top); } // the windows of the short sides
   rect(c, 600, 172, 22, 48, 'c9764a'); rect(c, 600, 172, 22, 4, 'e09a6c'); rect(c, 604, 180, 14, 32, '33261f'); for (let i = 184; i < 212; i += 8) rect(c, 600, i, 4, 1, '8a4a2c');
   // The stairs: up the two sides, and together at the south.
-  if (up) { rect(c, 268, 158, 100, 66, WOOD); rect(c, 272, 162, 92, 58, '2b2733'); rect(c, 292, 176, 52, 30, '7d3345'); put(g, 67, 40, 25, 16, '#'); } else t.rug(c, 268, 158, 100, 66, 'a8443f');
-  t.stairs(c, 236, 136, 26, 120); t.stairs(c, 374, 136, 26, 120); t.stairs(c, 266, 228, 104, 28, up); lamp(c, 226, 118, lamps); lamp(c, 404, 118, lamps);
+  if (up) { rect(c, 268, 158, 100, 66, WOOD); rect(c, 272, 162, 92, 58, '2b2733'); rect(c, 292, 176, 52, 30, '7d3345'); put(g, 67, 40, 25, 16, '#'); } 
+  t.stairs(c, 236, 136, 26, 120); t.stairs(c, 374, 136, 26, 120); t.stairs(c, 266, 228, 104, 28, up);
+  furnish(c, (up ? second : first) as Place, metres, lamps);
+  // Who is there, and what lies on the tables: that isn't true for good, so it is only in the picture.
   if (!up) {
-    t.shelf(c, 48, 98, 44); t.shelf(c, 150, 98, 44); for (const [x, y] of [[56, 128], [48, 140], [64, 140], [100, 160], [118, 166], [60, 240], [80, 244]]) t.crate(c, x, y); for (const [x, y] of [[52, 176], [68, 176], [52, 196]]) t.barrel(c, x, y);
-    t.tub(c, 162, 216); t.toilet(c, 196, 226); t.toilet(c, 162, 268); t.toilet(c, 180, 268);
-    t.table(c, 470, 118, 50, 16); t.table(c, 470, 134, 16, 30); t.shelf(c, 434, 128, 14, 34); t.fire(c, 574, 160); lamps.push([585, 178]); t.barrel(c, 580, 124); t.person(c, 500, 160, 'd7638b'); t.person(c, 540, 146, '3b3140');
-    for (const [x, y, k] of [[476, 121, 'f6f4ea'], [488, 122, 'c94f4f'], [500, 121, '7ec06a'], [474, 146, 'd9a441']] as [number, number, string][]) rect(c, x, y, 5, 4, k);
-    t.rug(c, 474, 236, 64, 36, 'a8443f'); t.couch(c, 482, 212, 44, 16); t.table(c, 486, 244, 38, 14); t.couch(c, 552, 244, 20, 30, '3f78a8'); t.shelf(c, 540, 274, 52, 18); for (const x of [494, 505, 515]) { rect(c, x, 246, 3, 4, 'c0cbdc'); rect(c, x, 245, 3, 1, 'ffffff'); } lamp(c, 580, 218, lamps);
+    t.person(c, 520, 160, 'd7638b'); t.person(c, 552, 146, '3b3140'); t.person(c, 512, 216, '2b4a86');
+    for (const [x, y, k] of [[500, 165, 'f6f4ea'], [514, 166, 'c94f4f'], [526, 165, '7ec06a'], [487, 134, 'd9a441']] as [number, number, string][]) rect(c, x, y, 5, 4, k);
+    for (const x of [494, 508, 530]) { rect(c, x, 217, 3, 4, 'c0cbdc'); rect(c, x, 216, 3, 1, 'ffffff'); }
   } else {
-    t.rug(c, 66, 108, 120, 182); t.feast(c, 108, 122, 36, 156); t.person(c, 92, 176); t.person(c, 164, 148, 'c98f2f'); t.person(c, 164, 248, '3b7a57'); lamp(c, 48, 112, lamps); lamp(c, 198, 278, lamps);
-    // The king-maid's office, with its mannequins, and the monarchy's, with the world map on the wall and guards at the door.
-    t.shelf(c, 452, 104, 38, 20); t.shelf(c, 452, 128, 38, 20); t.desk(c, 560, 112, 32, 34); t.person(c, 548, 142, '23202b', 'd99a6c', 'c8433f'); ['d7638b', '3a5fa8', 'efe6d0', 'a8443f', '3b7a57', 'd7638b'].forEach((k, i) => t.mannequin(c, 470 + i * 16, 166, k));
-    t.map(c, 500, 188, 46, 11); t.guard(c, 432, 232); t.guard(c, 432, 284); t.desk(c, 526, 228, 46, 18); t.couch(c, 530, 258, 40, 14, '7e6bc4'); t.shelf(c, 552, 276, 40, 18); t.person(c, 584, 246, '7e6bc4', '8a5a3c', 'ffd166'); lamp(c, 584, 206, lamps);
+    for (const y of [137, 200]) for (let x = 91; x < 164; x += 11) { rect(c, x, y, 5, 4, 'f6f4ea'); rect(c, x, y + 8, 5, 4, 'f6f4ea'); }
+    t.person(c, 78, 166, '23202b'); t.person(c, 178, 150, 'c98f2f'); t.person(c, 176, 236, '3b7a57'); t.person(c, 588, 139, '3a5fa8', 'e8b894', 'f0d68a'); t.person(c, 540, 150, '23202b', 'd99a6c', 'c8433f');
+    t.guard(c, 432, 268); t.guard(c, 432, 290); t.person(c, 566, 270, '3a5fa8', '8a5a3c', '2b3a5c');
   }
   return { grid: g, lamps };
 }

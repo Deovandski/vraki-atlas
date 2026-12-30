@@ -14,9 +14,19 @@ import sharp from 'sharp';
 import { oneLine } from '../src/atlas/apply.ts';
 import type { Layout } from '../src/atlas/model.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
-import { houseProblems, placeProblems, shapeProblems, sizeProblems, type Atlas } from '../src/models/check.ts';
+import {
+  houseProblems,
+  LIGHT,
+  LIGHT_BALL,
+  placeProblems,
+  shapeProblems,
+  sizeProblems,
+  solidProblems,
+  type Atlas,
+} from '../src/models/check.ts';
 import { glb, readGlb, type Read } from '../src/models/glb.ts';
-import { FORMAT, type Houses, type Kind, type Place, type Shape, type V2 } from '../src/models/model.ts';
+import { light } from '../src/models/mesh.ts';
+import { FORMAT, type Houses, type Kind, type Place, type Shape, type Solid, type V2 } from '../src/models/model.ts';
 import { picture } from '../src/models/picture.ts';
 import { png } from './png.ts';
 
@@ -72,8 +82,12 @@ interface Row {
   /** The two corners of the space it takes up, in metres. */
   box: [number[], number[]];
   triangles: number;
+  /** The same thing with fewer triangles, for whoever sees it from across a street. */
+  light: { file: string; triangles: number };
+  /** What one bumps into. */
+  solid: Solid[];
 }
-const row = (s: Shape, r: Read, made: Row['made']): Row => {
+const row = (s: Shape, r: Read, few: Read, made: Row['made']): Row => {
   const fine = (v: number[]): number[] => v.map((x) => Math.round(x * 1000) / 1000 || 0);
   return {
     id: s.id,
@@ -83,6 +97,8 @@ const row = (s: Shape, r: Read, made: Row['made']): Row => {
     made,
     box: [fine(r.box[0]), fine(r.box[1])],
     triangles: r.triangles,
+    light: { file: `${s.id}.light.glb`, triangles: few.triangles },
+    solid: s.solid,
   };
 };
 
@@ -98,7 +114,7 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
     known = atlas(),
     out = path.join(dir, 'made'),
     wrong = hands
-      .filter((id) => !shapes.includes(id))
+      .filter((id) => !shapes.includes(id.replace(/\.light$/, '')))
       .map((id) => `by-hand/${id}.glb: there is no shapes/${id}.json that says what it is`),
     changed: string[] = [],
     kept = new Set<string>(),
@@ -116,11 +132,26 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
     if (bad.length) continue;
     try {
       const file = hand ? fs.readFileSync(path.join(dir, 'by-hand', `${id}.glb`)) : glb(s),
-        r = readGlb(file);
-      say(`${hand ? 'by-hand' : 'shapes'}/${id}`, hand ? sizeProblems(r.box, r.triangles) : []);
-      made.push([`${id}.glb`, file]);
+        r = readGlb(file),
+        lightly = hand
+          ? hands.includes(`${id}.light`)
+            ? fs.readFileSync(path.join(dir, 'by-hand', `${id}.light.glb`))
+            : file
+          : glb({ ...s, parts: light(s) }, LIGHT_BALL),
+        few = readGlb(lightly);
+      say(
+        `${hand ? 'by-hand' : 'shapes'}/${id}`,
+        hand
+          ? [
+              ...sizeProblems(r.box, r.triangles),
+              ...solidProblems(s.solid, r.parts),
+              ...(few.triangles > LIGHT ? [`needs a by-hand/${id}.light.glb of at most ${LIGHT} triangles`] : []),
+            ]
+          : [],
+      );
+      made.push([`${id}.glb`, file], [`${id}.light.glb`, lightly]);
       pictures.push([`${id}.png`, picture(r.parts, ...SIZE)]);
-      rows.push(row(s, r, hand ? 'hand' : 'code'));
+      rows.push(row(s, r, few, hand ? 'hand' : 'code'));
     } catch (error) {
       say(`${hand ? 'by-hand' : 'shapes'}/${id}`, [(error as Error).message]);
     }

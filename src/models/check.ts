@@ -1,5 +1,5 @@
 // What is wrong with the models, in plain words. A reader may count on everything that is checked here.
-import { mesh, bounds, ears } from './mesh.ts';
+import { bounds, ears, light, mesh } from './mesh.ts';
 import {
   BASIS,
   FORMAT,
@@ -10,6 +10,7 @@ import {
   type Part,
   type Place,
   type Shape,
+  type Solid,
   type Thing,
   type V2,
 } from './model.ts';
@@ -17,6 +18,11 @@ import {
 /** A thing larger than this is a mistake in the units, and one with more triangles is too much for a phone. */
 export const LARGEST = 300;
 export const MOST = 20_000;
+/** The most triangles of a light model, and how many sides a ball has in it. */
+export const LIGHT = 1000;
+export const LIGHT_BALL = 8;
+/** How high up a thing has to be for somebody to walk under it, in metres. */
+export const HEAD = 2;
 const CORNERS = 65_535;
 
 /** What the rest of the Atlas knows, for the files that point at it. */
@@ -48,7 +54,8 @@ const numbers = (v: unknown, n: number): boolean =>
 function partProblems(p: Part): string[] {
   const own = FIELDS[p.form];
   if (!own) return [`has no form called "${p.form}"`];
-  const out = strange(p, ['id', 'form', 'paint', 'at', 'turn', 'basis', 'source', ...own]);
+  const out = strange(p, ['id', 'form', 'paint', 'at', 'turn', 'near', 'basis', 'source', ...own]);
+  if (p.near !== undefined && p.near !== true) out.push('has "near": true, or not at all');
   if (p.at && !numbers(p.at, 3)) out.push('needs three numbers in "at"');
   if ((p.form === 'box' || p.form === 'ball') && (!numbers(p.size, 3) || p.size.some((v) => v <= 0)))
     out.push('needs a "size" of three numbers over 0');
@@ -76,7 +83,27 @@ function partProblems(p: Part): string[] {
 
 /** `byHand` is for a model with a file made by hand, which may leave its parts out. */
 export function shapeProblems(s: Shape, byHand = false): string[] {
-  const out: string[] = strange(s, ['format', 'id', 'name', 'status', 'what', 'sizes', 'sources', 'paints', 'parts']);
+  const out: string[] = strange(s, [
+    'format',
+    'id',
+    'name',
+    'status',
+    'what',
+    'sizes',
+    'sources',
+    'paints',
+    'solid',
+    'parts',
+  ]);
+  if (!Array.isArray(s.solid)) out.push('needs to say what one bumps into ("solid"), or [] for nothing');
+  else
+    s.solid.forEach((b, i) => {
+      const say = (x: string): void => void out.push(`solid ${i + 1}: ${x}`);
+      strange(b, ['form', 'at', 'size', 'turn']).forEach(say);
+      if (!['box', 'round'].includes(b.form)) say('is a box or round');
+      if (!numbers(b.at, 2)) say('needs two numbers in "at"');
+      if (!numbers(b.size, 3) || b.size.some((v) => v <= 0)) say('needs a "size" of three numbers over 0');
+    });
   if (s.format !== FORMAT) out.push(`has format ${s.format}, and this is ${FORMAT}`);
   if (!ID.test(s.id)) out.push('needs an id of small letters, numbers and hyphens');
   if (!s.name || !s.what) out.push('needs a "name" and a "what"');
@@ -98,7 +125,9 @@ export function shapeProblems(s: Shape, byHand = false): string[] {
     out.push(...partProblems(p).map((x) => `${p.id}: ${x}`));
   }
   if (out.length || !s.parts.length) return out;
-  const all = s.parts.map(mesh);
+  const all = s.parts.map((p) => mesh(p)),
+    few = light(s);
+  if (!few.length) out.push('has nothing left for the light model: not every part can be "near"');
   all.forEach((m, i) => m.at.length / 3 > CORNERS && out.push(`${s.parts[i].id}: has more than ${CORNERS} corners`));
   return [
     ...out,
@@ -106,8 +135,58 @@ export function shapeProblems(s: Shape, byHand = false): string[] {
       bounds(all),
       all.reduce((n, m) => n + m.tri.length / 3, 0),
     ),
+    ...lightProblems(few.reduce((n, p) => n + mesh(p, LIGHT_BALL).tri.length / 3, 0)),
+    ...solidProblems(s.solid, all),
   ];
 }
+/** Whether a spot on the ground is on something one bumps into, `more` metres round it counted in. */
+const on = ({ form, at, size, turn = 0 }: Solid, x: number, z: number, more: number): boolean => {
+  const a = (turn * Math.PI) / 180,
+    [dx, dz] = [x - at[0], z - at[1]],
+    u = Math.abs(dx * Math.cos(a) + dz * Math.sin(a)) / (size[0] / 2 + more),
+    v = Math.abs(dz * Math.cos(a) - dx * Math.sin(a)) / (size[2] / 2 + more);
+  return form === 'box' ? u <= 1 && v <= 1 : Math.hypot(u, v) <= 1;
+};
+/** Nobody may walk through what they see at the height of their body, or bump into nothing. */
+export function solidProblems(solid: Solid[], meshes: { at: number[]; tri: number[] }[]): string[] {
+  const out: string[] = [],
+    [lo, hi] = bounds(meshes);
+  // Spots all over each triangle, about 25 cm apart, because a tall wall has corners only at its foot and its top.
+  for (const { at, tri } of meshes)
+    for (let i = 0; i < tri.length && !out.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => at.slice(tri[i + k] * 3, tri[i + k] * 3 + 3)),
+        far = Math.max(
+          ...[a, b, c].flatMap((p, k, all) => all.slice(k + 1).map((q) => Math.hypot(...p.map((v, n) => v - q[n])))),
+        ),
+        n = Math.min(200, Math.ceil(far / 0.25));
+      for (let u = 0; u <= n && !out.length; u++)
+        for (let w = 0; w <= n - u; w++) {
+          const [x, y, z] = a.map((v, k) => v + ((b[k] - v) * u + (c[k] - v) * w) / n);
+          if (y > 0.3 && y < HEAD && !solid.some((s) => y <= s.size[1] + 0.05 && on(s, x, z, 0.05))) {
+            const spot = [x, y, z].map((v) => Math.round(v * 100) / 100 || 0).join(', ');
+            out.push(`one could walk through what is at [${spot}]: add it to "solid"`);
+            break;
+          }
+        }
+    }
+  // As far as it reaches from its middle: a turned box a bit less than its corners, which is near enough to find a mistake.
+  solid.forEach(({ at, size, turn }, i) => {
+    const [w, d] = turn ? [Math.min(size[0], size[2]), Math.min(size[0], size[2])] : [size[0], size[2]];
+    if (
+      at[0] - w / 2 < lo[0] - 0.1 ||
+      at[0] + w / 2 > hi[0] + 0.1 ||
+      at[1] - d / 2 < lo[2] - 0.1 ||
+      at[1] + d / 2 > hi[2] + 0.1 ||
+      size[1] > hi[1] + 0.1
+    )
+      out.push(`solid ${i + 1}: is larger than the model`);
+  });
+  return out;
+}
+export const lightProblems = (triangles: number): string[] =>
+  triangles > LIGHT
+    ? [`its light model has ${triangles} triangles, and ${LIGHT} is the most: mark what is small "near"`]
+    : [];
 /** The same for a drawn model and for one made by hand. */
 export function sizeProblems([lo, hi]: [number[], number[]], triangles: number): string[] {
   const out: string[] = [];
@@ -148,12 +227,27 @@ export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: 
   for (const t of p.things) {
     const say = (x: string): void => void out.push(`${t.id}: ${x}`);
     if (!ID.test(t.id)) say('needs an id of small letters, numbers and hyphens');
-    strange(t, ['id', 'kind', 'model', 'point', 'room', 'at', 'up', 'size', 'faces', 'basis', 'source']).forEach(say);
+    strange(t, [
+      'id',
+      'kind',
+      'model',
+      'point',
+      'room',
+      'at',
+      'up',
+      'size',
+      'faces',
+      'colour',
+      'basis',
+      'source',
+    ]).forEach(say);
     if (!kinds.some((k) => k.id === t.kind)) say(`no kind is called "${t.kind}": add it to models/kinds.json`);
     if (t.model && !models.includes(t.model)) say(`there is no model called "${t.model}"`);
     if (!t.model && !t.size) say('needs a "model", or a "size" in metres');
     if (t.size && (!numbers(t.size, 3) || t.size.some((v) => v <= 0))) say('needs a "size" of three numbers over 0');
     if (!(t.faces >= 0 && t.faces < 360)) say('needs "faces", from 0 (north) to 359');
+    if (t.colour !== undefined && !/^[0-9a-f]{6}$/.test(t.colour))
+      say('needs its "colour" as six digits, such as 8f2436');
     if (t.up !== undefined && !Number.isFinite(t.up)) say('needs a number in "up"');
     if (!BASIS.includes(t.basis) || !t.source) say('needs a basis and a source');
     if (t.point && !points.has(t.point)) say(`${p.view} has no spot called "${t.point}"`);
@@ -176,26 +270,45 @@ const HOUSES: Record<HouseFact['about'], readonly string[] | null> = {
   gap: ['none'],
   order: ['loose', 'strict'],
   storeys: null,
+  storey: null,
+  wide: null,
+  deep: null,
 };
 export function houseProblems(h: Houses, atlas: Atlas): string[] {
   const out = h.format === FORMAT ? [] : [`its format is ${h.format}, not ${FORMAT}`];
   out.push(...twice(h.facts.map((f) => f.id)).map((id) => `has the id "${id}" twice`));
   out.push(
-    ...twice(h.facts.map((f) => [f.place, f.about, f.where ?? 'all'].join(' '))).map((x) => `says two things of ${x}`),
+    ...twice(h.facts.map((f) => [f.place ?? `the kingdom ${f.kingdom}`, f.about, f.where ?? 'all'].join(' '))).map(
+      (x) => `says two things of ${x}`,
+    ),
   );
+  for (const k of h.kingdoms ?? []) {
+    const bad = strange(k, ['id', 'places', 'basis', 'source']);
+    if (!k.places?.length) bad.push('needs its places');
+    for (const p of k.places ?? []) if (!atlas.points.has(p)) bad.push(`there is no town called "${p}"`);
+    for (const p of twice(k.places ?? [])) bad.push(`has "${p}" twice`);
+    if (!BASIS.includes(k.basis) || !k.source) bad.push('needs a basis and a source');
+    out.push(...bad.map((b) => `the kingdom ${k.id}: ${b}`));
+  }
   for (const f of h.facts) {
-    const bad = strange(f, ['id', 'place', 'about', 'is', 'where', 'of', 'say', 'basis', 'source']),
+    const bad = strange(f, ['id', 'place', 'kingdom', 'about', 'is', 'where', 'of', 'say', 'basis', 'source']),
       words = HOUSES[f.about],
-      spots = atlas.points.get(f.place);
+      spots = atlas.points.get(f.place ?? '');
     if (!ID.test(f.id)) bad.push('needs an id of small letters, numbers and dashes');
     if (words === undefined) bad.push(`is about "${f.about}", which nobody reads`);
     else if (words && !words.includes(f.is as string)) bad.push(`"is" has to be one of: ${words.join(', ')}`);
     else if (!words) {
       const [lo, hi] = numbers(f.is, 2) ? (f.is as [number, number]) : [0, 0];
-      if (!(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 1 && hi >= lo))
+      if (f.about === 'storeys' && !(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 1 && hi >= lo))
         bad.push('needs the least and the most storeys in "is", whole numbers from 1 up');
+      if (f.about !== 'storeys' && !(lo >= 2 && hi >= lo && hi <= 60))
+        bad.push('needs the least and the most metres in "is", from 2 to 60');
     }
-    if (!spots) bad.push(`there is no town called "${f.place}"`);
+    if (!f.place === !f.kingdom) bad.push('is about a "place" or a "kingdom"');
+    if (f.kingdom && !h.kingdoms?.some((k) => k.id === f.kingdom))
+      bad.push(`there is no kingdom called "${f.kingdom}"`);
+    if (f.kingdom && f.of) bad.push('"of" is a spot of one town, so it can\'t be told of a kingdom');
+    if (f.place && !spots) bad.push(`there is no town called "${f.place}"`);
     if (!f.where !== !f.of) bad.push('"where" and "of" go together');
     if (f.where && !['near', 'far'].includes(f.where)) bad.push('"where" is near or far');
     if (f.of && spots && !spots.has(f.of)) bad.push(`${f.place} has no spot called "${f.of}"`);

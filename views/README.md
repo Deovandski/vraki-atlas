@@ -32,7 +32,7 @@ These are only there when a view has them. A reader that doesn't know one of the
 | `doors` | The ways to its other views (see [Doors](#doors)) |
 | `floors` | The levels of a view that is cut open: `id`, `n` (1 at the ground, 0 and less below it), `name`, `y` (where feet stand), `x` (where it starts and ends). A stair or an elevator among the `points` has `floors`, the ids of the ones it joins |
 | `rooms` | The named parts of a floor seen from above: `id`, `name`, `kind`, `area` (its outline) |
-| `joins` | Which rooms open into each other, and where: `["kitchen", "parlor", [450, 196]]` |
+| `joins` | Which rooms open into each other, and where: `["atrium", "kitchen", [414, 146]]` |
 | `n`, `name` | On a view that is one floor of a building: its number and its name |
 | `metres_per_unit`, `scale_basis` | How many metres one unit of a second view is, and how sure that is. Worked out from the `measures` in `drafts/sides.json`. A town's own scale is in its layout |
 | `storey`, `storey_basis` | How many metres it is from this floor to the next one up |
@@ -87,7 +87,7 @@ The castle is seven views, all for `guests`. The door is the castle on Sanbi's o
 | `sanbi-castle-southwest`, `-south`, `-southeast` | `tower` | The main floor of each tower | `sanbi-castle-grounds` |
 | `sanbi-castle-south-3` | `tower` | The South Tower's third floor | `sanbi-castle-south` |
 
-The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. What stands in the rooms, in metres, will be in [models/places/](../models/README.md).
+The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. What stands in the rooms of the two floors, in metres, is in [models/places/](../models/README.md), and the pictures are drawn from it.
 
 The towers' other floors aren't drawn, because no floor plan shows them.
 

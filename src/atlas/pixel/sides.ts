@@ -27,10 +27,10 @@ interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exit
 
 /** The second views that lie under the sky: the others have no weather, no night and no seasons. */
 export const OPEN_AIR: readonly string[] = ['outside', 'lighthouse', 'grounds'];
-const plan = (draw: (c: Canvas) => Drawn) => (c: Canvas): Scene => { const { grid, lamps } = draw(c), none = new Mask(c.w, c.h); return { street: none, floor: none, blocked: none, lamps, exits: [], tall: { gatehouse: 42, stairs: 0 }, walk: walkOf(grid) }; };
+const plan = (draw: (c: Canvas, metres: number) => Drawn) => (c: Canvas, _: SidePoint[], __: Layout, ___: Floor[], metres = 1): Scene => { const { grid, lamps } = draw(c, metres), none = new Mask(c.w, c.h); return { street: none, floor: none, blocked: none, lamps, exits: [], tall: { gatehouse: 42, stairs: 0 }, walk: walkOf(grid) }; };
 /** Sanbi Castle's views, by their ids. */
-const CASTLE: Record<string, (c: Canvas) => Scene> = {
-  'sanbi-castle-grounds': plan((c) => c.dyed(GROUNDS, () => castleGrounds(c))), 'sanbi-castle-1': plan((c) => castleFloor(c, 1)), 'sanbi-castle-2': plan((c) => castleFloor(c, 2)),
+const CASTLE: Record<string, ReturnType<typeof plan>> = {
+  'sanbi-castle-grounds': plan((c) => c.dyed(GROUNDS, () => castleGrounds(c))), 'sanbi-castle-1': plan((c, m) => castleFloor(c, 1, m)), 'sanbi-castle-2': plan((c, m) => castleFloor(c, 2, m)),
   'sanbi-castle-southwest': plan((c) => towerFloor(c, 'southwest', 1)), 'sanbi-castle-south': plan((c) => towerFloor(c, 'south', 1)),
   'sanbi-castle-southeast': plan((c) => towerFloor(c, 'southeast', 1)), 'sanbi-castle-south-3': plan((c) => towerFloor(c, 'south', 3)),
 };
@@ -39,9 +39,9 @@ export function sideView(side: Side, second: Second, layout: Layout | undefined,
   const whose = side.shared ? { shared: side.shared } : { of: side.of };
   if (!side.shared && !layout) throw new Error(`drafts/sides.json: ${side.id} is a view of ${side.of}, which has no layout.`);
   if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout!, looks, scenery, side.coast, year); return { picture, data: { ...data, ...whose, side: side.side } }; }
-  const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, 'tolerideme-castle': insideTolerideme, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[]) => Scene>)[side.id];
+  const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, 'tolerideme-castle': insideTolerideme, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[], metres?: number) => Scene>)[side.id];
   if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
-  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H, year && OPEN_AIR.includes(side.side)), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), scene = draw(c, mine, layout!, floors);
+  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H, year && OPEN_AIR.includes(side.side)), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), size = measured(second, side.id), scene = draw(c, mine, layout!, floors, size.metres_per_unit);
   const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20, ...access(p.access), ...(floorsOf(p, floors) && { floors: floorsOf(p, floors) }) })), none = new Mask(W, H);
   const ways: ViewDoor[] = doors.map((d) => {
     const at = d.point ? mine.find((p) => p.id === d.point)?.at : d.at;
@@ -49,7 +49,7 @@ export function sideView(side: Side, second: Second, layout: Layout | undefined,
     if (!d.point) return { id: d.id, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), kind: d.kind ?? 'gate', name: d.name ?? null, tall: 24, ...access(d.access), basis: d.basis };
     return { id: d.id, point: d.point, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), ...access(d.access), basis: d.basis };
   });
-  return { picture: c, data: { format: 1, id: side.id, ...whose, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...((side.side === 'inside' || side.side === 'embassy') && side.of && { parent: side.of }), ...(side.parent && { parent: side.parent }), ...(side.n !== undefined && { n: side.n }), ...(side.name && { name: side.name }), ...access(side.access), size: [W, H], frame: { space: 'side', from: [0, 0], scale: 1 }, ...measured(second, side.id), points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), ...plansOf(second, side.id), lamps: scene.lamps, ...(side.shared && { towns: townsOf(second, side.id) }), walk: scene.walk ?? cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
+  return { picture: c, data: { format: 1, id: side.id, ...whose, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...((side.side === 'inside' || side.side === 'embassy') && side.of && { parent: side.of }), ...(side.parent && { parent: side.parent }), ...(side.n !== undefined && { n: side.n }), ...(side.name && { name: side.name }), ...access(side.access), size: [W, H], frame: { space: 'side', from: [0, 0], scale: 1 }, ...size, points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), ...plansOf(second, side.id), lamps: scene.lamps, ...(side.shared && { towns: townsOf(second, side.id) }), walk: scene.walk ?? cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
 }
 
 /** The rooms of a floor, and where they open into each other. */
