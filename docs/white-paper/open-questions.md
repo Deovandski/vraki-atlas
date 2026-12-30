@@ -6,7 +6,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 
 | Question | Chapter |
 |---|---|
-| Which of the 4,117 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
+| Which of the 4,105 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) |
 | Are the eight medieval shops beside the blacksmith right, and does a town have one when four of its people work in that trade? | [03](03-every-town-has-a-layout.md) |
 | What is on the floors above the hall in Tolerideme's castle? What is drawn there is a proposal | [05](05-going-inside.md) |

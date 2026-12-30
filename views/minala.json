@@ -5,7 +5,7 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-202.05, -119.675], "scale": 1.201},
  "pictures": {"pixel": {"file": "pixel/minala.png", "size": [640, 400], "made": "code"}},
- "lamps": [[357, 245], [160, 47], [150, 57], [168, 64], [141, 72], [152, 82], [184, 94], [152, 110], [196, 122], [266, 144], [228, 146], [244, 186], [282, 184], [274, 191], [290, 191], [240, 214]],
+ "lamps": [[357, 245], [160, 47], [150, 57], [168, 64], [141, 72], [152, 82], [184, 94], [152, 110], [224, 118], [196, 122], [266, 144], [228, 146], [292, 154], [282, 184], [274, 191], [290, 191]],
  "points": [
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [282, 190], "tall": 18},
   {"id": "dock-2", "ref": null, "kind": "dock", "name": null, "basis": "proposed", "at": [357, 249], "tall": 6},
@@ -16,8 +16,8 @@
   {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "basis": "proposed", "at": [232, 148], "tall": 18},
   {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "basis": "proposed", "at": [188, 96], "tall": 18},
   {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "basis": "proposed", "at": [156, 84], "tall": 18},
-  {"id": "toy-store-1", "ref": null, "kind": "toy-store", "name": null, "basis": "proposed", "at": [248, 188], "tall": 18},
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [244, 216], "tall": 18}
+  {"id": "toy-store-1", "ref": null, "kind": "toy-store", "name": null, "basis": "proposed", "at": [228, 120], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [296, 156], "tall": 18}
  ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["deltacross"], "at": [14, 306]},

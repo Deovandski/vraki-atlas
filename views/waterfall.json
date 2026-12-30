@@ -5,7 +5,7 @@
  "size": [640, 400],
  "frame": {"space": "world", "from": [2194.545, 509.091], "scale": 2.2},
  "pictures": {"pixel": {"file": "pixel/waterfall.png", "size": [640, 400], "made": "code"}},
- "lamps": [[408, 350], [265, 45], [293, 155], [304, 121], [364, 294], [336, 123], [297, 51], [297, 154], [286, 94], [282, 74], [347, 317], [338, 292], [310, 150], [295, 96], [351, 261], [357, 276], [270, 60], [394, 270], [264, 78], [294, 86], [296, 112], [322, 117], [326, 143], [298, 146], [368, 202], [377, 262], [332, 266], [378, 286], [353, 295], [386, 308], [378, 315], [394, 315], [372, 338]],
+ "lamps": [[408, 350], [265, 45], [293, 155], [304, 121], [364, 294], [336, 123], [297, 51], [297, 154], [286, 94], [282, 74], [347, 317], [338, 292], [310, 150], [295, 96], [270, 60], [394, 270], [264, 78], [294, 86], [296, 112], [322, 117], [326, 143], [298, 146], [368, 202], [377, 262], [342, 266], [378, 286], [353, 295], [386, 308], [378, 315], [394, 315], [372, 338]],
  "points": [
   {"id": "waterfall-elevator-guild", "ref": "waterfall-elevator-guild", "kind": "landmark", "name": null, "basis": "stated", "at": [298, 149], "tall": 18},
   {"id": "waterfall-above-the-clouds-hotel", "ref": "waterfall-above-the-clouds-hotel", "kind": "landmark", "name": null, "basis": "stated", "at": [326, 145], "tall": 18},
@@ -22,7 +22,7 @@
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "basis": "proposed", "at": [294, 88], "tall": 18},
   {"id": "lender-1", "ref": null, "kind": "lender", "name": null, "basis": "proposed", "at": [378, 288], "tall": 18},
   {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "basis": "proposed", "at": [376, 340], "tall": 18},
-  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "basis": "proposed", "at": [336, 268], "tall": 18},
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "basis": "proposed", "at": [346, 268], "tall": 18},
   {"id": "tailor-1", "ref": null, "kind": "tailor", "name": null, "basis": "proposed", "at": [268, 80], "tall": 18}
  ],
  "exits": [
@@ -99,10 +99,10 @@
   "22x7o34x2o14w13xs5o7w6x10w9x4w7o19x",
   "21x9o23x3o6x3o14w13xs6owox3wx3o13w8x5w7o18x",
   "20x12o2x6o11x15o13w12xosf3s6o2w3o15w7o5w8o17x",
-  "o8x4o6x22o9x16o13wxo2f3x3sxo6fs10o15w7o5w9o6x3o7x",
-  "2o5x36o6x17o13wo5f4s8fsf8o17w6owo3w20o5x",
-  "44o4x18o13wo5f2sf2s5f2s3f6o17w7ow2o2w25o",
-  "67o13wo2f7sfs3f2s4f3wo19w6ow2o2w25o",
+  "o8x4o6x22o9x16o13wx3o3x3sxo6fs10o15w7o5w9o6x3o7x",
+  "2o5x36o6x17o13w4o2f4s8fsf8o17w6owo3w20o5x",
+  "44o4x18o13w4o2f2sf2s5f2s3f6o17w7ow2o2w25o",
+  "67o13w3o7sfs3f2s4f3wo19w6ow2o2w25o",
   "67o13w3o2f14s3f23wo2w2ow2o2w25o",
   "67o12w3o4f5s2f6s4f25w5o2w25o",
   "68o12w2o4f2sf2s4f2s5f2o24w5o2w25o",

@@ -5,11 +5,11 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-243.587, -71.261], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/broken-tip.png", "size": [640, 400], "made": "code"}},
- "lamps": [[328, 66], [316, 186], [304, 358]],
+ "lamps": [[316, 158], [336, 189], [298, 213]],
  "points": [
-  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "basis": "proposed", "at": [332, 68], "tall": 18},
-  {"id": "paper-and-ink-1", "ref": null, "kind": "paper-and-ink", "name": null, "basis": "proposed", "at": [320, 188], "tall": 18},
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [308, 360], "tall": 18}
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "basis": "proposed", "at": [302, 215], "tall": 18},
+  {"id": "paper-and-ink-1", "ref": null, "kind": "paper-and-ink", "name": null, "basis": "proposed", "at": [320, 160], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [340, 191], "tall": 18}
  ],
  "exits": [
   {"id": "lane-2", "kind": "lane", "leads": ["flatland", "gandew"], "at": [310, 388]}

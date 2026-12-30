@@ -5,9 +5,9 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-276.209, -209.943], "scale": 1.1},
  "pictures": {"pixel": {"file": "pixel/tojame.png", "size": [640, 400], "made": "code"}},
- "lamps": [[344, 338]],
+ "lamps": [[308, 82]],
  "points": [
-  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "basis": "proposed", "at": [348, 340], "tall": 18}
+  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "basis": "proposed", "at": [312, 84], "tall": 18}
  ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["tomame"], "at": [210, 20]}

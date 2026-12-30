@@ -14,9 +14,9 @@ Every item in a layout says where it came from. Counted on 2026-12-30:
 
 | Basis | Items | What it means |
 |---|---|---|
-| Drawn | 905 | On Deovandski's maps and sketches |
-| Stated | 284 | Said in the World Lore or the novels |
-| Proposed | 4,117 | Claude's suggestion, to check or move |
+| Drawn | 910 | On Deovandski's maps and sketches |
+| Stated | 287 | Said in the World Lore or the novels |
+| Proposed | 4,105 | Claude's suggestion, to check or move |
 
 So more than three in four items are a suggestion. The editor shows them as such, and they become official one at a time.
 
@@ -66,6 +66,13 @@ There are twenty types now, in one list for every game (`shops/shops.json`):
 **Which town has which** was worked out, not guessed town by town. The game's shops are where the game has them. A trade goes by [the people who live there](08-four-hundred-thousand-people.md): a town has a butcher when at least four of its people in the sample are butchers.
 
 **Where each one stands** follows from what it is. A fishmonger is near the water, a blacksmith and a stable near a road out of town, and a tanner away from the houses, because of the smell. A program found a free spot for 339 shops. No place that was there before moved, because the games count on those. Two towns were too small: Gandew is cut into a mountain and Waterfall lies between cliffs, so there some of the shops sell on the market square instead.
+
+**A free spot isn't always a good one.** Vraki-Wanderer, which shows the towns in 3D, soon found a butcher in the water and a fishmonger alone in a field, and Deovandski asked for every shop like these to move to "a street among the houses of its own town". So all 339 were measured: how far the water is, how many houses stand around the shop, and how much of the land beside it is fields and woods. 45 of them stood against the water or by themselves, and more had few houses near. The program now looks for a street among the houses first, and 99 shops have moved. Two things came out of it:
+
+- **The shore was drawn twice, and not at the same spot.** A layout has a rough outline of the water, and the picture has the finer shore of the world map. A shop on land in one could be in the water in the other, which is how Endlessfog's butcher got wet. A shop now has to be on land in both.
+- **Two more towns are full.** Deltacross lies on small islands, and Tolerideme's houses stand wall to wall between its farms. Six of the trades in each now sell on the market square, so 327 shops have a spot of their own.
+
+In the smallest towns a few shops still stand at the edge, right beside the last houses.
 
 ![Sanbi's pixel picture, up close: small houses with striped awnings in different colours, each with a square sign beside its door, among the plain blue roofs](img/2026-12-30-shops.png)
 

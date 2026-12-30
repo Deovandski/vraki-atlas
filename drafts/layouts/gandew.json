@@ -38,7 +38,7 @@
   {"id": "gandew-both-tusks-hotel", "ref": "gandew-both-tusks-hotel", "kind": "landmark", "name": null, "at": [356, 180], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "gandew-the-mountain-greeting", "ref": "gandew-the-mountain-greeting", "kind": "landmark", "name": null, "at": [372, 214], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [380.2, 170.3], "from": null, "to": null, "basis": "proposed", "source": "the market (shops/shops.json); where it stands is Claude's proposal"},
-  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [312.3, 195], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [312.3, 202.4], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [488.9, 204.9], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "stable-1", "ref": null, "kind": "stable", "name": null, "at": [288.9, 200], "from": null, "to": null, "basis": "proposed", "source": "the stable (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "restaurant-1", "ref": null, "kind": "restaurant", "name": null, "at": [453.7, 209.9], "from": null, "to": null, "basis": "proposed", "source": "the restaurant (shops/shops.json); where it stands is Claude's proposal"},

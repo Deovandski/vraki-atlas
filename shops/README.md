@@ -42,3 +42,5 @@ Deovandski named the markets of Sinoi the Fisherman and the blacksmith. The othe
 ## After an edit
 
 `npm run shops` says what is missing or wrong. `npm run shops -- --write` works out the towns of the trades again and gives every shop without a spot one. It never moves a spot that is there. Then run `npm run views`, look at the towns that changed, and commit it all.
+
+**A shop stands on a street among the houses of its own town,** never in the water or alone in a field, as Deovandski asked on 2026-12-30. `npm run shops -- --look` measures every spot that the program chose and lists the ones that could be better, from level 1 (fewer houses around it) to level 4 (against the water, or by itself). `npm run shops -- --move` finds those a better one. After either, a list of towns can follow. How it is measured is in `src/shops/stands.ts`.

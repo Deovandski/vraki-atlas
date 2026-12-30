@@ -5,9 +5,9 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-230.987, -162.986], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/fastwater.png", "size": [640, 400], "made": "code"}},
- "lamps": [[292, 230], [116, 284], [122, 284], [119, 278]],
+ "lamps": [[320, 282], [116, 284], [122, 284], [119, 278]],
  "points": [
-  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "basis": "proposed", "at": [296, 232], "tall": 18}
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "basis": "proposed", "at": [324, 284], "tall": 18}
  ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["saltwater"], "at": [310, 388]},

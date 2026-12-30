@@ -3,6 +3,8 @@
 //   npm run shops                 says what is missing or wrong (changes nothing)
 //   npm run shops -- --write      works out the towns of the trades, and gives every shop without a spot one
 //   npm run shops -- --write sanbi     only in these towns
+//   npm run shops -- --look       says which of its own spots are bad: against the water, or away from the houses
+//   npm run shops -- --move       gives those a better one, where the town has it (a shop that somebody dragged stays)
 //
 // The list is shops/shops.json, and the spots go into drafts/layouts/. A spot that is there already is never moved, and
 // neither is anything else on the town's picture: where that would happen, the shop goes somewhere else. After it, run
@@ -18,6 +20,7 @@ import { Scenery } from '../src/atlas/pixel/scenery.ts';
 import { CELL, pixelView, SIZE, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import { at, living, unpack } from '../src/people/file.ts';
 import { check, missing, type Shops, type ShopType, type Spot } from '../src/shops/shops.ts';
+import { stands, type Ground, type Stand } from '../src/shops/stands.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const LIST = path.join(ROOT, 'shops', 'shops.json');
@@ -71,7 +74,7 @@ const SHUT = ['aldemeri', 'hifuna', 'cruro', 'endlessboil'];
 // ---- a spot on the picture ----
 const [W, H] = SIZE,
   COLS = W / CELL;
-type Draw = (layout: Layout) => ViewData;
+type Draw = (layout: Layout) => { data: ViewData; homes: Point[] };
 type Foot = ReturnType<typeof ground>;
 const letters = (walk: string[]): string[] =>
   walk.map((row) => row.replace(/(\d+)([a-z])/g, (_, n: string, l: string) => l.repeat(Number(n))));
@@ -79,7 +82,11 @@ const far = ([x, y]: Point, to: Point[]): number =>
   to.reduce((least, [u, v]) => Math.min(least, Math.hypot(x - u, (y - v) * 1.3)), 999);
 
 /** What is under a shop there, a letter for each cell, or null where it can't stand. `bounds` is the frame of the layout. */
-function ground(view: ViewData, bounds?: number[]): (x: number, y: number) => string[] | null {
+function ground(
+  view: ViewData,
+  bounds?: number[],
+  fits: (p: Point) => boolean = () => true,
+): (x: number, y: number) => string[] | null {
   const { from, scale } = view.frame,
     box = bounds?.map((v, i) => (v - from[i % 2]) * scale) ?? [0, 0, W, H],
     // in a town with pathways everybody may use, such as Sundeath's, a shop stands on one
@@ -105,7 +112,7 @@ function ground(view: ViewData, bounds?: number[]): (x: number, y: number) => st
     // against a cliff or the wall of a terrace is fine, on it is not
     if (under.some((l, n) => l === 'w' || l === 'p' || (l === 'x' && n % 3 < 2))) return null;
     if ([-14, 0, 14].some((i) => cell(x + i, y + 4) === 'w')) return null;
-    return (reach.get(index(x, y)) ?? 99) > (grown ? 18 : 40) ? null : under;
+    return (reach.get(index(x, y)) ?? 99) > (grown ? 18 : 40) || !fits([x, y]) ? null : under;
   };
 }
 /** How far a spot is from a line between two others. */
@@ -223,15 +230,22 @@ export function place(
   lacks: ShopType[],
   draw: Draw,
   close = false,
+  level: Stand['level'] = 3,
+  avoid: Point[] = [],
 ): { add: Spot[]; no: string[] } {
-  const start = draw(layout),
+  const { data: start, homes } = draw(layout),
+    stand = stands(start, homes, layout.ground as Ground[]),
     old = start.points.length,
     still = (v: ViewData) => JSON.stringify([v.points.slice(0, old).map((p) => [p.id, p.at]), v.exits, v.doors ?? []]),
     before = still(start),
     tried: Record<string, Point[]> = {},
     banned = ({ id }: ShopType, [x, y]: Point) =>
       (tried[id] ??= []).some(([u, v]) => Math.abs(u - x) < 6 && Math.abs(v - y) < 6),
-    foot = ground(start, layout.frame.bounds as number[] | undefined),
+    foot = ground(
+      start,
+      layout.frame.bounds as number[] | undefined,
+      (p) => stand(p).level <= level && !avoid.some(([u, v]) => Math.abs(u - p[0]) < 26 && Math.abs(v - p[1]) < 25),
+    ),
     footing = ([x, y]: Point) => foot(x, y) !== null,
     wants = close ? packed(start, lacks, foot) : new Map<string, Point>();
   const put = (t: ShopType, [x, y]: Point): Spot => {
@@ -255,9 +269,9 @@ export function place(
     const view = { ...start, points: [...start.points] },
       now = [...sure],
       no: string[] = [];
-    const stand = (t: ShopType, at: Point) =>
+    const build = (t: ShopType, at: Point) =>
       view.points.push({ id: `new ${t.id}`, ref: null, kind: t.id, name: null, basis: 'proposed', at, tall: 18 });
-    for (const s of sure) stand(s.t, s.at);
+    for (const s of sure) build(s.t, s.at);
     for (const t of lacks) {
       if (sure.some((s) => s.t === t)) continue;
       const mine = now.filter((s) => s.t.near === t.near).map((s) => s.at),
@@ -271,11 +285,11 @@ export function place(
         continue;
       }
       now.push({ t, at });
-      stand(t, at);
+      build(t, at);
     }
     now.sort((a, b) => lacks.indexOf(a.t) - lacks.indexOf(b.t));
     const with_ = (list: typeof now) => list.map((s) => put(s.t, s.at)),
-      drawn = draw({ ...layout, places: [...((layout.places as Spot[]) ?? []), ...with_(now)] } as Layout);
+      drawn = draw({ ...layout, places: [...((layout.places as Spot[]) ?? []), ...with_(now)] } as Layout).data;
     const strayed = now.filter(({ at: [x, y] }, i) => {
       const [u, v] = drawn.points[old + i].at;
       return (
@@ -285,7 +299,7 @@ export function place(
       );
     });
     if (still(drawn) === before && !strayed.length) {
-      const second = no.length && !close ? place(town, layout, lacks, draw, true) : undefined;
+      const second = no.length && !close ? place(town, layout, lacks, draw, true, level, avoid) : undefined;
       return second && second.no.length < no.length ? second : { add: with_(now), no };
     }
     if (strayed.length)
@@ -325,6 +339,94 @@ export function fit(town: string, layout: Layout, lacks: ShopType[], draw: Draw)
   return { add: [], no: lacks.map((t) => t.id) };
 }
 
+/** The spots the program gave out itself, and nobody touched since. */
+const own = (p: Spot): boolean =>
+  /shops\/shops\.json.*Claude's proposal/.test(String((p as { source?: string }).source));
+export interface Judged {
+  spot: Spot;
+  at: Point;
+  is: Stand;
+}
+/** How the program's own spots in a town are. */
+export function judge(layout: Layout, draw: Draw): Judged[] {
+  const { data, homes } = draw(layout),
+    stand = stands(data, homes, layout.ground as Ground[]);
+  return ((layout.places as Spot[]) ?? []).filter(own).map((spot) => {
+    const { at } = data.points.find((p) => p.id === spot.id)!;
+    return { spot, at, is: stand(at) };
+  });
+}
+/** Moves the ones in a bad spot to the best the town has. Whatever finds nothing better stays where it is. */
+export function better(town: string, layout: Layout, types: ShopType[], draw: Draw): { moved: Spot[]; no: string[] } {
+  const moved: Spot[] = [];
+  let places = (layout.places as Spot[]) ?? [],
+    bad = judge(layout, draw).filter((j) => j.is.level > 0);
+  for (const level of [0, 1, 2, 3] as const) {
+    let now = bad.filter((j) => j.is.level > level),
+      stay: Judged[] = [];
+    while (now.length) {
+      const go = new Set(now.map((j) => j.spot.id)),
+        lacks = types.filter((t) => now.some((j) => j.spot.kind === t.id)),
+        left = { ...layout, places: places.filter((p) => !go.has(p.id)) } as Layout,
+        { add, no } = place(
+          town,
+          left,
+          lacks,
+          draw,
+          false,
+          level,
+          stay.map((j) => j.at),
+        );
+      if (no.length) {
+        // these keep their old spot, so the others have to leave it alone
+        stay = [...stay, ...now.filter((j) => no.includes(j.spot.kind))];
+        now = now.filter((j) => !no.includes(j.spot.kind));
+        continue;
+      }
+      moved.push(...add);
+      places = places.map((p) => add.find((a) => a.kind === p.kind && go.has(p.id)) ?? p);
+      bad = bad.filter((j) => !go.has(j.spot.id));
+      break;
+    }
+  }
+  // Still one in a bad spot: the town is nearly full, so all of its shops are packed again, side by side. What there is
+  // no room for then sells on the market square.
+  const count = (list: Spot[]) => {
+      const levels = judge({ ...layout, places: list } as Layout, draw).map((j) => j.is.level);
+      return { bad: levels.filter((l) => l === 4).length, cost: levels.reduce((sum: number, l) => sum + l * l, 0) };
+    },
+    now = count(places);
+  if (now.cost < 9) return { moved, no: [] };
+  const mine = places.filter(own);
+  let lacks = types.filter((t) => mine.some((p) => p.kind === t.id)),
+    rest = places.filter((p) => !own(p));
+  for (const level of [0, 1, 2, 3] as const) {
+    if (!lacks.length) break;
+    const { add, no } = place(town, { ...layout, places: rest } as Layout, lacks, draw, true, level);
+    rest = [...rest, ...add];
+    lacks = lacks.filter((t) => no.includes(t.id));
+  }
+  const no = lacks.map((t) => t.id);
+  const then = count(rest);
+  if (no.length > now.bad || then.cost + no.length * 9 >= now.cost) return { moved, no: [] };
+  if (no.length && !rest.some((p) => p.kind === 'market')) return { moved, no: [] };
+  return { moved: rest.filter(own), no };
+}
+
+/** Writes down that these shops of a town sell on its market square. */
+function atMarket(list: Shops, town: string, ids: string[]): void {
+  // read again right before, because the towns may be done side by side
+  let now = fs.readFileSync(LIST, 'utf8');
+  for (const t of (JSON.parse(now) as Shops).types)
+    if (ids.includes(t.id)) {
+      const { front, basis, source, ...rest } = t;
+      const at_market = [...(t.at_market ?? []), town].sort();
+      now = setLine(now, 'types', t.id, { ...rest, at_market, front, basis, source } as never);
+      list.types.find((x) => x.id === t.id)!.at_market = at_market;
+    }
+  fs.writeFileSync(LIST, now);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const words = process.argv.slice(2),
     write = words.includes('--write'),
@@ -354,27 +456,48 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const lacks = missing(list, town, (layout.places as Spot[]) ?? []);
     if (!lacks.length) continue;
     scenery ??= new Scenery(read('drafts', 'scenery.json'));
-    const { add, no } = fit(town, layout, lacks, (l) => pixelView(l, looks, scenery, second).data);
+    const { add, no } = fit(town, layout, lacks, (l) => pixelView(l, looks, scenery, second));
     let file = fs.readFileSync(layoutFile(town), 'utf8');
     for (const s of add) file = setLine(file, 'places', s.id, s as never);
     fs.writeFileSync(layoutFile(town), file);
-    // read again right before, because the towns may be done side by side
-    if (no.length) {
-      let now = fs.readFileSync(LIST, 'utf8');
-      for (const t of (JSON.parse(now) as Shops).types)
-        if (no.includes(t.id)) {
-          const { front, basis, source, ...rest } = t;
-          const at_market = [...(t.at_market ?? []), town].sort();
-          now = setLine(now, 'types', t.id, { ...rest, at_market, front, basis, source } as never);
-          list.types.find((x) => x.id === t.id)!.at_market = at_market;
-        }
-      fs.writeFileSync(LIST, now);
-    }
+    if (no.length) atMarket(list, town, no);
     layout.places = [...((layout.places as Spot[]) ?? []), ...add] as never;
     console.log(
       `${town}: ${add.length} shops${no.length ? `, at the market for want of room: ${no.join(', ')}` : ''}.`,
     );
   }
+  if (words.includes('--look') || words.includes('--move'))
+    for (const [town, layout] of Object.entries(all)) {
+      if ((only.length && !only.includes(town)) || !((layout.places as Spot[]) ?? []).some(own)) continue;
+      scenery ??= new Scenery(read('drafts', 'scenery.json'));
+      const draw: Draw = (l) => pixelView(l, looks, scenery, second),
+        say = (when: string) => {
+          for (const { spot, is } of judge(layout, draw))
+            if (is.level)
+              console.log(
+                `${town}\t${when}\t${spot.kind}\tlevel ${is.level}, water ${is.dry} away, ${is.houses} houses near, ${Math.round(is.open * 100)}% open country`,
+              );
+        };
+      if (words.includes('--look')) {
+        say('is');
+        continue;
+      }
+      const { moved, no } = better(town, layout, list.types, draw);
+      if (!moved.length) continue;
+      const gone = ((layout.places as Spot[]) ?? []).filter((p) => own(p) && no.includes(p.kind));
+      let file = fs.readFileSync(layoutFile(town), 'utf8');
+      for (const s of moved) file = setLine(file, 'places', s.id, s as never);
+      for (const s of gone) file = setLine(file, 'places', s.id, null);
+      fs.writeFileSync(layoutFile(town), file);
+      if (no.length) atMarket(list, town, no);
+      layout.places = ((layout.places as Spot[]) ?? [])
+        .filter((p) => !gone.includes(p))
+        .map((p) => moved.find((m) => m.id === p.id) ?? p) as never;
+      console.log(
+        `${town}: ${moved.length} shops moved: ${moved.map((m) => m.kind).join(', ')}${no.length ? `; at the market for want of room: ${no.join(', ')}` : ''}.`,
+      );
+      say('still');
+    }
   const wrong = check(list, spotsOf(all), trades());
   for (const w of wrong) console.error(w);
   if (wrong.length || bad) process.exitCode = 1;

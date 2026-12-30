@@ -5,9 +5,9 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-271.959, -201.743], "scale": 1.1},
  "pictures": {"pixel": {"file": "pixel/totame.png", "size": [640, 400], "made": "code"}},
- "lamps": [[312, 54]],
+ "lamps": [[316, 66]],
  "points": [
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [316, 56], "tall": 18}
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [320, 68], "tall": 18}
  ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["torame"], "at": [234, 20]}

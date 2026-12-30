@@ -74,8 +74,8 @@
   {"id": "house-52", "kind": "house", "name": null, "points": [[-131.4, -166.8], [-136.4, -175.2], [-129.1, -179.6], [-124.1, -171.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
  "places": [
-  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [44.7, -29.9], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"},
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-35.3, -153.6], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [52, -22.7], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-31.6, -153.6], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-148.6, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to tobame, the nearest place by land; no road is drawn here", "leads": ["tobame"], "km": 92}

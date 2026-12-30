@@ -5,10 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-282.534, -219.031], "scale": 1.1},
  "pictures": {"pixel": {"file": "pixel/tomame.png", "size": [640, 400], "made": "code"}},
- "lamps": [[268, 70], [356, 206]],
+ "lamps": [[272, 70], [364, 214]],
  "points": [
-  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "basis": "proposed", "at": [360, 208], "tall": 18},
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [272, 72], "tall": 18}
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "basis": "proposed", "at": [368, 216], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [276, 72], "tall": 18}
  ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["tobame"], "at": [158, 20]}

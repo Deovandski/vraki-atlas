@@ -5,9 +5,9 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-185.975, -152.386], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/sanbi-east.png", "size": [640, 400], "made": "code"}},
- "lamps": [[336, 202]],
+ "lamps": [[332, 198]],
  "points": [
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [340, 204], "tall": 18}
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [336, 200], "tall": 18}
  ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["green-sea"], "at": [626, 102]}
