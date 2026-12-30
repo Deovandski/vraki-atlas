@@ -15,15 +15,17 @@ chart:
     - { icon: "📍", title: "Put it somewhere", text: "at a spot of a town, or in a room", code: "models/places/" }
 sheet:
   reads: "`models/shapes/`, `models/places/`, `models/houses.json`, `models/creatures.json`, `models/by-hand/`, `drafts/layouts/` and `drafts/sides.json`"
-  writes: "`models/made/`: a model file (glTF 2.0) and a picture each, a list of them all, and where the street lamps stand"
-  checked: "`npm run models -- --check` and `tools/test-models.ts`"
-  code: ["models/README.md", "src/models/", "tools/models.ts", "drafts/sides.json"]
+  writes: "`models/made/`: a model file (glTF 2.0) and a picture each, a list of them all, and where the street lamps stand. The build copies them for the Models page and adds a list of where each one is used"
+  checked: "`npm run models -- --check`, `tools/test-models.ts` and `tools/test-model-places.ts`"
+  code: ["models/README.md", "src/models/", "tools/models.ts", "drafts/sides.json", "src/pages/models.astro", "src/components/reusable/ModelViewer.astro", "src/atlas/model-places.ts", "src/scripts/atlas/draw-models.ts"]
 why:
   - { what: "It is in the Atlas, and not in a game", because: "Deovandski, 2026-12-30: anything factual lives in the Atlas and nowhere else." }
   - { what: "A description and a file, and only the description is written", because: "A file can’t say which part is from a picture and which one is a guess. A description can’t be opened by every game.", guess: true }
   - { what: "A building has one length in metres", because: "The scale of each of its pictures is worked out from it, so the same number never stands in two places.", guess: true }
   - { what: "A room can be marked as told", because: "A game has to know the difference between an empty corner and one that nobody has described yet.", guess: true }
   - { what: "The light model is made by the program too", because: "Two models of one thing, both written by hand, would stop looking alike.", guess: true }
+  - { what: "The models have a page and a layer of the map", because: "Deovandski, 2026-12-30: “a new page that lists all 3d models but also have a new layer that shows where on the map a given 3d model is referenced as well”." }
+  - { what: "The page draws the models with a small viewer of its own", because: "The usual 3D libraries weigh several times more than everything else on the page, and these models are plain triangles with one colour each.", guess: true }
 papers: [things-to-walk-around]
 ---
 
@@ -44,3 +46,7 @@ How the houses of a town stand is a short list too: how straight their rows are,
 A creature has a few numbers beside its models: how tall it is, how far its wings reach and how fast it flies. The program compares the sizes with the models. A creature that flies has two models, one with folded wings and one with spread ones, and the list says around which spot each wing turns.
 
 Beside each model is a picture of it with a person for scale, made without a browser or a graphics card, so that a pull request shows what changed.
+
+**The Models page** shows one model at a time, and the reader turns it by dragging or with the arrow keys. A person of 1.7 metres stands beside it. The page can also show the light model, what one bumps into, and the parts in three colours: drawn, stated and proposed. Only the chosen model is loaded.
+
+**The 3D models layer** shows where they are used. Far away, a town has one sign with the number of its models. Close by, a model at a spot has its own sign, and it follows the spot when that is dragged. Lamps along a road are dots. A lamp that hangs on every house has no spot, so the layer says it in words. Nothing in this list is written by hand: it comes from the lists of what stands where.

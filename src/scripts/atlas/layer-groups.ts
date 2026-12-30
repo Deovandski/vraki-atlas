@@ -143,6 +143,7 @@ const UNDERS: Record<string, (app: App, choices: Choices) => string> = {
             .join('')}</select>`,
         ) + (ring.length ? range('done', 'Circles that are done', ring.length, state.done, String(state.done)) : '');
   },
+  models: (app, choices) => choices?.(app, 'models') || quiet('Loading…'),
   shops: (app, choices) =>
     choice('shops', 'Which type of shop', choices?.(app, 'shops') ?? '') + quiet(choices?.(app, 'shops-about') ?? ''),
   'trip-planner': () => '<div id="trip-here"></div>',

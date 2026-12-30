@@ -128,6 +128,22 @@ The World Lore has its height, and a person comes up to its shoulders. Its look 
 
 A bird in the air doesn't have the shape of a bird on its feet, so there are two models. The head is described once, and the one that flies borrows it. A game gets the spot around which each wing turns. How the wings beat is up to the game.
 
+## Turned round on a page, and found on the map
+
+At first the models could only be seen as small pictures in the repository. Deovandski asked for more: "a new page that lists all 3d models but also have a new layer that shows where on the map a given 3d model is referenced as well" (2026-12-30).
+
+**On the page** one drags a model to turn it, with a person beside it for its size. Three switches show what a picture can't: the light model, what one bumps into, and how sure each part is. For the last one, every part takes one of three colours, so a guess is seen at once.
+
+The page could have used one of the well-known 3D libraries. These models are plain triangles with one colour for each part, so a small viewer was written for them instead. It is a part that any other website of the project can take.
+
+**On the map** a model is shown where it is used. There are three ways to be used, and each needs its own mark:
+
+- **At a spot,** as the fountain is. It has a sign, and the sign moves with the spot.
+- **Along a road,** as the street lamps are. Sanbi has hundreds of them, so each is a dot, and from far away the dots join into a line.
+- **On the houses,** as the lamp by the door is. No list says where every house stands, so there is no mark, only words with the names of the towns. A mark on each house would claim something that nobody has decided.
+
+A Big Winga flies about, so it has no place on the map at all, and the page says so.
+
 ## Where each picture was taken
 
 Volumes 1 to 3 have 88 pictures, one for each subchapter. Deovandski wants to be able to stand where each of them was "taken" (2026-12-27). So the Atlas has a list with a line for every picture: the place it shows, the room, the landmark beside it, and then the spot itself and which way to look.

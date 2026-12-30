@@ -52,6 +52,7 @@ export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'lands', title: 'Land regions', order: 76, group: 'colour', view: 'world', off: true },
   { id: 'mail-ways', title: 'Mail ways and rest stops', order: 67, group: 'ways', view: 'world', off: true, own: true, later: true },
   { id: 'measures', title: 'Distances and heights', order: 68, group: 'ways', view: 'world', off: true },
+  { id: 'models', title: '3D models', order: 53, group: 'places', view: 'both', off: true, own: true, later: true },
   { id: 'notes', title: 'Notes', order: 100, group: 'places', view: 'both', own: true },
   { id: 'numbers', title: 'Circle numbers, also from far away', order: 62, group: 'ways', view: 'world', off: true, later: true },
   { id: 'people', title: 'People in the towns', order: 140, group: 'moves', view: 'both', moves: true },
