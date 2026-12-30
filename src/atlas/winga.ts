@@ -63,6 +63,9 @@ export interface Stretch {
   roads: string[];
   who: string[];
   points?: Spot[];
+  /** The way a boat takes (world/README.md), and the numbers of the corners it reaches over land. */
+  line?: Spot[];
+  dry?: number[];
 }
 export interface MailRules {
   winga_mail: WingaRule;
@@ -122,13 +125,15 @@ export interface Post {
   way(from: string, to: string): Stop[];
   /** Does any Winga fly over this place or road circle? */
   flies(stop: Stop): boolean;
-  /** The whole way on the map, from door to door, with the places it flies over. */
+  /** The whole way on the map, from door to door: by the road circles, and right to the rest stops beside them. */
   line(from: string, to: string): Spot[];
   /** Every piece of a way that some letter takes, each once, and whether it goes straight through the air, with no road under it. */
   net(): { from: Spot; to: Spot; air: boolean }[];
   /** The ways that only some letters take, and how long they are. No other letter for a town without an embassy flies there. */
   own: (OwnLine & { circles: number; days: number })[];
-  /** Where on a way a Winga can rest: over the rest stops, and in the towns with an embassy. */
+  /** The rest stops along a way, by the number of the stop on it that each is beside. */
+  resting(way: Stop[], kinds?: RestStop['kind'][]): Map<number, RestStop>;
+  /** Where on a way a Winga can rest: at the rest stops, and in the towns with an embassy. */
   rests: Spot[];
   /** Where a rest stop is. */
   spot(stop: RestStop): Spot;
@@ -155,11 +160,11 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
     spots = new Map<Stop, Spot>([...world.places, ...world.unnamed, ...world.circles].map((s) => [s.id, [s.x, s.y]]));
   // A straight flight can go by a rest stop that is nowhere else on the map, such as a tribe's hut in Cruro.
   for (const s of rule.rest_stops) if (s.x !== undefined && s.y !== undefined) spots.set(s.id, [s.x, s.y]);
-  const piece = (a: Spot, b: Spot) => [String(a), String(b)].sort().join(' ');
+  const piece = (a: Stop | Spot, b: Stop | Spot) => [String(a), String(b)].sort().join(' ');
   type Roads = Map<Stop, Set<Stop>>;
   const near: Roads = new Map(), // for whoever travels
     flown: Roads = new Map(), // where Wingas fly
-    air = new Set<string>(), // spots of the map between which there is no road
+    air = new Set<string>(), // stops between which there is no road
     counts = new Set<Stop>(world.circles.map((c) => c.id)); // what adds to the length of a way: circles, and spots in the air
   const join = (roads: Roads, a: Stop, b: Stop) => {
     for (const [x, y] of [
@@ -181,7 +186,7 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
     const way = [s.a, ...between, s.b];
     for (let i = 1; i < way.length; i++) {
       join(flown, way[i - 1], way[i]);
-      if (s.on === 'air') air.add(piece(spots.get(way[i - 1])!, spots.get(way[i])!));
+      if (s.on === 'air') air.add(piece(way[i - 1], way[i]));
     }
   }
   const outposts = rule.outposts;
@@ -246,11 +251,38 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
     return out;
   };
   const stops = (a: string, b: string) => way(a, b).flatMap((at) => (counts.has(at) ? [spots.get(at)!] : []));
-  // The mail of an outpost starts and ends at its own place, not in the middle of the town.
-  const line = (a: string, b: string) =>
-    way(a, b)
-      .filter((at) => !(at in outposts))
-      .map((at) => spots.get(at)!);
+  const spot = (s: RestStop): Spot =>
+    s.x === undefined || s.y === undefined ? spots.get(s.kind === 'winga-rest' ? s.by[0] : s.id)! : [s.x, s.y];
+  // A rest stop is for one stop of a way, the nearest to it, and a stop of the way has one, the tower before the others.
+  const resting = (stops: Stop[], kinds?: RestStop['kind'][]) => {
+    const out = new Map<number, RestStop>(),
+      far = (s: RestStop, i: number) => {
+        const [[x, y], [u, v]] = [spot(s), spots.get(stops[i])!];
+        return (s.kind === 'tower' ? 0 : 1e4) + Math.hypot(x - u, y - v);
+      };
+    for (const s of rule.rest_stops) {
+      if (!spot(s) || (kinds && !kinds.includes(s.kind))) continue;
+      let at = -1;
+      stops.forEach((stop, i) => {
+        if (s.by.includes(stop) && spots.has(stop) && (at < 0 || far(s, i) < far(s, at))) at = i;
+      });
+      const other = out.get(at);
+      if (at >= 0 && (!other || far(s, at) < far(other, at))) out.set(at, s);
+    }
+    return out;
+  };
+  // The mail of an outpost starts and ends at its own place, not in the middle of the town. On the way a Winga goes right
+  // to where it rests, and the road circle beside it still counts for the days (Deovandski, 2026-12-30: "actually have that
+  // go into the towers where the wynga themselves goes there").
+  const legs = (a: string, b: string): { stop: Stop; at: Spot }[] => {
+    const all = way(a, b).filter((at) => !(at in outposts)),
+      rest = resting(all);
+    return all.map((stop, i) => {
+      const s = i && i < all.length - 1 ? rest.get(i) : undefined;
+      return { stop, at: s ? spot(s) : spots.get(stop)! };
+    });
+  };
+  const line = (a: string, b: string) => legs(a, b).map((l) => l.at);
   const embassies = [
     ...new Set(['forway', ...world.places.flatMap((p) => (p.id.endsWith('-embassy') && p.in ? [p.in] : []))]),
   ].sort();
@@ -287,19 +319,21 @@ export function post(world: MailWorld, rules: MailRules, stretches: Stretch[]): 
       const pieces = new Map<string, { from: Spot; to: Spot; air: boolean }>(),
         pairs = posts.flatMap((a, i) => posts.slice(i + 1).map((b) => [a, b]));
       for (const [a, b] of [...pairs, ...own.map((l) => [l.from, l.to])])
-        line(a, b).forEach((q, i, all) => {
+        legs(a, b).forEach((q, i, all) => {
           if (!i) return;
-          const id = piece(all[i - 1], q);
-          pieces.set(id, { from: all[i - 1], to: q, air: air.has(id) });
+          const p = all[i - 1];
+          pieces.set(piece(p.at, q.at), { from: p.at, to: q.at, air: air.has(piece(p.stop, q.stop)) });
         });
       return [...pieces.values()];
     },
     own,
     stops,
     held: (a, b, day, bad) => heldUp(stops(a, b), rule, day, bad),
-    rests: [...rule.rest_stops.flatMap((s) => s.by), ...posts].flatMap((id) => (spots.has(id) ? [spots.get(id)!] : [])),
-    spot: (s) =>
-      s.x === undefined || s.y === undefined ? spots.get(s.kind === 'winga-rest' ? s.by[0] : s.id)! : [s.x, s.y],
+    resting,
+    rests: [...rule.rest_stops.map(spot), ...posts.flatMap((id) => (spots.has(id) ? [spots.get(id)!] : []))].filter(
+      Boolean,
+    ),
+    spot,
     days,
     answer: (a, b) => {
       const n = days(a, b);

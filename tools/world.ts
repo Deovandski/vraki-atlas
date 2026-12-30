@@ -4,14 +4,19 @@
 //   npm run world -- --check             writes nothing, and fails when anything is wrong or out of date
 //   npm run world -- --mail sanbi forway how long a letter takes between two towns
 //
-// `npm test` checks the same (tools/test-world.ts). The checks are src/world/check.ts and the paths src/world/paths.ts.
+// `npm test` checks the same (tools/test-world.ts). The checks are src/world/check.ts, the paths
+// src/world/paths.ts, and the ways the boats take on them src/world/water.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Gate } from '../src/atlas/gates.ts';
+import type { Point } from '../src/atlas/model.ts';
+import { Scenery, WET } from '../src/atlas/pixel/scenery.ts';
 import { post } from '../src/atlas/winga.ts';
 import { worldProblems } from '../src/world/check.ts';
 import { pathsText, stretches } from '../src/world/paths.ts';
 import type { Path, WorldFiles } from '../src/world/types.ts';
+import { overWater, type GateAt, type Wet } from '../src/world/water.ts';
 
 export const WORLD = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'world');
 const PATHS = path.join(WORLD, 'paths.json');
@@ -26,7 +31,22 @@ export const worldFiles = (): WorldFiles => ({
   calendar: read('calendar.json'),
   creatures: read('creatures.json'),
 });
-const made = ({ world, travel, zones }: WorldFiles): Path[] => stretches(world, travel, zones.zones);
+const draft = <T>(name: string): T =>
+  JSON.parse(fs.readFileSync(path.join(path.dirname(WORLD), 'drafts', name), 'utf8')) as T;
+/** Where the world map's picture has water, and every gate and dock by the stretch it belongs to. */
+export function shores(): { wet: Wet; gate: GateAt } {
+  const ground = new Scenery(draft('scenery.json')),
+    gates = new Map<string, { at: Point; land: boolean }>();
+  for (const name of fs.readdirSync(path.join(path.dirname(WORLD), 'drafts', 'layouts')).sort())
+    if (name.endsWith('.json'))
+      for (const g of draft<{ gates?: Gate[] }>(`layouts/${name}`).gates ?? [])
+        for (const id of g.joins) gates.set(id, { at: g.at, land: g.kind === 'road' });
+  return { wet: (at) => WET.includes(ground.at(at)), gate: (town, circle) => gates.get(`${town}~${circle}`) ?? null };
+}
+const made = ({ world, travel, zones }: WorldFiles): Path[] => {
+  const { wet, gate } = shores();
+  return overWater(stretches(world, travel, zones.zones), world, wet, gate);
+};
 const upToDate = (paths: Path[]): boolean =>
   fs.existsSync(PATHS) && fs.readFileSync(PATHS, 'utf8') === pathsText(paths);
 

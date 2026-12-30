@@ -61,5 +61,9 @@ One line of `paths.json` is one stretch between two neighbours: a road circle an
 | `who` | Who can go along it: the ids of `ways` and `guild_rides` in `travel.json`, and `winga` for a Winga with mail. Whoever isn't in it can't. Where two roads share a stretch, it is open to everybody that one of them is open to |
 | `zones` | The zones it lies in, for its danger, its weather and what lives there |
 | `points` | In the air only: the spots on the way, each worth one road circle |
+| `line` | Only where a straight line would take a boat over land: the corners of its way on the water, for whoever draws it. It goes from `a` to `b`, and from a city it starts after the dock or gate, which is in the city's layout. No circle, day or fare depends on it |
+| `dry` | With a `line`: the numbers of its corners, from 0, that are reached over land, because the map has no water there. The Atlas shows a wagon on those pieces |
+
+The roads are counted in circles, and some circles of the waterways are drawn on the shore, on an island or in a forest. No circle moves for a boat. `npm run world` ([src/world/water.ts](../src/world/water.ts)) looks for the water on the map's picture, as [drafts/scenery.json](../drafts/scenery.json) traced it, and a boat at such a circle lies on the nearest water. Where that isn't the right one, `world-map.json` says it by hand: `boat` on a circle is where its boats lie, and a line of `boat_ways` has the corners between the two ends of a stretch, for a river that trees or a lighthouse hide (`dry` when all of it goes over land).
 
 Danger isn't in it, because the bandits change with the years: it is the zones' (or a circle's own, `danger` in `world-map.json`), and [danger/](../danger) has every year.

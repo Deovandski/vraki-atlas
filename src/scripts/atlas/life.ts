@@ -3,6 +3,7 @@
 // (map.ts). Who is where is src/atlas/life.ts (the world, from the date) and src/atlas/strolls.ts (a town).
 import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { covers, nameOf, placeSpot } from '../../atlas/actions.ts';
+import { boats } from '../../atlas/boats.ts';
 import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../../atlas/clock.ts';
 import { NOW } from '../../atlas/factions.ts';
 import { wayIn } from '../../atlas/gates.ts';
@@ -311,6 +312,7 @@ export class LifeLayer {
         spot,
         sun: (day, at) => this.sun.risesAndSets(day, at),
         wayIn: (town, circle) => wayIn(atlas, town, circle),
+        boats: boats(atlas, this.paths),
         circles,
         roads: [...app.world.routes, ...app.world.lanes],
         size: app.world.size,
@@ -458,7 +460,7 @@ export class LifeLayer {
       pen.fill();
     }
     let reach = 14;
-    const camps = m.kind === 'trader' && m.rests && !m.boat;
+    const camps = m.kind === 'trader' && m.rests && !m.boat && !m.roof;
     if (camps) this.fires.push({ at: [x, y], reach: 7 + 9 * near * (k >= LARGER ? 3 : k >= LARGE ? 2 : 1) });
     if (near > 0) {
       const large = k >= LARGE,
