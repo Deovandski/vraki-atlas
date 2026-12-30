@@ -29,6 +29,8 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 
 **places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
 
+**In the water:** a place stands on land, by its own layout and by the world map, and `npm test` says so when it doesn't. One that belongs over the water says what it stands on: `"over_water"` is `posts`, or `roots` for a tree that grows there. Tastyleaf is built like that, over its swamp. A dock needs nothing.
+
 **gates** (cities only; Deovandski approved them on 2026-12-26): where the roads of the world map meet the streets. A road ends at its gate and a boat at its dock, not at the town's marker. The rules are in [white paper 14](../../docs/white-paper/14-where-roads-meet-streets.md).
 - `kind`: `road` (by land) or `dock` (by boat). `name`, `at`, `basis` and `source` as above.
 - `joins`: the stretches of `world/paths.json` that end here (`sanbi~125` is Sanbi to road circle 125). Several roads may share a gate. An empty list is a gate that only small roads use.
