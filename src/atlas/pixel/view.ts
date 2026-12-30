@@ -104,7 +104,7 @@ const HOUSES: readonly string[] = ['house', 'stilt-house', 'ruined-house', 'home
 const PLANKS: readonly string[] = ['dock', 'boardwalk', 'bridge'];
 const WIDE: Record<string, number> = { 'main-street': 6, 'main-road': 6, 'ring-road': 5, street: 4, trail: 3, lane: 3, quay: 4, dock: 5, boardwalk: 4, bridge: 5, 'cliff-walk': 3, stairs: 3, terrace: 4, elevator: 1 };
 
-export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, second: Second = NONE, year = false): { picture: Canvas; data: ViewData } {
+export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, second: Second = NONE, year = false): { picture: Canvas; data: ViewData; /** Where its small houses are. */ homes: Point[] } {
   const [W, H] = SIZE, id = layout.id, look = looks.places[id] ?? {}, roll = dice(id), pick = <T>(list: readonly T[]): T => list[(roll() * list.length) | 0];
   const land = LANDS[look.land ?? 'forest'], seas = WATERS[look.water ?? 'salt'], c = new Canvas(W, H, year && !look.cave), local = layout.frame.space === 'local', city = layout.kind === 'city', front = layout.frame.view === 'front';
   const [bx0, by0, bx1, by1] = look.town ?? layout.frame.bounds ?? [0, 0, 1, 1];
@@ -310,7 +310,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   // Houses: where the layout draws them, and packed into the blocks of a town that only has its major roads drawn.
   function free(x: number, y: number, wide: number): boolean { return x > 9 && x < W - 9 && y > 14 && y < H - 4 && !kept.at(x, y) && !taken.some(([u, v, w]) => Math.abs(x - u) < (w + wide) / 2 && Math.abs(y - v) < (w > 13 ? w * 0.62 : 9)); }
   for (const b of list('buildings')) {
-    if (b.kind === 'ruin' || b.kind === 'ruined-house') { const [x, y] = middle(all(b.points)).map(Math.round); if (free(x, y, 15) && !wetNear(water, x, y, 8)) put(x, y, 17, () => ruins(c, x, y, `${id} ${String(b.id)}`, look.land === 'snow')); continue; }
+    if (b.kind === 'ruin' || b.kind === 'ruined-house') { const [x, y] = middle(all(b.points)).map(Math.round); if (free(x, y, 15) && !wetNear(water, x, y, 8)) { lived.push([x, y]); put(x, y, 17, () => ruins(c, x, y, `${id} ${String(b.id)}`, look.land === 'snow')); } continue; }
     const [mx, my] = middle(all(b.points)), special = thingOf(b), big = special ?? (['castle', 'gateway', 'watchtower'].includes(b.kind) ? {} : undefined), k = special?.draw ?? (b.kind === 'home' && look.land === 'snow' ? 'snow-house' : b.kind === 'stilt-house' ? 'stilt' : b.kind === 'to-go-restaurant' ? 'stall' : b.kind === 'shop' ? 'hall' : b.kind in SPRITES ? b.kind : 'house');
     const foot = big ? Math.max(...all(b.points).map((p) => p[1])) : my + 4, x = Math.round(mx), y = Math.round(foot);
     if (!big && (!free(x, y, 11) || (k === 'house' && street.at(x, y)))) continue;
@@ -334,7 +334,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     if (!look.cave) for (const [x, y] of gardens) if (roll() < 0.45) { const kind = pick(kindsHere); stand.push({ x, y, draw: () => tree(c, x, y, kind) }); }
   }
   if (tiers) { // houses along the back of every tier, tall ones as on the world map
-    for (const [n, s] of kinds('districts', 'level').entries()) { const m = blank().area(all(s.points)); for (let x = 12; x < W - 12; x += 1) { let y = 0; while (y < H && !m.at(x, y)) y++; if (y >= H) continue; const Y = y + 7 + ((roll() * 3) | 0); if (!m.at(x - 5, Y) || !m.at(x + 5, Y) || !free(x, Y, 11) || roll() < 0.1) continue; const roof = roofAt(x, Y), floors = 1 + ((roll() * 2.4) | 0); put(x, Y, 11, () => SPRITES.tower.draw(c, x, Y, { roof, wall: 'ead4aa', w: 9, floors, lamps })); x += n ? 3 : 4; } }
+    for (const [n, s] of kinds('districts', 'level').entries()) { const m = blank().area(all(s.points)); for (let x = 12; x < W - 12; x += 1) { let y = 0; while (y < H && !m.at(x, y)) y++; if (y >= H) continue; const Y = y + 7 + ((roll() * 3) | 0); if (!m.at(x - 5, Y) || !m.at(x + 5, Y) || !free(x, Y, 11) || roll() < 0.1) continue; const roof = roofAt(x, Y), floors = 1 + ((roll() * 2.4) | 0); lived.push([x, Y]); put(x, Y, 11, () => SPRITES.tower.draw(c, x, Y, { roof, wall: 'ead4aa', w: 9, floors, lamps })); x += n ? 3 : 4; } }
   }
   // Around the nests of the Sweet Stings: flowers as tall as a person, and the stings themselves in the air, over everything.
   const nests = stand.length && (look.swarm || look.flowers) ? [...list('buildings').filter((b) => b.kind === 'sting-nest').map((b) => middle(all(b.points))), ...places.filter((p) => p.name === 'sting-nest').map((p) => p.at)] : [];
@@ -363,7 +363,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
 
   // What it costs to walk there.
   const letters = cells({ street: yards.reduce((m, y) => m.or(y.paving), street.or(alleys)), planks: planks.or(decks), water, blocked: tiers ? tiers.walls : cliff.or(walled).or(yards.filter((y) => !y.yard.moat).reduce((m, y) => m.or(y.all), blank())), floor: tiers ? tiers.floors : town.or(plaza) });
-  return { picture: c, data: { format: 1, id, status: String(layout.status ?? 'draft'), ...around(layout, second), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, ...joined(doors, [], open.map(({ view: _, ...w }) => ({ id: w.id, name: w.name, ...access(w.access), points: w.points.map(round), width: w.width, basis: w.basis }))), lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
+  return { picture: c, homes: lived, data: { format: 1, id, status: String(layout.status ?? 'draft'), ...around(layout, second), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, ...joined(doors, [], open.map(({ view: _, ...w }) => ({ id: w.id, name: w.name, ...access(w.access), points: w.points.map(round), width: w.width, basis: w.basis }))), lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
 }
 
 /** `walk`: what most of each cell is, one letter a cell. */
