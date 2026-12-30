@@ -78,11 +78,23 @@ There was no road around the castle either, and there should be one, with bigger
 - **Volume 1** calls the place in front of the gate a large roundabout, with a large fountain in the middle.
 - **Volume 2** goes around the wall in a carriage. Past the first side road comes a second one, straight and as large as the road around the castle. It leads east.
 
-![A plan of the castle's surroundings, to scale. A road goes around the oval wall. In front of the gate, to the north, it meets a roundabout with the fountain in the middle. Three wide roads leave to the north, the east and the south, and three narrow ones to the north-west, the north-east and the west.](img/2026-12-30-roads-around-sanbi-castle.png)
+![A plan of the castle's surroundings, to scale. A road goes around the oval wall. In front of the gate, to the north, it meets a roundabout with the fountain in the middle. Three wide roads leave to the north, the east and the south, and three narrow ones to the north-west, the north-east and the west. A row of street lamps runs down the middle of the wide roads.](img/2026-12-30-roads-around-sanbi-castle.png)
 
 **How wide they are** comes from the sketch. Where its castle is 40 metres long, a full road is about 6 metres wide, and so half a road is 3. Every main street in Sanbi has the first width now, and every smaller street the second.
 
 **What they are made of** is in two illustrations by Mitsukiven and Feiourm: large flat stones, no two alike, in grey mortar. One shows the fountain and the other the castle's gate. That the rest of Sanbi looks the same is a guess, and the Atlas marks each road as drawn or as a guess.
+
+## Lamps in the middle of the street
+
+In volume 2 a carriage goes around the castle and avoids "even the sturdy-looking brick fost lamp that littered the middle of the streets, equally spaced out from one another". On the next road, each post is "surrounded by a small garden of bluish flowers".
+
+![A street lamp beside a person of 1.7 metres: a square post of red brick, nearly three metres high with the white lamp on top, in a round bed of blue flowers.](../../models/made/street-lamp.png)
+
+**How far apart** isn't written anywhere in the World Lore or the three volumes. But the sketch of the fountain has a row of dots down the middle of both full roads, and none on the half-size ones. Nothing beside them says what they are. They fit what the volume says, so they are read as the lamps here. With the castle at 40 metres, the dots are between 4 and 5.5 metres apart, and mostly 5.
+
+**Where each one stands** is worked out from the roads: about every 5 metres, always equally far apart, and none where another road crosses, so that a carriage can turn. Only the road around the castle and the one to the east are named in the volume, and the one to the north is in the sketch. That every wide road of the city has them is a guess. No illustration shows a post, so its height, its red bricks and the size of its garden are guesses too.
+
+## A picture and a list
 
 In the Atlas's picture of the town the road around the castle was there already, because the drawing program puts one around every castle. But the program draws the castle several times too large, so that one can see it. A picture like that can't tell a game where to walk, and a list in metres can.
 

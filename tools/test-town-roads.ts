@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { inside } from '../src/atlas/districts.ts';
 import type { Layout, Point } from '../src/atlas/model.ts';
 import { measured } from '../src/atlas/pixel/inside.ts';
-import { isRoad, roadProblems, waysOf } from '../src/atlas/town-roads.ts';
+import { isRoad, lampsOf, roadProblems, waysOf } from '../src/atlas/town-roads.ts';
 
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 const layouts = fs
@@ -43,8 +43,17 @@ const toWay = (p: Point, w: { points: Point[]; closed?: boolean }): number => {
 test('every road that says how wide it is or what it is made of says it in a way that a game can read', () => {
   for (const l of layouts) assert.deepEqual(roadProblems(l), [], l.id);
   const road = { id: 'a', kind: 'street', points: [], width: 0, surface: 'jelly' },
-    wrong = roadProblems({ ...sanbi, roads: { width: { basis: 'proposed' } }, ways: [road] });
-  for (const word of ['0 metres', 'jelly', 'surface_basis', 'roads.width', 'no source'])
+    wrong = roadProblems({ ...sanbi, roads: { width: { basis: 'proposed' } }, ways: [{ ...road, lamps: 1 }] });
+  for (const word of [
+    '0 metres',
+    'jelly',
+    'surface_basis',
+    'roads.width',
+    'no source',
+    'lamp every 1',
+    'lamps_basis',
+    'the model',
+  ])
     assert.ok(
       wrong.some((w) => w.includes(word)),
       word,
@@ -89,4 +98,59 @@ test('a road goes around the castle right outside of its wall, and the others le
   for (const w of waysOf(sanbi))
     for (const p of wall)
       assert.ok(w === ring || !isRoad(w) || toWay(p, w) > w.width! / 2, `${w.id} runs into the wall`);
+});
+
+test("Sanbi's street lamps stand in the middle of the wide roads, equally far apart, and never in the way of another", () => {
+  const roads = waysOf(sanbi).filter(isRoad),
+    lit = lampsOf(sanbi);
+  assert.deepEqual(
+    lit.map((r) => r.way),
+    roads.filter((w) => w.width === 6 && w.id !== 'fountain-roundabout').map((w) => w.id),
+    'every wide road has them, and no narrow one',
+  );
+  for (const { way: id, at } of lit) {
+    const spots = at.map(([x, y]) => from([x, y]));
+    assert.ok(at.length > 5, id);
+    for (const [i, p] of spots.entries()) {
+      assert.ok(toWay(p, way(id)) < 0.05, `${id}: number ${i} is in the middle`);
+      // 0.7 metres is half of the garden around a post.
+      for (const o of roads) assert.ok(o.id === id || toWay(p, o) > o.width! / 2 + 0.7, `${id}: ${i} is on ${o.id}`);
+    }
+  }
+  const east = lit.find((r) => r.way === 'castle-road-east')!.at.map(([x, y]) => from([x, y])),
+    steps = east.slice(1).map((p, i) => Math.hypot(p[0] - east[i][0], p[1] - east[i][1]));
+  assert.ok(Math.min(...steps) > 4.9 && Math.max(...steps) < 5.1, `${steps} metres`);
+});
+
+test('a road that goes round has its lamps equally far apart all the way, and one without a scale has none', () => {
+  const ring = {
+      id: 'r',
+      kind: 'ring-road',
+      points: [
+        [0, 0],
+        [10, 0],
+        [10, 10],
+        [0, 10],
+      ],
+      closed: true,
+      width: 6,
+      lamps: 5,
+    },
+    town = { ...sanbi, ways: [ring], frame: { ...sanbi.frame, metres_per_unit: 1 } } as Layout;
+  const [{ at, model }] = lampsOf(town);
+  assert.equal(model, 'street-lamp');
+  assert.deepEqual(
+    at.map(([x, y]) => [x, y]),
+    [
+      [0, 0],
+      [5, 0],
+      [10, 0],
+      [10, 5],
+      [10, 10],
+      [5, 10],
+      [0, 10],
+      [0, 5],
+    ],
+  );
+  assert.deepEqual(lampsOf({ ...town, frame: { space: 'world' } } as Layout), []);
 });
