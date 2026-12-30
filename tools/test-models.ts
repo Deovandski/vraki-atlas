@@ -19,6 +19,7 @@ import {
   solidProblems,
   type Atlas,
 } from '../src/models/check.ts';
+import { folkProblems, made, type Folk } from '../src/models/folk.ts';
 import { glb, readGlb } from '../src/models/glb.ts';
 import { bounds, light, mesh, smoother, type Mesh } from '../src/models/mesh.ts';
 import {
@@ -32,7 +33,7 @@ import {
   type Solid,
   type Thing,
 } from '../src/models/model.ts';
-import { atlas, models } from './models.ts';
+import { atlas, models, peopled } from './models.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')) as T;
@@ -571,6 +572,79 @@ test('the numbers of a creature fit its models', () => {
   assert.match(say({ facts: told('wings', 9) }), /its "wings" is 9 metres, and its model has 7\.5/);
   assert.match(say({ facts: told('tall', 2) }), /its "tall" is 2 metres/);
   assert.match(say({ models: [{ ...creatures[0].models[0], model: 'dragon' }] }), /no model called "dragon"/);
+});
+test('the races and the guards fit their models, the people and the layouts', () => {
+  const f = read<Folk>('models/folk.json'),
+    { year, homes, towns, embassies, faces } = peopled(),
+    places = new Set([...towns.keys(), ...homes.keys()]),
+    shapes = new Map(f.bodies.map((b) => [b.model, read<Shape>(`models/shapes/${b.model}.json`)])),
+    say = (change: (f: Folk) => void): string => {
+      const other = structuredClone(f);
+      change(other);
+      return folkProblems(other, shapes, places, towns, embassies).join('; ');
+    },
+    race = (x: Folk, id: string) => x.races.find((r) => r.id === id)!,
+    guard = (x: Folk, id: string) => x.guards.find((g) => g.id === id)!;
+  assert.equal(
+    say(() => {}),
+    '',
+  );
+  assert.match(
+    say((x) => (race(x, 'wozefaries').facts[0].is = [1.8, 2])),
+    /"wozefaries-female" is 1\.\d+ metres tall, and they are 1\.8 to 2/,
+  );
+  assert.match(
+    say((x) => (race(x, 'cruros').homes![0].place = 'atlantis')),
+    /cruros: there is no place called "atlantis"/,
+  );
+  assert.match(
+    say((x) => (race(x, 'human').homes = race(x, 'cruros').homes)),
+    /counted in people/,
+  );
+  assert.match(
+    say((x) => (guard(x, 'sanbi').model = 'knight')),
+    /no model called "knight"/,
+  );
+  assert.match(
+    say((x) => (guard(x, 'sanbi').stands[0].at = 'sanbi-tower')),
+    /no place they guard has the spot "sanbi-tower"/,
+  );
+  assert.match(
+    say((x) => (guard(x, 'gandew').facts[0].is = 'group')),
+    /gandew: says how "many" only when/,
+  );
+  assert.match(
+    say((x) => (x.bodies[0].joints[0].parts = 'wing')),
+    /no part of it starts with "wing"/,
+  );
+  assert.match(
+    say((x) => (x.bodies[0].joints[0].at = [0, 9, 0])),
+    /"at" is far from its parts/,
+  );
+  // Each kind of guard has the uniform that the faces of the people wear.
+  for (const g of f.guards) assert.ok(faces.jobs[`guard-${g.id}`], `people/faces.json has no guard-${g.id}`);
+  const out = made(f, homes, towns, embassies, faces, year),
+    at = (id: string) => out.places.find((p) => p.id === id)!;
+  for (const p of out.places) {
+    const sum = Object.values(p.races).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(sum - 100) < 0.5, `${p.id}: its races add up to ${sum}`);
+    assert.ok(!p.folk || out.folks.some((x) => (x as { id: string }).id === p.folk), `${p.id}: ${p.folk}`);
+  }
+  assert.deepEqual(
+    at('sanbi').guards.map((g) => g.id),
+    ['forway', 'sanbi'],
+  );
+  assert.deepEqual(
+    at('flatland').guards.map((g) => g.id),
+    ['forway'],
+  );
+  assert.deepEqual(at('cruro').races, { cruros: 100 });
+  // Every town with an embassy has Forway's guards at its door.
+  for (const [town, spot] of embassies)
+    assert.ok(
+      at(town).guards.some((g) => g.id === 'forway' && g.posts.some((x) => x.at === spot)),
+      town,
+    );
 });
 test('an edge with small teeth becomes straight, and a corner stays', () => {
   const teeth: [number, number][] = [

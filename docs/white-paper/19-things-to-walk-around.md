@@ -1,6 +1,6 @@
 # 19. Things to walk around
 
-*Status: the order is decided, and so is what to add, 2026-12-30. The format, the sizes of the houses, the widths of the roads and how a Big Winga flies are proposed.*
+*Status: the order is decided, and so is what to add, 2026-12-30. The format, the sizes of the houses, the widths of the roads, how a Big Winga flies and where the guards stand are proposed.*
 
 The Atlas draws its towns from above. A game where somebody walks through them needs to know more: how large a thing is, what its back looks like, and which way it faces. This chapter is about how the Atlas came to keep that, beginning with a fountain.
 
@@ -128,6 +128,22 @@ The World Lore has its height, and a person comes up to its shoulders. Its look 
 
 A bird in the air doesn't have the shape of a bird on its feet, so there are two models. The head is described once, and the one that flies borrows it. A game gets the spot around which each wing turns. How the wings beat is up to the game.
 
+## The people in the streets
+
+On the Wanderer's first walks everybody was human, and only Forway had guards. Deovandski asked for "the other races from the world too", and for the guards that belong to each place, "like Sanbi guards to Sanbi" (2026-12-30).
+
+![Eight figures, each beside a grey person of 1.7 metres. Above, a tall Darfaries woman in a light blue robe and a man in a violet one, and two small Wozefaries in shorts. Below, two Sorefaries who come up to the thigh of the grey person, and two Cruros, dark reptiles with green hair.](img/2026-12-30-races.png)
+
+**How they look** was drawn long ago by Mitsukiven and Feiourm: each race with a ruler beside it, and the guards of the four kingdoms and of Forway. The models follow those pictures part by part. The backs, which most of the pictures don't show, are guesses. Humans have no picture of their race, so for now they have no model.
+
+![Five guards, each beside a grey person of 1.7 metres. Sanbi's in blue with a fin on the helmet and a large bow, Tolerideme's in red with a wide hat and spiked gauntlets, Forway's in white plate with a crossbow, Gandew's in brown chitin with a spiked club, and Freeish's in white armour of bone-wood with a green cloth.](img/2026-12-30-guards.png)
+
+**Where they live** needed no new list. The Atlas already has about 40,000 people, each with a race and a home ([chapter 9](08-four-hundred-thousand-people.md)), so a program counts them. Flatland comes out mostly Wozefaries, Gandew all Darfaries, and Forway a mix. Only the Cruros weren't among them. They have Cruro to themselves, and a few live in Sanbi.
+
+**Who stands guard** is known for the four kingdoms, and Forway's guards are at every embassy, where one of them is always in the air on a Big Winga. For the other cities the World Lore names nobody else, so the Atlas doesn't either. Tolerideme's guards always go in large packs, Forway's in groups, and Gandew's alone. The other two aren't told, and pairs and small groups are guesses. So are the exact posts: at the gates of a town and at the doors of its castle.
+
+**A body that can walk** has to bend. The arms and legs are parts of their own, and a list says around which spot each shoulder, elbow, hip and knee turns. Another list says which colours may change, so that a hundred Wozefaries don't all have the same green hair.
+
 ## Where each picture was taken
 
 Volumes 1 to 3 have 88 pictures, one for each subchapter. Deovandski wants to be able to stand where each of them was "taken" (2026-12-27). So the Atlas has a list with a line for every picture: the place it shows, the room, the landmark beside it, and then the spot itself and which way to look.
@@ -137,4 +153,5 @@ The places are filled in, read from the text of the volumes, and they are propos
 ## What comes next
 
 - The furniture of the castle's towers, which is still only in the drawing program.
+- A model of a human, once there is a picture to follow.
 - Whatever else the Wanderer finds that it had to make up.

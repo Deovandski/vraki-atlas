@@ -32,3 +32,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | Are all of Sanbi's streets cobblestone, or only the ones by the castle? | [19](19-things-to-walk-around.md) |
 | How far do a Big Winga's wings reach, and how fast and how high does it fly? The Atlas has 7.5 metres, 12 metres a second (28 in a hurry) and 120 metres | [19](19-things-to-walk-around.md) |
 | How far does Sanbi's fountain stand from the castle's gate? It is drawn at 11 metres | [19](19-things-to-walk-around.md) |
+| Who guards the cities outside the four kingdoms, besides Forway's guards at the embassies? | [19](19-things-to-walk-around.md) |
+| Do Sanbi's guards also go to its villages, to Endlessfog and to Triangle? | [19](19-things-to-walk-around.md) |
+| Where do guards stand, and how many go together in Sanbi and in Freeish? | [19](19-things-to-walk-around.md) |
+| How many Cruros live in Sanbi? The Atlas has 1 in 100 | [19](19-things-to-walk-around.md) |

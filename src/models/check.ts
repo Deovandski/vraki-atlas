@@ -37,8 +37,8 @@ export interface Atlas {
   /** The second views that are seen from the front or cut open: a floor plan can't be laid in those. */
   upright: Set<string>;
 }
-const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const twice = (ids: string[]): string[] => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+export const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const twice = (ids: string[]): string[] => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
 const FIELDS: Record<Part['form'], string[]> = {
   ball: ['size'],
   box: ['size'],
@@ -46,11 +46,11 @@ const FIELDS: Record<Part['form'], string[]> = {
   tube: ['path', 'curve', 'closed', 'sides'],
   turned: ['profile', 'sides'],
 };
-const strange = (item: object, known: string[]): string[] =>
+export const strange = (item: object, known: string[]): string[] =>
   Object.keys(item)
     .filter((k) => !known.includes(k))
     .map((k) => `has "${k}", which nobody reads`);
-const numbers = (v: unknown, n: number): boolean =>
+export const numbers = (v: unknown, n: number): boolean =>
   Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x));
 
 function partProblems(p: Part): string[] {
