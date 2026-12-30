@@ -92,7 +92,9 @@ In volume 2 a carriage goes around the castle and avoids "even the sturdy-lookin
 
 **How far apart** isn't written anywhere in the World Lore or the three volumes. But the sketch of the fountain has a row of dots down the middle of both full roads, and none on the half-size ones. Nothing beside them says what they are. They fit what the volume says, so they are read as the lamps here. With the castle at 40 metres, the dots are between 4 and 5.5 metres apart, and mostly 5.
 
-**Where each one stands** is worked out from the roads: about every 5 metres, always equally far apart, and none where another road crosses, so that a carriage can turn. Only the road around the castle and the one to the east are named in the volume, and the one to the north is in the sketch. That every wide road of the city has them is a guess. No illustration shows a post, so its height, its red bricks and the size of its garden are guesses too.
+That was tried first. But 2,400 posts in rows looked like a brick wall from far away in the walk, so Deovandski chose 15 metres.
+
+**Where each one stands** is worked out from the roads: about every 15 metres, always equally far apart, and none where another road crosses, so that a carriage can turn. One street follows the edge of the bay down to the harbour, and on the world map its last stretch lies in the water. The lamps there are left out. Only the road around the castle and the one to the east are named in the volume, and the one to the north is in the sketch. That every wide road of the city has them is a guess. No illustration shows a post, so its height, its red bricks and the size of its garden are guesses too.
 
 ## A picture and a list
 

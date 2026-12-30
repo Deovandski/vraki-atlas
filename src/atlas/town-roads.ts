@@ -72,8 +72,9 @@ const apart = ([x, y]: Point, [a, b]: Point, [c, d]: Point): number => {
   return Math.hypot(x - a - k * u, y - b - k * v);
 };
 /** Where the street lamps of a town stand. They are equally far apart on each road, so the last one isn't left over. There
- *  is none where another road crosses or ends, so that a carriage can turn. */
-export function lampsOf(layout: Layout): Lamps[] {
+ *  is none where another road crosses or ends, so that a carriage can turn, and none where `wet` says that the spot lies
+ *  in water: a road can be drawn over the edge of a bay. */
+export function lampsOf(layout: Layout, wet: (at: Point) => boolean): Lamps[] {
   const metres = layout.frame.metres_per_unit ?? 0,
     model = (layout.roads as { lamps?: { model: string } } | undefined)?.lamps?.model ?? '',
     line = (w: Way): Point[] => (w.closed ? [...w.points, w.points[0]] : w.points),
@@ -100,7 +101,7 @@ export function lampsOf(layout: Layout): Lamps[] {
           return near >= (o.width ?? 0) / 2 + ROOM;
         }),
         faces = Math.round((Math.atan2(c - a, b - d) * 180) / Math.PI + 360) % 360;
-      if (free) at.push([Math.round(spot[0] * 1000) / 1000, Math.round(spot[1] * 1000) / 1000, faces]);
+      if (free && !wet(spot)) at.push([Math.round(spot[0] * 1000) / 1000, Math.round(spot[1] * 1000) / 1000, faces]);
     }
     return [{ place: layout.id, way: w.id, model, at }];
   });
