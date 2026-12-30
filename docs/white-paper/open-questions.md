@@ -7,6 +7,8 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | Question | Chapter |
 |---|---|
 | Which of the 4,105 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
+| How large are Aldemeri, Bahyum, Cruro, Endlessboil, Fuhrair and Hifuna in metres? Their scales are estimates | [03](03-every-town-has-a-layout.md) |
+| Is Forway as large as it is drawn (39 metres a unit), or as its people would need (about 22)? | [03](03-every-town-has-a-layout.md) |
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) |
 | Are the eight medieval shops beside the blacksmith right, and does a town have one when four of its people work in that trade? | [03](03-every-town-has-a-layout.md) |
 | What is on the floors above the hall in Tolerideme's castle? What is drawn there is a proposal | [05](05-going-inside.md) |
@@ -20,6 +22,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | How empty do the streets get at night? | [13](13-a-map-that-moves.md) |
 | How large is the planet, and how many days are there from one full moon to the next? | [15](15-day-and-night.md) |
 | Does a Time Keeper far in the east show another time than one in Forway? | [15](15-day-and-night.md) |
+| Where exactly does somebody stand to see each of the 88 pictures of the novels? | [19](19-things-to-walk-around.md) |
 | How deep is an ordinary house in Sanbi, and in Tolerideme? | [19](19-things-to-walk-around.md) |
 | How large are the houses in the villages of the Tolerideme Kingdom, and do they have one floor or two? | [19](19-things-to-walk-around.md) |
 | Does every village of Sanbi have white walls and blue roofs, as the one in volume 2 does? | [19](19-things-to-walk-around.md) |
