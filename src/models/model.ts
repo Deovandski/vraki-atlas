@@ -15,6 +15,8 @@ export interface Paint {
   /** `rrggbb`, as the eye sees it (sRGB). */
   colour: string;
   material: (typeof MATERIALS)[number];
+  /** It gives light of its own, in its own colour, as the glass of a lamp does. */
+  glows?: true;
 }
 
 interface Any {
@@ -133,13 +135,28 @@ export interface HouseFact {
   id: string;
   /** The town, a layout in drafts/layouts/. */
   place?: string;
-  /** Or every place of a kingdom, one of `kingdoms`. What is told of a town comes before it. */
+  /** Or every place of a kingdom, one of `kingdoms`. What is told of a town comes before it. With neither of the two it is
+   *  true everywhere, and comes last. */
   kingdom?: string;
-  /** How they stand in their rows, how far apart they are, how many storeys they have, how high one of those is, and
-   *  how wide and deep a house is. */
-  about: 'order' | 'gap' | 'storeys' | 'storey' | 'wide' | 'deep';
-  /** order: loose or strict. gap: none. The others: the least and the most, in metres apart from `storeys`. */
-  is: string | [number, number];
+  /** How they stand in their rows, how far apart they are, how many storeys they have, how high one of those is, how
+   *  wide and deep a house is, what colour its parts and its light have, and which lamp hangs on it. */
+  about:
+    | 'order'
+    | 'gap'
+    | 'storeys'
+    | 'storey'
+    | 'wide'
+    | 'deep'
+    | 'walls'
+    | 'roofs'
+    | 'doors'
+    | 'windows'
+    | 'light'
+    | 'street-light'
+    | 'lamp';
+  /** order: loose or strict. gap: none. lamp: a model of models/shapes/. The colours: a list of `rrggbb`, and a house has
+   *  one of them. The others: the least and the most, in metres apart from `storeys`. */
+  is: string | string[] | [number, number];
   /** Only near the spot `of`, or far from it. Left out, it is true of the whole town. */
   where?: 'near' | 'far';
   of?: string;

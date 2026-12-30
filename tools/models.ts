@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { oneLine } from '../src/atlas/apply.ts';
 import type { Layout } from '../src/atlas/model.ts';
+import { lampsOf } from '../src/atlas/town-roads.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
 import {
   houseProblems,
@@ -164,7 +165,14 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
     ]);
   }
   if (fs.existsSync(path.join(dir, 'houses.json')))
-    say('houses.json', houseProblems(read<Houses>(dir, 'houses.json'), known));
+    say('houses.json', houseProblems(read<Houses>(dir, 'houses.json'), known, shapes));
+  // Where the street lamps stand is worked out from the roads, for a game that runs nothing.
+  const layouts = path.join(ROOT, 'drafts', 'layouts'),
+    lit = names(layouts, '.json')
+      .flatMap((id) => lampsOf(read<Layout>(layouts, `${id}.json`)))
+      .filter((r) => shapes.includes(r.model) || dir === path.join(ROOT, 'models'));
+  for (const r of lit)
+    if (!shapes.includes(r.model)) wrong.push(`${r.place}: there is no model "${r.model}" for its street lamps`);
   if (wrong.length) return { wrong, changed };
   const put = (name: string, now: Buffer | string, same: boolean): void => {
     kept.add(name);
@@ -192,6 +200,8 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
   }
   const index = `{\n "format": ${FORMAT},\n "models": [\n${rows.map((r) => `  ${oneLine(r)}`).join(',\n')}\n ]\n}\n`;
   put('index.json', index, old('index.json')?.toString('utf8') === index);
+  const lamps = `{\n "format": ${FORMAT},\n "roads": [\n${lit.map((r) => `  ${oneLine(r)}`).join(',\n')}\n ]\n}\n`;
+  if (lit.length) put('street-lamps.json', lamps, old('street-lamps.json')?.toString('utf8') === lamps);
   for (const f of fs.existsSync(out) ? fs.readdirSync(out) : [])
     if (!kept.has(f)) {
       changed.push(`${f} (not wanted any more)`);

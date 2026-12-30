@@ -28,6 +28,8 @@ const FIELDS: Record<string, string> = {
   closed: 'area or line',
   surface: 'what it is made of',
   surface_basis: 'how sure what it is made of is',
+  lamps: 'metres between its street lamps',
+  lamps_basis: 'how sure its street lamps are',
   color: 'colour',
   about: 'what they are',
   why: 'why they exist',

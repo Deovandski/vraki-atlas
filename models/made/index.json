@@ -1,6 +1,8 @@
 {
  "format": 1,
  "models": [
-  {"id": "sanbi-fountain", "name": "Sanbi's Fountain", "status": "draft", "file": "sanbi-fountain.glb", "made": "code", "box": [[-2.32, 0, -2.32], [2.32, 2.582, 2.32]], "triangles": 5080, "light": {"file": "sanbi-fountain.light.glb", "triangles": 750}, "solid": [{"form": "round", "at": [0, 0], "size": [4.64, 2.6, 4.64]}]}
+  {"id": "fost-lamp", "name": "Fost lamp", "status": "draft", "file": "fost-lamp.glb", "made": "code", "box": [[-0.135, 0, -0.1], [0.135, 0.45, 0.1]], "triangles": 108, "light": {"file": "fost-lamp.light.glb", "triangles": 108}, "solid": [{"form": "box", "at": [0, 0], "size": [0.28, 0.46, 0.22]}]},
+  {"id": "sanbi-fountain", "name": "Sanbi's Fountain", "status": "draft", "file": "sanbi-fountain.glb", "made": "code", "box": [[-2.32, 0, -2.32], [2.32, 2.582, 2.32]], "triangles": 5080, "light": {"file": "sanbi-fountain.light.glb", "triangles": 750}, "solid": [{"form": "round", "at": [0, 0], "size": [4.64, 2.6, 4.64]}]},
+  {"id": "street-lamp", "name": "Street lamp of Sanbi", "status": "draft", "file": "street-lamp.glb", "made": "code", "box": [[-0.7, 0, -0.7], [0.7, 2.92, 0.7]], "triangles": 6808, "light": {"file": "street-lamp.light.glb", "triangles": 696}, "solid": [{"form": "round", "at": [0, 0], "size": [1.4, 0.3, 1.4]}, {"form": "box", "at": [0, 0], "size": [0.56, 2.92, 0.56]}]}
  ]
 }

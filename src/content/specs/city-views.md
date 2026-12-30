@@ -39,7 +39,7 @@ Beside each picture is a data file, the same for every type of picture:
 - where one can walk, as a grid of 160 by 100 squares;
 - where light comes from at night.
 
-A road can also say how wide it is, in metres, and what it is made of. The picture doesn't use that, because its streets are drawn wider than life so that they can be seen. It is for a game where somebody walks through the town.
+A road can also say how wide it is, in metres, and what it is made of. The picture doesn't use that, because its streets are drawn wider than life so that they can be seen. It is for a game where somebody walks through the town. The same goes for its street lamps: a road says how far apart they stand, `npm run models` works out every spot, and the picture shows only a few of them.
 
 The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, on a street among the houses and clear of the water, and never moves a place that was there before.
 

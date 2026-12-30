@@ -394,9 +394,10 @@ test('a model made by hand comes before the shape, and one that nobody describes
 });
 test('the fountain stands at its spot, and is as large as it says', () => {
   const [t] = read<Place>('models/places/sanbi.json').things,
-    row = read<{ models: { id: string; box: [number[], number[]] }[] }>('models/made/index.json').models[0];
+    row = read<{ models: { id: string; box: [number[], number[]] }[] }>('models/made/index.json').models.find(
+      (m) => m.id === t.model,
+    )!;
   assert.ok(atlas().points.get('sanbi')!.has(t.point!));
-  assert.equal(row.id, t.model);
   assert.deepEqual([row.box[0][1], row.box[1][0] - row.box[0][0]], [0, 4.64]);
 });
 test('Sanbi Castle’s house is 40 metres long on every view that shows it', () => {
@@ -417,10 +418,11 @@ test('Sanbi Castle’s house is 40 metres long on every view that shows it', () 
 });
 test('what is said about the houses of a town points at a town and a spot that are there', () => {
   const all = read<Houses>('models/houses.json'),
+    towns = atlas(),
     bad = (id: string, change: Partial<HouseFact>): string =>
-      houseProblems({ ...all, facts: all.facts.map((f) => (f.id === id ? { ...f, ...change } : f)) }, atlas()).join(
-        '; ',
-      );
+      houseProblems({ ...all, facts: all.facts.map((f) => (f.id === id ? { ...f, ...change } : f)) }, towns, [
+        'fost-lamp',
+      ]).join('; ');
   assert.equal(bad('', {}), '');
   assert.match(bad('sanbi-order', { place: 'atlantis' }), /no town called "atlantis"/);
   assert.match(bad('sanbi-order', { is: 'tidy' }), /one of: loose, strict/);
@@ -429,10 +431,16 @@ test('what is said about the houses of a town points at a town and a spot that a
   assert.match(bad('sanbi-storeys-near', { is: [3, 1] }), /least and the most/);
   assert.match(bad('sanbi-storeys-far', { where: 'near' }), /two things of sanbi storeys near/);
   assert.match(bad('sanbi-wide', { is: [10, 5] }), /least and the most metres/);
-  assert.match(bad('tolerideme-gap', { kingdom: 'atlantis' }), /no kingdom called "atlantis"/);
-  assert.match(bad('tolerideme-gap', { place: 'tolerideme' }), /a "place" or a "kingdom"/);
+  assert.match(bad('tolerideme-order', { kingdom: 'atlantis' }), /no kingdom called "atlantis"/);
+  assert.match(bad('tolerideme-order', { place: 'tolerideme' }), /not both/);
+  assert.match(bad('sanbi-walls', { is: ['white'] }), /list of colours/);
+  assert.match(bad('sanbi-lamp', { is: 'candle' }), /no model called "candle"/);
+  const lost = {
+    ...all,
+    kingdoms: all.kingdoms.map((k) => (k.id === 'tolerideme' ? { ...k, places: ['atlantis'] } : k)),
+  };
   assert.match(
-    houseProblems({ ...all, kingdoms: [{ ...all.kingdoms[0], places: ['atlantis'] }] }, atlas()).join('; '),
+    houseProblems(lost, towns, ['fost-lamp']).join('; '),
     /the kingdom tolerideme: there is no town called "atlantis"/,
   );
 });
@@ -441,11 +449,42 @@ test('Tolerideme’s rule holds in the city and in every village of its kingdom,
     { places } = kingdoms.find((k) => k.id === 'tolerideme')!;
   assert.equal(places.length, 15);
   for (const p of places) assert.ok(p === 'tolerideme' || /^to..me$/.test(p), p);
-  for (const about of ['order', 'gap', 'storeys', 'wide', 'deep', 'storey'])
-    assert.ok(
-      facts.some((f) => f.kingdom === 'tolerideme' && f.about === about),
-      about,
-    );
+  const told = (key: 'place' | 'kingdom', id: string, about: string): HouseFact =>
+    facts.find((f) => f[key] === id && f.about === about)!;
+  for (const about of ['order', 'storey']) assert.ok(told('kingdom', 'tolerideme', about), about);
+  // The villages have houses of their own, smaller than the city's in every way (Deovandski, 2026-12-30).
+  for (const about of ['storeys', 'wide', 'deep']) {
+    const [city, village] = [told('place', 'tolerideme', about), told('kingdom', 'tolerideme-villages', about)];
+    assert.ok((village.is as number[])[1] < (city.is as number[])[0], about);
+  }
+  assert.deepEqual(
+    kingdoms.find((k) => k.id === 'tolerideme-villages')!.places,
+    places.filter((p) => p !== 'tolerideme'),
+  );
+});
+test('a house is lit in white, by one colour everywhere, and only two towns light their streets with fire', () => {
+  const { facts } = read<Houses>('models/houses.json'),
+    { lamps } = read<{ lamps: { colour: string; torches: string[] } }>('daylight/daylight.json'),
+    everywhere = (about: string): HouseFact => facts.find((f) => f.about === about && !f.place && !f.kingdom)!,
+    glass = read<Shape>('models/shapes/fost-lamp.json').paints.find((p) => p.glows)!;
+  assert.deepEqual(everywhere('light').is, [lamps.colour.slice(1)]);
+  assert.deepEqual(everywhere('street-light').is, everywhere('light').is);
+  assert.equal(glass.colour, lamps.colour.slice(1));
+  assert.deepEqual(
+    facts
+      .filter((f) => f.about === 'street-light' && f.place && String(f.is) !== String(everywhere('light').is))
+      .map((f) => f.place),
+    lamps.torches,
+  );
+});
+test('a glowing paint gives light in the model, and only that one', () => {
+  const made = readGlb(glb(read<Shape>('models/shapes/fost-lamp.json')));
+  assert.ok(made.parts.some((p) => p.glows));
+  for (const p of made.parts) assert.equal(!!p.glows, p.colour === 'f4fbff', p.name);
+});
+test('every village of Sanbi’s has a lamp on its houses', () => {
+  const { places } = read<Houses>('models/houses.json').kingdoms.find((k) => k.id === 'sanbi-villages')!;
+  for (const p of places) assert.ok(read<{ lamps: unknown[] }>(`views/${p}.json`).lamps.length > 5, p);
 });
 
 test('the light model is small, as large as the full one, and leaves out what is only seen up close', () => {
