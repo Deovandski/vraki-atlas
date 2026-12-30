@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { PIECES } from '../src/atlas/pixel/castle.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
 import {
+  creatureProblems,
   foot,
   houseProblems,
   LIGHT,
@@ -19,8 +20,18 @@ import {
   type Atlas,
 } from '../src/models/check.ts';
 import { glb, readGlb } from '../src/models/glb.ts';
-import { bounds, light, mesh, type Mesh } from '../src/models/mesh.ts';
-import type { HouseFact, Houses, Part, Place, Shape, Solid, Thing } from '../src/models/model.ts';
+import { bounds, light, mesh, smoother, type Mesh } from '../src/models/mesh.ts';
+import {
+  joined,
+  type Creatures,
+  type HouseFact,
+  type Houses,
+  type Part,
+  type Place,
+  type Shape,
+  type Solid,
+  type Thing,
+} from '../src/models/model.ts';
 import { atlas, models } from './models.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -525,4 +536,56 @@ test('the castle’s picture has a drawing for everything that stands in its roo
 test('a colour on a thing is six digits', () => {
   assert.equal(house({ colour: '8f2436' }), '');
   assert.match(house({ colour: 'red' }), /needs its "colour" as six digits/);
+});
+
+test('a shape borrows the parts it names from another one, and only those', () => {
+  const flying = read<Shape>('models/shapes/big-winga-flying.json'),
+    standing = read<Shape>('models/shapes/big-winga.json'),
+    whole = joined(flying, standing),
+    head = standing.parts.filter((p) => p.id.startsWith('head-'));
+  assert.ok(head.length > 0);
+  assert.equal(whole.parts.length, flying.parts.length + head.length);
+  assert.ok(!('like' in whole));
+  assert.deepEqual(shapeProblems(whole), []);
+  const moved = whole.parts.find((p) => p.id === head[0].id)!;
+  assert.deepEqual(
+    moved.at,
+    [0, 1, 2].map((k) => (head[0].at?.[k] ?? 0) + flying.like!.move[k]),
+  );
+});
+test('the numbers of a creature fit its models', () => {
+  const list = read<Creatures>('models/creatures.json'),
+    { creatures } = list,
+    shapes = new Map(
+      ['big-winga', 'big-winga-flying', 'big-winga-seat', 'big-winga-seat-flying'].map((id) => [
+        id,
+        read<Shape>(`models/shapes/${id}.json`),
+      ]),
+    ),
+    say = (more: Partial<Creatures['creatures'][number]>): string =>
+      creatureProblems({ ...list, creatures: [{ ...creatures[0], ...more }] }, shapes).join('; '),
+    told = (about: string, is: number): Creatures['creatures'][number]['facts'] =>
+      creatures[0].facts.map((f) => (f.about === about ? { ...f, is } : f));
+  shapes.set('big-winga-flying', joined(shapes.get('big-winga-flying')!, shapes.get('big-winga')!));
+  assert.equal(say({}), '');
+  assert.match(say({ facts: told('wings', 9) }), /its "wings" is 9 metres, and its model has 7\.5/);
+  assert.match(say({ facts: told('tall', 2) }), /its "tall" is 2 metres/);
+  assert.match(say({ models: [{ ...creatures[0].models[0], model: 'dragon' }] }), /no model called "dragon"/);
+});
+test('an edge with small teeth becomes straight, and a corner stays', () => {
+  const teeth: [number, number][] = [
+    [0, 0],
+    [4, 0],
+    [4, 2],
+    [3, 2.1],
+    [2, 1.9],
+    [1, 2.1],
+    [0, 2],
+  ];
+  assert.deepEqual(smoother(teeth, 0.3), [
+    [0, 0],
+    [4, 0],
+    [4, 2],
+    [0, 2],
+  ]);
 });

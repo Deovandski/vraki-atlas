@@ -9,6 +9,7 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `shapes/<model>.json` | What a thing looks like, in words and numbers: its parts, their sizes in metres, their colours, and where each fact comes from | Hand |
 | `places/<view>.json` | What stands where in one town or on one floor | Hand |
 | `houses.json` | How the houses of a town stand, and how tall they are | Hand |
+| `creatures.json` | How large a creature is and how it moves, and which models show it | Hand |
 | `kinds.json` | The words for what a thing is, such as `bed`. The kinds of shops, and what each looks like, are in [shops/](../shops) | Hand |
 | `by-hand/<model>.glb` | A model somebody made in a 3D program. It comes before what is made from the shape | Hand |
 | `made/<model>.glb` | The model to use, whichever way it was made | `npm run models` |
@@ -17,7 +18,7 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `made/street-lamps.json` | Where the street lamps of a town stand | `npm run models`, from the roads in [drafts/layouts/](../drafts/layouts) |
 | `made/<model>.png` | A picture of it beside somebody of 1.7 metres, with a line on the ground at every metre | `npm run models` |
 
-**A game takes `made/`, `places/`, `houses.json` and `kinds.json`.** `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
+**A game takes `made/`, `places/`, `houses.json`, `creatures.json` and `kinds.json`.** `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
 
 ## Which way is which
 
@@ -89,9 +90,31 @@ A game that fills the streets between the named houses needs to know how a town 
 
 **What comes first:** a house with something of its own, then the rule of its town, then the one of its kingdom, and last what is true everywhere. It is how they usually build, and not a rule for each house. Deovandski confirmed the widths in the two cities and the height of a storey (2026-12-30). How deep a house is, and every size in Tolerideme's villages, is `proposed`.
 
+## `creatures.json`, format 1
+
+A creature that a game shows in 3D has a line of numbers beside its models. The first one is the Big Winga.
+
+| Key | What it is |
+|---|---|
+| `id`, `name` | Its own id, and what it is called |
+| `models` | What it looks like while it `stands` and while it `flies` (`does`). `model` is the creature, with nothing on its back, and `rider` is what a rider needs on it, such as a seat with its reins. Both have the same zero, so they are put down at one spot and turned alike |
+| `wings` | Where a wing turns, in the model that flies: all parts whose id starts with `parts`, around the spot `at` [x, y, z]. The zero of that model is on the ground under the creature, so a game lifts the whole of it |
+| `facts` | Numbers, each with an `id`, `about`, `is`, `say` (in words), `basis` and `source` |
+
+| `about` | What `is` says |
+|---|---|
+| `tall`, `crest` | Metres from the ground to the top of the head, and to the top of the crest, while it stands |
+| `wings` | Metres from tip to tip, spread |
+| `eyes` | Metres from the ground to the eyes of its rider, while it stands |
+| `speed`, `fast` | Metres a second, flying as usual and in a hurry |
+| `climb`, `climb-fast` | Metres a second, up or down |
+| `highest` | Metres over the ground |
+
+`npm run models` compares the sizes with the models, so the two never say different things. How it is steered, how its wings beat and what it does by itself belong to each game.
+
 ## `shapes/<model>.json`, format 1
 
-`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `water` or `fire`, for a reader that has a stone or a water of its own. **`"glows": true`** is for one that gives light, such as the glass of a lamp. In the `.glb` it is the material's `emissiveFactor`, in the same colour.
+`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `feathers`, `horn`, `water` or `fire`, for a reader that has a stone or a water of its own. **`"glows": true`** is for one that gives light, such as the glass of a lamp. In the `.glb` it is the material's `emissiveFactor`, in the same colour.
 
 Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `sources`), and may have `at` and `turn`. **`"near": true`** is for a part that nobody misses from across the street, such as the joints between stones: the light model leaves it out.
 
@@ -103,13 +126,15 @@ Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `
 | `sheet` | `outline`, `thick`, and `plane`: `front` for corners of [x, y], `side` for [z, y], `flat` for [x, z] | The zero of its corners |
 | `tube` | `path`, points of [x, y, z, wide, high]. `curve` bends it smoothly through them, in that many pieces each. `closed` joins its ends | The zero of its points |
 
+**`like`** takes parts over from another shape, so that they are described once: `{"model": "big-winga", "only": ["head-"], "move": [0, -1.2, 1.36]}` is every part of the Big Winga whose id starts with `head-`, moved by [x, y, z]. The Winga that flies has the head of the one that stands. The model file has all of its parts either way.
+
 ## What is in a `.glb`
 
 A file made from a shape is as simple as glTF gets: one part of the shape is one node with one mesh, with positions, normals and 16-bit indices. There are no transforms, textures, animations or extensions, and nothing is compressed. Each part has its `basis` in `extras`, and each material the word from the shape. `made/index.json` says `"made": "code"`.
 
 A file made by hand (`"made": "hand"`) may have more, such as textures and transforms. It is always one file that needs no other, with triangles only and no required extension. Both kinds have at most 20,000 triangles.
 
-**The light model** is the same thing in the same place, so a game can change from one to the other. It is made from the shape without the `near` parts, and round things have fewer sides. It may have at most 1,000 triangles. From how far away a game uses it is the game's own choice. A file made by hand with more than that needs a light one beside it, `by-hand/<model>.light.glb`.
+**The light model** is the same thing in the same place, so a game can change from one to the other. It is made from the shape without the `near` parts, round things have fewer sides, and a sheet with a fine edge, such as a row of feathers, has a plainer one. It may have at most 1,000 triangles. From how far away a game uses it is the game's own choice. A file made by hand with more than that needs a light one beside it, `by-hand/<model>.light.glb`.
 
 ## Adding one
 

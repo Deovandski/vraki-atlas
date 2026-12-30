@@ -1,6 +1,6 @@
 # 19. Things to walk around
 
-*Status: the order is decided, and so is what to add, 2026-12-30. The format, the sizes of the houses and the widths of the roads are proposed.*
+*Status: the order is decided, and so is what to add, 2026-12-30. The format, the sizes of the houses, the widths of the roads and how a Big Winga flies are proposed.*
 
 The Atlas draws its towns from above. A game where somebody walks through them needs to know more: how large a thing is, what its back looks like, and which way it faces. This chapter is about how the Atlas came to keep that, beginning with a fountain.
 
@@ -113,6 +113,20 @@ The lamp is the second model. A few stones lie behind glass, in a wooden frame t
 The fountain has about 5,000 triangles. That is little for one thing up close, and a lot for a street full of things. So each model now comes twice. The light one leaves out what nobody sees from far away, such as the joints between the stones, and round things get fewer sides. The fountain's has 750 triangles, and it is as large as the full one, so a game can change from one to the other.
 
 A model also says what one bumps into, as a few boxes and drums. A fountain is a single drum. An arch is two boxes, one for each pillar, and between them one walks through. A thing on the wall or the ceiling is walked under when it hangs 2 metres up, and a rug is walked over.
+
+## A bird to ride
+
+The Wanderer lets one ride a Big Winga, and so it had to know how large one is. Deovandski's answer to keeping that in the Atlas was: "Yes, store the winga" (2026-12-30).
+
+![A Big Winga beside a person of 1.7 metres: a blue macaw with a white face, a black beak and a red crest, and rows of yellow and red feathers on its folded wings.](../../models/made/big-winga.png)
+
+The World Lore has its height, and a person comes up to its shoulders. Its look comes from two illustrations by Mitsukiven and Feiourm. One of them shows a guard of Forway on its back, on a seat with a back, holding the reins. So the seat is a model of its own, and a Winga without a rider goes without.
+
+**No picture shows a big one with its wings spread.** But the small Winga that flies past the guard does, and it is about 2.5 times as wide as it is high. With the same shape, a big one would have about 7.3 metres from tip to tip. The Wanderer had guessed 7.5, and that number stays until Deovandski gives another.
+
+**How fast it flies** isn't written anywhere. The Wanderer flies 12 metres a second, 28 in a hurry, and no higher than 120 metres. Those numbers are in the Atlas now, each marked as a guess, so that the next game starts from the same ones.
+
+A bird in the air doesn't have the shape of a bird on its feet, so there are two models. The head is described once, and the one that flies borrows it. A game gets the spot around which each wing turns. How the wings beat is up to the game.
 
 ## What comes next
 

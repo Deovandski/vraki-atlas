@@ -234,8 +234,30 @@ function tube(part: Tube): Mesh {
   return m;
 }
 
+/** An outline without its small teeth, such as the points of a row of feathers: every corner that is left is farther than
+ *  `off` from a straight way past it. */
+export function smoother(outline: V2[], off: number): V2[] {
+  const away = ([x, y]: V2, [ax, ay]: V2, [bx, by]: V2): number => {
+      const long = Math.hypot(bx - ax, by - ay);
+      return long ? Math.abs((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / long : Math.hypot(x - ax, y - ay);
+    },
+    line = (p: V2[]): V2[] => {
+      const far = p.map((q) => away(q, p[0], p.at(-1)!)),
+        most = Math.max(...far),
+        k = far.indexOf(most);
+      return most > off ? [...line(p.slice(0, k + 1)), ...line(p.slice(k)).slice(1)] : [p[0], p.at(-1)!];
+    },
+    // The corner farthest from the first one is always kept, so there are two ways round.
+    gap = outline.map((q) => Math.hypot(q[0] - outline[0][0], q[1] - outline[0][1])),
+    k = gap.indexOf(Math.max(...gap)),
+    out = [...line(outline.slice(0, k + 1)), ...line([...outline.slice(k), outline[0]]).slice(1, -1)];
+  return out.length > 2 && (ears(out) ?? ears([...out].reverse())) ? out : outline;
+}
+const TEETH = 12;
+const wide = (o: V2[]): number =>
+  Math.max(...[0, 1].map((k) => Math.max(...o.map((p) => p[k])) - Math.min(...o.map((p) => p[k]))));
 /** The parts of the light model, for a thing that is seen from across a street: straight pieces instead of bends, fewer
- *  sides, and without what is `near`. */
+ *  sides, rows of points as straight edges, and without what is `near`. */
 export const light = ({ parts }: Pick<Shape, 'parts'>): Part[] =>
   parts
     .filter((p) => !p.near)
@@ -244,7 +266,9 @@ export const light = ({ parts }: Pick<Shape, 'parts'>): Part[] =>
         ? { ...p, sides: Math.min(p.sides ?? SIDES, 12) }
         : p.form === 'tube'
           ? { ...p, curve: 1, sides: (p.sides ?? SIDES / 2) > 8 ? 6 : 3 }
-          : p,
+          : p.form === 'sheet' && p.outline.length > TEETH
+            ? { ...p, outline: smoother(p.outline, wide(p.outline) * 0.1) }
+            : p,
     );
 /** One part of a model where it stands, rounded to a tenth of a millimetre. A ball has as many sides as `round`. */
 export function mesh(part: Part, round = SIDES): Mesh {

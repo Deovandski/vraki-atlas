@@ -4,6 +4,8 @@ import {
   BASIS,
   FORMAT,
   MATERIALS,
+  type CreatureFact,
+  type Creatures,
   type HouseFact,
   type Houses,
   type Kind,
@@ -337,6 +339,64 @@ export function houseProblems(h: Houses, atlas: Atlas, models: string[]): string
     if (!BASIS.includes(f.basis)) bad.push(`has no basis called "${f.basis}"`);
     if (!f.source) bad.push('needs a source');
     out.push(...bad.map((b) => `${f.id}: ${b}`));
+  }
+  return out;
+}
+
+/** What a fact about a creature may be about, and the most it can be. A reader leaves out what it doesn't know. */
+const CREATURES: Record<CreatureFact['about'], number> = {
+  tall: 30,
+  crest: 30,
+  wings: 60,
+  eyes: 30,
+  speed: 100,
+  fast: 100,
+  climb: 100,
+  'climb-fast': 100,
+  highest: 10_000,
+};
+/** `shapes` has every model by its id, with what it takes from another one written out. */
+export function creatureProblems(c: Creatures, shapes: Map<string, Shape>): string[] {
+  const out = c.format === FORMAT ? [] : [`its format is ${c.format}, not ${FORMAT}`];
+  for (const id of twice(c.creatures.map((x) => x.id))) out.push(`has "${id}" twice`);
+  for (const x of c.creatures) {
+    const bad = strange(x, ['id', 'name', 'models', 'wings', 'facts']),
+      size = (does: string, more = (_: Part): boolean => true): [number, number] | null => {
+        const s = shapes.get(x.models.find((m) => m.does === does)?.model ?? ''),
+          parts = s?.parts.filter(more);
+        if (!parts?.length) return null;
+        const [lo, hi] = bounds(parts.map((p) => mesh(p)));
+        return [hi[0] - lo[0], hi[1]];
+      },
+      is = (about: string): number | undefined => x.facts.find((f) => f.about === about)?.is,
+      same = (about: CreatureFact['about'], drawn: number | undefined): void => {
+        const told = is(about);
+        if (told !== undefined && drawn !== undefined && Math.abs(told - drawn) > 0.05)
+          bad.push(`its "${about}" is ${told} metres, and its model has ${Math.round(drawn * 100) / 100}`);
+      };
+    if (!ID.test(x.id) || !x.name) bad.push('needs an id of small letters, and a name');
+    for (const m of x.models)
+      for (const id of [m.model, m.rider]) if (!shapes.has(id)) bad.push(`there is no model called "${id}"`);
+    for (const w of x.wings) {
+      const s = shapes.get(x.models.find((m) => m.does === 'flies')?.model ?? '');
+      if (!s?.parts.some((p) => p.id.startsWith(w.parts))) bad.push(`no part of what flies starts with "${w.parts}"`);
+      if (!numbers(w.at, 3)) bad.push('needs three numbers in "at", where a wing turns');
+    }
+    for (const about of twice(x.facts.map((f) => f.about))) bad.push(`says two things of its "${about}"`);
+    for (const id of twice(x.facts.map((f) => f.id))) bad.push(`has the fact "${id}" twice`);
+    for (const f of x.facts) {
+      const say = (y: string): void => void bad.push(`${f.id}: ${y}`);
+      strange(f, ['id', 'about', 'is', 'say', 'basis', 'source']).forEach(say);
+      if (!ID.test(f.id)) say('needs an id of small letters, numbers and hyphens');
+      if (!(f.about in CREATURES)) say(`is about "${f.about}", which nobody reads`);
+      else if (!(f.is > 0 && f.is <= CREATURES[f.about])) say(`needs a number up to ${CREATURES[f.about]} in "is"`);
+      if (!f.say || !f.source || !BASIS.includes(f.basis)) say('needs the fact in words, a basis and a source');
+    }
+    // The numbers and the models say the same, or one of them is old.
+    same('crest', size('stands')?.[1]);
+    same('tall', size('stands', (p) => !p.id.includes('crest'))?.[1]);
+    same('wings', size('flies', (p) => x.wings.some((w) => p.id.startsWith(w.parts)))?.[0]);
+    out.push(...bad.map((b) => `${x.id}: ${b}`));
   }
   return out;
 }

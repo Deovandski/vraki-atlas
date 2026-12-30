@@ -4,7 +4,7 @@
 //   npm run models -- --check       CI: only looks
 //   npm run models -- --look <file>.png sanbi-fountain    a large picture of one, from four sides
 //
-// Written by hand: models/shapes/, models/places/, models/houses.json, models/kinds.json, and the files in models/by-hand/, which come before
+// Written by hand: models/shapes/, models/places/, models/houses.json, models/creatures.json, models/kinds.json, and the files in models/by-hand/, which come before
 // what is made from a shape. models/made/ is committed, so whoever copies it runs nothing. The format is in
 // models/README.md, and the checks are src/models/check.ts.
 import fs from 'node:fs';
@@ -16,6 +16,7 @@ import type { Layout } from '../src/atlas/model.ts';
 import { lampsOf } from '../src/atlas/town-roads.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
 import {
+  creatureProblems,
   houseProblems,
   LIGHT,
   LIGHT_BALL,
@@ -27,7 +28,17 @@ import {
 } from '../src/models/check.ts';
 import { glb, readGlb, type Read } from '../src/models/glb.ts';
 import { light } from '../src/models/mesh.ts';
-import { FORMAT, type Houses, type Kind, type Place, type Shape, type Solid, type V2 } from '../src/models/model.ts';
+import {
+  FORMAT,
+  joined,
+  type Creatures,
+  type Houses,
+  type Kind,
+  type Place,
+  type Shape,
+  type Solid,
+  type V2,
+} from '../src/models/model.ts';
 import { picture } from '../src/models/picture.ts';
 import { png } from './png.ts';
 
@@ -119,15 +130,26 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
       .map((id) => `by-hand/${id}.glb: there is no shapes/${id}.json that says what it is`),
     changed: string[] = [],
     kept = new Set<string>(),
-    rows: Row[] = [];
+    rows: Row[] = [],
+    whole = new Map<string, Shape>();
   const say = (file: string, list: string[]): void => void wrong.push(...list.map((x) => `${file}: ${x}`));
   if (kinds.some((k, i) => i && kinds[i - 1].id >= k.id)) wrong.push('kinds.json: the kinds go from A to Z');
   const made: [string, Buffer][] = [],
     pictures: [string, Uint32Array][] = [];
   for (const id of shapes) {
-    const s = read<Shape>(dir, 'shapes', `${id}.json`),
+    const written = read<Shape>(dir, 'shapes', `${id}.json`),
+      from = written.like?.model;
+    if (from && (!shapes.includes(from) || from === id || read<Shape>(dir, 'shapes', `${from}.json`).like)) {
+      say(`shapes/${id}.json`, [`takes parts of "${from}", which has to be another model that is written in full`]);
+      continue;
+    }
+    const s = from ? joined(written, read<Shape>(dir, 'shapes', `${from}.json`)) : written,
       hand = hands.includes(id),
       bad = shapeProblems(s, hand);
+    for (const word of written.like?.only ?? [])
+      if (!s.parts.some((p) => p.id.startsWith(word) && !written.parts.includes(p)))
+        bad.push(`takes the parts "${word}" of "${from}", and there are none`);
+    whole.set(id, s);
     if (s.id !== id) bad.push(`its id is "${s.id}"`);
     say(`shapes/${id}.json`, bad);
     if (bad.length) continue;
@@ -166,6 +188,8 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
   }
   if (fs.existsSync(path.join(dir, 'houses.json')))
     say('houses.json', houseProblems(read<Houses>(dir, 'houses.json'), known, shapes));
+  if (fs.existsSync(path.join(dir, 'creatures.json')))
+    say('creatures.json', creatureProblems(read<Creatures>(dir, 'creatures.json'), whole));
   // Where the street lamps stand is worked out from the roads, for a game that runs nothing.
   const layouts = path.join(ROOT, 'drafts', 'layouts'),
     lit = names(layouts, '.json')
