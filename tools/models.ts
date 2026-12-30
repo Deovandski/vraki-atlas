@@ -16,6 +16,7 @@ import sharp from 'sharp';
 import { oneLine } from '../src/atlas/apply.ts';
 import type { Layout } from '../src/atlas/model.ts';
 import { lampsOf } from '../src/atlas/town-roads.ts';
+import { Scenery, WET } from '../src/atlas/pixel/scenery.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
 import {
   creatureProblems,
@@ -28,7 +29,8 @@ import {
   solidProblems,
   type Atlas,
 } from '../src/models/check.ts';
-import { folkProblems, lived, made as madeFolk, type Folk, type Town } from '../src/models/folk.ts';
+import { inside } from '../src/world/zones.ts';
+import { folkProblems, lived, made as madeFolk, type Folk, type Ground, type Town } from '../src/models/folk.ts';
 import { glb, readGlb, type Read } from '../src/models/glb.ts';
 import { light } from '../src/models/mesh.ts';
 import {
@@ -95,7 +97,19 @@ export function peopled() {
   const year = 1039,
     file = path.join(ROOT, 'people', 'made'),
     layouts = path.join(ROOT, 'drafts', 'layouts'),
-    { doors } = read<{ doors: { view: string; point: string; to: string }[] }>(ROOT, 'drafts', 'sides.json');
+    { doors } = read<{ doors: { view: string; point: string; to: string }[] }>(ROOT, 'drafts', 'sides.json'),
+    { zones } = read<{ zones: { id: string; economy: string[]; table: string; shapes: [number, number][][] }[] }>(
+      ROOT,
+      'world',
+      'zones.json',
+    ),
+    { economy, places } = read<{ economy: { id: string }[]; places: { id: string; x: number; y: number }[] }>(
+      ROOT,
+      'world',
+      'world-map.json',
+    ),
+    { events } = read<{ events: { id: string; tables?: string[] }[] }>(ROOT, 'danger', 'encounters.json'),
+    ids = (all: typeof zones): string[] => all.map((z) => z.id);
   return {
     year,
     homes: lived(
@@ -108,6 +122,13 @@ export function peopled() {
       ...doors.filter((d) => d.to === 'embassy').map((d): [string, string] => [d.view, d.point]),
       ['forway', 'forway-forway-castle'],
     ]),
+    ground: {
+      regions: new Map(economy.map((e) => [e.id, ids(zones.filter((z) => z.economy.includes(e.id)))])),
+      encounters: new Map(
+        events.flatMap(({ id, tables }) => (tables ? [[id, ids(zones.filter((z) => tables.includes(z.table)))]] : [])),
+      ),
+      of: new Map(places.map((p) => [p.id, zones.find((z) => inside(p.x, p.y, z.shapes))?.economy ?? []])),
+    } as Ground,
     faces: read<FaceRules>(ROOT, 'people', 'faces.json'),
   };
 }
@@ -220,12 +241,12 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
   let folk = '';
   if (fs.existsSync(path.join(dir, 'folk.json'))) {
     const f = read<Folk>(dir, 'folk.json'),
-      { year, homes, towns, embassies, faces } = peopled(),
+      { year, homes, towns, embassies, ground, faces } = peopled(),
       places = new Set([...towns.keys(), ...homes.keys()]),
-      bad = folkProblems(f, whole, places, towns, embassies);
+      bad = folkProblems(f, whole, places, towns, embassies, ground);
     say('folk.json', bad);
     if (!bad.length) {
-      const { places: rows, ...rest } = madeFolk(f, homes, towns, embassies, faces, year),
+      const { places: rows, ...rest } = madeFolk(f, homes, towns, embassies, ground, faces, year),
         list = (all: object[]): string => `[\n${all.map((x) => `  ${oneLine(x)}`).join(',\n')}\n ]`;
       folk = `{\n${[
         ` "format": ${rest.format}`,
@@ -239,9 +260,12 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
     }
   }
   // Where the street lamps stand is worked out from the roads, for a game that runs nothing.
+  // A town in the units of the world map has the map's own water. A village has units of its own.
   const layouts = path.join(ROOT, 'drafts', 'layouts'),
+    ground = new Scenery(read(ROOT, 'drafts', 'scenery.json')),
     lit = names(layouts, '.json')
-      .flatMap((id) => lampsOf(read<Layout>(layouts, `${id}.json`)))
+      .map((id) => read<Layout>(layouts, `${id}.json`))
+      .flatMap((l) => lampsOf(l, (at) => l.frame.space === 'world' && WET.includes(ground.at(at))))
       .filter((r) => shapes.includes(r.model) || dir === path.join(ROOT, 'models'));
   for (const r of lit)
     if (!shapes.includes(r.model)) wrong.push(`${r.place}: there is no model "${r.model}" for its street lamps`);

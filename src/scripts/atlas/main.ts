@@ -77,6 +77,7 @@ async function start(): Promise<void> {
     areas: typeof import('./draw-regions.ts') | undefined,
     levels: { drawn: typeof import('./draw-danger.ts'); data: import('./draw-danger.ts').Data } | undefined,
     stores: typeof import('./draw-shops.ts') | undefined,
+    stood: import('./draw-models.ts').Models | undefined,
     tries: import('./try-out.ts').TryOut | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
@@ -293,7 +294,13 @@ async function start(): Promise<void> {
   const notLoaded = (what: string) => () =>
     app.say(`${what} could not be loaded. Check your connection and try again.`);
   const underLayer = (app: App, id: string): string =>
-    (id === 'shops' ? stores?.choices(app) : id === 'shops-about' ? stores?.about(app) : areas?.choices(app, id)) ?? '';
+    (id === 'shops'
+      ? stores?.choices(app)
+      : id === 'shops-about'
+        ? stores?.about(app)
+        : id === 'models'
+          ? stood?.under()
+          : areas?.choices(app, id)) ?? '';
   const views: Record<string, (app: App, el: HTMLElement) => void> = {
     layers: (app, el) => groups.layersPanel(app, el, underLayer),
     add: (app, el) => panels.addPanel(app, el, shut?.shutPlaces),
@@ -312,6 +319,17 @@ async function start(): Promise<void> {
         if (!map.mail)
           loading('the mail ways', tries.mail(), 'mail-ways').then(() => app.redraw(), notLoaded('The mail ways'));
       }),
+    models: () => {
+      if (stood) return;
+      const all = Promise.all([import('./draw-models.ts'), get('models/where.json')]);
+      loading('the 3D models', all, 'models').then(([{ Models }, where]) => {
+        map.models = stood ??= new Models(app, map, where as import('./draw-models.ts').Where, () => {
+          groups.state.open.add('places');
+          openPanel('layers');
+        });
+        app.redraw();
+      }, notLoaded('The 3D models'));
+    },
     shops: () => {
       if (stores) return;
       loading('the shops', import('./draw-shops.ts'), 'shops').then((loaded) => {
@@ -516,6 +534,7 @@ async function start(): Promise<void> {
       const step = trail(atlas, app.second, app.view, app.side)[Number(n)];
       if (step) app.open(step.view, step.side);
     },
+    'show-model': (town) => stood?.show(town),
     'show-shut': (keys) => showShut(keys.split(' ')),
     'shut-in': (city) => {
       panels.add.city = panels.add.city === city ? '' : city;
@@ -911,6 +930,7 @@ async function start(): Promise<void> {
     else if (name === 'show-lands') app.region.land = value;
     else if (name === 'show-creatures') app.region.creature = value;
     else if (name === 'show-shops') app.region.shop = value;
+    else if (name === 'show-models') app.region.model = value;
     else if (name === 'year') {
       const y = parseInt(value, 10);
       app.year = Number.isFinite(y) ? y : null;
@@ -1063,6 +1083,8 @@ async function start(): Promise<void> {
     if (far === (far = groups.farLayers(app)) || panel !== 'layers') return;
     app.redraw();
   };
+  // The Models page leads here with ?model= in the address, which draw-models.ts reads.
+  if (location.search.includes('model=')) app.hidden.delete('models');
   loadShown();
   import('./shut.ts').then(
     (loaded) => {

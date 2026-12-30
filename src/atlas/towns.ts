@@ -77,6 +77,20 @@ export function townOf(atlas: Atlas, id: string, { from, scale, size }: Omit<Det
   };
 }
 
+/** Where a spot of a city's layout is on the world map: on the town's picture, where the spot is drawn. A village is one
+ *  dot there, so nothing in it has a spot of its own. */
+export function onMap(atlas: Atlas, town: string, at: Point, picture: Detail | undefined): Point | null {
+  const space = atlas.frame(town)?.space;
+  if (space === 'local') return null;
+  if (space === 'world') return at;
+  const lies = picture && townOf(atlas, town, picture);
+  if (!lies) return null;
+  const { from, scale, size } = picture;
+  return [0, 1].map(
+    (i) => Math.round((lies.at[i] + (((at[i] - from[i]) * scale) / size[i] - 0.5) * lies.size[i]) * 100) / 100,
+  ) as unknown as Point;
+}
+
 /** How solid a picture is at a pixel, 0 to 1: it fades out towards a rounded border, so it lies on the map without an edge. */
 export function fade(x: number, y: number, w: number, h: number): number {
   const u = ((x + 0.5) / w) * 2 - 1,

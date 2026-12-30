@@ -10,4 +10,7 @@
 | 2026-12-30 | A human model made up without a picture | Claude | Cut | No picture shows what the race looks like in general, and the Wanderer already has humans *(inferred)* | [19](../19-things-to-walk-around.md) |
 | 2026-12-30 | Guards stand at the gates, at the castle's door and at the embassy's | Claude | Proposed | The World Lore names no posts, and these are the doors that a guard would watch *(inferred)* | [19](../19-things-to-walk-around.md) |
 | 2026-12-30 | Sanbi's guards go in pairs, and Freeish's in twos and threes | Claude | Proposed | Only the other three have it in the World Lore *(inferred)* | [19](../19-things-to-walk-around.md) |
-| 2026-12-30 | Uniforms for the guards of Sundeath, Flatland and the other free cities | Claude | Open | The World Lore names no guards of theirs, so somebody has to say who they are *(inferred)* | [19](../19-things-to-walk-around.md) |
+| 2026-12-30 | Forway's guards in the cities that have none of their own | Deovandski | Decided | "Cities uses Forway guards." | [19](../19-things-to-walk-around.md) |
+| 2026-12-30 | A kingdom's guards sometimes patrol its region, outside their city | Deovandski | Decided | "usually a group patrolling about like Forway guards do in the roads" | [19](../19-things-to-walk-around.md) |
+| 2026-12-30 | A patrol at one road circle in ten, Forway's at one in five, three to five together | Claude | Proposed | Deovandski said "sometimes" and "a group", and a game needs numbers *(inferred)* | [19](../19-things-to-walk-around.md) |
+| 2026-12-30 | Uniforms for the guards of Sundeath, Flatland and the other free cities | Claude | Cut | They have Forway's guards | [19](../19-things-to-walk-around.md) |

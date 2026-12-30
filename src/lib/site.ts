@@ -40,6 +40,7 @@ export const REPO_URL = 'https://github.com/Deovandski/vraki-atlas';
 export const NAV: { href: string; label: string }[] = [
   { href: url(), label: 'Map' },
   { href: url('facts/'), label: 'Facts' },
+  { href: url('models/'), label: 'Models' },
   { href: url('people/'), label: 'People' },
   { href: url('adventurers/'), label: 'Adventurers' },
   { href: url('trade/'), label: 'Trade' },

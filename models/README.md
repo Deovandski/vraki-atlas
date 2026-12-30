@@ -59,7 +59,7 @@ The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/a
 
 ## `made/street-lamps.json`, format 1
 
-Street lamps stand in rows, so they are told by the road, and every spot is worked out from it. Each line of `roads` is one road of one town: `place` and `way` are its ids in `drafts/layouts/`, `model` is what every lamp on it looks like, and `at` is a list of `[x, y, faces]`, in the units of the layout and in degrees as in `places/`. How sure a road's lamps are is its `lamps_basis` in the layout. A town that isn't in the file hasn't been told, so a game may choose.
+Street lamps stand in rows, so they are told by the road, and every spot is worked out from it. Each line of `roads` is one road of one town: `place` and `way` are its ids in `drafts/layouts/`, `model` is what every lamp on it looks like, and `at` is a list of `[x, y, faces]`, in the units of the layout and in degrees as in `places/`. How sure a road's lamps are is its `lamps_basis` in the layout. None stands where another road crosses, or in the water of the world map (`drafts/scenery.json`). A game whose shore runs a little differently leaves out the ones that end up in its water. A town that isn't in the file hasn't been told, so a game may choose.
 
 ## What one walks under, over and into
 
@@ -122,7 +122,7 @@ Who a game meets in the streets: the races, the guards, and for each place how m
 |---|---|
 | `races` | A race that lives in towns: `id`, `name`, `tall` (the shortest and the tallest grown one, in metres) and `models` for `female` and `male`. `hair` and `eyes` are lists of [colour, how common]. A race without models has none yet: humans have no picture of their race. A race without `hair` keeps the colours of its model |
 | `folks` | How people look and dress in a part of the world: `skins` as [colour, how common], and `clothes` as [clothes, trim] |
-| `guards` | A kind of guard: `id`, `name`, `model`, `race`, whether one `walks` `alone` or in a `group`, how `many` go together [the least, the most], what they carry (`carries`), `quiet` for those who don't speak, and `rides`: a creature of `creatures.json` that one of them flies around an embassy on |
+| `guards` | A kind of guard: `id`, `name`, `model`, `race`, whether one `walks` `alone` or in a `group`, how `many` go together [the least, the most], what they carry (`carries`), `quiet` for those who don't speak, and `rides`: a creature of `creatures.json` that one of them flies around an embassy on. `patrol` is about the roads, below |
 | `bodies` | For each of these models, its `paints` that may get another colour and its `joints` |
 | `places` | A town or a village by its id, with `in` for one that is part of another's layout |
 
@@ -133,17 +133,20 @@ Who a game meets in the streets: the races, the guards, and for each place how m
 | `people`, `city_guards` | How many people `people/` has there, and how many of them are guards by trade. It is a sample of about 40,000 people, not a census |
 | `races` | How many in 100 are of each race |
 | `folk` | Which line of `folks` they look like |
-| `guards` | Who is on duty: the `id` of a line in `guards`, how sure that is (`basis`), and `posts`. A post is a spot or a gate of the layout (`at`), what it is (`kind`: `road` and `dock` for a gate, `embassy` or `castle` for a door), where it is (`xy`, in the units of the layout) and its own `basis`. No posts means that nobody has told where they stand, so they walk the streets. An empty list of guards means that the lore names none there |
+| `guards` | Who is on duty: the `id` of a line in `guards`, how sure that is (`basis`), and `posts`. A post is a spot or a gate of the layout (`at`), what it is (`kind`: `road` and `dock` for a gate, `embassy` or `castle` for a door), where it is (`xy`, in the units of the layout) and its own `basis`. No posts means that nobody has told where they stand, so they walk the streets. An empty list means that nobody is on duty there all the time |
+| `patrols` | Whose patrols come by now and then: ids of `guards`. No `patrols` means none |
+
+**Patrols.** The cities have Forway's guards, and a kingdom's guards are sometimes seen outside their city too, in the region of the kingdom, usually a group on patrol, as Forway's do on the roads (Deovandski, 2026-12-30). `patrol` of a guard says how `many` go together, and `zones` where: ids of [world/zones.json](../world), which are also on every stretch of road in `world/paths.json`. `every` is how rare they are: on a day about one road circle in so many has a patrol. That number and how many go together are guesses. A game takes the day and the circle for its dice, so that the same day has the same patrols everywhere.
 
 **How large to make somebody.** Every model is one grown person of its race, and `made/index.json` has its height. A game stretches the whole model evenly to any height within `tall`. The two Darfaries are at the short end of theirs, so most have to grow. A guard has the size of its model.
 
 **How a model bends.** A joint is all parts whose id starts with `parts`, turning around the spot `at` [x, y, z] of the model. A longer start goes along with a shorter one: when `arm-west` turns, `arm-west-lower` turns with it, and then bends by itself. West is the side of a small x: that is the right hand of somebody who looks along z. The light model has the same ids. A robe doesn't bend, so the Darfaries and Gandew's guard need short steps, or their legs come through it. How somebody walks is up to the game.
 
-**What is true and what is a guess.** How the races and the guards look comes from the illustrations by Mitsukiven and Feiourm, and what a picture doesn't show, such as most backs, is `proposed` in the shape. That Forway's guards are at every embassy, that Tolerideme's go in large packs and that Gandew's go alone is in the World Lore. Where anybody stands exactly is a guess.
+**What is true and what is a guess.** How the races and the guards look comes from the illustrations by Mitsukiven and Feiourm, and what a picture doesn't show, such as most backs, is `proposed` in the shape. That Forway's guards are at every embassy, that Tolerideme's go in large packs and that Gandew's go alone is in the World Lore. That Forway's guard the cities is Deovandski's word. Where anybody stands exactly is a guess.
 
 ## `folk.json`, format 1
 
-`races`, `guards` and `bodies`, written by hand. Its own `_about` explains the fields, and every fact has a `basis` and a `source`. A race that nobody meets in a town (`"lives": false`) is only there. `npm run models` compares the heights with the models, the places with the layouts, and the joints with the parts.
+`races`, `guards` and `bodies`, written by hand. Its own `_about` explains the fields, and every fact has a `basis` and a `source`. A race that nobody meets in a town (`"lives": false`) is only there. `npm run models` compares the heights with the models, the places with the layouts, the regions with the map, and the joints with the parts.
 
 ## `shapes/<model>.json`, format 1
 
@@ -168,6 +171,10 @@ A file made from a shape is as simple as glTF gets: one part of the shape is one
 A file made by hand (`"made": "hand"`) may have more, such as textures and transforms. It is always one file that needs no other, with triangles only and no required extension. Both kinds have at most 20,000 triangles.
 
 **The light model** is the same thing in the same place, so a game can change from one to the other. It is made from the shape without the `near` parts, round things have fewer sides, and a sheet with a fine edge, such as a row of feathers, has a plainer one. It may have at most 1,000 triangles. From how far away a game uses it is the game's own choice. A file made by hand with more than that needs a light one beside it, `by-hand/<model>.light.glb`.
+
+## Seeing them
+
+The site's [Models page](https://deovandski.github.io/vraki-atlas/models/) shows every model to turn round, and the map's 3D models layer shows where each one is used. Both read the files here at the build, so a new model or a new line in `places/` needs nothing else.
 
 ## Adding one
 

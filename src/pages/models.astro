@@ -1,0 +1,80 @@
+---
+// The Models page: every 3D model of models/, to turn round, with its size, how sure each part is, and where it stands.
+// All of it is written at the build (src/lib/models.ts), so without JavaScript the page shows every model below the
+// others, with a picture. src/scripts/models.ts shows one at a time and moves the model.
+import Base from '../layouts/Base.astro';
+import ModelViewer from '../components/reusable/ModelViewer.astro';
+import { modelsOf, type Model } from '../lib/models';
+import { REPO_URL, SITE_NAME, url } from '../lib/site';
+import { BASIS, type Basis } from '../models/model';
+import '../styles/models.css';
+const models = modelsOf();
+const file = (name: string): string => url(`data/models/${name}`);
+const metres = (n: number): string => `${n < 1 ? n.toFixed(2) : n.toFixed(1)} m`;
+const count = (n: number): string => n.toLocaleString('en');
+const SURE: Record<Basis, string> = { drawn: 'in a picture', stated: 'written in the lore, or told by Deovandski', proposed: 'Claude’s idea, until Deovandski rules on it' };
+const solid = ({ solid }: Model): string => (solid.length === 1 ? 'One simple shape. Around it the way is free.' : `${solid.length} simple shapes. Around them the way is free.`);
+---
+<Base title={SITE_NAME} section="Models" description="Every 3D model of Vraki: what each looks like from every side, how large it is, and where on the map it stands." noindex>
+  <article class="page models" id="models">
+    <h1>3D models</h1>
+    <p class="lede">What the things of Vraki look like from every side: {models.length} so far. The map shows <a href={url('?model=')}>where they stand</a>.</p>
+
+    <nav class="models-list" aria-label="The models">
+      <ul>
+        {models.map((m) => (
+          <li><a href={`#${m.id}`} data-model={m.id}><img src={file(`${m.id}.png`)} alt="" width="480" height="360" loading="lazy" /><span>{m.name}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="models-show" id="models-show" hidden>
+      <ModelViewer alt="The model that is chosen in the list" />
+      <fieldset class="models-more">
+        <legend>Show with it</legend>
+        <label><input type="checkbox" name="person" checked /> Somebody of 1.7 metres</label>
+        <label data-for="partner"><input type="checkbox" name="partner" /> <span id="models-partner"></span></label>
+        <label><input type="checkbox" name="solid" /> What one bumps into</label>
+        <label data-for="light"><input type="checkbox" name="light" /> The light one, for far away</label>
+        <label data-for="sure"><input type="checkbox" name="sure" /> How sure each part is</label>
+      </fieldset>
+      <ul class="models-key" id="models-key" hidden>
+        {BASIS.map((b) => <li class={b}><b>{b}</b> {SURE[b]}</li>)}
+      </ul>
+      <p id="models-said" role="status"></p>
+    </div>
+
+    <div class="models-facts">
+      {models.map((m) => (
+        <section id={m.id} aria-labelledby={`${m.id}-name`} data-file={file(m.file)} data-light={m.light && m.light.triangles < m.triangles ? file(m.light.file) : undefined} data-partner={m.partner && file(`${m.partner.id}.glb`)} data-partner-words={m.partner?.words} data-solid={JSON.stringify(m.solid)} data-sure={m.made === 'code' ? '' : undefined}>
+          <h2 id={`${m.id}-name`}>{m.name}</h2>
+          <img class="models-picture" src={file(`${m.id}.png`)} alt={`${m.name}, with somebody of 1.7 metres beside it`} width="480" height="360" loading="lazy" />
+          {m.what && <p>{m.what}</p>}
+          <h3>Where it is</h3>
+          {m.spots.length ? (
+            <ul class="models-spots">
+              {m.spots.map(({ words, towns }) => (
+                <li>{towns.length === 1 ? <><a href={url(`?model=${m.id}&at=${towns[0].id}`)}>{towns[0].name}</a>: {words}</> : <>{words} of {towns.length} places: {towns.map((t, i) => <>{i > 0 && ', '}<a href={url(`?model=${m.id}&at=${t.id}`)}>{t.name}</a></>)}</>}</li>
+              ))}
+            </ul>
+          ) : <p>{m.creature || m.partner ? 'It moves about, so it has no place on the map. A game puts it where it needs it.' : 'It has no place on the map yet.'}</p>}
+          <h3>Its numbers</h3>
+          <dl>
+            <div><dt>Size</dt><dd>{metres(m.size[0])} wide, {metres(m.size[1])} high, {metres(m.size[2])} deep</dd></div>
+            {m.sizes && <div><dt>How sure the size is</dt><dd><b class={`models-basis ${m.sizes.basis}`}>{m.sizes.basis}</b> {m.sizes.source}</dd></div>}
+            {m.made === 'code' && <div><dt>How sure its parts are</dt><dd>{BASIS.filter((b) => m.sure[b]).map((b) => <><b class={`models-basis ${b}`}>{m.sure[b]} {b}</b> </>)}</dd></div>}
+            {m.creature && <div><dt>Told of it</dt><dd><ul class="models-told">{m.creature.facts.map((f) => <li><b class={`models-basis ${f.basis}`}>{f.basis}</b> {f.say}</li>)}</ul></dd></div>}
+            <div><dt>Triangles</dt><dd>{count(m.triangles)}{m.light && `, and ${count(m.light.triangles)} in the light one`}</dd></div>
+            <div><dt>One bumps into</dt><dd>{solid(m)}</dd></div>
+            {m.colours.length > 0 && <div><dt>Made of</dt><dd class="models-colours">{m.colours.map((c) => <span>{c.all.map((hex) => <i title={`#${hex}`} style={`--c:#${hex}`} />)} {c.material}</span>)}</dd></div>}
+            <div><dt>Status</dt><dd>{m.status === 'official' ? 'Official' : 'A draft'}, {m.made === 'hand' ? 'made by hand' : 'made by a program from a description of its parts'}</dd></div>
+          </dl>
+          {m.sources.length > 0 && <details><summary>Where it comes from</summary><ul>{m.sources.map((s) => <li>{s}</li>)}</ul></details>}
+          <p class="models-files"><a href={file(m.file)} download>Download the model ({m.kb.full} KB)</a>{m.light && <a href={file(m.light.file)} download>The light one ({m.kb.light} KB)</a>}{m.made === 'code' && <a href={`${REPO_URL}/blob/main/models/shapes/${m.id}.json`}>Its description</a>}</p>
+        </section>
+      ))}
+    </div>
+    <p class="models-foot">A model is a .glb file (glTF 2.0), which most 3D programs open. The format of everything here is in the <a href={`${REPO_URL}/blob/main/models/README.md`}>README of models/</a>.</p>
+  </article>
+</Base>
+<script>import '../scripts/models.ts';</script>

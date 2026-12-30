@@ -61,6 +61,7 @@ const HIDDEN_AT_FIRST = [
   'lands',
   'mail-ways',
   'measures',
+  'models',
   'numbers',
   'roads',
   'shops',
@@ -75,7 +76,7 @@ const here = (off: Set<string>): string[] =>
   [...off].filter((id) => !LAYERS.find((l) => l.id === id)?.elsewhere).sort();
 
 /** The layers that came after the old way to save them: a browser that kept that knows nothing about them. */
-const LATER = ['mail-ways', 'numbers', 'shops', 'trip-planner'];
+const LATER = ['mail-ways', 'models', 'numbers', 'shops', 'trip-planner'];
 
 test('a browser finds its layers as it left them, also from before they were saved by name', () => {
   assert.deepEqual([...hiddenLayers()].sort(), HIDDEN_AT_FIRST);

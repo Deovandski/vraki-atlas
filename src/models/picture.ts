@@ -1,7 +1,8 @@
 // A picture of a model, for whoever looks at a pull request: from the front and a little above, with somebody of 1.7
 // metres beside it and a line on the ground at every metre. Drawn dot by dot, so it needs no browser and no graphics card.
-import { mesh, bounds } from './mesh.ts';
-import type { Part, V3 } from './model.ts';
+import { bounds } from './mesh.ts';
+import type { V3 } from './model.ts';
+import { somebody } from './somebody.ts';
 
 export interface Solid {
   colour: string;
@@ -10,22 +11,6 @@ export interface Solid {
   at: number[];
   tri: number[];
 }
-const SOMEBODY: Part[] = [
-  {
-    id: 'body',
-    form: 'tube',
-    paint: '',
-    basis: 'proposed',
-    source: '',
-    path: [
-      [0, 0, 0, 0.26, 0.2],
-      [0, 0.85, 0, 0.36, 0.24],
-      [0, 1.38, 0, 0.44, 0.24],
-      [0, 1.44, 0, 0.12, 0.12],
-    ],
-  },
-  { id: 'head', form: 'ball', paint: '', basis: 'proposed', source: '', at: [0, 1.57, 0], size: [0.2, 0.26, 0.22] },
-];
 const unit = (a: V3): V3 => {
   const n = Math.hypot(...a) || 1;
   return [a[0] / n, a[1] / n, a[2] / n];
@@ -41,10 +26,7 @@ const SKY = 0xe8eef2,
 export function picture(solids: Solid[], w = 480, h = 360, turn = -32): Uint32Array {
   const [lo, hi] = bounds(solids),
     size = Math.max(...hi.map((v, i) => v - lo[i]), 1.7),
-    who = SOMEBODY.map((p) =>
-      mesh({ ...p, at: [hi[0] + 0.45 + (p.at?.[0] ?? 0), p.at?.[1] ?? 0, (lo[2] + hi[2]) / 2] }),
-    ),
-    all: Solid[] = [...solids, ...who.map((m) => ({ ...m, colour: '8a8f98' }))],
+    all: Solid[] = [...solids, ...somebody([lo, hi])],
     [from, to] = bounds(all),
     middle = from.map((v, i) => (v + to[i]) / 2) as V3,
     a = (turn * Math.PI) / 180,

@@ -35,6 +35,8 @@ export class MapView {
   regions: ((app: App) => Record<string, string>) | null = null;
   /** Draws the shops and markets, once that part is loaded. */
   shops: ((app: App) => string) | null = null;
+  /** Draws where the 3D models stand, once that part is loaded, and what a press on one does. */
+  models: { draw: () => string; press: (id: string) => void } | null = null;
   /** Draws the ways of the Winga mail, once that part is loaded (try-out.ts). */
   mail: (() => string) | null = null;
   /** The road circles with a ring, and the ones that are done. */
@@ -94,6 +96,7 @@ export class MapView {
       'trip',
       'landmarks',
       'shops',
+      'models',
       'unnamed',
       'villages',
       'pois',
@@ -155,6 +158,7 @@ export class MapView {
     on('roads', () => (this.onWorldMap() ? draw.roads(app.atlas, app.world, app.travel, look, app.view) : ''));
     on('mail-ways', () => (world ? (this.mail?.() ?? '') : ''));
     on('shops', () => (world ? (this.shops?.(app) ?? '') : ''));
+    on('models', () => this.models?.draw() ?? '');
     on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
     const spots = world ? draw.places(app.atlas, look, app.second) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
@@ -654,6 +658,8 @@ export class MapView {
       app.pick(target.closest<SVGElement>('[data-ground]')?.dataset.ground ?? null);
       return;
     }
+    const model = this.mine(target, '[data-model]')?.dataset.model;
+    if (model) return this.models?.press(model);
     const { left, top } = this.svg.getBoundingClientRect(),
       { x, y, k } = this.stage.view; // a door is under the layout's own drawing
     const door = this.page

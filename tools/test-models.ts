@@ -575,13 +575,13 @@ test('the numbers of a creature fit its models', () => {
 });
 test('the races and the guards fit their models, the people and the layouts', () => {
   const f = read<Folk>('models/folk.json'),
-    { year, homes, towns, embassies, faces } = peopled(),
+    { year, homes, towns, embassies, ground, faces } = peopled(),
     places = new Set([...towns.keys(), ...homes.keys()]),
     shapes = new Map(f.bodies.map((b) => [b.model, read<Shape>(`models/shapes/${b.model}.json`)])),
     say = (change: (f: Folk) => void): string => {
       const other = structuredClone(f);
       change(other);
-      return folkProblems(other, shapes, places, towns, embassies).join('; ');
+      return folkProblems(other, shapes, places, towns, embassies, ground).join('; ');
     },
     race = (x: Folk, id: string) => x.races.find((r) => r.id === id)!,
     guard = (x: Folk, id: string) => x.guards.find((g) => g.id === id)!;
@@ -623,7 +623,7 @@ test('the races and the guards fit their models, the people and the layouts', ()
   );
   // Each kind of guard has the uniform that the faces of the people wear.
   for (const g of f.guards) assert.ok(faces.jobs[`guard-${g.id}`], `people/faces.json has no guard-${g.id}`);
-  const out = made(f, homes, towns, embassies, faces, year),
+  const out = made(f, homes, towns, embassies, ground, faces, year),
     at = (id: string) => out.places.find((p) => p.id === id)!;
   for (const p of out.places) {
     const sum = Object.values(p.races).reduce((a, b) => a + b, 0);
@@ -639,6 +639,17 @@ test('the races and the guards fit their models, the people and the layouts', ()
     ['forway'],
   );
   assert.deepEqual(at('cruro').races, { cruros: 100 });
+  // A city without guards of its own has Forway's, and a kingdom's patrols come by in its region, but not in Forway.
+  assert.ok(at('flatland').guards[0].posts.some((x) => x.kind === 'road'));
+  assert.deepEqual([at('flatland').patrols, at('dead-fish').patrols, at('forway').patrols], [['gandew'], ['sanbi'], undefined]); // prettier-ignore
+  assert.deepEqual(at('dead-fish').guards, []);
+  const zones = new Set([...ground.regions.values()].flat());
+  for (const g of out.guards as { id: string; patrol?: { zones: string[] } }[])
+    assert.ok(g.patrol?.zones.length && g.patrol.zones.every((z) => zones.has(z) || g.id === 'forway'), g.id);
+  assert.match(
+    say((x) => (guard(x, 'sanbi').facts.find((y) => y.about === 'region')!.is = 'atlantis')),
+    /sanbi: there is no economic region called "atlantis"/,
+  );
   // Every town with an embassy has Forway's guards at its door.
   for (const [town, spot] of embassies)
     assert.ok(

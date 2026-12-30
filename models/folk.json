@@ -7,9 +7,9 @@
   "`tall` is the shortest and the tallest grown one in metres: a game makes the whole model larger or smaller between them.",
   "`homes` is only for a race that people/ doesn't have. Everybody else is counted there.",
   "`bodies` says where a model bends: all parts whose id starts with `parts`, around the spot `at`. A longer start moves with a shorter one: \"arm-west-lower\" goes along with \"arm-west\".",
-  "`paints` says which paints of a model a game may give another colour: skin, hair, eyes, clothes and their trim. The rest stays, and so does everything else on a guard, because that is the uniform. The colours are in `made/folk.json`.",
   "`paints` says which paints of a model a game may give another colour: skin, hair, eyes, clothes and their trim. The rest stays. On a guard the clothes stay too, because they are the uniform. The colours are in `made/folk.json`.",
   "`places` of a guard has the towns by the id of their layout or of people/. `embassies` is every town with an embassy.",
+  "`region` is the economic region of world/world-map.json that a kingdom's guards patrol outside their city, and `encounter` the line of danger/encounters.json that says where the others do. `patrol` is how many go together there, and `every` how rare they are: one road circle in so many.",
   "`stands` has the posts: `gates` is every gate and dock of a town's layout, `embassy` its embassy (in Forway the palace), and anything else is a spot of a layout.",
   "One fact on a line. `basis` is as in a layout: drawn, stated or proposed."
  ],
@@ -81,6 +81,7 @@
    "id": "forway", "name": "Forway Guard", "model": "guard-forway", "race": "human",
    "places": [
     {"in": ["forway"], "basis": "stated", "source": "World Lore › City, Forway, Crime/Law"},
+    {"in": ["blood", "deltacross", "endlessfog", "flatland", "ganyrami", "old-fuhrair", "sundeath", "tastyleaf", "triangle", "waterfall"], "basis": "stated", "source": "Deovandski, 2026-12-30: \"Cities uses Forway guards.\" Wingarest and Sweetlake have them only at the embassy, because they rarely come by"},
     {"embassies": true, "basis": "stated", "source": "World Lore › Embassies & Guilds: Forway guards are always present at an embassy. In Wingarest they rarely come by, and in Sweetlake the embassy is very short-staffed"}
    ],
    "stands": [
@@ -91,7 +92,10 @@
     {"id": "walks", "about": "walks", "is": "group", "say": "They always travel in groups.", "basis": "stated", "source": "World Lore › City, Forway, Forway Guards"},
     {"id": "many", "about": "many", "is": [3, 5], "say": "Three to five of them go together.", "basis": "proposed", "source": "The World Lore gives no number"},
     {"id": "rides", "about": "rides", "is": "big-winga", "say": "At an embassy at least one of them is always in the air, on a Big Winga. The Winga is another guard, transformed.", "basis": "stated", "source": "World Lore › Embassies & Guilds"},
-    {"id": "carries", "about": "carries", "is": ["crossbow", "arrows", "black honey"], "say": "They trust their crossbows, and keep black honey in their leg pockets.", "basis": "stated", "source": "World Lore › City, Forway, Forway Guards"}
+    {"id": "carries", "about": "carries", "is": ["crossbow", "arrows", "black honey"], "say": "They trust their crossbows, and keep black honey in their leg pockets.", "basis": "stated", "source": "World Lore › City, Forway, Forway Guards"},
+    {"id": "encounter", "about": "encounter", "is": "forway_patrol", "say": "They patrol the roads, where danger/encounters.json has the Forway patrol.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"a group patrolling about like Forway guards do in the roads\""},
+    {"id": "patrol", "about": "patrol", "is": [3, 5], "say": "Three to five of them patrol together.", "basis": "proposed", "source": "The World Lore gives no number"},
+    {"id": "every", "about": "every", "is": 5, "say": "On a day about one road circle in 5 has a patrol of theirs.", "basis": "proposed", "source": "A guess: more often than a kingdom's, because the roads are Forway's"}
    ]
   },
   {
@@ -105,7 +109,10 @@
    "facts": [
     {"id": "walks", "about": "walks", "is": "group", "say": "They go in small groups.", "basis": "proposed", "source": "The World Lore says nothing about it"},
     {"id": "many", "about": "many", "is": [2, 3], "say": "Two or three of them go together.", "basis": "proposed", "source": "The World Lore says nothing about it"},
-    {"id": "carries", "about": "carries", "is": ["short swords", "Nari bombs"], "say": "A short sword is in the sleeve of each forearm, and they like their Nari bombs.", "basis": "stated", "source": "World Lore › Kingdoms, Freeish Kingdom, Guards"}
+    {"id": "carries", "about": "carries", "is": ["short swords", "Nari bombs"], "say": "A short sword is in the sleeve of each forearm, and they like their Nari bombs.", "basis": "stated", "source": "World Lore › Kingdoms, Freeish Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "freeish", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Freeish Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\"."},
+    {"id": "patrol", "about": "patrol", "is": [3, 5], "say": "Three to five of them patrol together.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"usually a group\", without a number"},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
    ]
   },
   {
@@ -119,15 +126,16 @@
    "facts": [
     {"id": "walks", "about": "walks", "is": "alone", "say": "They tend to travel alone, for customary reasons.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards"},
     {"id": "carries", "about": "carries", "is": ["club"], "say": "Their weapon is blunt: a long club of steel with spikes.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards, and the picture"},
-    {"id": "quiet", "about": "quiet", "is": true, "say": "With the helmet on they do not speak, because it locks their tusks in place.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards"}
+    {"id": "quiet", "about": "quiet", "is": true, "say": "With the helmet on they do not speak, because it locks their tusks in place.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "gandew", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Gandew Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\"."},
+    {"id": "patrol", "about": "patrol", "is": [1, 1], "say": "One of them patrols alone.", "basis": "proposed", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards: they tend to travel alone. Deovandski, 2026-12-30, says that a patrol is \"usually a group\""},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
    ]
   },
   {
    "id": "sanbi", "name": "Sanbi Guard", "model": "guard-sanbi", "race": "human",
    "places": [
-    {"in": ["sanbi"], "basis": "stated", "source": "World Lore › Kingdoms, Sanbi Kingdom, Guards; Deovandski, 2026-12-30"},
-    {"in": ["dead-fish", "depoint", "fastwater", "fishing-tree", "foggy-point", "fostwater", "green-sea", "northpoint", "otherside", "rich-island", "river-court", "saltwater", "sanbi-east", "sandwich"], "basis": "proposed", "source": "The villages of the Sanbi Region (World Lore › Villages). That the guards of the kingdom go there is a guess"},
-    {"in": ["endlessfog", "triangle"], "basis": "proposed", "source": "World Lore › City: under Crime/Law both only say \"See Sanbi Kingdom\""}
+    {"in": ["sanbi"], "basis": "stated", "source": "World Lore › Kingdoms, Sanbi Kingdom, Guards; Deovandski, 2026-12-30"}
    ],
    "stands": [
     {"at": "sanbi-sanbi-castle", "basis": "proposed", "source": "The World Lore names no post"},
@@ -136,14 +144,16 @@
    "facts": [
     {"id": "walks", "about": "walks", "is": "group", "say": "They go in pairs.", "basis": "proposed", "source": "The World Lore says nothing about it"},
     {"id": "many", "about": "many", "is": [2, 2], "say": "Two of them go together.", "basis": "proposed", "source": "The World Lore says nothing about it"},
-    {"id": "carries", "about": "carries", "is": ["bow", "arrows", "knives", "Nari gels", "Nari bombs"], "say": "They use knives, Nari gels, Nari bombs and large bows.", "basis": "stated", "source": "World Lore › Kingdoms, Sanbi Kingdom, Guards"}
+    {"id": "carries", "about": "carries", "is": ["bow", "arrows", "knives", "Nari gels", "Nari bombs"], "say": "They use knives, Nari gels, Nari bombs and large bows.", "basis": "stated", "source": "World Lore › Kingdoms, Sanbi Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "sanbi", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Sanbi Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\"."},
+    {"id": "patrol", "about": "patrol", "is": [3, 5], "say": "Three to five of them patrol together.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"usually a group\", without a number"},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
    ]
   },
   {
    "id": "tolerideme", "name": "Tolerideme Guard", "model": "guard-tolerideme", "race": "human",
    "places": [
-    {"in": ["tolerideme"], "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"},
-    {"in": ["tobame", "tocame", "todame", "tofame", "togame", "tohame", "tojame", "tolame", "tomame", "toname", "topame", "torame", "tosame", "totame"], "basis": "stated", "source": "World Lore › Villages, Tolerideme Region: each of these villages is under the \"protection\" of Tolerideme"}
+    {"in": ["tolerideme"], "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"}
    ],
    "stands": [
     {"at": "tolerideme-the-tolerideme-castle", "basis": "proposed", "source": "The World Lore names no post"},
@@ -152,7 +162,10 @@
    "facts": [
     {"id": "walks", "about": "walks", "is": "group", "say": "They are always in large packs.", "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"},
     {"id": "many", "about": "many", "is": [5, 8], "say": "Five to eight of them go together.", "basis": "proposed", "source": "The World Lore gives no number"},
-    {"id": "carries", "about": "carries", "is": ["gauntlets", "Nari gels"], "say": "They wear a defensive weapon like a gauntlet, and cast elements.", "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"}
+    {"id": "carries", "about": "carries", "is": ["gauntlets", "Nari gels"], "say": "They wear a defensive weapon like a gauntlet, and cast elements.", "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "tolerideme", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Tolerideme Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\". World Lore › Villages: its island villages are under the \"protection\" of Tolerideme"},
+    {"id": "patrol", "about": "patrol", "is": [5, 8], "say": "Five to eight of them patrol together.", "basis": "proposed", "source": "They always go in large packs, without a number"},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
    ]
   }
  ],

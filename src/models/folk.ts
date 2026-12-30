@@ -57,6 +57,12 @@ export interface Town {
   places: { id: string; at: [number, number] }[];
   gates?: { id: string; kind: string; at: [number, number] }[];
 }
+/** Where patrols can go: the zones of an economic region and of an encounter of danger/, and the regions of a place. */
+export interface Ground {
+  regions: Map<string, string[]>;
+  encounters: Map<string, string[]>;
+  of: Map<string, string[]>;
+}
 /** The spot of the embassy in each town that has one. */
 export type Embassies = Map<string, string>;
 
@@ -74,6 +80,12 @@ const OF_GUARD: Record<string, (v: unknown) => boolean> = {
   many: (v) => range(v, 50) && (v as number[]).every(Number.isInteger),
   carries: words,
   quiet: (v) => typeof v === 'boolean',
+  /** Where they patrol: an economic region of the map, or where an encounter of danger/encounters.json happens. */
+  region: (v) => typeof v === 'string' && ID.test(v),
+  encounter: (v) => typeof v === 'string' && !!v,
+  /** How many patrol together, and that one road circle in so many has a patrol. */
+  patrol: (v) => range(v, 50) && (v as number[]).every(Number.isInteger),
+  every: (v) => Number.isInteger(v) && (v as number) > 0,
   /** A creature of models/creatures.json. */
   rides: (v) => typeof v === 'string' && ID.test(v),
 };
@@ -102,6 +114,7 @@ export function folkProblems(
   places: Set<string>,
   towns: Map<string, Town>,
   embassies: Embassies,
+  ground: Ground,
 ): string[] {
   const out = f.format === FORMAT ? [] : [`its format is ${f.format}, not ${FORMAT}`],
     used = new Set<string>();
@@ -153,6 +166,12 @@ export function folkProblems(
     if (is('walks') === undefined) bad.push('needs a fact about how one "walks"');
     if ((is('walks') === 'group') !== (is('many') !== undefined))
       bad.push('says how "many" only when they go in a group');
+    const [region, encounter] = [is('region'), is('encounter')] as (string | undefined)[];
+    if (region && !ground.regions.has(region)) bad.push(`there is no economic region called "${region}"`);
+    if (encounter && !ground.encounters.has(encounter)) bad.push(`danger/ has no encounter called "${encounter}"`);
+    if (region && encounter) bad.push('patrols either a "region" or where an "encounter" is');
+    for (const about of ['patrol', 'every'])
+      if ((is(about) === undefined) !== (!region && !encounter)) bad.push(`a patrol needs a place and "${about}"`);
     out.push(...[...bad, ...factProblems(g.facts, OF_GUARD)].map((b) => `${g.id}: ${b}`));
   }
   for (const [town, spot] of embassies)
@@ -225,6 +244,8 @@ export interface Made {
     folk?: string;
     city_guards?: number;
     guards: { id: string; basis: Basis; posts: { at: string; kind: string; xy: [number, number]; basis: Basis }[] }[];
+    /** Whose patrols come by now and then. */
+    patrols?: string[];
   }[];
 }
 const colours = (list: [string, number][], table: Record<string, string>): [string, number][] =>
@@ -236,6 +257,7 @@ export function made(
   homes: Map<string, Lived>,
   towns: Map<string, Town>,
   embassies: Embassies,
+  ground: Ground,
   faces: FaceRules,
   year: number,
 ): Made {
@@ -258,6 +280,17 @@ export function made(
         ? [{ at: found.id, kind: s.at === 'embassy' ? 'embassy' : 'castle', xy: found.at, basis: s.basis }]
         : [];
     });
+  };
+  // Where a guard patrols is said with the zones themselves, so that a game needs no other list.
+  const guard = (g: FolkGuard): object => {
+    const { region, encounter, patrol, every, proposed, ...rest } = is(g),
+      zones = region ? ground.regions.get(String(region)) : ground.encounters.get(String(encounter)),
+      names: Record<string, string> = { patrol: 'patrol.many', every: 'patrol.every', region: 'patrol.zones' };
+    return {
+      ...rest,
+      ...(zones && { patrol: { ...(region ? { region } : {}), many: patrol, every, zones } }),
+      proposed: (proposed as string[]).map((p) => names[p] ?? p),
+    };
   };
   return {
     format: FORMAT,
@@ -283,12 +316,19 @@ export function made(
       skins: faces.skins.map((c, i) => [c, k.skins[i]]).filter(([, n]) => n),
       clothes: k.colours,
     })),
-    guards: f.guards.map((g) => ({ id: g.id, name: g.name, model: g.model, race: g.race, ...is(g) })),
+    guards: f.guards.map((g) => ({ id: g.id, name: g.name, model: g.model, race: g.race, ...guard(g) })),
     places: ids.map((id) => {
       const l = homes.get(id),
         more = others.filter((h) => h.place === id),
         left = 100 - more.reduce((n, h) => n + h.of_100, 0),
         fine = (n: number): number => Math.round(n * 10) / 10,
+        // A kingdom's patrols go where somebody lives in its region, but not to the seat of others, such as Forway.
+        seat = f.guards.some((g) => g.id === id || g.id === l?.in),
+        patrols = f.guards
+          .filter(
+            (g) => l && !seat && g.facts.some((x) => x.about === 'region' && ground.of.get(id)?.includes(String(x.is))),
+          )
+          .map((g) => g.id),
         folk = l && (faces.homes[id] ?? (l.in && faces.homes[l.in]) ?? l.region);
       return {
         id,
@@ -307,6 +347,7 @@ export function made(
             g.places.find((p) => p.embassies && embassies.has(id));
           return by ? [{ id: g.id, basis: by.basis, posts: posts(g, id) }] : [];
         }),
+        ...(patrols.length && { patrols }),
       };
     }),
   };

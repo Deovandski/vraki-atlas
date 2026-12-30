@@ -92,7 +92,9 @@ In volume 2 a carriage goes around the castle and avoids "even the sturdy-lookin
 
 **How far apart** isn't written anywhere in the World Lore or the three volumes. But the sketch of the fountain has a row of dots down the middle of both full roads, and none on the half-size ones. Nothing beside them says what they are. They fit what the volume says, so they are read as the lamps here. With the castle at 40 metres, the dots are between 4 and 5.5 metres apart, and mostly 5.
 
-**Where each one stands** is worked out from the roads: about every 5 metres, always equally far apart, and none where another road crosses, so that a carriage can turn. Only the road around the castle and the one to the east are named in the volume, and the one to the north is in the sketch. That every wide road of the city has them is a guess. No illustration shows a post, so its height, its red bricks and the size of its garden are guesses too.
+That was tried first. But 2,400 posts in rows looked like a brick wall from far away in the walk, so Deovandski chose 15 metres.
+
+**Where each one stands** is worked out from the roads: about every 15 metres, always equally far apart, and none where another road crosses, so that a carriage can turn. One street follows the edge of the bay down to the harbour, and on the world map its last stretch lies in the water. The lamps there are left out. Only the road around the castle and the one to the east are named in the volume, and the one to the north is in the sketch. That every wide road of the city has them is a guess. No illustration shows a post, so its height, its red bricks and the size of its garden are guesses too.
 
 ## A picture and a list
 
@@ -138,11 +140,29 @@ On the Wanderer's first walks everybody was human, and only Forway had guards. D
 
 ![Five guards, each beside a grey person of 1.7 metres. Sanbi's in blue with a fin on the helmet and a large bow, Tolerideme's in red with a wide hat and spiked gauntlets, Forway's in white plate with a crossbow, Gandew's in brown chitin with a spiked club, and Freeish's in white armour of bone-wood with a green cloth.](img/2026-12-30-guards.png)
 
-**Where they live** needed no new list. The Atlas already has about 40,000 people, each with a race and a home ([chapter 9](08-four-hundred-thousand-people.md)), so a program counts them. Flatland comes out mostly Wozefaries, Gandew all Darfaries, and Forway a mix. Only the Cruros weren't among them. They have Cruro to themselves, and a few live in Sanbi.
+**Where they live** needed no new list. The Atlas already has about 40,000 people, each with a race and a home ([chapter 8](08-four-hundred-thousand-people.md)), so a program counts them. Flatland comes out mostly Wozefaries, Gandew all Darfaries, and Forway a mix. Only the Cruros weren't among them. They have Cruro to themselves, and a few live in Sanbi.
 
-**Who stands guard** is known for the four kingdoms, and Forway's guards are at every embassy, where one of them is always in the air on a Big Winga. For the other cities the World Lore names nobody else, so the Atlas doesn't either. Tolerideme's guards always go in large packs, Forway's in groups, and Gandew's alone. The other two aren't told, and pairs and small groups are guesses. So are the exact posts: at the gates of a town and at the doors of its castle.
+**Who stands guard** is known for the four kingdoms, and Forway's guards are at every embassy, where one of them is always in the air on a Big Winga. For the other cities the World Lore names nobody else, and Deovandski settled it: "Cities uses Forway guards." (2026-12-30). So Flatland, Sundeath, Triangle and the others have Forway's at their gates too. In Wingarest and Sweetlake they rarely come by, so there they are only at the embassy. Tolerideme's guards always go in large packs, Forway's in groups, and Gandew's alone. The other two aren't told, and pairs and small groups are guesses. So are the exact posts: at the gates of a town and at the doors of its castle.
+
+**Who comes by on patrol** is Deovandski's answer too: "Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom "city" as well, usually a group patrolling about like Forway guards do in the roads." (2026-12-30). The regions are already on the map, so the villages around Sanbi now and then see Sanbi's guards, and the ones around Freeish see Freeish's. How often is a guess: on a day, a kingdom's patrol is at about one road circle in ten of its region, and Forway's at one in five of the roads it keeps. So is how many go together. Gandew's guards go alone on patrol too, because that is their custom.
 
 **A body that can walk** has to bend. The arms and legs are parts of their own, and a list says around which spot each shoulder, elbow, hip and knee turns. Another list says which colours may change, so that a hundred Wozefaries don't all have the same green hair.
+
+## Turned round on a page, and found on the map
+
+At first the models could only be seen as small pictures in the repository. Deovandski asked for more: "a new page that lists all 3d models but also have a new layer that shows where on the map a given 3d model is referenced as well" (2026-12-30).
+
+**On the page** one drags a model to turn it, with a person beside it for its size. Three switches show what a picture can't: the light model, what one bumps into, and how sure each part is. For the last one, every part takes one of three colours, so a guess is seen at once.
+
+The page could have used one of the well-known 3D libraries. These models are plain triangles with one colour for each part, so a small viewer was written for them instead. It is a part that any other website of the project can take.
+
+**On the map** a model is shown where it is used. There are three ways to be used, and each needs its own mark:
+
+- **At a spot,** as the fountain is. It has a sign, and the sign moves with the spot.
+- **Along a road,** as the street lamps are. Sanbi has hundreds of them, so each is a dot, and from far away the dots join into a line.
+- **On the houses,** as the lamp by the door is. No list says where every house stands, so there is no mark, only words with the names of the towns. A mark on each house would claim something that nobody has decided.
+
+A Big Winga flies about, so it has no place on the map at all, and the page says so.
 
 ## Where each picture was taken
 
