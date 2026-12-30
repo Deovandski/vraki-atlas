@@ -9,6 +9,8 @@
  "frame": {"space": "side", "from": [0, 0], "scale": 1},
  "pictures": {"pixel": {"file": "sides/pixel/sanbi-castle-grounds.png", "size": [640, 400], "made": "code"}},
  "access": "guests",
+ "metres_per_unit": 0.117647,
+ "scale_basis": "stated",
  "lamps": [[295, 17], [345, 17], [178, 180], [202, 180], [304, 180], [328, 180], [430, 180], [454, 180], [174, 311], [205, 311], [189, 331], [300, 311], [331, 311], [315, 331], [426, 311], [457, 311], [441, 331]],
  "points": [
   {"id": "gatehouse", "ref": null, "kind": "gate", "name": "Castle Gate", "basis": "stated", "at": [320, 44], "tall": 42}

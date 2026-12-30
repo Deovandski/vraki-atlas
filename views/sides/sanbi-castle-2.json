@@ -11,6 +11,10 @@
  "n": 2,
  "name": "Second floor",
  "access": "guests",
+ "metres_per_unit": 0.0704225,
+ "scale_basis": "stated",
+ "storey": 4,
+ "storey_basis": "proposed",
  "lamps": [[228, 118], [406, 118], [50, 112], [200, 278], [586, 206]],
  "points": [
   {"id": "stairs", "ref": null, "kind": "stairs", "name": null, "basis": "drawn", "at": [320, 262], "tall": 0}

@@ -1,0 +1,8 @@
+{
+ "format": 1,
+ "view": "sanbi",
+ "told": [],
+ "things": [
+  {"id": "fountain", "kind": "fountain", "model": "sanbi-fountain", "point": "sanbi-sanbi-fountain", "faces": 0, "basis": "proposed", "source": "The spot is the lore's. Where the fish looks is read from Vol1/6_3.png, by Mitsukiven and Feiourm: away from the castle's door"}
+ ]
+}

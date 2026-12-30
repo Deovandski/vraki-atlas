@@ -37,6 +37,7 @@ How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/gui
 | What is true about a place that changes (Bahyum Castle, the Nari Caverns), and the limits every game keeps | [facts/](facts), edited on the site's Facts page. The format is in its README. |
 | What is true about adventurers, their quests and how somebody disappears, for every game (a draft) | [people/adventurers.json](people/adventurers.json), shown on the site's Adventurers page. |
 | What moves on the map and in the towns, worked out from the date, and its sprites (a draft) | [life/](life). The rules are [life/life.json](life/life.json), and the format is in its [README](life/README.md). |
+| What things look like in 3D, how large they are, what stands where in a town or a room, and how a town's houses stand, for a game that is walked through (a draft) | [models/](models). The shapes are written by hand, and `npm run models` makes the files. The format is in its [README](models/README.md). |
 | Where the sun and the moon are over the map at any time of any day (a draft) | [daylight/](daylight). The numbers are [daylight/daylight.json](daylight/daylight.json), and the sums are in its [README](daylight/README.md). |
 | Who lives where from 680 to 1390 A.G.: names, trades, families, traits, vices and secrets, for every game | [people/](people), shown on the site's People page. The format is in its README. |
 | Zones (approved 2026-12-24) | [world/zones.json](world/zones.json) |
@@ -79,6 +80,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
 | `npm run format` | Lays the scripts out, one item per line (CI checks it) |
 | `npm run life` | Draws the sprites of what moves again (`-- --check` only looks, and CI runs that; `-- --look out.png` puts them all in one picture) |
+| `npm run models` | Makes the 3D models again and checks what stands where (`-- --check` only looks, and CI runs that; `-- --look out.png sanbi-fountain` shows one large, from four sides) |
 | `npm run people -- sanbi` | Makes the people of a region again from its rules (`-- --check` only looks, and CI runs that) |
 | `npm run perf` | What each page costs a visitor, against `perf-budget.json` |
 | `npm run photos:strip-gps` | Takes the location out of every picture (`-- --check` only looks) |
@@ -112,6 +114,8 @@ facts/                what is true about places that change, for any game in any
 src/facts/            the check every engine shares, and the example it draws
 seasons/              the map in its other seasons, and when it turns
 life/                 what moves on the map: its rules and its sprites
+models/               3D models, and what stands where, in metres
+src/models/           makes the model files and checks them
 people/               the rules for the people of Vraki, their names, and the people made from them
 src/people/           makes the people, reads their file and checks their limits
 tools/data.ts         gathers the official map and the drafts into public/data/ (not committed), one kind of data per file in tools/data/steps/

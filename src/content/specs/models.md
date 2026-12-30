@@ -1,0 +1,39 @@
+---
+title: 3D models and furniture
+order: 75
+group: towns
+summary: What a thing looks like from every side and where it stands, in metres, for a game that is walked through.
+chart:
+  title: From a picture to a model
+  steps:
+    - { kind: start, icon: "🖼️", title: "Something in the lore", text: "a picture, a plan, a sentence" }
+    - { kind: store, icon: "📐", title: "Describe its parts", text: "in metres, each with its source", code: "models/shapes/" }
+    - { kind: decision, title: "Is there a model made by hand?", branches: [
+        { label: "Yes", steps: [{ title: "Use that one", text: "it always wins" }] },
+        { label: "No", steps: [{ title: "Make it from the parts" }] } ] }
+    - { kind: store, icon: "🧊", title: "A file that opens anywhere", code: "models/made/" }
+    - { icon: "📍", title: "Put it somewhere", text: "at a spot of a town, or in a room", code: "models/places/" }
+sheet:
+  reads: "`models/shapes/`, `models/places/`, `models/houses.json`, `models/by-hand/`, `drafts/layouts/` and `drafts/sides.json`"
+  writes: "`models/made/`: a model file (glTF 2.0) and a picture each, and a list of them all"
+  checked: "`npm run models -- --check` and `tools/test-models.ts`"
+  code: ["models/README.md", "src/models/", "tools/models.ts", "drafts/sides.json"]
+why:
+  - { what: "It is in the Atlas, and not in a game", because: "Deovandski, 2026-12-30: anything factual lives in the Atlas and nowhere else." }
+  - { what: "A description and a file, and only the description is written", because: "A file can’t say which part is from a picture and which one is a guess. A description can’t be opened by every game.", guess: true }
+  - { what: "A building has one length in metres", because: "The scale of each of its pictures is worked out from it, so the same number never stands in two places.", guess: true }
+  - { what: "A room can be marked as told", because: "A game has to know the difference between an empty corner and one that nobody has described yet.", guess: true }
+papers: [things-to-walk-around]
+---
+
+A thing is described by its parts, and there are five kinds of part: a box, a ball, something turned as on a potter’s wheel, a flat sheet, and a tube that bends and swells. A fish is a tube with sheets for fins.
+
+Everything is in metres. East is x, up is y and south is z, and the front of a model looks south until somebody turns it. The model file uses the same directions, which are the usual ones for such files.
+
+**Every part says how sure it is:** drawn in a picture, stated in the lore, or proposed. The word is in the model file too.
+
+What stands where is a list for each town and each floor. A thing stands at a spot of the town, by the spot’s id, or in a room, with its size and the way its front looks. A program checks that it fits inside the room.
+
+How the houses of a town stand is a short list too: how straight their rows are, how far apart they are and how many storeys they have. A game fills the streets between the named houses with it.
+
+Beside each model is a picture of it with a person for scale, made without a browser or a graphics card, so that a pull request shows what changed.

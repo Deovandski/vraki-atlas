@@ -12,7 +12,7 @@ import { insideEmbassy } from './embassy.ts';
 import { insidePalace } from './palace.ts';
 import { castleFloor, castleGrounds, towerFloor, walkOf, type Drawn } from './castle.ts';
 import { insideTolerideme } from './tolerideme.ts';
-import { access, floorsOf, joined, of, type Access, type Floor, type Second, type ViewDoor } from './inside.ts';
+import { access, floorsOf, joined, of, type Access, type Floor, type Second, type ViewDoor, measured } from './inside.ts';
 import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
 
 /** `of` is the place it is a view of. A building that many towns have is `shared` instead. */
@@ -49,7 +49,7 @@ export function sideView(side: Side, second: Second, layout: Layout | undefined,
     if (!d.point) return { id: d.id, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), kind: d.kind ?? 'gate', name: d.name ?? null, tall: 24, ...access(d.access), basis: d.basis };
     return { id: d.id, point: d.point, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), ...access(d.access), basis: d.basis };
   });
-  return { picture: c, data: { format: 1, id: side.id, ...whose, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...((side.side === 'inside' || side.side === 'embassy') && side.of && { parent: side.of }), ...(side.parent && { parent: side.parent }), ...(side.n !== undefined && { n: side.n }), ...(side.name && { name: side.name }), ...access(side.access), size: [W, H], frame: { space: 'side', from: [0, 0], scale: 1 }, points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), ...plansOf(second, side.id), lamps: scene.lamps, ...(side.shared && { towns: townsOf(second, side.id) }), walk: scene.walk ?? cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
+  return { picture: c, data: { format: 1, id: side.id, ...whose, side: side.side, status: 'draft', ...(side.seen && { seen: side.seen }), ...((side.side === 'inside' || side.side === 'embassy') && side.of && { parent: side.of }), ...(side.parent && { parent: side.parent }), ...(side.n !== undefined && { n: side.n }), ...(side.name && { name: side.name }), ...access(side.access), size: [W, H], frame: { space: 'side', from: [0, 0], scale: 1 }, ...measured(second, side.id), points: list, exits: scene.exits, ...joined(ways, floors.map(({ view: _, ...f }) => ({ id: f.id, n: f.n, name: f.name, y: f.y, x: f.x, ...access(f.access), basis: f.basis })), []), ...plansOf(second, side.id), lamps: scene.lamps, ...(side.shared && { towns: townsOf(second, side.id) }), walk: scene.walk ?? cells({ street: scene.street, planks: none, water: none, blocked: scene.blocked, floor: scene.floor }) } };
 }
 
 /** The rooms of a floor, and where they open into each other. */
