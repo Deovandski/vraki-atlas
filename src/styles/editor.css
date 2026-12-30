@@ -185,6 +185,9 @@
 .under:has(#trip-here) { margin-inline-start: -33px; }
 .group__body > .chips ~ .under { margin-top: 12px; }
 .under > button { justify-self: start; }
+.model-card { display: block; max-width: 240px; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.model-card img { display: block; width: 100%; height: auto; }
+.model-card span { display: block; padding: 6px 10px 8px; font-weight: 600; }
 .under input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--share-accent); }
 .atlas__panel .far { margin: 0 0 6px 28px; }
 .chips, .atlas__panel .sets { display: flex; flex-wrap: wrap; gap: 6px; }

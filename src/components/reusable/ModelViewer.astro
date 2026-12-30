@@ -1,0 +1,87 @@
+---
+/**
+ * ModelViewer: a 3D model (.glb) that can be turned round. Drag it, use the buttons or the arrow keys, and come closer with
+ * + and −, two fingers, or the wheel once it was pressed. It stands on a floor with a line at every metre. It draws
+ * itself with WebGL and no library, only when something changes, so it costs nothing while nobody touches it. Made here;
+ * there was none in the other repositories. The shapes are read by read-glb.ts and drawn by model-viewer.ts beside it.
+ *
+ *   <ModelViewer src="/models/fountain.glb" poster="/models/fountain.png" alt="A fountain with a large fish in it" />
+ *
+ * Props:
+ *   src      the model. It is fetched once the viewer comes into sight. Leave it out when a script opens one.
+ *   poster   a picture of it, for until it is there, and for a browser without JavaScript or 3D.
+ *   alt      what the model is, for screen readers, and the caption of the picture.
+ *   words    any of its words: { hint, none, closer, farther, start, front, side, back, above }.
+ *   class    extra classes on the root.
+ *
+ * From a script: import { viewerOf } from './model-viewer.ts', then viewerOf(element)
+ *   .open(address)     another model. Gives back what is in it: its size, its triangles and its parts.
+ *   .beside(pieces)    more to draw: a person beside it for its size, or something to see through (`solid` under 1).
+ *   .paint = (part) => 'rrggbb' | null, then .build()   colours the parts another way.
+ *   .from({ turn, up, close })   where one looks from, in degrees and times closer.
+ *
+ * Only triangles in one colour are drawn: a picture that lies on a model (a texture) isn't shown.
+ * Theme with CSS custom properties on any parent: --model-bg (#e8eef2), --model-ink (#15191b), --model-button (#ffffff),
+ * --model-focus (#2f7df6), --model-radius (12px), --model-shape (4 / 3).
+ * It saves nothing and sends nothing. Reusable on purpose: no imports from the site, and several on a page are fine.
+ */
+interface Words { hint: string; none: string; closer: string; farther: string; start: string; front: string; side: string; back: string; above: string }
+interface Props { src?: string; poster?: string; alt: string; words?: Partial<Words>; class?: string }
+const { src, poster, alt, words, class: className } = Astro.props;
+const t: Words = {
+  hint: 'Drag it to turn it round, or use the arrow keys.',
+  none: 'This browser can’t show 3D, so here is a picture.',
+  closer: 'Closer', farther: 'Farther away', start: 'First look', front: 'Front', side: 'Side', back: 'Back', above: 'Above',
+  ...words,
+};
+const keys = `${t.hint} Plus and minus come closer and go away.`;
+const looks = ['start', 'front', 'side', 'back', 'above'] as const;
+---
+<div class:list={['model-viewer', className]} data-model-viewer data-src={src} data-no-zoom>
+  <div class="model-viewer__room">
+    {poster && <img class="model-viewer__poster" src={poster} alt={alt} loading="lazy" />}
+    <canvas tabindex="0" role="application" aria-roledescription="3D model" aria-label={`${alt}. ${keys}`} data-hint={keys}></canvas>
+    <div class="model-viewer__zoom">
+      <button type="button" data-look="closer" aria-label={t.closer} title={t.closer}>+</button>
+      <button type="button" data-look="farther" aria-label={t.farther} title={t.farther}>−</button>
+    </div>
+  </div>
+  <p class="model-viewer__none">{t.none}</p>
+  <div class="model-viewer__looks" role="group" aria-label={t.hint}>
+    {looks.map((id) => <button type="button" data-look={id}>{t[id]}</button>)}
+  </div>
+</div>
+
+<script>
+  import { viewerOf } from './model-viewer.ts';
+  // One that names its model opens it once it comes into sight.
+  const seen = new IntersectionObserver((all) => {
+    for (const { target, isIntersecting } of all)
+      if (isIntersecting) {
+        seen.unobserve(target);
+        viewerOf(target).open((target as HTMLElement).dataset.src!).catch((error) => console.error(error));
+      }
+  });
+  for (const el of document.querySelectorAll('[data-model-viewer][data-src]')) seen.observe(el);
+</script>
+
+<style>
+  .model-viewer { --bg: var(--model-bg, #e8eef2); --text: var(--model-ink, #15191b); }
+  .model-viewer__room { position: relative; aspect-ratio: var(--model-shape, 4 / 3); overflow: hidden; border-radius: var(--model-radius, 12px); background: var(--bg); }
+  .model-viewer__poster, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .model-viewer__poster { object-fit: contain; }
+  /* A finger that goes up or down scrolls the page, and one that goes sideways turns the model. */
+  canvas { display: block; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline: 3px solid var(--model-focus, #2f7df6); outline-offset: -3px; border-radius: var(--model-radius, 12px); }
+  .model-viewer.is-there .model-viewer__poster { visibility: hidden; }
+  .model-viewer:not(.is-there) :is(canvas, .model-viewer__zoom, .model-viewer__looks) { visibility: hidden; }
+  .model-viewer.has-no-3d :is(canvas, .model-viewer__zoom, .model-viewer__looks) { display: none; }
+  .model-viewer__none { display: none; }
+  .model-viewer.has-no-3d .model-viewer__none { display: block; }
+  .model-viewer__zoom { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; gap: 6px; }
+  .model-viewer__looks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  button { min-width: 44px; min-height: 44px; padding: 4px 12px; border: 1px solid rgb(0 0 0 / 0.25); border-radius: 9px; background: var(--model-button, #fff); color: var(--text); font: inherit; cursor: pointer; }
+  .model-viewer__zoom button { padding: 0; font-size: 22px; line-height: 1; }
+  button:hover { border-color: currentColor; }
+</style>

@@ -136,6 +136,10 @@ A file made by hand (`"made": "hand"`) may have more, such as textures and trans
 
 **The light model** is the same thing in the same place, so a game can change from one to the other. It is made from the shape without the `near` parts, round things have fewer sides, and a sheet with a fine edge, such as a row of feathers, has a plainer one. It may have at most 1,000 triangles. From how far away a game uses it is the game's own choice. A file made by hand with more than that needs a light one beside it, `by-hand/<model>.light.glb`.
 
+## Seeing them
+
+The site's [Models page](https://deovandski.github.io/vraki-atlas/models/) shows every model to turn round, and the map's 3D models layer shows where each one is used. Both read the files here at the build, so a new model or a new line in `places/` needs nothing else.
+
 ## Adding one
 
 1. Write `shapes/<model>.json`. A model made in a 3D program goes in `by-hand/` with the same name, and its shape may then leave `parts` empty.

@@ -105,8 +105,8 @@ export interface App {
   /** The Danger panel: what the map shows (a kind of danger, a chance, or an event of danger/encounters.json), the season, and the circle, zone or city that is open. */
   danger: { show: string; season: string; ground: string | null };
   /** The regions: which kind of land is shown, and which creature or plant (draw-regions.ts); and which type of shop, or
-   *  nothing for all of them (draw-shops.ts). */
-  region: { land: string; creature: string; shop?: string };
+   *  nothing for all of them (draw-shops.ts); and the same for the 3D models (draw-models.ts). */
+  region: { land: string; creature: string; shop?: string; model?: string };
   /** The Backers panel: the one that is open, and the lane that is shown. */
   game: { backer: string | null; lane: string };
   /** The Factions or the Danger panel is open, so a press on the map picks a zone, a city or a circle for it. */
