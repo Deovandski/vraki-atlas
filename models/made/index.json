@@ -1,6 +1,7 @@
 {
  "format": 1,
  "models": [
+  {"id": "fost-lamp", "name": "Fost lamp", "status": "draft", "file": "fost-lamp.glb", "made": "code", "box": [[-0.135, 0, -0.1], [0.135, 0.45, 0.1]], "triangles": 108, "light": {"file": "fost-lamp.light.glb", "triangles": 108}, "solid": [{"form": "box", "at": [0, 0], "size": [0.28, 0.46, 0.22]}]},
   {"id": "sanbi-fountain", "name": "Sanbi's Fountain", "status": "draft", "file": "sanbi-fountain.glb", "made": "code", "box": [[-2.32, 0, -2.32], [2.32, 2.582, 2.32]], "triangles": 5080, "light": {"file": "sanbi-fountain.light.glb", "triangles": 750}, "solid": [{"form": "round", "at": [0, 0], "size": [4.64, 2.6, 4.64]}]}
  ]
 }

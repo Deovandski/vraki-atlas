@@ -12,7 +12,7 @@
  "name": "Southeast Tower",
  "access": "guests",
  "metres_per_unit": 0.0212766,
- "scale_basis": "proposed",
+ "scale_basis": "stated",
  "lamps": [[238, 110], [332, 310]],
  "points": [],
  "exits": [],

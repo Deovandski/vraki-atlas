@@ -1,0 +1,32 @@
+{
+ "format": 1,
+ "id": "fost-lamp",
+ "name": "Fost lamp",
+ "status": "draft",
+ "what": "The lamp on the wall of a house: Fost stones behind glass, in a frame of dark wood that is open on top for the salt water. It shines white, and it steams a little.",
+ "sizes": {"basis": "proposed", "source": "Measured against the women by the door in the illustration, at 1.7 metres: about 0.27 metres wide and 0.45 high. How far it stands out from the wall can't be seen there."},
+ "sources": {
+  "lore": "Natural and Crafted Resources.md › Fost Lamp: \"One or more fost stones (about a fist's worth) encased in glass and wood, with a small opening on top for the salt water.\"",
+  "novel": "Vol 2, Chapter II, 3: \"three ladies talked amongst themselves under a bright fost lamp, while a guy not far from them brought another lamp to life.\"",
+  "picture": "The illustration of Vol 2, Chapter II, 3 (Vol2/2_3.png), by Mitsukiven and Feiourm",
+  "hung": "The picture shows it from the front only, so how it hangs on the wall is Claude's proposal"
+ },
+ "paints": [
+  {"id": "dark-wood", "colour": "3a1f19", "material": "wood"},
+  {"id": "white-light", "colour": "f4fbff", "material": "glass", "glows": true}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.28, 0.46, 0.22]}
+ ],
+ "parts": [
+  {"id": "glass", "form": "box", "paint": "white-light", "size": [0.15, 0.36, 0.12], "at": [0, 0.05, 0.01], "basis": "drawn", "source": "picture"},
+  {"id": "foot", "form": "box", "paint": "dark-wood", "size": [0.27, 0.05, 0.2], "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "top-front", "form": "box", "paint": "dark-wood", "size": [0.27, 0.05, 0.05], "at": [0, 0.4, 0.075], "basis": "drawn", "source": "picture"},
+  {"id": "top-back", "form": "box", "paint": "dark-wood", "size": [0.27, 0.05, 0.05], "at": [0, 0.4, -0.075], "basis": "stated", "source": "lore"},
+  {"id": "top-west", "form": "box", "paint": "dark-wood", "size": [0.08, 0.05, 0.1], "at": [-0.095, 0.4, 0], "basis": "stated", "source": "lore"},
+  {"id": "top-east", "form": "box", "paint": "dark-wood", "size": [0.08, 0.05, 0.1], "at": [0.095, 0.4, 0], "basis": "stated", "source": "lore"},
+  {"id": "post-west", "form": "box", "paint": "dark-wood", "size": [0.025, 0.35, 0.025], "at": [-0.09, 0.05, 0.075], "basis": "drawn", "source": "picture"},
+  {"id": "post-east", "form": "box", "paint": "dark-wood", "size": [0.025, 0.35, 0.025], "at": [0.09, 0.05, 0.075], "basis": "drawn", "source": "picture"},
+  {"id": "back", "form": "box", "paint": "dark-wood", "size": [0.2, 0.35, 0.02], "at": [0, 0.05, -0.09], "basis": "proposed", "source": "hung"}
+ ]
+}

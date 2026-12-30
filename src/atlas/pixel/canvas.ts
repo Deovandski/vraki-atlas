@@ -1,9 +1,14 @@
 // A small picture made of flat colours, and masks over it. No screen code, no libraries and no Math.random, so the same
 // layout gives the same pixels everywhere: in Node (tools/views.ts) and in the editor (src/scripts/atlas/pixel.ts).
+import daylight from '../../../daylight/daylight.json' with { type: 'json' };
 import type { Point } from '../model.ts';
 
 /** The one colour every window has, and nothing else: whoever shows the picture lights them at night by it. */
 export const WINDOW = '41587a';
+/** The light of a Fost stone, white as in the World Lore: every lamp has it. Fire is only where a torch, a hearth or a camp burns. */
+export const FOST = daylight.lamps.colour.slice(1);
+/** The light of a torch, for the towns that light their streets with fire (`torches` in daylight/daylight.json). */
+export const FLAME = 'fee761';
 export const hex = (c: string): number => parseInt(c, 16);
 /** Random numbers that are the same every time for the same word (mulberry32 over an FNV hash). */
 export function dice(word: string): () => number {

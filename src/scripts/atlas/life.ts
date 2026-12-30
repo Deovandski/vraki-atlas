@@ -1,6 +1,7 @@
 // The moving things over the map: Flingas, Wingas, traders and the people in the towns, on a canvas over the SVG.
 // Far away each is a black dot, closer by a small sprite, and then a larger one with more in it. Loaded after the map
 // (map.ts). Who is where is src/atlas/life.ts (the world, from the date) and src/atlas/strolls.ts (a town).
+import daylight from '../../../daylight/daylight.json';
 import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { covers, nameOf, placeSpot } from '../../atlas/actions.ts';
 import { boats, onLand } from '../../atlas/boats.ts';
@@ -61,9 +62,10 @@ const ALIVE = 0.75;
 /** From how far away a town at night is one light, and from how close it is all of its lamps, in the same pixels. */
 const [ONE_LIGHT, ALL_LAMPS] = [0.22, 0.45];
 const clamp = (n: number, a = 0, b = 1): number => Math.min(b, Math.max(a, n));
-/** The lamps of a picture on the screen: its corner is at a spot there, and each of its pixels is `dot` wide. */
+/** The lamps of a picture on the screen: its corner is at a spot there, and each of its pixels is `dot` wide. The
+ *  more of them there are, the less far each one reaches: otherwise a town with a lamp on its houses is as light as by day. */
 export const lampsAt = (lamps: Point[], [x0, y0]: Point, dot: number, on: Element): Lamp[] => {
-  const reach = 24 * dot;
+  const reach = dot * clamp(24 * Math.sqrt(45 / lamps.length), 8, 24);
   return lamps.flatMap(([x, y]) => {
     const at: Point = [x0 + x * dot, y0 + y * dot];
     return at[0] > -reach && at[1] > -reach && at[0] < on.clientWidth + reach && at[1] < on.clientHeight + reach
@@ -462,7 +464,8 @@ export class LifeLayer {
     }
     let reach = 14;
     const camps = m.kind === 'trader' && m.rests && !m.boat && !m.roof;
-    if (camps) this.fires.push({ at: [x, y], reach: 7 + 9 * near * (k >= LARGER ? 3 : k >= LARGE ? 2 : 1) });
+    if (camps)
+      this.fires.push({ at: [x, y], reach: 7 + 9 * near * (k >= LARGER ? 3 : k >= LARGE ? 2 : 1), fire: true });
     if (near > 0) {
       const large = k >= LARGE,
         by = k >= LARGER ? 2 : 1,
@@ -504,13 +507,15 @@ export class LifeLayer {
         y0 = (at[1] - size[1] / 2 - seen.y0) * seen.k;
       // Farther away the lamps run together into the light of the whole town, and one turns into the other on the way.
       const close = Math.min(1, Math.max(0, (dot - ONE_LIGHT) / (ALL_LAMPS - ONE_LIGHT))),
-        lamps = close > 0 ? this.groundOf(id)?.lamps : undefined;
-      for (const lamp of lampsAt(lamps ?? [], [x0, y0], dot, this.canvas)) out.push({ ...lamp, strength: close });
+        lamps = close > 0 ? this.groundOf(id)?.lamps : undefined,
+        fire = daylight.lamps.torches.includes(id);
+      for (const lamp of lampsAt(lamps ?? [], [x0, y0], dot, this.canvas)) out.push({ ...lamp, strength: close, fire });
       if (close < 1)
         out.push({
           at: [x0 + (size[0] * seen.k) / 2, y0 + (size[1] * seen.k) / 2],
           reach: Math.max(5, size[1] * seen.k * 0.55),
           strength: 1 - close,
+          fire,
         });
     }
     return out;

@@ -3,6 +3,7 @@
 // "Yes" to the same in the town pictures. How dark it is comes from the day alone (src/atlas/sun.ts). The sun and the
 // moon themselves aren't drawn: "the timekeeper on the bottom left already shows the moon and day cycle".
 import rules from '../../../daylight/daylight.json';
+import { FLAME, FOST, hex } from '../../atlas/pixel/canvas.ts';
 import { glow, night, sunOver, type Sun } from '../../atlas/sun.ts';
 import type { Point } from '../../atlas/model.ts';
 import type { Seen } from './details.ts';
@@ -21,7 +22,10 @@ export interface Lamp {
   reach: number;
   /** How much of it there is, up to 1, which is also what it is when it isn't said. */
   strength?: number;
+  /** It burns, as a campfire or a torch does. Everything else is a Fost stone, and white. */
+  fire?: boolean;
 }
+const rgb = (colour: string): string => [16, 8, 0].map((by) => (hex(colour) >> by) & 255).join(', ');
 /** A soft round spot of light, in one colour. */
 function spotOf(colour: string): HTMLCanvasElement {
   const side = 64,
@@ -51,9 +55,11 @@ export class Daylight implements Painter {
   private image: ImageData;
   private day = NaN;
   private dark = document.createElement('canvas');
-  /** A lamp takes the night away around it, and leaves some of its own colour: the yellow of the lamps in the pictures. */
+  /** A lamp takes the night away around it, and leaves some of its own colour: white from a Fost stone, yellow from a fire
+   *  (Deovandski, 2026-12-30: "make sure to switch over the light in the houses from yellow to white"). */
   private hole = spotOf('0, 0, 0');
-  private warm = spotOf('254, 231, 97');
+  private white = spotOf(rgb(FOST));
+  private warm = spotOf(rgb(FLAME));
   /** The moon's colour, which the World Lore gives the night too, as red, green and blue. */
   private green = [1, 3, 5].map((n) => parseInt(rules.moon.colour.slice(n, n + 2), 16));
 
@@ -115,14 +121,14 @@ export class Daylight implements Painter {
       on.fillRect(x0, y0, x1 - x0, y1 - y0);
     }
     const now = this.sun.sun(day);
-    for (const { at, reach, strength = 1 } of this.lamps(seen)) {
+    for (const { at, reach, strength = 1, fire } of this.lamps(seen)) {
       const [x, y] = at,
         where: Point = scene.world ? [seen.x0 + x / seen.k, seen.y0 + y / seen.k] : scene.spot!,
         much = night(this.sun.seen(now, rules.mode.is === 'whole' ? this.home : where).height) * strength;
       if (much < 0.02) continue;
       for (const [light, how, solid] of [
         [this.hole, 'destination-out', 0.85],
-        [this.warm, 'source-over', 0.3],
+        [fire ? this.warm : this.white, 'source-over', 0.3],
       ] as const) {
         on.globalCompositeOperation = how;
         on.globalAlpha = much * solid;
