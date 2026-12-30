@@ -10,15 +10,15 @@ Deovandski's own tracking map has big round pictures of the cities, with numbers
 
 The rest was harder. A village is often one paragraph in the World Lore: what it lives from, which water it's near, one joke about its people. The layout had to take those facts, add the way the road reaches it on the world map, and fill in the rest with the least surprising guess.
 
-Every item in a layout says where it came from. Counted on 2026-12-26:
+Every item in a layout says where it came from. Counted on 2026-12-30:
 
 | Basis | Items | What it means |
 |---|---|---|
-| Drawn | 885 | On Deovandski's maps and sketches |
-| Stated | 241 | Said in the World Lore or the novels |
-| Proposed | 3,771 | Claude's suggestion, to check or move |
+| Drawn | 905 | On Deovandski's maps and sketches |
+| Stated | 284 | Said in the World Lore or the novels |
+| Proposed | 4,117 | Claude's suggestion, to check or move |
 
-So about three in four items are a suggestion. The editor shows them as such, and they become official one at a time.
+So more than three in four items are a suggestion. The editor shows them as such, and they become official one at a time.
 
 ## 126 places
 
@@ -50,6 +50,28 @@ Deovandski asked for districts in the other kingdoms and in Forway too, from the
 | Gandew | Low, Mid and High Gandew | Nothing new: its three levels are its districts already |
 
 The borders follow the major roads and the canals, because that is where a person in the street would say that one part ends. Neighbours share every corner, the way [the zones](02-one-set-of-borders.md) do, so moving one border can't open a gap.
+
+## Shops and markets
+
+A town had one market, and what was sold there was left to each game. On 2026-12-30 Deovandski asked "to have physical locations for the different type of markets", taken from Sinoi the Fisherman "alongside common medieval ones like blacksmith": "The idea is so that we establish all those points on the actual map."
+
+There are twenty types now, in one list for every game (`shops/shops.json`):
+
+| From | Types |
+|---|---|
+| Sinoi the Fisherman | Market, fishmonger, stable, restaurant, Nari Gel shop, tailor, fishing store, camping store, goods store, Steen seller, toy store |
+| Deovandski's example | Blacksmith |
+| Proposed | Butcher, baker, cheesemaker, brewer, tanner, paper and ink, herb dryer, wood and stone |
+
+**Which town has which** was worked out, not guessed town by town. The game's shops are where the game has them. A trade goes by [the people who live there](08-four-hundred-thousand-people.md): a town has a butcher when at least four of its people in the sample are butchers.
+
+**Where each one stands** follows from what it is. A fishmonger is near the water, a blacksmith and a stable near a road out of town, and a tanner away from the houses, because of the smell. A program found a free spot for 339 shops. No place that was there before moved, because the games count on those. Two towns were too small: Gandew is cut into a mountain and Waterfall lies between cliffs, so there some of the shops sell on the market square instead.
+
+![Sanbi's pixel picture, up close: small houses with striped awnings in different colours, each with a square sign beside its door, among the plain blue roofs](img/2026-12-30-shops.png)
+
+*Shops in Sanbi. Each type has its own awning and sign, the same in every town.*
+
+None of the new shops has a name: names are Deovandski's. All the spots, and the looks, are proposals until Deovandski has seen them.
 
 ## Questions the drawing raised
 

@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-292.422, -230.506], "scale": 1.1},
  "pictures": {"pixel": {"file": "pixel/otherside.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[316, 262]],
+ "points": [
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "basis": "proposed", "at": [320, 264], "tall": 18}
+ ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["fastwater"], "at": [242, 20]}
  ],

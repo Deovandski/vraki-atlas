@@ -5,8 +5,11 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-190.625, -145.336], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/jack-wood.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[324, 214], [556, 274]],
+ "points": [
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "basis": "proposed", "at": [328, 216], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [560, 276], "tall": 18}
+ ],
  "exits": [
   {"id": "lane-2", "kind": "lane", "leads": ["deltacross", "forway"], "at": [626, 302]}
  ],

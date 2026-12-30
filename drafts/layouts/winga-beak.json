@@ -71,7 +71,9 @@
   {"id": "house-45", "kind": "house", "name": null, "points": [[21.1, 132.6], [19.5, 144.7], [10.6, 143.5], [12.2, 131.4]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-46", "kind": "house", "name": null, "points": [[-63.3, -135.3], [-68.0, -145.3], [-61.0, -148.6], [-56.3, -138.6]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "cheesemaker-1", "ref": null, "kind": "cheesemaker", "name": null, "at": [48.8, 14.3], "from": null, "to": null, "basis": "proposed", "source": "the cheesemaker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [119.8, 6.3], "from": null, "to": null, "basis": "drawn", "source": "the winga-beak to deltacross road, by boat here", "leads": ["deltacross"]},
   {"id": "boat-2", "ref": null, "kind": "boat", "name": null, "at": [119.8, 6.3], "from": null, "to": null, "basis": "drawn", "source": "the winga-beak to northpoint road, by boat here", "leads": ["northpoint"]},

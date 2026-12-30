@@ -36,7 +36,18 @@
   {"id": "gandew-sandal-rack-hostel", "ref": "gandew-sandal-rack-hostel", "kind": "landmark", "name": null, "at": [410, 214], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "gandew-two-handed-bowl-inn", "ref": "gandew-two-handed-bowl-inn", "kind": "landmark", "name": null, "at": [404, 178], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
   {"id": "gandew-both-tusks-hotel", "ref": "gandew-both-tusks-hotel", "kind": "landmark", "name": null, "at": [356, 180], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
-  {"id": "gandew-the-mountain-greeting", "ref": "gandew-the-mountain-greeting", "kind": "landmark", "name": null, "at": [372, 214], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "gandew-the-mountain-greeting", "ref": "gandew-the-mountain-greeting", "kind": "landmark", "name": null, "at": [372, 214], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [380.2, 170.3], "from": null, "to": null, "basis": "proposed", "source": "the market (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [312.3, 195], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [488.9, 204.9], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "stable-1", "ref": null, "kind": "stable", "name": null, "at": [288.9, 200], "from": null, "to": null, "basis": "proposed", "source": "the stable (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "restaurant-1", "ref": null, "kind": "restaurant", "name": null, "at": [453.7, 209.9], "from": null, "to": null, "basis": "proposed", "source": "the restaurant (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "nari-gel-shop-1", "ref": null, "kind": "nari-gel-shop", "name": null, "at": [311.1, 155.5], "from": null, "to": null, "basis": "proposed", "source": "the Nari Gel shop (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "tailor-1", "ref": null, "kind": "tailor", "name": null, "at": [474, 160.5], "from": null, "to": null, "basis": "proposed", "source": "the tailor (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "at": [453.7, 123.4], "from": null, "to": null, "basis": "proposed", "source": "the fishing store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "at": [525.9, 192.6], "from": null, "to": null, "basis": "proposed", "source": "the camping store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "at": [469.1, 197.5], "from": null, "to": null, "basis": "proposed", "source": "the goods store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "at": [506.1, 190.1], "from": null, "to": null, "basis": "proposed", "source": "the steen seller (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [535.0, 275.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland", "sundeath"]},

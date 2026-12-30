@@ -9,7 +9,7 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `shapes/<model>.json` | What a thing looks like, in words and numbers: its parts, their sizes in metres, their colours, and where each fact comes from | Hand |
 | `places/<view>.json` | What stands where in one town or on one floor | Hand |
 | `houses.json` | How the houses of a town stand, and how tall they are | Hand |
-| `kinds.json` | The words for what a thing is, such as `bed` | Hand |
+| `kinds.json` | The words for what a thing is, such as `bed`. The kinds of shops, and what each looks like, are in [shops/](../shops) | Hand |
 | `by-hand/<model>.glb` | A model somebody made in a 3D program. It comes before what is made from the shape | Hand |
 | `made/<model>.glb` | The model to use, whichever way it was made | `npm run models` |
 | `made/index.json` | Every model, with its size and its number of triangles | `npm run models` |

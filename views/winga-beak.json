@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-292.115, -179.058], "scale": 1.138},
  "pictures": {"pixel": {"file": "pixel/winga-beak.png", "size": [640, 400], "made": "code"}},
- "lamps": [[399, 341], [405, 341], [402, 335]],
- "points": [],
+ "lamps": [[384, 218], [399, 341], [405, 341], [402, 335]],
+ "points": [
+  {"id": "cheesemaker-1", "ref": null, "kind": "cheesemaker", "name": null, "basis": "proposed", "at": [388, 220], "tall": 18}
+ ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["deltacross"], "at": [626, 222]},
   {"id": "boat-2", "kind": "boat", "leads": ["northpoint"], "at": [626, 266]},

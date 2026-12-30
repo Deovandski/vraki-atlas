@@ -70,7 +70,9 @@
   {"id": "house-45", "kind": "house", "name": null, "points": [[161.1, 37.5], [149.0, 38.5], [148.3, 31.3], [160.4, 30.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-46", "kind": "house", "name": null, "points": [[130.1, -18.5], [139.8, -20.9], [141.7, -13.5], [132.0, -11.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [-11.7, 8.9], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [0.0, 120.0], "from": null, "to": null, "basis": "drawn", "source": "the saltwater to fastwater road, by boat here", "leads": ["saltwater"]},
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [230.0, -45.7], "from": null, "to": null, "basis": "proposed", "source": "to otherside, the nearest place by land; no road is drawn here", "leads": ["otherside"], "km": 152}

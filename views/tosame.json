@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-238.562, -110.173], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/tosame.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[492, 338]],
+ "points": [
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "basis": "proposed", "at": [496, 340], "tall": 18}
+ ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["topame"], "at": [626, 330]}
  ],
@@ -97,7 +99,7 @@
   "49w68o2f2s2f6o10w10o2s6o2so",
   "49w70of3s2f5o10w10o3s3o2sow",
   "50w70o2f3sf3o13w10o6sow",
-  "50w72of3s2f16w10o3so2w",
+  "50w72of3s2fo15w10o3so2w",
   "52w71o2f3sfo4wo10w11o2s2w",
   "53w72o2f2s2f2w4o10w9ow2pw",
   "54w73of2sf7o10w8o4w",

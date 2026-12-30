@@ -6,7 +6,7 @@
  "size": [640, 400],
  "frame": {"space": "world", "from": [199.969, 34.543], "scale": 1.62},
  "pictures": {"pixel": {"file": "pixel/gandew.png", "size": [640, 400], "made": "code"}},
- "lamps": [[322, 135], [338, 135], [271, 146], [287, 146], [372, 190], [388, 190], [407, 208], [253, 217], [327, 223], [546, 227], [97, 237], [232, 256], [248, 256], [209, 269], [311, 279], [339, 288], [68, 354], [56, 349], [80, 349], [543, 362], [531, 357], [555, 357], [316, 378], [304, 373], [328, 373]],
+ "lamps": [[322, 135], [338, 135], [407, 142], [271, 146], [287, 146], [174, 194], [372, 190], [388, 190], [440, 202], [407, 208], [253, 217], [292, 214], [284, 221], [300, 221], [327, 223], [546, 227], [97, 237], [492, 250], [524, 254], [178, 258], [433, 262], [232, 256], [248, 256], [140, 266], [209, 269], [463, 274], [311, 279], [406, 282], [339, 288], [68, 354], [56, 349], [80, 349], [543, 362], [531, 357], [555, 357], [316, 378], [304, 373], [328, 373]],
  "points": [
   {"id": "gandew-tower-training", "ref": "gandew-tower-training", "kind": "landmark", "name": null, "basis": "stated", "at": [97, 239], "tall": 20},
   {"id": "gandew-central-farm", "ref": "gandew-central-farm", "kind": "landmark", "name": null, "basis": "stated", "at": [214, 271], "tall": 14},
@@ -21,7 +21,18 @@
   {"id": "gandew-sandal-rack-hostel", "ref": "gandew-sandal-rack-hostel", "kind": "landmark", "name": null, "basis": "stated", "at": [339, 290], "tall": 18},
   {"id": "gandew-two-handed-bowl-inn", "ref": "gandew-two-handed-bowl-inn", "kind": "landmark", "name": null, "basis": "stated", "at": [327, 225], "tall": 18},
   {"id": "gandew-both-tusks-hotel", "ref": "gandew-both-tusks-hotel", "kind": "landmark", "name": null, "basis": "stated", "at": [253, 219], "tall": 18},
-  {"id": "gandew-the-mountain-greeting", "ref": "gandew-the-mountain-greeting", "kind": "landmark", "name": null, "basis": "stated", "at": [277, 287], "tall": 13}
+  {"id": "gandew-the-mountain-greeting", "ref": "gandew-the-mountain-greeting", "kind": "landmark", "name": null, "basis": "stated", "at": [277, 287], "tall": 13},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [292, 220], "tall": 18},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "basis": "proposed", "at": [182, 260], "tall": 18},
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "basis": "proposed", "at": [467, 276], "tall": 18},
+  {"id": "stable-1", "ref": null, "kind": "stable", "name": null, "basis": "proposed", "at": [144, 268], "tall": 18},
+  {"id": "restaurant-1", "ref": null, "kind": "restaurant", "name": null, "basis": "proposed", "at": [410, 284], "tall": 18},
+  {"id": "nari-gel-shop-1", "ref": null, "kind": "nari-gel-shop", "name": null, "basis": "proposed", "at": [178, 196], "tall": 18},
+  {"id": "tailor-1", "ref": null, "kind": "tailor", "name": null, "basis": "proposed", "at": [444, 204], "tall": 18},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "basis": "proposed", "at": [411, 144], "tall": 18},
+  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "basis": "proposed", "at": [528, 256], "tall": 18},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "basis": "proposed", "at": [437, 264], "tall": 18},
+  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "basis": "proposed", "at": [496, 252], "tall": 18}
  ],
  "exits": [
   {"id": "road-1", "kind": "road", "leads": ["flatland", "sundeath"], "at": [555, 388]},

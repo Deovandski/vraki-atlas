@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-183.387, -110.086], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/lakeeye.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[284, 214]],
+ "points": [
+  {"id": "cheesemaker-1", "ref": null, "kind": "cheesemaker", "name": null, "basis": "proposed", "at": [288, 216], "tall": 18}
+ ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["likenia"], "at": [534, 388]}
  ],

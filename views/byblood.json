@@ -5,8 +5,11 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-187.987, -179.911], "scale": 1.35},
  "pictures": {"pixel": {"file": "pixel/byblood.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[312, 74], [344, 150]],
+ "points": [
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "basis": "proposed", "at": [348, 152], "tall": 18},
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "basis": "proposed", "at": [316, 76], "tall": 18}
+ ],
  "exits": [
   {"id": "road-1", "kind": "road", "leads": ["woodland"], "at": [626, 46]}
  ],

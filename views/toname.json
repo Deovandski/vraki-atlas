@@ -5,8 +5,11 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-332.909, -174.581], "scale": 1.1},
  "pictures": {"pixel": {"file": "pixel/toname.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[384, 58], [188, 326]],
+ "points": [
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "basis": "proposed", "at": [388, 60], "tall": 18},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "basis": "proposed", "at": [192, 328], "tall": 18}
+ ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["todame"], "at": [210, 388]}
  ],
@@ -28,7 +31,7 @@
   "4o13w2o23w55ofsf3o5w2o34w16o",
   "3o14wo24w54of2sf2po3w6o32w16o",
   "3o13w3o21w55of2sfo4pw8o2f30w15o",
-  "4o12w3o20w55of2sf3ow3pw6of2sf30w14o",
+  "4o12w3o20w55of2sf3ow3p7of2sf30w14o",
   "3o12w4o19w56of2sf2o3w3p5of2sf2o29w14o",
   "3o12w4o18w56of2sf3o4w3p4of2sf3o29w13o",
   "3o12w4o17w56of2sf3o5w2op3of2sf5o28w13o",

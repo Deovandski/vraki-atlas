@@ -22,7 +22,7 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `"gated": true` on a wall puts a gate wherever a street of the layout crosses it. It is only a drawing: the list `gates` below is where the world's roads arrive.
 - `"crop": "carbey"` on a `field` is Tolerideme's pink Domar Carbey, and the town leaves a field with a crop alone. A `canal` through it is its water valley. An `island` is dry ground, whatever the world map has there.
 
-**places, exits**: the same, with `at` `[x, y]` instead of `points`. `ref` is the landmark's id in `world/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
+**places, exits**: the same, with `at` `[x, y]` instead of `points`. A place whose `kind` is an `id` of [shops/shops.json](../../shops/shops.json) is such a shop. `ref` is the landmark's id in `world/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
 
 **places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
 

@@ -69,7 +69,9 @@
   {"id": "house-47", "kind": "house", "name": null, "points": [[-74.4, -183.3], [-76.4, -192.9], [-69.4, -194.4], [-67.4, -184.7]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-48", "kind": "house", "name": null, "points": [[-51.5, -187.8], [-54.6, -199.8], [-46.1, -201.9], [-43.1, -189.9]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [15.3, -150.8], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-68.8, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to torame, the nearest place by land; no road is drawn here", "leads": ["torame"], "km": 140}
  ],

@@ -61,7 +61,10 @@
   {"id": "house-35", "kind": "house", "name": null, "points": [[167.3, -195.1], [174.9, -202.1], [180.5, -196.1], [172.9, -189.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-36", "kind": "house", "name": null, "points": [[203.0, -191.6], [213.1, -199.4], [218.0, -193.0], [207.9, -185.2]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "at": [-50.5, 41.6], "from": null, "to": null, "basis": "proposed", "source": "the herb dryer (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [51, -84.5], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [229.9, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to depoint, the nearest place by land; no road is drawn here", "leads": ["depoint"], "km": 64}
  ],

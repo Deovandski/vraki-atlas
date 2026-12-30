@@ -5,8 +5,10 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-294.238, -137.243], "scale": 1.113},
  "pictures": {"pixel": {"file": "pixel/topame.png", "size": [640, 400], "made": "code"}},
- "lamps": [],
- "points": [],
+ "lamps": [[316, 142]],
+ "points": [
+  {"id": "paper-and-ink-1", "ref": null, "kind": "paper-and-ink", "name": null, "basis": "proposed", "at": [320, 144], "tall": 18}
+ ],
  "exits": [
   {"id": "trail-2", "kind": "trail", "leads": ["unnamed-16"], "at": [530, 388]}
  ],

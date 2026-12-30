@@ -32,7 +32,18 @@
   {"id": "home-20", "kind": "home", "name": null, "points": [[1466.5, 129.5], [1471.5, 129.5], [1471.5, 134.5], [1466.5, 134.5]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png: one box for each grey shape"}
  ],
  "places": [
-  {"id": "fuhrair-no-door-lodge", "ref": "fuhrair-no-door-lodge", "kind": "landmark", "name": null, "at": [1462, 100], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"}
+  {"id": "fuhrair-no-door-lodge", "ref": "fuhrair-no-door-lodge", "kind": "landmark", "name": null, "at": [1462, 100], "from": null, "to": null, "basis": "stated", "source": "content/world-map.json"},
+  {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1467.9, 109.3], "from": null, "to": null, "basis": "proposed", "source": "the market (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [1473.4, 119], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "at": [1456.2, 109.3], "from": null, "to": null, "basis": "proposed", "source": "the fishing store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "at": [1479.7, 109.3], "from": null, "to": null, "basis": "proposed", "source": "the goods store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "at": [1474.8, 128.6], "from": null, "to": null, "basis": "proposed", "source": "the steen seller (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "toy-store-1", "ref": null, "kind": "toy-store", "name": null, "at": [1472.1, 99.7], "from": null, "to": null, "basis": "proposed", "source": "the toy store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [1463.8, 119], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "baker-1", "ref": null, "kind": "baker", "name": null, "at": [1484.5, 135.5], "from": null, "to": null, "basis": "proposed", "source": "the baker (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "at": [1499.7, 139.7], "from": null, "to": null, "basis": "proposed", "source": "the blacksmith (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "at": [1474.8, 139.7], "from": null, "to": null, "basis": "proposed", "source": "the camping store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [1487.2, 124.5], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "road-1", "ref": null, "kind": "road", "name": null, "at": [1488.3, 140.0], "from": null, "to": null, "basis": "drawn", "source": "content/world-map.json, routes", "leads": ["flatland"]}

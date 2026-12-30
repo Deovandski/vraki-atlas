@@ -5,12 +5,18 @@
  "size": [640, 400],
  "frame": {"space": "local", "from": [-247.632, -129.609], "scale": 1.282},
  "pictures": {"pixel": {"file": "pixel/sandwich.png", "size": [640, 400], "made": "code"}},
- "lamps": [[391, 227], [212, 47], [202, 57], [183, 62], [220, 64], [193, 72], [294, 124], [310, 164], [302, 171], [318, 171], [327, 247], [333, 247], [330, 241]],
+ "lamps": [[391, 227], [212, 47], [202, 57], [183, 62], [220, 64], [193, 72], [260, 98], [296, 98], [294, 124], [310, 164], [302, 171], [318, 171], [396, 174], [340, 178], [368, 202], [340, 230], [327, 247], [333, 247], [330, 241]],
  "points": [
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [310, 170], "tall": 18},
   {"id": "dock-3", "ref": null, "kind": "dock", "name": null, "basis": "proposed", "at": [391, 231], "tall": 6},
   {"id": "workshop-1", "ref": null, "kind": "workshop", "name": null, "basis": "proposed", "at": [294, 126], "tall": 18},
-  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "basis": "proposed", "at": [202, 58], "tall": 8}
+  {"id": "camp-1", "ref": null, "kind": "camp", "name": null, "basis": "proposed", "at": [202, 58], "tall": 8},
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "basis": "proposed", "at": [344, 180], "tall": 18},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "basis": "proposed", "at": [372, 204], "tall": 18},
+  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "basis": "proposed", "at": [300, 100], "tall": 18},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "basis": "proposed", "at": [344, 232], "tall": 18},
+  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "basis": "proposed", "at": [400, 176], "tall": 18},
+  {"id": "toy-store-1", "ref": null, "kind": "toy-store", "name": null, "basis": "proposed", "at": [264, 100], "tall": 18}
  ],
  "exits": [
   {"id": "boat-1", "kind": "boat", "leads": ["endlessfog", "sanbi", "triangle"], "at": [602, 388]}

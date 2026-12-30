@@ -71,7 +71,9 @@
   {"id": "house-45", "kind": "house", "name": null, "points": [[-25.6, -104.8], [-29.3, -115.1], [-21.7, -117.9], [-17.9, -107.6]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"},
   {"id": "house-46", "kind": "house", "name": null, "points": [[66.7, -151.8], [65.0, -139.6], [58.0, -140.6], [59.7, -152.8]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
- "places": [],
+ "places": [
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [70.2, -130.2], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+ ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [118.2, 20.8], "from": null, "to": null, "basis": "drawn", "source": "the ganyrami-bay to sanbi road, by boat here", "leads": ["sanbi", "triangle"]},
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-91.3, -230.0], "from": null, "to": null, "basis": "proposed", "source": "to ganyrami, the nearest place by land; no road is drawn here", "leads": ["ganyrami"], "km": 225}
