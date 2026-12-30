@@ -75,7 +75,8 @@ export function modelsOf(): Model[] {
     kb = (file: string): number => Math.max(1, Math.round(fs.statSync(path.join('models', 'made', file)).size / 1024));
 
   const spotsOf = (id: string): Spot[] => {
-    const mine = uses.filter((u) => u.model === id),
+    const all = uses.filter((u) => u.model === id),
+      mine = all.filter((u) => u.as !== 'post'),
       out: Spot[] = [];
     for (const view of [...new Set(mine.map((u) => u.view))]) {
       const towns = townsOf(second, view).map(town),
@@ -86,7 +87,31 @@ export function modelsOf(): Model[] {
     }
     const homes = mine.filter((u) => u.as === 'houses').map((u) => town(u.view));
     if (homes.length) out.push({ words: 'On the houses', towns: homes.sort((a, b) => a.name.localeCompare(b.name)) });
-    return out;
+    const folk = mine.filter((u) => u.as === 'folk');
+    for (const patrol of [false, true]) {
+      const towns = folk.filter((u) => (u.kind === 'patrol') === patrol).map((u) => town(u.view));
+      if (towns.length)
+        out.push({
+          words: patrol ? 'On patrol, now and then in the streets' : 'Among the people',
+          towns: towns.sort((a, b) => a.name.localeCompare(b.name)),
+        });
+    }
+    // The towns whose guards have the same posts share a line.
+    const posts = new Map<string, Spot>();
+    for (const view of new Set(all.filter((u) => u.as === 'post').map((u) => u.view))) {
+      const n = (...kinds: string[]): number =>
+          all.filter((u) => u.view === view && kinds.includes(u.kind ?? '')).length,
+        many = (n: number, one: string): string => (n ? `${n} ${one}${n > 1 ? 's' : ''}` : ''),
+        at = [
+          n('castle') && 'the castle',
+          n('embassy') && 'the embassy',
+          many(n('road'), 'gate'),
+          many(n('dock'), 'landing'),
+        ].filter(Boolean),
+        words = `At ${at.join(', ').replace(/, ([^,]*)$/, ' and $1')}`;
+      posts.set(words, { words, towns: [...(posts.get(words)?.towns ?? []), town(view)] });
+    }
+    return [...posts.values(), ...out];
   };
 
   return models.map((m): Model => {

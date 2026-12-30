@@ -1,0 +1,358 @@
+{
+ "format": 1,
+ "_about": [
+  "The races of Vraki and the guards of its towns, for a game that shows them in 3D. The World Lore says what they are, and it wins.",
+  "What each looks like is a model of models/made/, standing with its arms down. `made/folk.json` has the same for every place: who lives there, in which colours, and which guards are on duty.",
+  "`lives` is false for a race that nobody meets in a town. Humans have no picture of their race, so they have no model.",
+  "`tall` is the shortest and the tallest grown one in metres: a game makes the whole model larger or smaller between them.",
+  "`homes` is only for a race that people/ doesn't have. Everybody else is counted there.",
+  "`bodies` says where a model bends: all parts whose id starts with `parts`, around the spot `at`. A longer start moves with a shorter one: \"arm-west-lower\" goes along with \"arm-west\".",
+  "`paints` says which paints of a model a game may give another colour: skin, hair, eyes, clothes and their trim. The rest stays. On a guard the clothes stay too, because they are the uniform. The colours are in `made/folk.json`.",
+  "`places` of a guard has the towns by the id of their layout or of people/. `embassies` is every town with an embassy.",
+  "`region` is the economic region of world/world-map.json that a kingdom's guards patrol outside their city, and `encounter` the line of danger/encounters.json that says where the others do. `patrol` is how many go together there, and `every` how rare they are: one road circle in so many.",
+  "`stands` has the posts: `gates` is every gate and dock of a town's layout, `embassy` its embassy (in Forway the palace), and anything else is a spot of a layout.",
+  "One fact on a line. `basis` is as in a layout: drawn, stated or proposed."
+ ],
+ "races": [
+  {
+   "id": "human", "name": "Human", "lives": true, "models": [],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [1.5, 1.95], "say": "A grown human is about 1.5 to 1.95 metres tall.", "basis": "proposed", "source": "The World Lore gives no range. Harry, whose height is the ruler of every picture, is 1.78"}
+   ]
+  },
+  {
+   "id": "darfaries", "name": "Darfaries", "lives": true, "models": [{"who": "female", "model": "darfaries-female"}, {"who": "male", "model": "darfaries-male"}],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [2.2, 3.4], "say": "A grown one is from about 2.2 to 3.4 metres tall. The two models are at the short end, so a game makes most of them larger.", "basis": "stated", "source": "World Lore › Races, Darfaries"}
+   ]
+  },
+  {
+   "id": "wozefaries", "name": "Wozefaries", "lives": true, "models": [{"who": "female", "model": "wozefaries-female"}, {"who": "male", "model": "wozefaries-male"}],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [1.45, 1.49], "say": "The three in their picture are 1.45 to 1.49 metres tall.", "basis": "drawn", "source": "World Lore › Races, Wozefaries, Size in its picture"}
+   ]
+  },
+  {
+   "id": "sorefaries", "name": "Sorefaries", "lives": true, "models": [{"who": "female", "model": "sorefaries-female"}, {"who": "male", "model": "sorefaries-male"}],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [0.75, 0.78], "say": "The three in their picture are 75 to 78 centimetres tall. They count as children all their lives.", "basis": "drawn", "source": "World Lore › Races, Sorefaries, Size in its picture; people/races.json"}
+   ]
+  },
+  {
+   "id": "cruros", "name": "Cruros", "lives": true, "models": [{"who": "female", "model": "cruros-female"}, {"who": "male", "model": "cruros-male"}],
+   "homes": [
+    {"place": "cruro", "of_100": 100, "basis": "stated", "source": "World Lore › Races, Cruros, Habitat: most of them live by themselves in Cruro. World Lore › City, Cruro: other races rarely visit"},
+    {"place": "sanbi", "of_100": 1, "basis": "proposed", "source": "World Lore › Kingdoms, Sanbi Kingdom: a few Cruros live there, without a number"}
+   ],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [1.29, 1.53], "say": "The female in their picture is 1.29 metres tall, the male 1.53 to the top of the crest.", "basis": "drawn", "source": "World Lore › Races, Cruros, Size in its picture"}
+   ]
+  },
+  {
+   "id": "finaies", "name": "Finaies", "lives": false, "models": [],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [1.14, 1.14], "say": "The one in their picture is 1.14 metres tall.", "basis": "drawn", "source": "World Lore › Races, Finaies, Size in its picture"},
+    {"id": "where", "about": "where", "is": "above Hifuna", "say": "Some may be left north of Hifuna, where nobody gets to, so nobody meets one in a town.", "basis": "stated", "source": "World Lore › Races, Finaies"}
+   ]
+  },
+  {
+   "id": "fuhraies", "name": "Fuhraies", "lives": false, "models": [],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [1.71, 1.71], "say": "The one in their picture is 1.71 metres tall.", "basis": "drawn", "source": "World Lore › Races, Fuhraies, Size in its picture"},
+    {"id": "where", "about": "where", "is": "the snow mountains", "say": "They count as extinct. One might still hide in the coldest places around Fuhrair.", "basis": "stated", "source": "World Lore › Races, Fuhraies"}
+   ]
+  },
+  {
+   "id": "lishies", "name": "Lishies", "lives": false, "models": [],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [2.11, 2.11], "say": "The one in their picture is 2.11 metres tall.", "basis": "drawn", "source": "World Lore › Races, Lishies, Size in its picture"},
+    {"id": "where", "about": "where", "is": "nowhere", "say": "They seem to have died out after the fall of Ganyrami.", "basis": "stated", "source": "World Lore › Races, Lishies"}
+   ]
+  },
+  {
+   "id": "buhraies", "name": "Buhraies", "lives": false, "models": [],
+   "facts": [
+    {"id": "tall", "about": "tall", "is": [1.27, 1.27], "say": "The three in their picture are 1.27 metres tall.", "basis": "drawn", "source": "World Lore › Races, Buhraies, Size in its picture"}
+   ]
+  }
+ ],
+ "guards": [
+  {
+   "id": "forway", "name": "Forway Guard", "model": "guard-forway", "race": "human",
+   "places": [
+    {"in": ["forway"], "basis": "stated", "source": "World Lore › City, Forway, Crime/Law"},
+    {"in": ["blood", "deltacross", "endlessfog", "flatland", "ganyrami", "old-fuhrair", "sundeath", "tastyleaf", "triangle", "waterfall"], "basis": "stated", "source": "Deovandski, 2026-12-30: \"Cities uses Forway guards.\" Wingarest and Sweetlake have them only at the embassy, because they rarely come by"},
+    {"embassies": true, "basis": "stated", "source": "World Lore › Embassies & Guilds: Forway guards are always present at an embassy. In Wingarest they rarely come by, and in Sweetlake the embassy is very short-staffed"}
+   ],
+   "stands": [
+    {"at": "embassy", "basis": "stated", "source": "World Lore › Embassies & Guilds. That they stand at the door is a guess"},
+    {"at": "gates", "basis": "proposed", "source": "The World Lore names no post"}
+   ],
+   "facts": [
+    {"id": "walks", "about": "walks", "is": "group", "say": "They always travel in groups.", "basis": "stated", "source": "World Lore › City, Forway, Forway Guards"},
+    {"id": "many", "about": "many", "is": [3, 5], "say": "Three to five of them go together.", "basis": "proposed", "source": "The World Lore gives no number"},
+    {"id": "rides", "about": "rides", "is": "big-winga", "say": "At an embassy at least one of them is always in the air, on a Big Winga. The Winga is another guard, transformed.", "basis": "stated", "source": "World Lore › Embassies & Guilds"},
+    {"id": "carries", "about": "carries", "is": ["crossbow", "arrows", "black honey"], "say": "They trust their crossbows, and keep black honey in their leg pockets.", "basis": "stated", "source": "World Lore › City, Forway, Forway Guards"},
+    {"id": "encounter", "about": "encounter", "is": "forway_patrol", "say": "They patrol the roads, where danger/encounters.json has the Forway patrol.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"a group patrolling about like Forway guards do in the roads\""},
+    {"id": "patrol", "about": "patrol", "is": [3, 5], "say": "Three to five of them patrol together.", "basis": "proposed", "source": "The World Lore gives no number"},
+    {"id": "every", "about": "every", "is": 5, "say": "On a day about one road circle in 5 has a patrol of theirs.", "basis": "proposed", "source": "A guess: more often than a kingdom's, because the roads are Forway's"}
+   ]
+  },
+  {
+   "id": "freeish", "name": "Freeish Guard", "model": "guard-freeish", "race": "human",
+   "places": [
+    {"in": ["freeish"], "basis": "stated", "source": "World Lore › Kingdoms, Freeish Kingdom, Guards. The villages of the kingdom are in its layout"}
+   ],
+   "stands": [
+    {"at": "gates", "basis": "proposed", "source": "The World Lore names no post"}
+   ],
+   "facts": [
+    {"id": "walks", "about": "walks", "is": "group", "say": "They go in small groups.", "basis": "proposed", "source": "The World Lore says nothing about it"},
+    {"id": "many", "about": "many", "is": [2, 3], "say": "Two or three of them go together.", "basis": "proposed", "source": "The World Lore says nothing about it"},
+    {"id": "carries", "about": "carries", "is": ["short swords", "Nari bombs"], "say": "A short sword is in the sleeve of each forearm, and they like their Nari bombs.", "basis": "stated", "source": "World Lore › Kingdoms, Freeish Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "freeish", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Freeish Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\"."},
+    {"id": "patrol", "about": "patrol", "is": [3, 5], "say": "Three to five of them patrol together.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"usually a group\", without a number"},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
+   ]
+  },
+  {
+   "id": "gandew", "name": "Gandew Guard", "model": "guard-gandew", "race": "darfaries",
+   "places": [
+    {"in": ["gandew"], "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards. The three terraces are in its layout"}
+   ],
+   "stands": [
+    {"at": "gates", "basis": "proposed", "source": "The World Lore names no post"}
+   ],
+   "facts": [
+    {"id": "walks", "about": "walks", "is": "alone", "say": "They tend to travel alone, for customary reasons.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards"},
+    {"id": "carries", "about": "carries", "is": ["club"], "say": "Their weapon is blunt: a long club of steel with spikes.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards, and the picture"},
+    {"id": "quiet", "about": "quiet", "is": true, "say": "With the helmet on they do not speak, because it locks their tusks in place.", "basis": "stated", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "gandew", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Gandew Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\"."},
+    {"id": "patrol", "about": "patrol", "is": [1, 1], "say": "One of them patrols alone.", "basis": "proposed", "source": "World Lore › Kingdoms, Gandew Kingdom, Guards: they tend to travel alone. Deovandski, 2026-12-30, says that a patrol is \"usually a group\""},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
+   ]
+  },
+  {
+   "id": "sanbi", "name": "Sanbi Guard", "model": "guard-sanbi", "race": "human",
+   "places": [
+    {"in": ["sanbi"], "basis": "stated", "source": "World Lore › Kingdoms, Sanbi Kingdom, Guards; Deovandski, 2026-12-30"}
+   ],
+   "stands": [
+    {"at": "sanbi-sanbi-castle", "basis": "proposed", "source": "The World Lore names no post"},
+    {"at": "gates", "basis": "proposed", "source": "The World Lore names no post"}
+   ],
+   "facts": [
+    {"id": "walks", "about": "walks", "is": "group", "say": "They go in pairs.", "basis": "proposed", "source": "The World Lore says nothing about it"},
+    {"id": "many", "about": "many", "is": [2, 2], "say": "Two of them go together.", "basis": "proposed", "source": "The World Lore says nothing about it"},
+    {"id": "carries", "about": "carries", "is": ["bow", "arrows", "knives", "Nari gels", "Nari bombs"], "say": "They use knives, Nari gels, Nari bombs and large bows.", "basis": "stated", "source": "World Lore › Kingdoms, Sanbi Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "sanbi", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Sanbi Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\"."},
+    {"id": "patrol", "about": "patrol", "is": [3, 5], "say": "Three to five of them patrol together.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"usually a group\", without a number"},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
+   ]
+  },
+  {
+   "id": "tolerideme", "name": "Tolerideme Guard", "model": "guard-tolerideme", "race": "human",
+   "places": [
+    {"in": ["tolerideme"], "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"}
+   ],
+   "stands": [
+    {"at": "tolerideme-the-tolerideme-castle", "basis": "proposed", "source": "The World Lore names no post"},
+    {"at": "gates", "basis": "proposed", "source": "The World Lore names no post"}
+   ],
+   "facts": [
+    {"id": "walks", "about": "walks", "is": "group", "say": "They are always in large packs.", "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"},
+    {"id": "many", "about": "many", "is": [5, 8], "say": "Five to eight of them go together.", "basis": "proposed", "source": "The World Lore gives no number"},
+    {"id": "carries", "about": "carries", "is": ["gauntlets", "Nari gels"], "say": "They wear a defensive weapon like a gauntlet, and cast elements.", "basis": "stated", "source": "World Lore › Kingdoms, Tolerideme Kingdom, Guards"},
+    {"id": "region", "about": "region", "is": "tolerideme", "say": "Sometimes a patrol of theirs is outside the city, on the roads and in the villages and towns of the Tolerideme Region.", "basis": "stated", "source": "Deovandski, 2026-12-30: \"Within the region of a kingdom, you can see sometimes guards of the kingdom outside the main kingdom 'city' as well, usually a group patrolling about like Forway guards do in the roads.\". World Lore › Villages: its island villages are under the \"protection\" of Tolerideme"},
+    {"id": "patrol", "about": "patrol", "is": [5, 8], "say": "Five to eight of them patrol together.", "basis": "proposed", "source": "They always go in large packs, without a number"},
+    {"id": "every", "about": "every", "is": 10, "say": "On a day about one road circle in 10 has a patrol of theirs.", "basis": "proposed", "source": "Deovandski, 2026-12-30, says \"sometimes\""}
+   ]
+  }
+ ],
+ "bodies": [
+  {
+   "model": "cruros-female", "paints": {},
+   "joints": [
+    {"parts": "head", "at": [0, 0.86, -0.017]},
+    {"parts": "arm-west", "at": [-0.142, 0.86, -0.009]},
+    {"parts": "arm-west-lower", "at": [-0.178, 0.679, -0.017]},
+    {"parts": "leg-west", "at": [-0.078, 0.473, 0]},
+    {"parts": "leg-west-lower", "at": [-0.09, 0.232, 0.017]},
+    {"parts": "arm-east", "at": [0.142, 0.86, -0.009]},
+    {"parts": "arm-east-lower", "at": [0.178, 0.679, -0.017]},
+    {"parts": "leg-east", "at": [0.078, 0.473, 0]},
+    {"parts": "leg-east-lower", "at": [0.09, 0.232, 0.017]},
+    {"parts": "body-tail", "at": [0, 0.516, -0.06]}
+   ]
+  },
+  {
+   "model": "cruros-male", "paints": {},
+   "joints": [
+    {"parts": "head", "at": [0, 1, -0.02]},
+    {"parts": "arm-west", "at": [-0.18, 1, -0.01]},
+    {"parts": "arm-west-lower", "at": [-0.225, 0.79, -0.02]},
+    {"parts": "leg-west", "at": [-0.099, 0.55, 0]},
+    {"parts": "leg-west-lower", "at": [-0.113, 0.27, 0.02]},
+    {"parts": "arm-east", "at": [0.18, 1, -0.01]},
+    {"parts": "arm-east-lower", "at": [0.225, 0.79, -0.02]},
+    {"parts": "leg-east", "at": [0.099, 0.55, 0]},
+    {"parts": "leg-east-lower", "at": [0.113, 0.27, 0.02]},
+    {"parts": "body-tail", "at": [0, 0.6, -0.07]}
+   ]
+  },
+  {
+   "model": "darfaries-female", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["robe", "robe-low"], "trim": ["cord"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.793, -0.028]},
+    {"parts": "arm-west", "at": [-0.265, 1.71, 0]},
+    {"parts": "arm-west-lower", "at": [-0.33, 1.4, -0.02]},
+    {"parts": "leg-west", "at": [-0.147, 1.088, 0]},
+    {"parts": "leg-west-lower", "at": [-0.16, 0.6, 0.01]},
+    {"parts": "arm-east", "at": [0.265, 1.71, 0]},
+    {"parts": "arm-east-lower", "at": [0.33, 1.4, -0.02]},
+    {"parts": "leg-east", "at": [0.147, 1.088, 0]},
+    {"parts": "leg-east-lower", "at": [0.16, 0.6, 0.01]}
+   ]
+  },
+  {
+   "model": "darfaries-male", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["robe"], "trim": ["cord"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.853, -0.03]},
+    {"parts": "arm-west", "at": [-0.315, 1.76, 0]},
+    {"parts": "arm-west-lower", "at": [-0.37, 1.42, -0.03]},
+    {"parts": "leg-west", "at": [-0.166, 1.09, 0]},
+    {"parts": "leg-west-lower", "at": [-0.18, 0.6, 0.01]},
+    {"parts": "arm-east", "at": [0.315, 1.76, 0]},
+    {"parts": "arm-east-lower", "at": [0.37, 1.42, -0.03]},
+    {"parts": "leg-east", "at": [0.166, 1.09, 0]},
+    {"parts": "leg-east-lower", "at": [0.18, 0.6, 0.01]}
+   ]
+  },
+  {
+   "model": "guard-forway", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.45, -0.023]},
+    {"parts": "arm-west", "at": [-0.205, 1.39, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.02]},
+    {"parts": "leg-west", "at": [-0.092, 0.875, 0]},
+    {"parts": "leg-west-lower", "at": [-0.1, 0.48, 0.01]},
+    {"parts": "arm-east", "at": [0.205, 1.39, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.02]},
+    {"parts": "leg-east", "at": [0.092, 0.875, 0]},
+    {"parts": "leg-east-lower", "at": [0.1, 0.48, 0.01]}
+   ]
+  },
+  {
+   "model": "guard-freeish", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.45, -0.023]},
+    {"parts": "arm-west", "at": [-0.205, 1.39, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.02]},
+    {"parts": "leg-west", "at": [-0.092, 0.875, 0]},
+    {"parts": "leg-west-lower", "at": [-0.1, 0.48, 0.01]},
+    {"parts": "arm-east", "at": [0.205, 1.39, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.02]},
+    {"parts": "leg-east", "at": [0.092, 0.875, 0]},
+    {"parts": "leg-east-lower", "at": [0.1, 0.48, 0.01]}
+   ]
+  },
+  {
+   "model": "guard-gandew", "paints": {},
+   "joints": [
+    {"parts": "head", "at": [0, 1.78, -0.01]},
+    {"parts": "arm-west", "at": [-0.33, 1.72, 0]},
+    {"parts": "arm-west-lower", "at": [-0.43, 1.38, 0.1]},
+    {"parts": "leg-west", "at": [-0.152, 1.05, 0]},
+    {"parts": "leg-west-lower", "at": [-0.19, 0.62, 0]},
+    {"parts": "arm-east", "at": [0.33, 1.72, 0]},
+    {"parts": "arm-east-lower", "at": [0.43, 1.38, 0.1]},
+    {"parts": "leg-east", "at": [0.152, 1.05, 0]},
+    {"parts": "leg-east-lower", "at": [0.19, 0.62, 0]}
+   ]
+  },
+  {
+   "model": "guard-sanbi", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.45, -0.023]},
+    {"parts": "arm-west", "at": [-0.205, 1.39, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.02]},
+    {"parts": "leg-west", "at": [-0.092, 0.875, 0]},
+    {"parts": "leg-west-lower", "at": [-0.1, 0.48, 0.01]},
+    {"parts": "arm-east", "at": [0.205, 1.39, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.02]},
+    {"parts": "leg-east", "at": [0.092, 0.875, 0]},
+    {"parts": "leg-east-lower", "at": [0.1, 0.48, 0.01]}
+   ]
+  },
+  {
+   "model": "guard-tolerideme", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.45, -0.024]},
+    {"parts": "arm-west", "at": [-0.23, 1.38, 0]},
+    {"parts": "arm-west-lower", "at": [-0.285, 1.11, -0.02]},
+    {"parts": "leg-west", "at": [-0.106, 0.874, 0]},
+    {"parts": "leg-west-lower", "at": [-0.115, 0.48, 0.01]},
+    {"parts": "arm-east", "at": [0.23, 1.38, 0]},
+    {"parts": "arm-east-lower", "at": [0.285, 1.11, -0.02]},
+    {"parts": "leg-east", "at": [0.106, 0.874, 0]},
+    {"parts": "leg-east-lower", "at": [0.115, 0.48, 0.01]}
+   ]
+  },
+  {
+   "model": "sorefaries-female", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["shirt"], "trim": ["trousers"]},
+   "joints": [
+    {"parts": "head", "at": [0, 0.562, -0.014]},
+    {"parts": "arm-west", "at": [-0.08, 0.54, 0]},
+    {"parts": "arm-west-lower", "at": [-0.1, 0.43, -0.006]},
+    {"parts": "leg-west", "at": [-0.034, 0.328, 0]},
+    {"parts": "leg-west-lower", "at": [-0.037, 0.18, 0.01]},
+    {"parts": "arm-east", "at": [0.08, 0.54, 0]},
+    {"parts": "arm-east-lower", "at": [0.1, 0.43, -0.006]},
+    {"parts": "leg-east", "at": [0.034, 0.328, 0]},
+    {"parts": "leg-east-lower", "at": [0.037, 0.18, 0.01]}
+   ]
+  },
+  {
+   "model": "sorefaries-male", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["shirt"], "trim": ["trousers"]},
+   "joints": [
+    {"parts": "head", "at": [0, 0.562, -0.014]},
+    {"parts": "arm-west", "at": [-0.08, 0.54, 0]},
+    {"parts": "arm-west-lower", "at": [-0.1, 0.43, -0.006]},
+    {"parts": "leg-west", "at": [-0.034, 0.328, 0]},
+    {"parts": "leg-west-lower", "at": [-0.037, 0.18, 0.01]},
+    {"parts": "arm-east", "at": [0.08, 0.54, 0]},
+    {"parts": "arm-east-lower", "at": [0.1, 0.43, -0.006]},
+    {"parts": "leg-east", "at": [0.034, 0.328, 0]},
+    {"parts": "leg-east-lower", "at": [0.037, 0.18, 0.01]}
+   ]
+  },
+  {
+   "model": "wozefaries-female", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["shirt", "flowers"], "trim": ["shorts"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.135, -0.022]},
+    {"parts": "arm-west", "at": [-0.155, 1.085, 0]},
+    {"parts": "arm-west-lower", "at": [-0.19, 0.86, -0.015]},
+    {"parts": "leg-west", "at": [-0.09, 0.6, 0]},
+    {"parts": "leg-west-lower", "at": [-0.09, 0.36, 0.01]},
+    {"parts": "arm-east", "at": [0.155, 1.085, 0]},
+    {"parts": "arm-east-lower", "at": [0.19, 0.86, -0.015]},
+    {"parts": "leg-east", "at": [0.09, 0.6, 0]},
+    {"parts": "leg-east-lower", "at": [0.09, 0.36, 0.01]}
+   ]
+  },
+  {
+   "model": "wozefaries-male", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["shirt"], "trim": ["shorts"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.135, -0.022]},
+    {"parts": "arm-west", "at": [-0.155, 1.085, 0]},
+    {"parts": "arm-west-lower", "at": [-0.19, 0.86, -0.015]},
+    {"parts": "leg-west", "at": [-0.09, 0.6, 0]},
+    {"parts": "leg-west-lower", "at": [-0.09, 0.36, 0.01]},
+    {"parts": "arm-east", "at": [0.155, 1.085, 0]},
+    {"parts": "arm-east-lower", "at": [0.19, 0.86, -0.015]},
+    {"parts": "leg-east", "at": [0.09, 0.6, 0]},
+    {"parts": "leg-east-lower", "at": [0.09, 0.36, 0.01]}
+   ]
+  }
+ ]
+}

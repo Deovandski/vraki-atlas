@@ -121,15 +121,23 @@ export class Models {
       marks = n((h) => h.marks.length),
       lamps = n((h) => h.rows.reduce((sum, r) => sum + r.at.length, 0)),
       homes = all.filter((h) => h.houses.length).length,
+      live = all.filter((h) => h.folk.length).length,
       parts = [
         marks && `${marks} at ${marks === 1 ? 'a spot of its' : 'spots of their'} own`,
         lamps && `${lamps.toLocaleString('en')} along the roads`,
         homes && (world ? `on the houses of ${homes} ${homes === 1 ? 'place' : 'places'}` : 'on every house'),
+        live && (world ? `in the streets of ${live} ${live === 1 ? 'place' : 'places'}` : 'in the streets'),
       ].filter(Boolean),
       where = world ? 'On the map' : 'Here';
     return [
       parts.length ? `${where}: ${parts.join(', ')}.` : 'There is none here.',
-      homes ? 'A house has no mark of its own.' : '',
+      homes && live
+        ? 'Houses, and people who go about, have no mark of their own.'
+        : homes
+          ? 'A house has no mark of its own.'
+          : live
+            ? 'People who go about have no mark of their own.'
+            : '',
       !chosen && world ? 'The number is how many models a town has. Come closer to see where each stands.' : '',
     ]
       .filter(Boolean)

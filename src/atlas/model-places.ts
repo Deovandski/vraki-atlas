@@ -6,6 +6,8 @@ import { keyOf, type Atlas, type Point } from './model.ts';
 import type { Second } from './pixel/inside.ts';
 import { onMap, type Detail } from './towns.ts';
 
+/** What a guard's post is called when it isn't a place of the layout. */
+const POSTS: Record<string, string> = { road: 'at a gate', dock: 'at a landing' };
 /** One thing with a model that has a spot of its own. */
 export interface Mark {
   model: string;
@@ -18,11 +20,13 @@ export interface Row {
   model: string;
   at: Point[];
 }
-/** What is in one view, in its own units. `houses` are the models that hang on every house, which have no spots. */
+/** What is in one view, in its own units. `houses` are the models that hang on every house, and `folk` the
+ *  people who go about: neither has a spot. */
 export interface Here {
   marks: Mark[];
   rows: Row[];
   houses: string[];
+  folk: string[];
 }
 /** A town on the world map with everything in it, its second views too. */
 export interface ModelTown extends Here {
@@ -44,10 +48,11 @@ export function townsOf(second: Second, view: string): string[] {
 
 /** What stands in a layout or in a second view: of one model, or of all of them. */
 export function inView(atlas: Atlas, second: Second, uses: readonly Use[], view: string, model = ''): Here {
-  const here: Here = { marks: [], rows: [], houses: [] };
+  const here: Here = { marks: [], rows: [], houses: [], folk: [] };
   for (const u of uses) {
     if (u.view !== view || (model && u.model !== model)) continue;
     if (u.as === 'houses') here.houses.push(u.model);
+    else if (u.as === 'folk') here.folk.push(u.model);
     else if (u.as === 'road') here.rows.push({ model: u.model, at: u.at! });
     else {
       const key = keyOf(`layout:${view}/places`, u.point ?? ''),
@@ -55,7 +60,11 @@ export function inView(atlas: Atlas, second: Second, uses: readonly Use[], view:
         at = u.at?.[0] ?? (Array.isArray(spot) ? (spot as Point) : undefined);
       if (!at) continue; // the spot was removed in the editor
       const room = second.rooms.find((r) => r.view === view && r.id === u.room)?.name;
-      here.marks.push({ model: u.model, at, where: room ?? (atlas.has(key) ? nameOf(atlas, key) : '') });
+      here.marks.push({
+        model: u.model,
+        at,
+        where: room ?? POSTS[u.kind ?? ''] ?? (atlas.has(key) ? nameOf(atlas, key) : ''),
+      });
     }
   }
   return here;
@@ -89,6 +98,7 @@ export function modelTowns(
         marks: here.marks.flatMap((m) => there(m.at).map((spot) => ({ ...m, at: spot }))),
         rows: here.rows.map((r) => ({ ...r, at: r.at.flatMap(there) })).filter((r) => r.at.length),
         houses: here.houses,
+        folk: here.folk,
       },
     ];
   });

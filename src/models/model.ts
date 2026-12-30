@@ -21,6 +21,10 @@ export const MATERIALS = [
   'fire',
   'feathers',
   'horn',
+  'skin',
+  'hair',
+  'fur',
+  'leather',
 ] as const;
 export interface Paint {
   id: string;

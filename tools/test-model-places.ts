@@ -11,7 +11,7 @@ import type { Detail } from '../src/atlas/towns.ts';
 import { LOOKS, camera } from '../src/components/reusable/model-viewer.ts';
 import { looks, readGlb } from '../src/components/reusable/read-glb.ts';
 import type { Houses, Place } from '../src/models/model.ts';
-import { uses, type Lit } from '../src/models/where.ts';
+import { uses, type Lit, type Living } from '../src/models/where.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
   read = <T>(...at: string[]): T => JSON.parse(fs.readFileSync(path.join(ROOT, ...at), 'utf8')) as T,
@@ -20,10 +20,11 @@ const layouts = names('drafts', 'layouts').map((f) => read<{ id: string }>('draf
   second = read<Second>('drafts', 'sides.json'),
   houses = read<Houses>('models', 'houses.json'),
   lit = read<Lit>('models', 'made', 'street-lamps.json'),
+  folk = read<Living>('models', 'made', 'folk.json'),
   places = names('models', 'places').map((f) => read<Place>('models', 'places', f)),
   made = read<{ models: { id: string; file: string; triangles: number }[] }>('models', 'made', 'index.json').models,
   towns = layouts.map((l) => l.id),
-  all = uses(places, lit, houses, towns);
+  all = uses(places, lit, houses, folk, towns);
 const fresh = (): Atlas => new Atlas({ world: read('world', 'world-map.json'), layouts, unplaced: [] } as never);
 const { frame, size } = read<{ frame: { from: Point; scale: number }; size: Point }>('views', 'sanbi.json'),
   views = { sanbi: { file: '', from: frame.from, scale: frame.scale, size } as Detail };
@@ -53,7 +54,12 @@ test('what is told of a town comes before its kingdom, and that before what is t
       kingdoms: [{ id: 'k', places: ['a', 'b'], basis: 'stated', source: '' }],
       facts: [fact('everywhere', {}), fact('kingdom', { kingdom: 'k' }), fact('town', { place: 'a' })],
     } as unknown as Houses,
-    by = Object.fromEntries(uses([], { roads: [] }, told, ['a', 'b', 'c']).map((u) => [u.view, u.model]));
+    by = Object.fromEntries(
+      uses([], { roads: [] }, told, { races: [], guards: [], places: [] }, ['a', 'b', 'c']).map((u) => [
+        u.view,
+        u.model,
+      ]),
+    );
   assert.deepEqual(by, { a: 'town', b: 'kingdom', c: 'everywhere' });
 });
 
@@ -86,6 +92,21 @@ test('a village has one sign, and the lamps of its houses have no spot', () => {
   assert.deepEqual([village.marks, village.rows, village.houses], [[], [], ['fost-lamp']]);
   assert.equal(boxOf(village), null);
   assert.equal(modelTowns(fresh(), second, all, views, 'big-winga').length, 0);
+});
+
+test('a guard with a post stands there, and whoever goes about has no spot', () => {
+  const sanbi = inView(fresh(), second, all, 'sanbi', 'guard-sanbi'),
+    posts = folk.places.find((p) => p.id === 'sanbi')!.guards.find((g) => g.id === 'sanbi')!.posts;
+  assert.deepEqual(sanbi.marks.map((m) => String(m.at)).sort(), posts.map((p) => String(p.xy)).sort());
+  assert.ok(sanbi.marks.every((m) => m.where));
+  const village = inView(fresh(), second, all, 'dead-fish', 'guard-sanbi');
+  assert.deepEqual([village.marks, village.folk], [[], ['guard-sanbi']]); // a patrol, now and then
+  // Everybody who has a model is somewhere.
+  for (const m of [...folk.races.flatMap((r) => Object.values(r.models)), ...folk.guards.map((g) => g.model)])
+    assert.ok(
+      all.some((u) => u.model === m),
+      m,
+    );
 });
 
 test('a second view belongs to its town, and a building that many towns have to all of them', () => {

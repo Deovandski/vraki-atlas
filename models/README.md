@@ -10,15 +10,17 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `places/<view>.json` | What stands where in one town or on one floor | Hand |
 | `houses.json` | How the houses of a town stand, and how tall they are | Hand |
 | `creatures.json` | How large a creature is and how it moves, and which models show it | Hand |
+| `folk.json` | The races of Vraki and the guards of its towns: how tall they are, which models show them, where those bend, and which guard belongs to which place | Hand |
 | `kinds.json` | The words for what a thing is, such as `bed`. The kinds of shops, and what each looks like, are in [shops/](../shops) | Hand |
 | `by-hand/<model>.glb` | A model somebody made in a 3D program. It comes before what is made from the shape | Hand |
 | `made/<model>.glb` | The model to use, whichever way it was made | `npm run models` |
 | `made/<model>.light.glb` | The same thing with at most 1,000 triangles, for whoever sees it from across a street | `npm run models` |
 | `made/index.json` | Every model, with its size, its number of triangles, its light model and what one bumps into | `npm run models` |
+| `made/folk.json` | The same facts for each place: who lives there, in which colours, and which guards stand where | `npm run models`, from `folk.json`, [people/](../people) and [drafts/layouts/](../drafts/layouts) |
 | `made/street-lamps.json` | Where the street lamps of a town stand | `npm run models`, from the roads in [drafts/layouts/](../drafts/layouts) |
 | `made/<model>.png` | A picture of it beside somebody of 1.7 metres, with a line on the ground at every metre | `npm run models` |
 
-**A game takes `made/`, `places/`, `houses.json`, `creatures.json` and `kinds.json`.** `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
+**A game takes `made/`, `places/`, `houses.json`, `creatures.json` and `kinds.json`.** What it needs of `folk.json` is in `made/folk.json`. `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
 
 ## Which way is which
 
@@ -112,9 +114,43 @@ A creature that a game shows in 3D has a line of numbers beside its models. The 
 
 `npm run models` compares the sizes with the models, so the two never say different things. How it is steered, how its wings beat and what it does by itself belong to each game.
 
+## `made/folk.json`, format 1
+
+Who a game meets in the streets: the races, the guards, and for each place how many of whom. A game reads this one file. It is made from `folk.json`, which has the same facts in words with their sources, and from what the Atlas already knew: the people of [people/](../people), who are counted for `year`, and the colours of their faces.
+
+| List | What a line has |
+|---|---|
+| `races` | A race that lives in towns: `id`, `name`, `tall` (the shortest and the tallest grown one, in metres) and `models` for `female` and `male`. `hair` and `eyes` are lists of [colour, how common]. A race without models has none yet: humans have no picture of their race. A race without `hair` keeps the colours of its model |
+| `folks` | How people look and dress in a part of the world: `skins` as [colour, how common], and `clothes` as [clothes, trim] |
+| `guards` | A kind of guard: `id`, `name`, `model`, `race`, whether one `walks` `alone` or in a `group`, how `many` go together [the least, the most], what they carry (`carries`), `quiet` for those who don't speak, and `rides`: a creature of `creatures.json` that one of them flies around an embassy on. `patrol` is about the roads, below |
+| `bodies` | For each of these models, its `paints` that may get another colour and its `joints` |
+| `places` | A town or a village by its id, with `in` for one that is part of another's layout |
+
+**`proposed`** in a race or a guard lists which of its facts are guesses.
+
+| Key of a place | What it is |
+|---|---|
+| `people`, `city_guards` | How many people `people/` has there, and how many of them are guards by trade. It is a sample of about 40,000 people, not a census |
+| `races` | How many in 100 are of each race |
+| `folk` | Which line of `folks` they look like |
+| `guards` | Who is on duty: the `id` of a line in `guards`, how sure that is (`basis`), and `posts`. A post is a spot or a gate of the layout (`at`), what it is (`kind`: `road` and `dock` for a gate, `embassy` or `castle` for a door), where it is (`xy`, in the units of the layout) and its own `basis`. No posts means that nobody has told where they stand, so they walk the streets. An empty list means that nobody is on duty there all the time |
+| `patrols` | Whose patrols come by now and then: ids of `guards`. No `patrols` means none |
+
+**Patrols.** The cities have Forway's guards, and a kingdom's guards are sometimes seen outside their city too, in the region of the kingdom, usually a group on patrol, as Forway's do on the roads (Deovandski, 2026-12-30). `patrol` of a guard says how `many` go together, and `zones` where: ids of [world/zones.json](../world), which are also on every stretch of road in `world/paths.json`. `every` is how rare they are: on a day about one road circle in so many has a patrol. That number and how many go together are guesses. A game takes the day and the circle for its dice, so that the same day has the same patrols everywhere.
+
+**How large to make somebody.** Every model is one grown person of its race, and `made/index.json` has its height. A game stretches the whole model evenly to any height within `tall`. The two Darfaries are at the short end of theirs, so most have to grow. A guard has the size of its model.
+
+**How a model bends.** A joint is all parts whose id starts with `parts`, turning around the spot `at` [x, y, z] of the model. A longer start goes along with a shorter one: when `arm-west` turns, `arm-west-lower` turns with it, and then bends by itself. West is the side of a small x: that is the right hand of somebody who looks along z. The light model has the same ids. A robe doesn't bend, so the Darfaries and Gandew's guard need short steps, or their legs come through it. How somebody walks is up to the game.
+
+**What is true and what is a guess.** How the races and the guards look comes from the illustrations by Mitsukiven and Feiourm, and what a picture doesn't show, such as most backs, is `proposed` in the shape. That Forway's guards are at every embassy, that Tolerideme's go in large packs and that Gandew's go alone is in the World Lore. That Forway's guard the cities is Deovandski's word. Where anybody stands exactly is a guess.
+
+## `folk.json`, format 1
+
+`races`, `guards` and `bodies`, written by hand. Its own `_about` explains the fields, and every fact has a `basis` and a `source`. A race that nobody meets in a town (`"lives": false`) is only there. `npm run models` compares the heights with the models, the places with the layouts, the regions with the map, and the joints with the parts.
+
 ## `shapes/<model>.json`, format 1
 
-`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `feathers`, `horn`, `water` or `fire`, for a reader that has a stone or a water of its own. **`"glows": true`** is for one that gives light, such as the glass of a lamp. In the `.glb` it is the material's `emissiveFactor`, in the same colour.
+`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `feathers`, `horn`, `skin`, `hair`, `fur`, `leather`, `water` or `fire`, for a reader that has a stone or a water of its own. **`"glows": true`** is for one that gives light, such as the glass of a lamp. In the `.glb` it is the material's `emissiveFactor`, in the same colour.
 
 Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `sources`), and may have `at` and `turn`. **`"near": true`** is for a part that nobody misses from across the street, such as the joints between stones: the light model leaves it out.
 
