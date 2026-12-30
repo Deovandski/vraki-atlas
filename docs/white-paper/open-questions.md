@@ -24,7 +24,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | Does a Time Keeper far in the east show another time than one in Forway? | [15](15-day-and-night.md) |
 | Where exactly does somebody stand to see each of the 88 pictures of the novels? | [19](19-things-to-walk-around.md) |
 | How deep is an ordinary house in Sanbi, and in Tolerideme? | [19](19-things-to-walk-around.md) |
-| How large are the houses in the villages of the Tolerideme Kingdom, and do they have one floor or two? | [19](19-things-to-walk-around.md) |
+| How deep are the houses in the villages of the Tolerideme Kingdom, and do they have one floor or two? | [19](19-things-to-walk-around.md) |
 | Does every village of Sanbi have white walls and blue roofs, as the one in volume 2 does? | [19](19-things-to-walk-around.md) |
 | How wide is the basin of Sanbi's fountain, and does the fish look away from the castle? | [19](19-things-to-walk-around.md) |
 | Is a full road in Sanbi 6 metres wide, and a small one 3? | [19](19-things-to-walk-around.md) |

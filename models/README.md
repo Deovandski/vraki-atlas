@@ -90,6 +90,8 @@ A game that fills the streets between the named houses needs to know how a town 
 
 **`kingdoms`** lists the towns and villages that build as one: an `id` and its `places`. A fact of a kingdom is true in each of them. A place may be in more than one, such as `sanbi` and `sanbi-villages`, and then only one of them says a thing.
 
+**Where a layout draws the houses one by one,** as in the villages, they have these sizes too. The first two corners of a house lie along its road, so their distance is its width. `npm test` compares them.
+
 **What comes first:** a house with something of its own, then the rule of its town, then the one of its kingdom, and last what is true everywhere. It is how they usually build, and not a rule for each house. Deovandski confirmed the widths in the two cities and the height of a storey (2026-12-30). How deep a house is, and every size in Tolerideme's villages, is `proposed`.
 
 ## `creatures.json`, format 1

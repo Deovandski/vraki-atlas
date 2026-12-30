@@ -674,3 +674,27 @@ test('an edge with small teeth becomes straight, and a corner stays', () => {
     [0, 2],
   ]);
 });
+test('a house that a layout draws is as large as the rule of its kingdom says', () => {
+  const { kingdoms, facts } = read<Houses>('models/houses.json'),
+    is = (about: string): [number, number] =>
+      facts.find((f) => f.kingdom === 'tolerideme-villages' && f.about === about)!.is as [number, number],
+    [wide, deep] = [is('wide'), is('deep')],
+    fits = (n: number, [least, most]: [number, number]): boolean => n > least - 0.02 && n < most + 0.02,
+    { places } = kingdoms.find((k) => k.id === 'tolerideme-villages')!;
+  assert.equal(places.length, 14);
+  for (const place of places) {
+    const { buildings } = read<{ buildings: { id: string; kind: string; points: [number, number][] }[] }>(
+        `drafts/layouts/${place}.json`,
+      ),
+      sizes = buildings
+        .filter((b) => b.kind === 'house')
+        .map(({ id, points: [a, b, c] }) => {
+          const size = [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1])];
+          assert.ok(fits(size[0], wide) && fits(size[1], deep), `${place}/${id}: ${size.join(' x ')}`);
+          return size;
+        });
+    // They are all alike within one village.
+    for (const k of [0, 1])
+      assert.ok(Math.max(...sizes.map((s) => s[k])) - Math.min(...sizes.map((s) => s[k])) < 0.03, place);
+  }
+});
