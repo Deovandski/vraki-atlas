@@ -2,7 +2,7 @@
 // (Embassies & Guilds.md › Location). It is dark inside, as in Vol 3, and the outside is the illustrators' drawing of an embassy:
 // black stone, round tops and windows that shine in every colour, a pillar in the colour of each of Forway's quarters, and a moat.
 import type { Point } from '../model.ts';
-import { Mask, dice, type Canvas } from './canvas.ts';
+import { FOST, Mask, dice, type Canvas } from './canvas.ts';
 import type { Floor } from './inside.ts';
 import type { SidePoint } from './sides.ts';
 
@@ -26,7 +26,7 @@ export const shelf = (c: Canvas, x0: number, x1: number, y: number, h: number, r
   c.box(x0, y - h, x1, y, PLANK); c.row(x0 - 1, x1 + 1, y - h - 1, BOARD);
   for (let q = y - h + 1; q + 6 <= y; q += 8) { c.box(x0 + 1, q, x1 - 1, q + 6, DARK); for (let x = x0 + 1; x < x1; x += 2) if (roll() < 0.9) c.box(x, q + 1 + ((roll() * 2) | 0), x + (roll() < 0.4 ? 1 : 0), q + 6, ['262b44', '124e89', '733e39', 'a33c26', '3e8948', 'ead4aa', '4d2f7a'][(roll() * 7) | 0]); c.row(x0, x1, q + 7, BOARD); }
 };
-export const lantern = (c: Canvas, x: number, y: number, lamps: Point[]) => { c.col(x, y - 5, y - 3, EDGE); c.box(x - 2, y - 2, x + 2, y + 2, 'f2a65e'); c.box(x - 1, y - 1, x + 1, y + 1, GOLD); c.dot(x, y, 'ffffff'); lamps.push([x, y]); };
+export const lantern = (c: Canvas, x: number, y: number, lamps: Point[]) => { c.col(x, y - 5, y - 3, EDGE); c.box(x - 2, y - 2, x + 2, y + 2, 'b9dbe6'); c.box(x - 1, y - 1, x + 1, y + 1, FOST); c.dot(x, y, 'ffffff'); lamps.push([x, y]); };
 export const mug = (c: Canvas, x: number, y: number) => { c.box(x, y - 1, x + 1, y, 'c0cbdc'); c.dot(x, y - 2, 'ffffff'); };
 
 /** Forway's stairs, in the middle of the building (Deovandski, 2026-12-26: "like a spiral shape. But with hard corners"): four flights
@@ -49,12 +49,12 @@ export function stairwell(c: Canvas, mid: number, floors: Floor[], street: Mask,
     for (let i = 0; i <= 40; i += 4) { const x = mid - 20 + i, h = q((0.24 * i) / 40) - 1; step(x - 2, x + 1, h, y - 2, 'e4c896'); c.row(x - 2, x + 1, h - 9, i % 8 ? 'c98f3a' : GOLD); if (i % 8 === 0) c.col(x, h - 8, h - 1, '8b9bb4'); }
     step(mid + 22, mid + HALF, q(0.24) - 1, y - 2, 'e4c896');
     for (const s of [-1, 1]) { c.box(Math.min(mid + s * 31, mid + s * 34), up + 5, Math.max(mid + s * 31, mid + s * 34), y - 1, STONE); c.col(mid + (s < 0 ? -34 : 31), up + 5, y - 1, EDGE); }
-    for (const [x, h] of [[mid + HALF - 2, q(0.24) - 11], [mid - HALF + 2, y - 11]]) { c.box(x - 1, h, x + 1, h + 9, EDGE); c.box(x - 2, h - 3, x + 2, h, GOLD); c.dot(x, h - 2, 'ffffff'); lamps.push([x, h - 2]); }
+    for (const [x, h] of [[mid + HALF - 2, q(0.24) - 11], [mid - HALF + 2, y - 11]]) { c.box(x - 1, h, x + 1, h + 9, EDGE); c.box(x - 2, h - 3, x + 2, h, FOST); c.dot(x, h - 2, 'ffffff'); lamps.push([x, h - 2]); }
     for (let h = up; h <= y; h++) street.dot(mid, h, 3, 1);
   });
   // The top: the opening it comes out of, behind a square rail.
   const y = last.y; c.box(mid - 20, y - 11, mid + 20, y - 10, GOLD); for (let x = mid - 20; x <= mid + 20; x += 5) c.col(x, y - 9, y - 2, EDGE);
-  for (const x of [mid - 21, mid + 21]) { c.box(x - 1, y - 13, x + 1, y - 1, EDGE); c.box(x - 2, y - 15, x + 2, y - 12, GOLD); c.dot(x, y - 14, 'ffffff'); lamps.push([x, y - 14]); }
+  for (const x of [mid - 21, mid + 21]) { c.box(x - 1, y - 13, x + 1, y - 1, EDGE); c.box(x - 2, y - 15, x + 2, y - 12, FOST); c.dot(x, y - 14, 'ffffff'); lamps.push([x, y - 14]); }
 }
 
 /** What a building has besides the embassy's seven floors: Forway's palace draws its other ones with this (palace.ts). */

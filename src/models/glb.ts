@@ -67,6 +67,7 @@ export function glb(shape: Shape, round?: number): Buffer {
           metallicFactor: 0,
           roughnessFactor: p.material === 'water' || p.material === 'glass' ? 0.1 : 0.9,
         },
+        ...(p.glows && { emissiveFactor: [0, 1, 2].map((i) => light(p.colour, i)) }),
         extras: { material: p.material },
       })),
       accessors,
@@ -95,7 +96,7 @@ export interface Read {
   /** The two corners of the space it takes up, in metres. */
   box: [V3, V3];
   triangles: number;
-  parts: { name: string; colour: string; at: number[]; tri: number[] }[];
+  parts: { name: string; colour: string; glows?: true; at: number[]; tri: number[] }[];
 }
 interface Gltf {
   asset: { version: string };
@@ -114,7 +115,7 @@ interface Gltf {
   meshes?: {
     primitives: { attributes: Record<string, number>; indices?: number; material?: number; mode?: number }[];
   }[];
-  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[] } }[];
+  materials?: { pbrMetallicRoughness?: { baseColorFactor?: number[] }; emissiveFactor?: number[] }[];
   accessors?: { bufferView?: number; byteOffset?: number; componentType: number; count: number; sparse?: unknown }[];
   bufferViews?: { byteOffset?: number; byteStride?: number }[];
   buffers?: { uri?: string }[];
@@ -188,10 +189,12 @@ export function readGlb(file: Buffer): Read {
     for (const p of node.mesh === undefined ? [] : g.meshes![node.mesh].primitives) {
       if ((p.mode ?? 4) !== 4) throw new Error('it has something that is not triangles');
       const v = numbers(p.attributes.POSITION, 3),
-        colour = g.materials?.[p.material ?? -1]?.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1];
+        paint = g.materials?.[p.material ?? -1],
+        colour = paint?.pbrMetallicRoughness?.baseColorFactor ?? [1, 1, 1];
       parts.push({
         name: own,
         colour: colour.slice(0, 3).map(seen).join(''),
+        ...(paint?.emissiveFactor?.some((n) => n > 0) && { glows: true as const }),
         at: v.map((_, i) => {
           const q = i - (i % 3);
           return [0, 1, 2].reduce((n, k) => n + m[k * 4 + (i % 3)] * v[q + k], m[12 + (i % 3)]);

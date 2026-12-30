@@ -44,7 +44,7 @@
   {"id": "game-table", "kind": "table", "room": "parlor", "at": [562, 260], "size": [1.2, 0.75, 1], "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan. Its size is an estimate"},
   {"id": "game-chair-1", "kind": "chair", "room": "parlor", "at": [562, 246], "size": [0.5, 1, 0.5], "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan. Its size is an estimate"},
   {"id": "game-chair-2", "kind": "chair", "room": "parlor", "at": [562, 274], "size": [0.5, 1, 0.5], "faces": 0, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan. Its size is an estimate"},
-  {"id": "parlor-couch", "kind": "couch", "room": "parlor", "at": [579, 289], "size": [2.8, 0.9, 0.85], "faces": 0, "colour": "3f78a8", "basis": "proposed", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan has something long and blue in this corner. That it is a couch is a guess"},
+  {"id": "parlor-couch", "kind": "couch", "room": "parlor", "at": [579, 289], "size": [2.8, 0.9, 0.85], "faces": 0, "colour": "3f78a8", "basis": "stated", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan has something long and blue in this corner. That it is a couch: Deovandski, 2026-12-30"},
   {"id": "parlor-lamp-west", "kind": "chandelier", "room": "parlor", "at": [470, 252], "up": 2.9, "size": [1, 0.25, 1], "faces": 180, "basis": "drawn", "source": "Vol2/1_4.png: a round fost lamp hangs from the ceiling. Where, and how many, is an estimate"},
   {"id": "parlor-lamp-east", "kind": "chandelier", "room": "parlor", "at": [540, 252], "up": 2.9, "size": [1, 0.25, 1], "faces": 180, "basis": "proposed", "source": "As parlor-lamp-west"}
  ]

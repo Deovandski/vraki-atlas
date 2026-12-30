@@ -36,7 +36,7 @@ The map is wide enough for the sun to rise in the east while it is still night i
 
 The same sum makes the days longer in summer and shorter in winter, and it leans the edge of the night one way or the other. Nobody draws that.
 
-A town has the light of its own spot, and its lamps are lit when it is dark. From far away they run together into one light. Inside a building or a mountain, as in Sundeath, there is no night.
+A town has the light of its own spot, and its lamps are lit when it is dark. They are Fost stones, so their light is white. Only campfires, and the streets of Gandew and Sundeath, have the yellow of fire. From far away they run together into one light. Inside a building or a mountain, as in Sundeath, there is no night.
 
 The Time Keeper stands at the bottom left. The Bahyum-meter hangs over the Moody Castle, and shows once its picture is large enough on the screen.
 

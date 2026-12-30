@@ -18,7 +18,7 @@ Their type is `pixel-illustrators`, and both are always credited together. Deova
 
 1. Start from the drawn picture: `views/pixel/sanbi.png`, or `views/sides/pixel/sanbi-castle-1.png` for a second view (a castle floor, an embassy, a lighthouse, a mountain from its other side).
 2. Paint over it. Keep its size exactly (640 x 400 for nearly all of them), and keep the named places, the streets and the doors where they are, because the games put their pins there.
-3. Windows are the colour `#41587a`. A game lights every pixel of that colour at night, so use it for windows and for nothing else.
+3. Windows are the colour `#41587a`. A game lights every pixel of that colour at night, in the white of a Fost stone (`#f4fbff`), so use it for windows and for nothing else. Lamps are white too, and only the streets of Gandew and Sundeath have fire.
 4. Save it as a PNG with the same name: `pixel-illustrators/sanbi.png`, or `pixel-illustrators/sides/sanbi-castle-1.png`.
 
 - **Where they have none yet, Pixel (AI) is shown,** so they can be made in any order. Delete one and the drawn one is back.

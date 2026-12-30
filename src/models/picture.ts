@@ -5,6 +5,8 @@ import type { Part, V3 } from './model.ts';
 
 export interface Solid {
   colour: string;
+  /** It gives light, so it is as bright from every side. */
+  glows?: true;
   at: number[];
   tri: number[];
 }
@@ -70,7 +72,7 @@ export function picture(solids: Solid[], w = 480, h = 360, turn = -32): Uint32Ar
       px[y * W + x] = Math.hypot(g[0] - middle[0], g[1] - middle[2]) > size * 1.5 ? SKY : line ? LINE : GROUND;
       near[y * W + x] = t + 1e-4;
     }
-  for (const { at, tri, colour } of all) {
+  for (const { at, tri, colour, glows } of all) {
     const eye = Array.from({ length: at.length / 3 }, (_, i) => {
       const p = [0, 1, 2].map((k) => at[i * 3 + k] - middle[k]) as V3,
         depth = far - dot(p, back);
@@ -82,7 +84,7 @@ export function picture(solids: Solid[], w = 480, h = 360, turn = -32): Uint32Ar
         whole = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
       if (whole >= 0) continue; // its back: a hole in a model shows as a hole here
       const n = unit(cross([q[0] - p[0], q[1] - p[1], q[2] - p[2]], [r[0] - p[0], r[1] - p[1], r[2] - p[2]])),
-        lit = 0.62 + 0.42 * Math.max(0, dot(n, sun)),
+        lit = glows ? 1.05 : 0.62 + 0.42 * Math.max(0, dot(n, sun)),
         c = [0, 2, 4].reduce(
           (v, k) => v * 256 + Math.min(255, Math.round(parseInt(colour.slice(k, k + 2), 16) * lit)),
           0,

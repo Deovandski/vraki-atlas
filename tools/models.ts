@@ -164,7 +164,7 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
     ]);
   }
   if (fs.existsSync(path.join(dir, 'houses.json')))
-    say('houses.json', houseProblems(read<Houses>(dir, 'houses.json'), known));
+    say('houses.json', houseProblems(read<Houses>(dir, 'houses.json'), known, shapes));
   if (wrong.length) return { wrong, changed };
   const put = (name: string, now: Buffer | string, same: boolean): void => {
     kept.add(name);

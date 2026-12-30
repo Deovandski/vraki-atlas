@@ -3,7 +3,7 @@
 // with the front door in its foot, as on the town's picture. Its great hall is the one in the entry's picture: rough stone, a red staircase, a piano, a fireplace with arms over it, and a bar under a gold mirror. No source says
 // what is on the other floors, so what stands there is Claude's proposal, made of what the lore says about the kingdom.
 import type { Point } from '../model.ts';
-import { Mask, dice, type Canvas } from './canvas.ts';
+import { FOST, Mask, dice, type Canvas } from './canvas.ts';
 import { DARK, GOLD, PAPER, lantern, mug, papers, person, shelf } from './embassy.ts';
 import type { Floor } from './inside.ts';
 import type { SidePoint } from './sides.ts';
@@ -96,7 +96,7 @@ export function insideTolerideme(c: Canvas, points: SidePoint[], _layout: unknow
   // The piano, at the foot of the stairs, with its lamp.
   c.box(px - 11, y1 - 19, px + 11, y1 - 2, BLACK); c.box(px - 9, y1 - 17, px + 9, y1 - 13, '3a3040'); c.box(px - 12, y1 - 11, px + 12, y1 - 9, BLACK); for (let x = px - 10; x < px + 10; x += 2) c.dot(x, y1 - 11, 'ffffff'); c.box(px + 4, y1 - 24, px + 8, y1 - 20, 'f4d9a0'); c.col(px + 6, y1 - 20, y1 - 19, GOLD); lamps.push([px + 6, y1 - 22]); person(c, px - 3, y1 + 2, 'e43b44', 'f6757a'); c.box(px - 6, y1 + 1, px + 1, y1 + 1, BLACK);
   // Two round chandeliers, full of little lamps under shades.
-  for (const [x, r] of [[px - 2, 18], [bx - 4, 0]].slice(0, 1)) { const y = y2 + 23; for (const i of [-r / 2, 0, r / 2]) c.line([[x, y2 + 8], [x + i, y - 2]], BLACK); c.row(x - r, x + r, y, BLACK); c.row(x - r + 2, x + r - 2, y + 1, '9a7a4a'); for (let i = -r; i <= r; i += 6) { c.box(x + i - 1, y - 4, x + i + 1, y - 2, 'fff0c0'); c.dot(x + i, y - 1, GOLD); } lamps.push([x - (r >> 1), y - 3], [x + (r >> 1), y - 3]); }
+  for (const [x, r] of [[px - 2, 18], [bx - 4, 0]].slice(0, 1)) { const y = y2 + 23; for (const i of [-r / 2, 0, r / 2]) c.line([[x, y2 + 8], [x + i, y - 2]], BLACK); c.row(x - r, x + r, y, BLACK); c.row(x - r + 2, x + r - 2, y + 1, '9a7a4a'); for (let i = -r; i <= r; i += 6) { c.box(x + i - 1, y - 4, x + i + 1, y - 2, FOST); c.dot(x + i, y - 1, 'b9dbe6'); } lamps.push([x - (r >> 1), y - 3], [x + (r >> 1), y - 3]); }
 
   // 2: the feast hall: one long table, where a toast can last for hours, and where a Leader is said goodbye to. In the tower, the toilets
   // that everybody shares, because nothing that the fields can use is wasted.

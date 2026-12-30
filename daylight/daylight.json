@@ -32,6 +32,12 @@
     "basis": "proposed",
     "note": "The colour is written. A full moon on Paulin 72nd, 1039 A.G., and as many days from one to the next as on Earth."
   },
+  "lamps": {
+    "colour": "#f4fbff",
+    "torches": ["gandew", "sundeath"],
+    "basis": "ruled",
+    "note": "Every lamp is a Fost stone and shines white (Deovandski, 2026-12-30: \"make sure to switch over the light in the houses from yellow to white (fost stone lamps.)\"). 'torches' are the towns whose streets are lit by fire, as the World Lore says of Gandew's public places and of Sundeath. Campfires are fire everywhere. The exact shade of white is proposed."
+  },
   "look": {
     "dark": 0.9,
     "moonlit": 0.85,
