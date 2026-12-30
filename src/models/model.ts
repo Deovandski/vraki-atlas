@@ -9,7 +9,19 @@ export const BASIS = ['drawn', 'stated', 'proposed'] as const;
 export type Basis = (typeof BASIS)[number];
 
 /** What something is made of, for a reader that has its own stone or its own water. */
-export const MATERIALS = ['stone', 'wood', 'metal', 'cloth', 'glass', 'leaves', 'paper', 'water', 'fire'] as const;
+export const MATERIALS = [
+  'stone',
+  'wood',
+  'metal',
+  'cloth',
+  'glass',
+  'leaves',
+  'paper',
+  'water',
+  'fire',
+  'feathers',
+  'horn',
+] as const;
 export interface Paint {
   id: string;
   /** `rrggbb`, as the eye sees it (sRGB). */
@@ -86,11 +98,33 @@ export interface Shape {
   what: string;
   /** How sure the sizes are, as a whole. */
   sizes: { basis: Basis; source: string };
+  /** It has these parts of another model too, moved by so many metres: those whose id starts with one of the words. Its
+   *  paints and sources can be used here. */
+  like?: { model: string; only: string[]; move: V3 };
   sources: Record<string, string>;
   paints: Paint[];
   /** What one bumps into. Where there is none of it, one walks past, through or under. */
   solid: Solid[];
   parts: Part[];
+}
+
+/** A shape with what it takes from another one written out, and without the paints that no part of it has. */
+export function joined(shape: Shape, other: Shape): Shape {
+  const { like, ...own } = shape,
+    [x, y, z] = like!.move,
+    parts = [
+      ...own.parts,
+      ...other.parts
+        .filter((p) => like!.only.some((word) => p.id.startsWith(word)))
+        .map((p): Part => ({ ...p, at: [(p.at?.[0] ?? 0) + x, (p.at?.[1] ?? 0) + y, (p.at?.[2] ?? 0) + z] })),
+    ],
+    paints = [...own.paints, ...other.paints.filter((p) => !own.paints.some((q) => q.id === p.id))];
+  return {
+    ...own,
+    sources: { ...other.sources, ...own.sources },
+    paints: paints.filter((p) => own.paints.includes(p) || parts.some((q) => q.paint === p.id)),
+    parts,
+  };
 }
 
 /** Something that stands somewhere: at a point of a town, or in a room. */
@@ -171,4 +205,31 @@ export interface Houses {
   /** Which places belong to a kingdom. */
   kingdoms: { id: string; places: string[]; basis: Basis; source: string }[];
   facts: HouseFact[];
+}
+
+/** One thing that is true about a creature (models/creatures.json). */
+export interface CreatureFact {
+  id: string;
+  /** How tall it is to its head and to its crest, how wide with its wings spread, how high the eyes of its rider are,
+   *  how fast it flies, also in a hurry, how fast it goes up and down, also in a hurry, and how high it goes. */
+  about: 'tall' | 'crest' | 'wings' | 'eyes' | 'speed' | 'fast' | 'climb' | 'climb-fast' | 'highest';
+  /** Metres, or metres a second. */
+  is: number;
+  say: string;
+  basis: Basis;
+  source: string;
+}
+export interface Creature {
+  id: string;
+  name: string;
+  /** What it looks like, by what it does, and what a rider needs on it, each a model of models/shapes/. */
+  models: { does: 'stands' | 'flies'; model: string; rider: string }[];
+  /** Where its wings turn in the model that flies: the parts whose id starts with `parts`, around the spot `at`. */
+  wings: { parts: string; at: V3 }[];
+  facts: CreatureFact[];
+}
+export interface Creatures {
+  format: number;
+  _about: string[];
+  creatures: Creature[];
 }

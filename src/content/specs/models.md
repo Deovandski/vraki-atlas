@@ -14,7 +14,7 @@ chart:
     - { kind: store, icon: "🧊", title: "A file that opens anywhere", code: "models/made/" }
     - { icon: "📍", title: "Put it somewhere", text: "at a spot of a town, or in a room", code: "models/places/" }
 sheet:
-  reads: "`models/shapes/`, `models/places/`, `models/houses.json`, `models/by-hand/`, `drafts/layouts/` and `drafts/sides.json`"
+  reads: "`models/shapes/`, `models/places/`, `models/houses.json`, `models/creatures.json`, `models/by-hand/`, `drafts/layouts/` and `drafts/sides.json`"
   writes: "`models/made/`: a model file (glTF 2.0) and a picture each, a list of them all, and where the street lamps stand"
   checked: "`npm run models -- --check` and `tools/test-models.ts`"
   code: ["models/README.md", "src/models/", "tools/models.ts", "drafts/sides.json"]
@@ -40,5 +40,7 @@ Street lamps stand in rows, so a road only says how far apart they are. The prog
 How the houses of a town stand is a short list too: how straight their rows are, how far apart they are and how many storeys they have. A game fills the streets between the named houses with it. What is true of a whole kingdom is written once, with the towns and villages it holds for. The list also has the colours of the walls, the roofs and the light, and the lamp that hangs by the door.
 
 **Each model comes twice:** in full, and light, with few triangles, for whoever sees it from across a street. It also says what one bumps into, as a few simple boxes and drums. Whatever is outside of them is free, so one can walk under an arch.
+
+A creature has a few numbers beside its models: how tall it is, how far its wings reach and how fast it flies. The program compares the sizes with the models. A creature that flies has two models, one with folded wings and one with spread ones, and the list says around which spot each wing turns.
 
 Beside each model is a picture of it with a person for scale, made without a browser or a graphics card, so that a pull request shows what changed.

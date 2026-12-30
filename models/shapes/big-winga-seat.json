@@ -1,0 +1,31 @@
+{
+ "format": 1,
+ "id": "big-winga-seat",
+ "name": "Seat on a Big Winga",
+ "status": "draft",
+ "what": "What a rider needs on a Big Winga that stands: a seat with a back, behind its neck, and the reins from their hands to its beak. It has the same zero as big-winga, so both are put down at one spot.",
+ "sizes": {"basis": "proposed", "source": "The back is about 0.6 metres high over the guard's hips in the picture, and everything else follows from somebody of 1.7 metres."},
+ "sources": {
+  "guard": "The illustration of a Forway guard on one (Guards/Forway Winga and Big Winga.png), by Mitsukiven and Feiourm",
+  "under": "The rider hides what they sit on in the picture, so the cushion and how it is held are guesses"
+ },
+ "paints": [
+  {"id": "board", "colour": "34383e", "material": "wood"},
+  {"id": "board-edge", "colour": "22252a", "material": "wood"},
+  {"id": "leather", "colour": "7a4a2c", "material": "cloth"},
+  {"id": "strap", "colour": "8a5a34", "material": "cloth"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, -0.35], "size": [1, 2.4, 1.8]}
+ ],
+ "parts": [
+  {"id": "cushion", "form": "box", "paint": "leather", "size": [0.46, 0.1, 0.44], "at": [0, 1.4, -0.98], "basis": "proposed", "source": "under"},
+  {"id": "back", "form": "box", "paint": "board", "size": [0.5, 0.78, 0.06], "at": [0, 1.46, -1.22], "basis": "drawn", "source": "guard"},
+  {"id": "back-top", "form": "box", "paint": "board-edge", "size": [0.54, 0.05, 0.08], "at": [0, 2.24, -1.22], "near": true, "basis": "drawn", "source": "guard"},
+  {"id": "arm-west", "form": "box", "paint": "board", "size": [0.06, 0.08, 0.5], "at": [-0.18, 1.32, -0.88], "basis": "proposed", "source": "under"},
+  {"id": "arm-east", "form": "box", "paint": "board", "size": [0.06, 0.08, 0.5], "at": [0.18, 1.32, -0.88], "basis": "proposed", "source": "under"},
+  {"id": "rein-west", "form": "tube", "paint": "strap", "path": [[-0.1, 1.9, -0.56, 0.03, 0.03], [-0.3, 1.9, -0.23, 0.03, 0.03], [-0.42, 2.12, 0.1, 0.03, 0.03], [-0.19, 2.3, 0.46, 0.03, 0.03]], "curve": 3, "sides": 5, "basis": "drawn", "source": "guard"},
+  {"id": "rein-east", "form": "tube", "paint": "strap", "path": [[0.1, 1.9, -0.56, 0.03, 0.03], [0.3, 1.9, -0.23, 0.03, 0.03], [0.42, 2.12, 0.1, 0.03, 0.03], [0.19, 2.3, 0.46, 0.03, 0.03]], "curve": 3, "sides": 5, "basis": "drawn", "source": "guard"},
+  {"id": "rein-hands", "form": "tube", "paint": "strap", "path": [[-0.1, 1.9, -0.56, 0.03, 0.03], [0.1, 1.9, -0.56, 0.03, 0.03]], "sides": 5, "basis": "drawn", "source": "guard"}
+ ]
+}

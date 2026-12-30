@@ -1,0 +1,35 @@
+{
+ "format": 1,
+ "_about": [
+  "How large the creatures are that a game shows in 3D, and how they move, in metres and seconds.",
+  "What each looks like is a model of models/made/. The World Lore says what they are, and it wins.",
+  "`models` has what it looks like while it stands and while it flies, and what a rider needs on it. Both have the same zero, so they are put down at one spot.",
+  "`wings` says where a wing turns in the model that flies: every part whose id starts with `parts`, around the spot `at`.",
+  "One fact on a line. `basis` is as in a layout: drawn, stated or proposed."
+ ],
+ "creatures": [
+  {
+   "id": "big-winga",
+   "name": "Big Winga",
+   "models": [
+    {"does": "stands", "model": "big-winga", "rider": "big-winga-seat"},
+    {"does": "flies", "model": "big-winga-flying", "rider": "big-winga-seat-flying"}
+   ],
+   "wings": [
+    {"parts": "wing-west", "at": [-0.34, 1.34, 0.2]},
+    {"parts": "wing-east", "at": [0.34, 1.34, 0.2]}
+   ],
+   "facts": [
+    {"id": "head", "about": "tall", "is": 2.9, "say": "It is about 2.9 metres tall to the top of its head.", "basis": "stated", "source": "World Lore › Beasts, Big Wingas, Size in its picture"},
+    {"id": "crest", "about": "crest", "is": 3.5, "say": "With its crest it is about 3.5 metres.", "basis": "stated", "source": "World Lore › Beasts, Big Wingas, Size in its picture"},
+    {"id": "wingspan", "about": "wings", "is": 7.5, "say": "With its wings spread it is about 7.5 metres from tip to tip.", "basis": "proposed", "source": "The Wanderer's guess. A small Winga in the guards' picture is 2.5 times as wide, with its wings up, as it is high, which would make 7.3 metres"},
+    {"id": "rider-eyes", "about": "eyes", "is": 2.3, "say": "While it stands, the eyes of the guard on its back are about 2.3 metres over the ground.", "basis": "drawn", "source": "The illustration of a Forway guard on one (Guards/Forway Winga and Big Winga.png), by Mitsukiven and Feiourm, by its ruler"},
+    {"id": "speed", "about": "speed", "is": 12, "say": "It flies about 12 metres a second.", "basis": "proposed", "source": "The Wanderer's guess. The World Lore only has how far a small Winga gets in a day"},
+    {"id": "hurry", "about": "fast", "is": 28, "say": "In a hurry it flies about 28 metres a second.", "basis": "proposed", "source": "The Wanderer's guess"},
+    {"id": "climb", "about": "climb", "is": 7, "say": "It goes up and down by about 7 metres a second.", "basis": "proposed", "source": "The Wanderer's guess"},
+    {"id": "climb-hurry", "about": "climb-fast", "is": 14, "say": "In a hurry it goes up and down by about 14 metres a second.", "basis": "proposed", "source": "The Wanderer's guess"},
+    {"id": "highest", "about": "highest", "is": 120, "say": "With a rider it goes no higher than about 120 metres over the ground.", "basis": "proposed", "source": "The Wanderer's guess. The World Lore says that Wingas fly high, without a number"}
+   ]
+  }
+ ]
+}
