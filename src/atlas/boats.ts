@@ -22,3 +22,8 @@ export function boats(atlas: Atlas, paths: Stretch[]): Boats {
     return { line: line!.slice().reverse(), dry: dry.map((n) => line!.length - n).reverse() };
   };
 }
+/** Whether the last stretch to a town is on land. A dock can have a road along its quay, as the east bank of Deltacross has. */
+export function onLand(paths: Stretch[]): (town: string, circle: number) => boolean {
+  const land = new Set(paths.flatMap((s) => (s.on === 'land' ? [s.id] : [])));
+  return (town, circle) => land.has(`${town}~${circle}`);
+}

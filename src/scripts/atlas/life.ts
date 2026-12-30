@@ -3,7 +3,7 @@
 // (map.ts). Who is where is src/atlas/life.ts (the world, from the date) and src/atlas/strolls.ts (a town).
 import { loading, loadingPicture } from '../../components/reusable/loading.ts';
 import { covers, nameOf, placeSpot } from '../../atlas/actions.ts';
-import { boats } from '../../atlas/boats.ts';
+import { boats, onLand } from '../../atlas/boats.ts';
 import { MONTHS, dateOf, dateWords, dayOf, dayOnEarth } from '../../atlas/clock.ts';
 import { NOW } from '../../atlas/factions.ts';
 import { wayIn } from '../../atlas/gates.ts';
@@ -313,6 +313,7 @@ export class LifeLayer {
         sun: (day, at) => this.sun.risesAndSets(day, at),
         wayIn: (town, circle) => wayIn(atlas, town, circle),
         boats: boats(atlas, this.paths),
+        onLand: onLand(this.paths),
         circles,
         roads: [...app.world.routes, ...app.world.lanes],
         size: app.world.size,

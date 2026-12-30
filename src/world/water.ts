@@ -1,7 +1,8 @@
 // The way a boat takes from one road circle to the next, where there is water on the map. The circles count the days and
 // some of them are drawn on the shore or on an island, so a straight line between them goes over land (Deovandski,
 // 2026-12-30: "specifically near Forway, where the boat went into the land"). No circle moves for it, and no day changes:
-// this is only where a boat is seen. The water is the one of the world map's picture, as tools/scenery.ts traced it.
+// this is only where a boat is seen. The water is the one of the world map's picture, as tools/scenery.ts traced it, and
+// inside a city the one of the city's picture, which lies over it.
 // No disk in here: `npm run world` (tools/world.ts) writes it into world/paths.json as `line` and `dry`.
 import type { Point } from '../atlas/model.ts';
 import type { End, Path, World } from './types.ts';

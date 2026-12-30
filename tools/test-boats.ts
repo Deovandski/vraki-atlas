@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { boats } from '../src/atlas/boats.ts';
+import { boats, onLand } from '../src/atlas/boats.ts';
 import { wayIn } from '../src/atlas/gates.ts';
 import { Life } from '../src/atlas/life.ts';
 import { Atlas, keyOf, type Point, type Sources } from '../src/atlas/model.ts';
@@ -28,6 +28,7 @@ const life = new Life({
   },
   wayIn: (town, circle) => wayIn(atlas, town, circle),
   boats: boats(atlas, paths),
+  onLand: onLand(paths),
   name: (id) => String(atlas.get(keyOf('places', id))?.name ?? id),
   circles: world.circles as never,
   roads: [...world.routes, ...world.lanes] as never,
@@ -81,6 +82,12 @@ test('a road circle that is drawn on land has its boats on the water beside it',
     assert.deepEqual(forway.line[forway.camps[circles.indexOf(id)]], c.boat);
   }
   assert.equal(forway.boat[0], false, 'it leaves Forway by its gate, on wheels');
+});
+test('the road along the quay of Deltacross is for wagons, although it ends at a dock', () => {
+  const w = ways.find((x) => x.id.endsWith('forway deltacross'))!;
+  assert.ok(w.boat.every((b) => !b));
+  const out = ways.find((x) => x.id.endsWith('deltacross triangle'))!;
+  assert.deepEqual([out.boat[0], out.boat.at(-1)], [false, true]);
 });
 test('where there is no river on the map the boat is a wagon, both ways', () => {
   for (const id of ['minala fork-point', 'fork-point minala']) {
@@ -151,5 +158,4 @@ test('a wagon sleeps in the Sunpathing Tower beside its road circle, with no cam
     .find((m) => m.roof && m.says().includes('Sunpathing Tower'));
   assert.ok(asleep?.rests && !asleep.boat);
   assert.match(asleep.says(), /, at .*Sunpathing Tower.* for the night/);
-  console.log(asleep.says());
 });

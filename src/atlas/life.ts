@@ -47,6 +47,8 @@ export interface Places {
   mail: Pick<Mail, 'posts' | 'days' | 'line' | 'own' | 'rests'> & Partial<Pick<Mail, 'resting' | 'spot'>>;
   /** The way a boat takes between two neighbours of a road, where the straight one goes ashore (world/paths.json). */
   boats?: Boats;
+  /** Is the stretch between a town and a road circle on land, by world/paths.json? A dock can have a road along its quay. */
+  onLand?: (town: string, circle: number) => boolean;
   /** The days that storms take from a letter: for each, how many days it has flown by then (winga.ts). Without it: none. */
   held?: (from: string, to: string, day: number) => number[];
   /** When the sun comes up and goes down at a spot on a day, in days past midnight (sun.ts). Without it: at six and at six. */
@@ -193,7 +195,7 @@ export class Life {
       // on the water. A boat has a way of its own where the straight one goes ashore.
       const end = (town: string, dot: Point, n: number): { corners: Point[]; by: boolean[] } => {
         const gate = places.wayIn?.(town, ids[n]),
-          boat = gate ? !gate.land : wet[n],
+          boat = (gate ? !gate.land : wet[n]) && !places.onLand?.(town, ids[n]),
           own = places.boats?.(town, ids[n]),
           road = gate?.points.slice().reverse() ?? [dot];
         if (!own) return { corners: [...road, at[n]], by: [...road.map(() => boat), boat] };
