@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Gate } from '../src/atlas/gates.ts';
-import type { Point } from '../src/atlas/model.ts';
+import type { Layout, Point } from '../src/atlas/model.ts';
+import type { Joined } from '../src/atlas/pixel/inside.ts';
 import { Scenery, WET } from '../src/atlas/pixel/scenery.ts';
 import type { ViewData } from '../src/atlas/pixel/view.ts';
 import { fade } from '../src/atlas/towns.ts';
@@ -18,6 +19,7 @@ import { post } from '../src/atlas/winga.ts';
 import { worldProblems } from '../src/world/check.ts';
 import { pathsText, stretches } from '../src/world/paths.ts';
 import type { Path, WorldFiles } from '../src/world/types.ts';
+import { waypointProblems, type Ground, type Waypoint } from '../src/world/waypoints.ts';
 import { overWater, type GateAt, type Wet } from '../src/world/water.ts';
 
 export const WORLD = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'world');
@@ -99,9 +101,30 @@ export function makePaths(): boolean {
   fs.writeFileSync(PATHS, pathsText(paths));
   return true;
 }
+/** The waypoints, with every place and view that one can name: the layouts, the second views and the world map itself. */
+export function waypointFiles(): {
+  file: { format: number; waypoints: Waypoint[] };
+  places: Set<string>;
+  grounds: Map<string, Ground>;
+} {
+  const root = path.dirname(WORLD),
+    world = read<WorldFiles['world']>('world-map.json'),
+    grounds = new Map<string, Ground>([['world', { bounds: [0, 0, ...world.size], rooms: [] }]]),
+    json = (...at: string[]) =>
+      fs
+        .readdirSync(path.join(root, ...at))
+        .filter((f) => f.endsWith('.json'))
+        .map((f): unknown => JSON.parse(fs.readFileSync(path.join(root, ...at, f), 'utf8')));
+  for (const { id, frame } of json('drafts', 'layouts') as Layout[])
+    if (frame.bounds) grounds.set(id, { bounds: frame.bounds, rooms: [] });
+  for (const { id, size, rooms = [], floors = [] } of json('views', 'sides') as (ViewData & Joined)[])
+    grounds.set(id, { bounds: [0, 0, ...size], rooms: [...rooms, ...floors].map((r) => r.id) });
+  return { file: read('waypoints.json'), places: new Set(world.places.map((p) => p.id)), grounds };
+}
 /** What is wrong with world/, paths.json included. */
 export function problems(): string[] {
-  const files = worldFiles();
+  const files = worldFiles(),
+    { file, places, grounds } = waypointFiles();
   let paths: Path[];
   try {
     paths = made(files);
@@ -113,6 +136,7 @@ export function problems(): string[] {
       ? []
       : ['paths.json is not up to date with the roads and the travel rules: run `npm run world`.']),
     ...worldProblems(files, paths),
+    ...waypointProblems(file, places, grounds),
   ];
 }
 

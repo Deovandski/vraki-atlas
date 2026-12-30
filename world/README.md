@@ -10,6 +10,7 @@ What is true on the map of Vraki, as data. This folder is its one home (Deovands
 | `paths.json` | Every stretch between two road circles, and who can go along it. Made by `npm run world`, never edited by hand |
 | `travel.json` | The travel rules as numbers: what each ball is worth, fares, ways to travel, nights, food, crossings, where no Shared Boat goes, and Winga mail |
 | `water-regions.json` | The lakes, rivers, bays and seas |
+| `waypoints.json` | Where each picture of the novels was "taken", so that Vraki-Wanderer can let somebody stand there |
 | `world-map.json` | Places, landmarks, road circles, routes, small roads, factions in 1039 A.G., danger, and the map's questions and rulings |
 | `zones.json` | The 53 zones: the only borders on the map. Everything else names zones by `id` |
 
@@ -67,3 +68,25 @@ One line of `paths.json` is one stretch between two neighbours: a road circle an
 The roads are counted in circles, and some circles of the waterways are drawn on the shore, on an island or in a forest. No circle moves for a boat. `npm run world` ([src/world/water.ts](../src/world/water.ts)) looks for the water on the map's picture, as [drafts/scenery.json](../drafts/scenery.json) traced it, and inside a city on the city's own picture ([views/](../views)), which lies over the map and has a shore of its own. So run it after `npm run views` changed a city by the water. A boat at such a circle lies on the nearest water. Where that isn't the right one, `world-map.json` says it by hand: `boat` on a circle is where its boats lie, and a line of `boat_ways` has the corners between the two ends of a stretch, for a river that trees or a lighthouse hide (`dry` when all of it goes over land).
 
 Danger isn't in it, because the bandits change with the years: it is the zones' (or a circle's own, `danger` in `world-map.json`), and [danger/](../danger) has every year.
+
+## A waypoint
+
+One line of `waypoints.json` is one picture of the novels, and where somebody stands to see it (asked by Deovandski, 2026-12-27). Deovandski sets each spot. Only the published volumes belong in this file, and every one of their 88 pictures has its line, in the order of the books.
+
+| Field | What it says |
+|---|---|
+| `id` | `vol-<volume>-<chapter>-<subchapter>`. It is for good, and never comes from the place |
+| `picture` | The file in HusbandOutWorld's `Legacy/`, next to the volume. The prologue is chapter 0, and the epilogue is the last number |
+| `place` | A place of the world map, or null when the picture shows none, such as the open road |
+| `view` | Whose coordinates `at` uses: a layout, a view in `views/sides/`, or `world` for a spot in no place. Null while the Atlas has no view of what the picture shows |
+| `room` | The room of that view, or the floor where the view only has floors |
+| `near` | The id of a landmark, so that the spot can be found again when its town is redrawn |
+| `at` | Where somebody stands, or null until it is set |
+| `eye` | How high the eyes are above the ground, in metres |
+| `bearing` | Where they look, in degrees: 0 is north, 90 is east |
+| `pitch` | How far up or down they look, from -90 (down) to 90 (up) |
+| `fov` | The height of the picture, in degrees |
+| `basis` | `proposed` is Claude's reading, `stated` is a spot that Deovandski set or approved |
+| `source` | Where the place comes from: the volume, the chapter and what the text says |
+
+Setting a spot fills in `at`, `bearing`, `pitch` and `fov` together. The check is [src/world/waypoints.ts](../src/world/waypoints.ts).

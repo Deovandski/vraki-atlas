@@ -72,6 +72,8 @@ There are twenty types now, in one list for every game (`shops/shops.json`):
 - **The shore was drawn twice, and not at the same spot.** A layout has a rough outline of the water, and the picture has the finer shore of the world map. A shop on land in one could be in the water in the other, which is how Endlessfog's butcher got wet. A shop now has to be on land in both.
 - **Two more towns are full.** Deltacross lies on small islands, and Tolerideme's houses stand wall to wall between its farms. Six of the trades in each now sell on the market square, so 327 shops have a spot of their own.
 
+The same question was then asked of every other place, and some of them stood in the water too. Three inns of Endlessfog and a lender in Triangle had been put there by the program, so they moved to the shore. In Freeish the outline of the lake had left out Governor State's island, which Deovandski's map shows. And Tastyleaf stands over its swamp on purpose: its places now say that they are on posts, and the great tree that it has roots there.
+
 In the smallest towns a few shops still stand at the edge, right beside the last houses.
 
 ![Sanbi's pixel picture, up close: small houses with striped awnings in different colours, each with a square sign beside its door, among the plain blue roofs](img/2026-12-30-shops.png)
@@ -79,6 +81,18 @@ In the smallest towns a few shops still stand at the edge, right beside the last
 *Shops in Sanbi. Each type has its own awning and sign, the same in every town.*
 
 None of the new shops has a name: names are Deovandski's. All the spots, and the looks, are proposals until Deovandski has seen them.
+
+## How large is it?
+
+A map drawn by hand has no size in metres, but a game that one walks through needs one. For most towns it is worked out from the people: 150 of them to a hectare of the streets that are drawn. Six places have too little drawn for that, or nothing at all, and Vraki-Wanderer, the 3D walk, had to leave them out. Each now has an estimate, and says where it comes from:
+
+- **Aldemeri** is a bit larger than the Lishin Ruins, as Deovandski said (2026-12-24). Counting its people would have made it smaller.
+- **Bahyum** is measured by its watchtowers. They are 8 metres across, like the towers of Sanbi Castle.
+- **Cruro** and **Fuhrair** go by their people, counted over the land they live on.
+- **Endlessboil** has nothing to measure, so it has the size of Endlessfog, its neighbour.
+- **Hifuna** is one camp, about as large as a village of 15 houses.
+
+All six are proposals.
 
 ## Questions the drawing raised
 

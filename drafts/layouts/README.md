@@ -12,7 +12,7 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `space`: `world` (pixels of the 4000 x 2000 world map), `picture` (pixels of `frame.picture.path`; Sanbi until 2026-12-26, none now) or `local` (metres from the centre, x east and y south; `frame.at` is the centre on the world map; every village).
 - `on_map` (a `picture` only): `[a, b, c, d, e, f]`, from the picture to the world map: `x = a·x + b·y + c`, `y = d·x + e·y + f`. The city view needs it to know what lies around the town.
 - `view`: `top`, or `front` for Gandew, drawn as a mountainside.
-- `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` is a proposal (`scale_basis`), null when there is nothing to work it out from.
+- `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` says how many metres one unit is, and `scale_basis` where that comes from, starting with `proposed:` when it is Claude's. Every layout has both (`tools/test-scales.ts`), because Vraki-Wanderer can't open a place without a size.
 
 **ground, ways, walls, districts, buildings**: `id`, `kind`, `name`, `points` `[[x, y], …]`, `closed` (true for an area), `from`, `to`, `basis`, `source`, and sometimes `width` (metres), `surface`, `leads` (ids of the places a road goes to) or `direction`.
 
@@ -28,6 +28,8 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 **places, exits**: the same, with `at` `[x, y]` instead of `points`. A place whose `kind` is an `id` of [shops/shops.json](../../shops/shops.json) is such a shop. `ref` is the landmark's id in `world/world-map.json`, where its name stays. An exit's `kind` says what leaves there (`road`, `lane`, `boat`, or `village` for the way to a village inside the layout); one along the map's blue road circles is a `boat`. It has `leads`, and `km` when the road is some way off.
 
 **places** beyond the landmarks: `market`, `restaurant`, `workshop`, `dock`, `pier`, `camp`, `home`, `lender`, `embassy`, `tailor`, `scientist`, `trader`, `food-stall` and `lighthouse` are the spots a game opens. The ones Claude placed say `proposed`: drag them where they belong. `../../views/` is drawn from all of this (`npm run views`).
+
+**In the water:** a place stands on land, by its own layout and by the world map, and `npm test` says so when it doesn't. One that belongs over the water says what it stands on: `"over_water"` is `posts`, or `roots` for a tree that grows there. Tastyleaf is built like that, over its swamp. A dock needs nothing.
 
 **gates** (cities only; Deovandski approved them on 2026-12-26): where the roads of the world map meet the streets. A road ends at its gate and a boat at its dock, not at the town's marker. The rules are in [white paper 14](../../docs/white-paper/14-where-roads-meet-streets.md).
 - `kind`: `road` (by land) or `dock` (by boat). `name`, `at`, `basis` and `source` as above.

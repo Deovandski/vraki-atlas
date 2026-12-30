@@ -66,7 +66,7 @@ export interface Look {
   /** The town is inside a mountain: rock all round its streets, and the desert in front of its doors. Roads close together share one. */
   cave?: boolean;
 }
-export interface Thing { /** The middle of its yard, in the layout's units, when that isn't the place's own spot. */ middle?: Point; draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number }
+export interface Thing { /** The middle of its yard, in the layout's units, when that isn't the place's own spot. */ middle?: Point; draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number; /** Of an island: how many dots larger than life it is drawn, with water all round, so that what stands on it has room. */ room?: number }
 export interface Looks { places: Record<string, Look>; things: Record<string, Thing> }
 
 type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number; /** Metres from one street lamp to the next, down the middle of the road. */ lamps?: number; /** A wall with a gate on every road through it. */ gated?: boolean; /** What a field grows, when it isn't left to chance. */ crop?: string };
@@ -98,8 +98,9 @@ const BY_KIND: Record<string, string> = { inn: 'inn', gate: 'arch', 'tribe-hut':
 const OWN_ROOF: Record<string, string> = { workshop: 'slate', lender: 'bark', home: 'brown', scientist: 'teal' };
 // Every kind of shop has a front of its own (shops.ts).
 for (const [kind, front] of Object.entries(FRONTS)) { SPRITES[`shop-${kind}`] = { draw: shopfront(front), ...SHOP }; BY_KIND[kind] = `shop-${kind}`; }
-const BY_WORD: [RegExp, string][] = [[/embassy/, 'embassy'], [/castle$|palace/, 'castle'], [/market/, 'market'], [/fountain/, 'fountain'], [/geyser/, 'geyser'], [/quarry|pit$/, 'pit'], [/mining|mine/, 'mine'], [/stadium/, 'stadium'], [/bell/, 'bell'], [/factory|extract|processing/, 'factory'], [/statue|homage/, 'statue'], [/farm|herd/, 'farm'], [/hive/, 'hive'], [/ruin/, 'ruin'], [/camp$/, 'tent'], [/hut$/, 'hut'], [/dock|port$|wharf/, 'none'], [/mill/, 'mill'], [/elevator/, 'lift']];
-const WATERSIDE = (p: Spot) => p.kind === 'dock' || p.kind === 'pier' || /dockyard$|-docks?$|-port$|wharf$/.test(String(p.id));
+const BY_WORD: [RegExp, string][] = [[/(hostel|hotel|lodge|\binn)$/, 'inn'], [/embassy/, 'embassy'], [/castle$|palace/, 'castle'], [/market/, 'market'], [/fountain/, 'fountain'], [/geyser/, 'geyser'], [/quarry|pit$/, 'pit'], [/mining|mine/, 'mine'], [/stadium/, 'stadium'], [/bell/, 'bell'], [/factory|extract|processing/, 'factory'], [/statue|homage/, 'statue'], [/farm|herd/, 'farm'], [/hive/, 'hive'], [/ruin/, 'ruin'], [/camp$/, 'tent'], [/hut$/, 'hut'], [/dock|port$|wharf/, 'none'], [/mill/, 'mill'], [/elevator/, 'lift']];
+/** A place that belongs on the shore, such as a dock. */
+export const WATERSIDE = (p: Spot) => p.kind === 'dock' || p.kind === 'pier' || /dockyard$|-docks?$|-port$|wharf$/.test(String(p.id));
 const HOUSES: readonly string[] = ['house', 'stilt-house', 'ruined-house', 'home', 'to-go-restaurant'];
 const PLANKS: readonly string[] = ['dock', 'boardwalk', 'bridge'];
 const WIDE: Record<string, number> = { 'main-street': 6, 'main-road': 6, 'ring-road': 5, street: 4, trail: 3, lane: 3, quay: 4, dock: 5, boardwalk: 4, bridge: 5, 'cliff-walk': 3, stairs: 3, terrace: 4, elevator: 1 };
@@ -153,7 +154,9 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   water = water.or(cut);
   // Dry where people live: a village's houses and lanes, the islands, the tribes' land and the ground under a town's streets.
   const built = list('buildings').reduce((m, b) => { const [x, y] = middle(all(b.points)); return m.dot(x, y, local ? 15 : 9, local ? 12 : 7); }, blank());
-  const firm = area([...kinds('ground', 'island'), ...kinds('districts', 'tribe-land', 'level')]).or(built).or(local ? core.grow(6) : blank()).or(local ? spots.filter(({ p }) => !WATERSIDE(p)).reduce((m, { at }) => m.dot(at[0], at[1], 14, 11), blank()) : blank());
+  const isles = kinds('ground', 'island').flatMap((s) => { const n = thingOf(s)?.room; return n ? [blank().area(all(s.points)).grow(n)] : []; });
+  for (const m of isles) { water = water.or(m.grow(7)); sea = sea.or(m.grow(7)); }
+  const firm = isles.reduce((m, s) => m.or(s), blank()).or(area([...kinds('ground', 'island'), ...kinds('districts', 'tribe-land', 'level')]).or(built).or(local ? core.grow(6) : blank()).or(local ? spots.filter(({ p }) => !WATERSIDE(p)).reduce((m, { at }) => m.dot(at[0], at[1], 14, 11), blank()) : blank()));
   water = water.not(local ? smooth(firm, 13) : firm);
   // A canal dug through ground that the map has as sea is a canal there too.
   const dug = kinds('ground', 'island').length ? cut.and(firm) : blank(); sea = sea.not(dug); water = water.or(dug);

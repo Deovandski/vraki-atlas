@@ -69,6 +69,11 @@ function check(): string[] {
       if (!fs.existsSync(path.resolve(path.dirname(file), link.split('#')[0])))
         problems.push(`${rel}: broken link ${link}`);
     }
+    // husbandoutworld.com copies the chapters with the pictures in img/, and it has the city views already. Any other
+    // picture stops that copy (tools/white_papers.py there), and then no chapter reaches the website.
+    for (const [, link] of text.matchAll(/!\[[^\]]*\]\(<?([^)\s>]+)/g))
+      if (!/^img\/[a-z0-9-]+\.(png|jpg|webp)$/.test(link) && !link.startsWith('../../views/'))
+        problems.push(`${rel}: the picture ${link} has to be in img/, or be one of the city views`);
   }
   return problems;
 }
