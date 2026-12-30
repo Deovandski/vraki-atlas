@@ -14,6 +14,7 @@ import sharp from 'sharp';
 import { oneLine } from '../src/atlas/apply.ts';
 import type { Layout } from '../src/atlas/model.ts';
 import { lampsOf } from '../src/atlas/town-roads.ts';
+import { Scenery, WET } from '../src/atlas/pixel/scenery.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
 import {
   creatureProblems,
@@ -191,9 +192,12 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
   if (fs.existsSync(path.join(dir, 'creatures.json')))
     say('creatures.json', creatureProblems(read<Creatures>(dir, 'creatures.json'), whole));
   // Where the street lamps stand is worked out from the roads, for a game that runs nothing.
+  // A town in the units of the world map has the map's own water. A village has units of its own.
   const layouts = path.join(ROOT, 'drafts', 'layouts'),
+    ground = new Scenery(read(ROOT, 'drafts', 'scenery.json')),
     lit = names(layouts, '.json')
-      .flatMap((id) => lampsOf(read<Layout>(layouts, `${id}.json`)))
+      .map((id) => read<Layout>(layouts, `${id}.json`))
+      .flatMap((l) => lampsOf(l, (at) => l.frame.space === 'world' && WET.includes(ground.at(at))))
       .filter((r) => shapes.includes(r.model) || dir === path.join(ROOT, 'models'));
   for (const r of lit)
     if (!shapes.includes(r.model)) wrong.push(`${r.place}: there is no model "${r.model}" for its street lamps`);

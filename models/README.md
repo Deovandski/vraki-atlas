@@ -57,7 +57,7 @@ The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/a
 
 ## `made/street-lamps.json`, format 1
 
-Street lamps stand in rows, so they are told by the road, and every spot is worked out from it. Each line of `roads` is one road of one town: `place` and `way` are its ids in `drafts/layouts/`, `model` is what every lamp on it looks like, and `at` is a list of `[x, y, faces]`, in the units of the layout and in degrees as in `places/`. How sure a road's lamps are is its `lamps_basis` in the layout. A town that isn't in the file hasn't been told, so a game may choose.
+Street lamps stand in rows, so they are told by the road, and every spot is worked out from it. Each line of `roads` is one road of one town: `place` and `way` are its ids in `drafts/layouts/`, `model` is what every lamp on it looks like, and `at` is a list of `[x, y, faces]`, in the units of the layout and in degrees as in `places/`. How sure a road's lamps are is its `lamps_basis` in the layout. None stands where another road crosses, or in the water of the world map (`drafts/scenery.json`). A game whose shore runs a little differently leaves out the ones that end up in its water. A town that isn't in the file hasn't been told, so a game may choose.
 
 ## What one walks under, over and into
 
