@@ -4,7 +4,7 @@
  "name": "Aldemeri",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "world", "view": "top", "bounds": [2680, 760, 2830, 910], "metres_per_unit": null, "scale_basis": null},
+ "frame": {"space": "world", "view": "top", "bounds": [2680, 760, 2830, 910], "metres_per_unit": 30, "scale_basis": "proposed: a bit larger than the Lishin Ruins, as Deovandski said (2026-12-24, M32)"},
  "ground": [
   {"id": "river-1", "kind": "river", "name": null, "points": [[2830, 763], [2815, 765], [2800, 770], [2790, 778], [2780, 790], [2773, 802], [2768, 815], [2763, 832], [2759, 848], [2756, 863], [2751, 882], [2748, 910]], "closed": false, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
  ],

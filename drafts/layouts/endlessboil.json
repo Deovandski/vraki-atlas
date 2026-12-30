@@ -4,7 +4,7 @@
  "name": "Endlessboil",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "world", "view": "top", "bounds": [3240, 1470, 3410, 1660], "metres_per_unit": null, "scale_basis": null},
+ "frame": {"space": "world", "view": "top", "bounds": [3240, 1470, 3410, 1660], "metres_per_unit": 14.6, "scale_basis": "proposed: as Endlessfog, the nearest town, because nothing here can be measured"},
  "ground": [
   {"id": "water-1", "kind": "water", "name": "Boiling Lake", "points": [[3325, 1495], [3310, 1500], [3290, 1518], [3285, 1528], [3285, 1548], [3295, 1562], [3325, 1580], [3365, 1578], [3382, 1575], [3400, 1562], [3408, 1548], [3408, 1528], [3398, 1510], [3375, 1498]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "content/zones.json, boiling-lake"}
  ],

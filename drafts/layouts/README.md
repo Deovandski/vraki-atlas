@@ -12,7 +12,7 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `space`: `world` (pixels of the 4000 x 2000 world map), `picture` (pixels of `frame.picture.path`; Sanbi until 2026-12-26, none now) or `local` (metres from the centre, x east and y south; `frame.at` is the centre on the world map; every village).
 - `on_map` (a `picture` only): `[a, b, c, d, e, f]`, from the picture to the world map: `x = a·x + b·y + c`, `y = d·x + e·y + f`. The city view needs it to know what lies around the town.
 - `view`: `top`, or `front` for Gandew, drawn as a mountainside.
-- `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` is a proposal (`scale_basis`), null when there is nothing to work it out from.
+- `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` says how many metres one unit is, and `scale_basis` where that comes from, starting with `proposed:` when it is Claude's. Every layout has both (`tools/test-scales.ts`), because Vraki-Wanderer can't open a place without a size.
 
 **ground, ways, walls, districts, buildings**: `id`, `kind`, `name`, `points` `[[x, y], …]`, `closed` (true for an area), `from`, `to`, `basis`, `source`, and sometimes `width` (metres), `surface`, `leads` (ids of the places a road goes to) or `direction`.
 

@@ -4,7 +4,7 @@
  "name": "Fuhrair",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "world", "view": "top", "bounds": [1400, 40, 1500, 140], "metres_per_unit": null, "scale_basis": null},
+ "frame": {"space": "world", "view": "top", "bounds": [1400, 40, 1500, 140], "metres_per_unit": 28.9, "scale_basis": "proposed: 150 people a hectare over the homes that people still live in"},
  "ground": [],
  "ways": [],
  "walls": [],

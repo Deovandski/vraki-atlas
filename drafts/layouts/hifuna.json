@@ -4,7 +4,7 @@
  "name": "Hifuna",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "world", "view": "top", "bounds": [2310, 0, 2410, 100], "metres_per_unit": null, "scale_basis": null},
+ "frame": {"space": "world", "view": "top", "bounds": [2310, 0, 2410, 100], "metres_per_unit": 5.0, "scale_basis": "proposed: the camp is about as large as a village of 15 houses"},
  "ground": [],
  "ways": [],
  "walls": [

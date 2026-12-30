@@ -88,7 +88,7 @@ There was no road around the castle either, and there should be one, with bigger
 
 In volume 2 a carriage goes around the castle and avoids "even the sturdy-looking brick fost lamp that littered the middle of the streets, equally spaced out from one another". On the next road, each post is "surrounded by a small garden of bluish flowers".
 
-![A street lamp beside a person of 1.7 metres: a square post of red brick, nearly three metres high with the white lamp on top, in a round bed of blue flowers.](../../models/made/street-lamp.png)
+![A street lamp beside a person of 1.7 metres: a square post of red brick, nearly three metres high with the white lamp on top, in a round bed of blue flowers.](img/2026-12-30-street-lamp.png)
 
 **How far apart** isn't written anywhere in the World Lore or the three volumes. But the sketch of the fountain has a row of dots down the middle of both full roads, and none on the half-size ones. Nothing beside them says what they are. They fit what the volume says, so they are read as the lamps here. With the castle at 40 metres, the dots are between 4 and 5.5 metres apart, and mostly 5.
 
@@ -102,7 +102,7 @@ In the Atlas's picture of the town the road around the castle was there already,
 
 Two houses of a village of Sanbi are drawn in volume 2, at night, by Mitsukiven and Feiourm. They have white plaster with a few stones showing through, a blue roof, a blue door under a pale beam, and a window with four panes. By the door hangs a lamp.
 
-![A Fost lamp beside a person of 1.7 metres: a small box of white light, about as high as a forearm is long, in a frame of dark wood that is open at the top.](../../models/made/fost-lamp.png)
+![A Fost lamp beside a person of 1.7 metres: a small box of white light, about as high as a forearm is long, in a frame of dark wood that is open at the top.](img/2026-12-30-fost-lamp.png)
 
 The lamp is the second model. A few stones lie behind glass, in a wooden frame that is open on top for salt water, and they shine white. Its size comes from the women who stand under it in the picture. In the model file the glass gives light by itself, so a game doesn't have to know what a Fost stone is.
 
@@ -118,7 +118,7 @@ A model also says what one bumps into, as a few boxes and drums. A fountain is a
 
 The Wanderer lets one ride a Big Winga, and so it had to know how large one is. Deovandski's answer to keeping that in the Atlas was: "Yes, store the winga" (2026-12-30).
 
-![A Big Winga beside a person of 1.7 metres: a blue macaw with a white face, a black beak and a red crest, and rows of yellow and red feathers on its folded wings.](../../models/made/big-winga.png)
+![A Big Winga beside a person of 1.7 metres: a blue macaw with a white face, a black beak and a red crest, and rows of yellow and red feathers on its folded wings.](img/2026-12-30-big-winga.png)
 
 The World Lore has its height, and a person comes up to its shoulders. Its look comes from two illustrations by Mitsukiven and Feiourm. One of them shows a guard of Forway on its back, on a seat with a back, holding the reins. So the seat is a model of its own, and a Winga without a rider goes without.
 
@@ -127,6 +127,12 @@ The World Lore has its height, and a person comes up to its shoulders. Its look 
 **How fast it flies** isn't written anywhere. The Wanderer flies 12 metres a second, 28 in a hurry, and no higher than 120 metres. Those numbers are in the Atlas now, each marked as a guess, so that the next game starts from the same ones.
 
 A bird in the air doesn't have the shape of a bird on its feet, so there are two models. The head is described once, and the one that flies borrows it. A game gets the spot around which each wing turns. How the wings beat is up to the game.
+
+## Where each picture was taken
+
+Volumes 1 to 3 have 88 pictures, one for each subchapter. Deovandski wants to be able to stand where each of them was "taken" (2026-12-27). So the Atlas has a list with a line for every picture: the place it shows, the room, the landmark beside it, and then the spot itself and which way to look.
+
+The places are filled in, read from the text of the volumes, and they are proposals. The spots are empty until Deovandski sets them. The list also shows what the Atlas can't show yet: 42 of the pictures are in rooms or places it has no view of.
 
 ## What comes next
 

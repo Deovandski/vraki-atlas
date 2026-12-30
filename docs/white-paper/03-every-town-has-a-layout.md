@@ -82,6 +82,18 @@ In the smallest towns a few shops still stand at the edge, right beside the last
 
 None of the new shops has a name: names are Deovandski's. All the spots, and the looks, are proposals until Deovandski has seen them.
 
+## How large is it?
+
+A map drawn by hand has no size in metres, but a game that one walks through needs one. For most towns it is worked out from the people: 150 of them to a hectare of the streets that are drawn. Six places have too little drawn for that, or nothing at all, and Vraki-Wanderer, the 3D walk, had to leave them out. Each now has an estimate, and says where it comes from:
+
+- **Aldemeri** is a bit larger than the Lishin Ruins, as Deovandski said (2026-12-24). Counting its people would have made it smaller.
+- **Bahyum** is measured by its watchtowers. They are 8 metres across, like the towers of Sanbi Castle.
+- **Cruro** and **Fuhrair** go by their people, counted over the land they live on.
+- **Endlessboil** has nothing to measure, so it has the size of Endlessfog, its neighbour.
+- **Hifuna** is one camp, about as large as a village of 15 houses.
+
+All six are proposals.
+
 ## Questions the drawing raised
 
 Drawing a place shows what the words left open. Some that came up:
