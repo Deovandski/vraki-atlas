@@ -20,10 +20,13 @@
   {"id": "water", "colour": "c4e6ee", "material": "water"},
   {"id": "white-eye", "colour": "f2f2ee", "material": "stone"}
  ],
+ "solid": [
+  {"form": "round", "at": [0, 0], "size": [4.64, 2.6, 4.64]}
+ ],
  "parts": [
   {"id": "basin-wall", "form": "turned", "paint": "blue-stone", "profile": [[2.2, 0], [2.2, 0.72]], "sides": 32, "basis": "drawn", "source": "pictures"},
-  {"id": "basin-joint-1", "form": "turned", "paint": "dark-stone", "profile": [[2.2, 0.23], [2.206, 0.23], [2.206, 0.25], [2.2, 0.25]], "sides": 32, "basis": "drawn", "source": "pictures"},
-  {"id": "basin-joint-2", "form": "turned", "paint": "dark-stone", "profile": [[2.2, 0.47], [2.206, 0.47], [2.206, 0.49], [2.2, 0.49]], "sides": 32, "basis": "drawn", "source": "pictures"},
+  {"id": "basin-joint-1", "form": "turned", "paint": "dark-stone", "profile": [[2.2, 0.23], [2.206, 0.23], [2.206, 0.25], [2.2, 0.25]], "sides": 32, "near": true, "basis": "drawn", "source": "pictures"},
+  {"id": "basin-joint-2", "form": "turned", "paint": "dark-stone", "profile": [[2.2, 0.47], [2.206, 0.47], [2.206, 0.49], [2.2, 0.49]], "sides": 32, "near": true, "basis": "drawn", "source": "pictures"},
   {"id": "basin-rim", "form": "turned", "paint": "pale-stone", "profile": [[2.2, 0.72], [2.32, 0.75], [2.32, 0.88], [2.27, 0.93], [1.92, 0.93], [1.87, 0.88], [1.87, 0.6]], "sides": 32, "basis": "drawn", "source": "pictures"},
   {"id": "basin-water", "form": "turned", "paint": "water", "profile": [[1.87, 0.78], [0, 0.78]], "sides": 32, "basis": "drawn", "source": "pictures"},
   {"id": "foot", "form": "turned", "paint": "dark-stone", "profile": [[0.6, 0], [0.5, 0.95], [0, 0.95]], "basis": "drawn", "source": "pictures"},

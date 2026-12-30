@@ -27,6 +27,8 @@ interface Any {
   basis: Basis;
   /** An id of the model's `sources`. */
   source: string;
+  /** Too fine to see from across a street, so the light model leaves it out. */
+  near?: boolean;
 }
 /** Six flat sides. Its zero is the middle of its foot. */
 export interface Box extends Any {
@@ -63,6 +65,17 @@ export interface Tube extends Any {
 }
 export type Part = Box | Ball | Turned | Sheet | Tube;
 
+/** Something one bumps into, from the ground up: a box or a round thing. */
+export interface Solid {
+  form: 'box' | 'round';
+  /** The middle of its foot: east and south of the model's own zero. */
+  at: V2;
+  /** Wide, high and deep, in metres. A round one is an oval of that width and depth. */
+  size: V3;
+  /** Degrees clockwise, seen from above. */
+  turn?: number;
+}
+
 export interface Shape {
   format: number;
   id: string;
@@ -73,6 +86,8 @@ export interface Shape {
   sizes: { basis: Basis; source: string };
   sources: Record<string, string>;
   paints: Paint[];
+  /** What one bumps into. Where there is none of it, one walks past, through or under. */
+  solid: Solid[];
   parts: Part[];
 }
 
@@ -93,6 +108,8 @@ export interface Thing {
   size?: V3;
   /** Where its front looks: 0 north, 90 east, 180 south, 270 west. */
   faces: number;
+  /** Its main colour, `rrggbb`, where a source or a picture tells it. */
+  colour?: string;
   basis: Basis;
   source: string;
 }
@@ -107,16 +124,21 @@ export interface Place {
 export interface Kind {
   id: string;
   what: string;
+  /** `over`: it lies on the ground, and one walks over it. Left out, one bumps into it. */
+  walk?: 'over';
 }
 
-/** One thing that is true about the houses of a town (models/houses.json). */
+/** One thing that is true about the houses of a town or a kingdom (models/houses.json). */
 export interface HouseFact {
   id: string;
   /** The town, a layout in drafts/layouts/. */
-  place: string;
-  /** How they stand in their rows, how far apart they are, or how many storeys they have. */
-  about: 'order' | 'gap' | 'storeys';
-  /** order: loose or strict. gap: none. storeys: the least and the most. */
+  place?: string;
+  /** Or every place of a kingdom, one of `kingdoms`. What is told of a town comes before it. */
+  kingdom?: string;
+  /** How they stand in their rows, how far apart they are, how many storeys they have, how high one of those is, and
+   *  how wide and deep a house is. */
+  about: 'order' | 'gap' | 'storeys' | 'storey' | 'wide' | 'deep';
+  /** order: loose or strict. gap: none. The others: the least and the most, in metres apart from `storeys`. */
   is: string | [number, number];
   /** Only near the spot `of`, or far from it. Left out, it is true of the whole town. */
   where?: 'near' | 'far';
@@ -129,5 +151,7 @@ export interface HouseFact {
 export interface Houses {
   format: number;
   _about: string[];
+  /** Which places belong to a kingdom. */
+  kingdoms: { id: string; places: string[]; basis: Basis; source: string }[];
   facts: HouseFact[];
 }

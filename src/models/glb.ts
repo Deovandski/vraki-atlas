@@ -12,7 +12,8 @@ const light = (hex: string, i: number): number => {
   return Math.round((v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * 1e4) / 1e4;
 };
 
-export function glb(shape: Shape): Buffer {
+/** `round` is how many sides a ball has. */
+export function glb(shape: Shape, round?: number): Buffer {
   const bin: Buffer[] = [],
     views: object[] = [],
     accessors: object[] = [];
@@ -28,7 +29,7 @@ export function glb(shape: Shape): Buffer {
     return accessors.push({ bufferView: views.length - 1, ...more }) - 1;
   };
   const meshes = shape.parts.map((part) => {
-    const m = mesh(part),
+    const m = mesh(part, round),
       at = new Float32Array(m.at),
       [min, max] = bounds([{ at: [...at] }]);
     return {

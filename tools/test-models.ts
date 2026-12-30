@@ -6,11 +6,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { PIECES } from '../src/atlas/pixel/castle.ts';
 import { measured, type Second } from '../src/atlas/pixel/inside.ts';
-import { foot, houseProblems, placeProblems, shapeProblems, type Atlas } from '../src/models/check.ts';
+import {
+  foot,
+  houseProblems,
+  LIGHT,
+  LIGHT_BALL,
+  placeProblems,
+  shapeProblems,
+  solidProblems,
+  type Atlas,
+} from '../src/models/check.ts';
 import { glb, readGlb } from '../src/models/glb.ts';
-import { bounds, mesh, type Mesh } from '../src/models/mesh.ts';
-import type { HouseFact, Houses, Part, Place, Shape, Thing } from '../src/models/model.ts';
+import { bounds, light, mesh, type Mesh } from '../src/models/mesh.ts';
+import type { HouseFact, Houses, Part, Place, Shape, Solid, Thing } from '../src/models/model.ts';
 import { atlas, models } from './models.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -94,6 +104,11 @@ const FORMS: Part[] = [
     ],
   },
 ];
+/** One box round all of it. */
+const around = (parts: Part[]): Shape['solid'] => {
+  const [lo, hi] = bounds(parts.map((p) => mesh(p)));
+  return [{ form: 'box', at: [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2], size: [hi[0] - lo[0], hi[1], hi[2] - lo[2]] }];
+};
 const shape = (parts: Part[] = FORMS): Shape => ({
   format: 1,
   id: 'test-thing',
@@ -103,6 +118,7 @@ const shape = (parts: Part[] = FORMS): Shape => ({
   sizes: { basis: 'proposed', source: 'made up' },
   sources: { test: 'made up' },
   paints: [{ id: 'grey', colour: '808080', material: 'stone' }],
+  solid: parts.length ? around(parts) : [],
   parts,
 });
 /** What is inside a mesh. It is over 0 only when the triangles look outwards. */
@@ -195,7 +211,7 @@ test('a file has what the shape has, the same bytes each time, and reads back', 
     back.triangles,
     FORMS.reduce((n, p) => n + mesh(p).tri.length / 3, 0),
   );
-  const [lo, hi] = bounds(FORMS.map(mesh));
+  const [lo, hi] = bounds(FORMS.map((p) => mesh(p)));
   back.box.forEach((b, i) => b.forEach((v, k) => assert.ok(Math.abs(v - [lo, hi][i][k]) < 1e-5)));
   assert.equal(file.length % 4, 0);
 });
@@ -361,8 +377,12 @@ test('a model made by hand comes before the shape, and one that nobody describes
     put('shapes/test-thing.json', JSON.stringify(shape([])));
     assert.match((await models({ dir })).wrong.join(), /no parts, and no file/);
     const hand = glb(shape([FORMS[1]]));
+    put('shapes/test-thing.json', JSON.stringify({ ...shape([]), solid: around([FORMS[1]]) }));
     put('by-hand/test-thing.glb', hand);
-    assert.deepEqual(await models({ dir }), { wrong: [], changed: ['test-thing.glb', 'test-thing.png', 'index.json'] });
+    assert.deepEqual(await models({ dir }), {
+      wrong: [],
+      changed: ['test-thing.glb', 'test-thing.light.glb', 'test-thing.png', 'index.json'],
+    });
     assert.ok(fs.readFileSync(path.join(dir, 'made/test-thing.glb')).equals(hand));
     assert.match(fs.readFileSync(path.join(dir, 'made/index.json'), 'utf8'), /"made": "hand"/);
     assert.deepEqual(await models({ dir, check: true }), { wrong: [], changed: [] });
@@ -408,4 +428,62 @@ test('what is said about the houses of a town points at a town and a spot that a
   assert.match(bad('sanbi-gap', { of: 'sanbi-tower' }), /no spot called "sanbi-tower"/);
   assert.match(bad('sanbi-storeys-near', { is: [3, 1] }), /least and the most/);
   assert.match(bad('sanbi-storeys-far', { where: 'near' }), /two things of sanbi storeys near/);
+  assert.match(bad('sanbi-wide', { is: [10, 5] }), /least and the most metres/);
+  assert.match(bad('tolerideme-gap', { kingdom: 'atlantis' }), /no kingdom called "atlantis"/);
+  assert.match(bad('tolerideme-gap', { place: 'tolerideme' }), /a "place" or a "kingdom"/);
+  assert.match(
+    houseProblems({ ...all, kingdoms: [{ ...all.kingdoms[0], places: ['atlantis'] }] }, atlas()).join('; '),
+    /the kingdom tolerideme: there is no town called "atlantis"/,
+  );
+});
+test('Tolerideme’s rule holds in the city and in every village of its kingdom, and in no other', () => {
+  const { kingdoms, facts } = read<Houses>('models/houses.json'),
+    { places } = kingdoms.find((k) => k.id === 'tolerideme')!;
+  assert.equal(places.length, 15);
+  for (const p of places) assert.ok(p === 'tolerideme' || /^to..me$/.test(p), p);
+  for (const about of ['order', 'gap', 'storeys', 'wide', 'deep', 'storey'])
+    assert.ok(
+      facts.some((f) => f.kingdom === 'tolerideme' && f.about === about),
+      about,
+    );
+});
+
+test('the light model is small, as large as the full one, and leaves out what is only seen up close', () => {
+  const fountain = read<Shape>('models/shapes/sanbi-fountain.json'),
+    parts = light(fountain),
+    few = parts.map((p) => mesh(p, LIGHT_BALL)),
+    [a, b] = [bounds(few), bounds(fountain.parts.map((p) => mesh(p)))];
+  assert.ok(few.reduce((n, m) => n + m.tri.length / 3, 0) <= LIGHT);
+  assert.ok(parts.every((p) => !p.near) && parts.length < fountain.parts.length);
+  a.forEach((corner, i) => corner.forEach((v, k) => assert.ok(Math.abs(v - b[i][k]) < 0.1, `${i} ${k}`)));
+});
+test('one bumps into the pillars of an arch and walks under it', () => {
+  const box = (id: string, at: [number, number, number], size: [number, number, number]): Part => ({
+      ...any,
+      id,
+      form: 'box',
+      at,
+      size,
+    }),
+    arch = [box('west', [-2, 0, 0], [1, 3, 1]), box('east', [2, 0, 0], [1, 3, 1]), box('top', [0, 3, 0], [5, 1, 1])],
+    meshes = arch.map((p) => mesh(p)),
+    west: Solid = { form: 'box', at: [-2, 0], size: [1, 3, 1] },
+    east: Solid = { ...west, at: [2, 0] },
+    say = (...solid: Solid[]): string => solidProblems(solid, meshes).join('; ');
+  assert.equal(say(west, east), '');
+  assert.match(say(west), /walk through what is at \[1\./);
+  assert.match(say(), /walk through what is at/);
+  assert.match(say({ ...west, at: [0, 0], size: [9, 3, 1] }), /larger than the model/);
+});
+
+test('the castle’s picture has a drawing for everything that stands in its rooms', () => {
+  for (const floor of [1, 2])
+    for (const t of read<Place>(`models/places/sanbi-castle-${floor}.json`).things) {
+      assert.ok(PIECES[t.kind], `${t.id}: a ${t.kind}`);
+      assert.ok(t.size && t.room, t.id);
+    }
+});
+test('a colour on a thing is six digits', () => {
+  assert.equal(house({ colour: '8f2436' }), '');
+  assert.match(house({ colour: 'red' }), /needs its "colour" as six digits/);
 });

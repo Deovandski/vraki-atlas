@@ -15,7 +15,7 @@
  "scale_basis": "stated",
  "storey": 4,
  "storey_basis": "proposed",
- "lamps": [[228, 118], [406, 118], [50, 112], [200, 278], [586, 206]],
+ "lamps": [[106, 146], [146, 146], [106, 209], [146, 209], [530, 140], [490, 248], [557, 248]],
  "points": [
   {"id": "stairs", "ref": null, "kind": "stairs", "name": null, "basis": "drawn", "at": [320, 262], "tall": 0}
  ],
@@ -32,8 +32,7 @@
  "joins": [
   ["gallery", "dining-room", [212, 198]],
   ["gallery", "king-maids-office", [414, 146]],
-  ["gallery", "monarchy-office", [414, 242]],
-  ["king-maids-office", "monarchy-office", [450, 196]]
+  ["gallery", "monarchy-office", [414, 242]]
  ],
  "walk": [
   "160o",
@@ -83,10 +82,10 @@
   "9ox43s2x12s25x11s2x45sx9o",
   "9ox43s2x12s25x11s2x45sx9o",
   "9ox57s25x11s2x45sx9o",
-  "9ox57s25x11s6x7s35x9o",
-  "9ox57s25x11s6x7s35x9o",
-  "9ox57s25x11s6x7s35x9o",
-  "9ox57s25x11s6x7s35x9o",
+  "9ox57s25x11s48x9o",
+  "9ox57s25x11s48x9o",
+  "9ox57s25x11s48x9o",
+  "9ox57s25x11s48x9o",
   "9ox57s25x11s2x45sx9o",
   "9ox57s25x11s2x45sx9o",
   "9ox43s2x12s25x11s2x45sx9o",

@@ -15,7 +15,7 @@
  "scale_basis": "stated",
  "storey": 4,
  "storey_basis": "proposed",
- "lamps": [[228, 118], [406, 118], [585, 178], [582, 218]],
+ "lamps": [[229, 119], [407, 119], [590, 166], [592, 223], [318, 191], [470, 252], [540, 252]],
  "points": [
   {"id": "stairs", "ref": null, "kind": "stairs", "name": null, "basis": "drawn", "at": [320, 262], "tall": 0}
  ],
@@ -41,7 +41,6 @@
   ["atrium", "storage", [212, 146]],
   ["atrium", "kitchen", [414, 146]],
   ["atrium", "parlor", [414, 242]],
-  ["kitchen", "parlor", [450, 196]],
   ["atrium", "bath-1", [212, 228]],
   ["atrium", "bath-2", [212, 280]]
  ],
@@ -93,10 +92,10 @@
   "9ox43s2x48s2x45sx9o",
   "9ox43s2x48s2x45sx9o",
   "9ox43s2x48s2x45sx9o",
-  "9ox43s2x48s6x7s35x9o",
-  "9ox43s2x48s6x7s35x9o",
-  "9ox28s17x48s6x7s35x9o",
-  "9ox28s17x48s6x7s35x9o",
+  "9ox43s2x48s48x9o",
+  "9ox43s2x48s48x9o",
+  "9ox28s17x48s48x9o",
+  "9ox28s17x48s48x9o",
   "9ox28s17x48s2x45sx9o",
   "9ox28s17x48s2x45sx9o",
   "9ox28sx14s2x48s2x45sx9o",
