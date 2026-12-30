@@ -74,6 +74,8 @@ export interface ViewData extends Joined {
   format: 1; id: string; status: string; size: Point;
   /** Picture pixel = (layout point - from) x scale. */
   frame: { space: string; from: Point; scale: number };
+  /** What one unit of a second view is in metres, and how high its floor is up to the next one, where that is known. */
+  metres_per_unit?: number; scale_basis?: string; storey?: number; storey_basis?: string;
   points: ViewPoint[]; exits: { id: string; kind: string; leads: string[]; at: Point }[]; lamps: Point[]; walk: string[];
 }
 

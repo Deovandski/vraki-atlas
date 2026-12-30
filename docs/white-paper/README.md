@@ -35,6 +35,7 @@ Research by Deovandski and Claude. The world, its map and its names are Deovands
 | [16. Four seasons on one map](16-four-seasons-on-one-map.md) | Decided |
 | [17. One map on every website](17-one-map-on-every-website.md) | Decided, and under way |
 | [18. Layers in groups](18-layers-in-groups.md) | Decided, with details to check |
+| [19. Things to walk around](19-things-to-walk-around.md) | The order is decided, the format proposed |
 | [Open questions](open-questions.md) | What nobody has answered yet |
 | [Inspired by](inspired-by.md) | Where the ideas came from |
 | [Ideas log](ideas-log.md) | Every idea, kept or cut, and why |

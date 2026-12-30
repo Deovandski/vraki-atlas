@@ -1,0 +1,411 @@
+// 3D models: the shapes become closed, simple files with the right size and the right way round, and what is wrong is said.
+// Run with `npm test`. The made-up rooms and things here are not lore.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { measured, type Second } from '../src/atlas/pixel/inside.ts';
+import { foot, houseProblems, placeProblems, shapeProblems, type Atlas } from '../src/models/check.ts';
+import { glb, readGlb } from '../src/models/glb.ts';
+import { bounds, mesh, type Mesh } from '../src/models/mesh.ts';
+import type { HouseFact, Houses, Part, Place, Shape, Thing } from '../src/models/model.ts';
+import { atlas, models } from './models.ts';
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const read = <T>(file: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')) as T;
+const any = { paint: 'grey', basis: 'proposed', source: 'test' } as const;
+const FORMS: Part[] = [
+  { ...any, id: 'box', form: 'box', size: [2, 1, 4] },
+  { ...any, id: 'ball', form: 'ball', size: [2, 1, 4] },
+  {
+    ...any,
+    id: 'turned',
+    form: 'turned',
+    profile: [
+      [0, 0],
+      [2, 0],
+      [1, 3],
+      [0, 3],
+    ],
+  },
+  {
+    ...any,
+    id: 'front',
+    form: 'sheet',
+    plane: 'front',
+    thick: 0.5,
+    outline: [
+      [0, 0],
+      [3, 0],
+      [3, 1],
+      [1, 1],
+      [1, 2],
+      [0, 2],
+    ],
+  },
+  {
+    ...any,
+    id: 'side',
+    form: 'sheet',
+    plane: 'side',
+    thick: 0.5,
+    outline: [
+      [0, 2],
+      [2, 0],
+      [0, 0],
+    ],
+  },
+  {
+    ...any,
+    id: 'flat',
+    form: 'sheet',
+    plane: 'flat',
+    thick: 0.5,
+    outline: [
+      [0, 0],
+      [2, 0],
+      [0, 2],
+    ],
+  },
+  {
+    ...any,
+    id: 'tube',
+    form: 'tube',
+    curve: 4,
+    path: [
+      [0, 0, 0, 1, 0.5],
+      [0, 2, 1, 1, 0.5],
+      [1, 3, 3, 0.4, 0.4],
+    ],
+  },
+  {
+    ...any,
+    id: 'ring',
+    form: 'tube',
+    curve: 3,
+    closed: true,
+    path: [
+      [1, 0, 0, 0.2, 0.2],
+      [0, 0, 1, 0.2, 0.2],
+      [-1, 0, 0, 0.2, 0.2],
+      [0, 0, -1, 0.2, 0.2],
+    ],
+  },
+];
+const shape = (parts: Part[] = FORMS): Shape => ({
+  format: 1,
+  id: 'test-thing',
+  name: 'A thing for the test',
+  status: 'draft',
+  what: 'Nothing of the lore.',
+  sizes: { basis: 'proposed', source: 'made up' },
+  sources: { test: 'made up' },
+  paints: [{ id: 'grey', colour: '808080', material: 'stone' }],
+  parts,
+});
+/** What is inside a mesh. It is over 0 only when the triangles look outwards. */
+const volume = ({ at, tri }: Mesh): number => {
+  let v = 0;
+  for (let i = 0; i < tri.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => at.slice(tri[i + k] * 3, tri[i + k] * 3 + 3));
+    v += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  }
+  return v / 6;
+};
+
+test('every form is closed: each edge is used once in each direction', () => {
+  for (const part of FORMS) {
+    const { at, tri } = mesh(part),
+      spot = (i: number): string => at.slice(i * 3, i * 3 + 3).join(),
+      edges = new Map<string, number>();
+    for (let i = 0; i < tri.length; i += 3)
+      for (const [a, b] of [
+        [0, 1],
+        [1, 2],
+        [2, 0],
+      ]) {
+        const [p, q] = [spot(tri[i + a]), spot(tri[i + b])];
+        edges.set(`${p}>${q}`, (edges.get(`${p}>${q}`) ?? 0) + 1);
+      }
+    for (const [edge, n] of edges) {
+      const [p, q] = edge.split('>');
+      assert.equal(edges.get(`${q}>${p}`), n, `${part.id} has a hole at ${edge}`);
+    }
+  }
+});
+test('every form looks outwards, and its corners do too', () => {
+  for (const part of FORMS) {
+    const m = mesh(part);
+    assert.ok(volume(m) > 0, `${part.id} is inside out`);
+    for (let i = 0; i < m.tri.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => m.at.slice(m.tri[i + k] * 3, m.tri[i + k] * 3 + 3)),
+        u = b.map((v, k) => v - a[k]),
+        w = c.map((v, k) => v - a[k]),
+        n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      for (const k of [0, 1, 2])
+        assert.ok(
+          n.reduce((s, v, j) => s + v * m.look[m.tri[i + k] * 3 + j], 0) > -1e-6,
+          `${part.id}: a corner looks inwards`,
+        );
+    }
+  }
+  assert.equal(volume(mesh(FORMS[0])), 8);
+  assert.equal(Math.round(volume(mesh(FORMS[3])) * 1000) / 1000, 2);
+});
+test('a turn goes clockwise, seen from above: what looks south looks west after a quarter', () => {
+  const arrow: Part = { ...any, id: 'arrow', form: 'box', size: [0.2, 0.2, 2], at: [5, 1, 0] },
+    [lo, hi] = bounds([mesh({ ...arrow, turn: 90 })]);
+  assert.deepEqual(
+    [lo, hi],
+    [
+      [4, 1, -0.1],
+      [6, 1.2, 0.1],
+    ],
+  );
+  // A sheet that points at z, south, points at -x, west.
+  const nose = bounds([
+    mesh({
+      ...any,
+      id: 'nose',
+      form: 'sheet',
+      plane: 'side',
+      thick: 0.1,
+      turn: 90,
+      outline: [
+        [0, 0],
+        [3, 0],
+        [0, 1],
+      ],
+    }),
+  ]);
+  assert.deepEqual([nose[0][0], nose[1][0]], [-3, 0]);
+});
+test('a file has what the shape has, the same bytes each time, and reads back', () => {
+  const file = glb(shape()),
+    back = readGlb(file);
+  assert.ok(file.equals(glb(shape())));
+  assert.deepEqual(
+    back.parts.map((p) => p.name),
+    FORMS.map((p) => p.id),
+  );
+  assert.equal(back.parts[0].colour, '808080');
+  assert.equal(
+    back.triangles,
+    FORMS.reduce((n, p) => n + mesh(p).tri.length / 3, 0),
+  );
+  const [lo, hi] = bounds(FORMS.map(mesh));
+  back.box.forEach((b, i) => b.forEach((v, k) => assert.ok(Math.abs(v - [lo, hi][i][k]) < 1e-5)));
+  assert.equal(file.length % 4, 0);
+});
+test('a file made by hand is read with its turns and sizes, and one nobody can use is refused', () => {
+  const file = glb(shape([FORMS[0]])),
+    end = 20 + file.readUInt32LE(12),
+    again = (change: (g: Record<string, any>) => void): Buffer => {
+      const g = JSON.parse(file.toString('utf8', 20, end)) as Record<string, any>;
+      change(g);
+      const text = JSON.stringify(g),
+        json = Buffer.from(text.padEnd(Math.ceil(text.length / 4) * 4)),
+        head = Buffer.from(file.subarray(0, 20));
+      head.writeUInt32LE(json.length, 12);
+      head.writeUInt32LE(20 + json.length + file.length - end, 8);
+      return Buffer.concat([head, json, file.subarray(end)]);
+    };
+  // Twice as large, a quarter turn against the clock round y, and 10 metres east.
+  const { box } = readGlb(
+    again((g) =>
+      Object.assign(g.nodes[0], {
+        scale: [2, 2, 2],
+        rotation: [0, Math.SQRT1_2, 0, Math.SQRT1_2],
+        translation: [10, 0, 0],
+      }),
+    ),
+  );
+  assert.deepEqual(
+    box.map((b) => b.map((v) => Math.round(v * 1000) / 1000 || 0)),
+    [
+      [6, 0, -2],
+      [14, 2, 2],
+    ],
+  );
+  assert.throws(() => readGlb(Buffer.from('a model')), /not a binary glTF/);
+  assert.throws(() => readGlb(file.subarray(0, 400)), /cut short/);
+  assert.throws(() => readGlb(again((g) => (g.buffers[0].uri = 'more.bin'))), /another file/);
+  assert.throws(() => readGlb(again((g) => (g.extensionsRequired = ['KHR_draco_mesh_compression']))), /needs KHR/);
+});
+test('a shape with a mistake is refused, in plain words', () => {
+  assert.deepEqual(shapeProblems(shape()), []);
+  const bad = (change: (s: Shape) => void): string => {
+    const s = structuredClone(shape());
+    change(s);
+    return shapeProblems(s).join('; ');
+  };
+  assert.match(
+    bad((s) => (s.parts[1].id = 'box')),
+    /"box" twice/,
+  );
+  assert.match(
+    bad((s) => (s.parts[0].paint = 'red')),
+    /no paint is called "red"/,
+  );
+  assert.match(
+    bad((s) => (s.parts[0].source = 'dream')),
+    /no source is called "dream"/,
+  );
+  assert.match(
+    bad((s) => Object.assign(s.parts[0], { siz: 1 })),
+    /"siz", which nobody reads/,
+  );
+  assert.match(
+    bad((s) => Object.assign(s.parts[0], { size: [2000, 1, 1] })),
+    /larger than 300 metres/,
+  );
+  assert.match(
+    bad((s) =>
+      Object.assign(s.parts[3], {
+        outline: [
+          [0, 0],
+          [1, 1],
+          [1, 0],
+          [0, 1],
+        ],
+      }),
+    ),
+    /crosses itself/,
+  );
+  assert.match(
+    bad((s) => (s.parts = [])),
+    /has no parts/,
+  );
+  assert.deepEqual(shapeProblems({ ...shape([]) }, true), []);
+});
+
+const ROOM: Atlas = {
+  points: new Map([
+    ['house', new Set(['door'])],
+    ['town', new Set(['well'])],
+  ]),
+  rooms: new Map([
+    [
+      'house',
+      new Map([
+        [
+          'hall',
+          [
+            [0, 0],
+            [100, 0],
+            [100, 50],
+            [0, 50],
+          ],
+        ],
+      ]),
+    ],
+    ['town', new Map()],
+  ]),
+  metres: new Map([['house', 0.1]]),
+  upright: new Set(),
+};
+const table: Thing = {
+  id: 'table',
+  kind: 'table',
+  room: 'hall',
+  at: [50, 40],
+  size: [4, 0.8, 1],
+  faces: 180,
+  basis: 'proposed',
+  source: 'made up',
+};
+const kinds = [{ id: 'table', what: 'A table' }];
+const house = (t: Partial<Thing>, a = ROOM, view = 'house'): string =>
+  placeProblems({ format: 1, view, told: [], things: [{ ...table, ...t }] } as Place, ['well'], kinds, a).join('; ');
+
+test('furniture stands inside its room, in metres, the way it looks', () => {
+  assert.equal(house({}), '');
+  // 4 metres are 40 units: turned to the east they no longer fit between the middle and the wall.
+  assert.match(house({ faces: 90 }), /stands outside of hall/);
+  assert.deepEqual(
+    foot({ at: [0, 0], size: [2.1, 1, 1.1], faces: 270 }, 1).map((p) => p.map((v) => Math.round(v * 10) / 10 || 0)),
+    [
+      [0.5, -1],
+      [0.5, 1],
+      [-0.5, 1],
+      [-0.5, -1],
+    ],
+  );
+  assert.match(house({ room: 'attic' }), /no room called "attic"/);
+  assert.match(house({ kind: 'spoon' }), /no kind is called "spoon"/);
+  assert.match(house({ room: undefined }), /needs a "room"/);
+  assert.match(house({}, { ...ROOM, metres: new Map() }), /needs its "metres_per_unit"/);
+  assert.match(house({}, { ...ROOM, upright: new Set(['house']) }), /isn't seen from above/);
+});
+test('a thing at a spot of a town needs a spot that is there', () => {
+  const well = { room: undefined, at: undefined, size: undefined, model: 'well', point: 'well' };
+  assert.equal(house(well, ROOM, 'town'), '');
+  assert.match(house({ ...well, point: 'tower' }, ROOM, 'town'), /no spot called "tower"/);
+  assert.match(house({ ...well, model: 'tower' }, ROOM, 'town'), /no model called "tower"/);
+  assert.match(house({ ...well, at: [1, 1] }, ROOM, 'town'), /either a "point" or an "at"/);
+});
+
+test('models/ is sound, and models/made/ is what it gives', async () => {
+  assert.deepEqual(await models({ check: true }), { wrong: [], changed: [] });
+});
+test('a model made by hand comes before the shape, and one that nobody describes is refused', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'models-')),
+    put = (name: string, what: string | Buffer): void => {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), what);
+    };
+  try {
+    put('kinds.json', JSON.stringify(kinds));
+    put('shapes/test-thing.json', JSON.stringify(shape([])));
+    assert.match((await models({ dir })).wrong.join(), /no parts, and no file/);
+    const hand = glb(shape([FORMS[1]]));
+    put('by-hand/test-thing.glb', hand);
+    assert.deepEqual(await models({ dir }), { wrong: [], changed: ['test-thing.glb', 'test-thing.png', 'index.json'] });
+    assert.ok(fs.readFileSync(path.join(dir, 'made/test-thing.glb')).equals(hand));
+    assert.match(fs.readFileSync(path.join(dir, 'made/index.json'), 'utf8'), /"made": "hand"/);
+    assert.deepEqual(await models({ dir, check: true }), { wrong: [], changed: [] });
+    put('by-hand/other.glb', hand);
+    assert.match((await models({ dir })).wrong.join(), /no shapes\/other.json/);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
+});
+test('the fountain stands at its spot, and is as large as it says', () => {
+  const [t] = read<Place>('models/places/sanbi.json').things,
+    row = read<{ models: { id: string; box: [number[], number[]] }[] }>('models/made/index.json').models[0];
+  assert.ok(atlas().points.get('sanbi')!.has(t.point!));
+  assert.equal(row.id, t.model);
+  assert.deepEqual([row.box[0][1], row.box[1][0] - row.box[0][0]], [0, 4.64]);
+});
+test('Sanbi Castle’s house is 40 metres long on every view that shows it', () => {
+  const second = read<Second>('drafts/sides.json'),
+    house = second.measures!.find((m) => m.id === 'sanbi-castle-house')!;
+  assert.equal(house.metres, 40);
+  for (const [view, [a, b]] of Object.entries(house.spans!)) {
+    const v = read<{ metres_per_unit: number }>(`views/sides/${view}.json`);
+    assert.ok(Math.abs((b[0] - a[0]) * v.metres_per_unit - 40) < 0.01, view);
+  }
+  assert.equal(measured(second, 'sanbi-castle-1').storey, 4);
+  assert.deepEqual(measured(second, 'embassy'), {});
+  assert.throws(() => measured({ measures: [house, house] }, 'sanbi-castle-1'), /measured twice/);
+  const views = second.sides.map((s) => s.id);
+  for (const m of second.measures!)
+    for (const v of [...Object.keys(m.spans ?? {}), ...(m.storey_of ?? [])])
+      assert.ok(views.includes(v), `${m.id}: ${v}`);
+});
+test('what is said about the houses of a town points at a town and a spot that are there', () => {
+  const all = read<Houses>('models/houses.json'),
+    bad = (id: string, change: Partial<HouseFact>): string =>
+      houseProblems({ ...all, facts: all.facts.map((f) => (f.id === id ? { ...f, ...change } : f)) }, atlas()).join(
+        '; ',
+      );
+  assert.equal(bad('', {}), '');
+  assert.match(bad('sanbi-order', { place: 'atlantis' }), /no town called "atlantis"/);
+  assert.match(bad('sanbi-order', { is: 'tidy' }), /one of: loose, strict/);
+  assert.match(bad('sanbi-gap', { of: undefined }), /go together/);
+  assert.match(bad('sanbi-gap', { of: 'sanbi-tower' }), /no spot called "sanbi-tower"/);
+  assert.match(bad('sanbi-storeys-near', { is: [3, 1] }), /least and the most/);
+  assert.match(bad('sanbi-storeys-far', { where: 'near' }), /two things of sanbi storeys near/);
+});

@@ -39,6 +39,9 @@ jobs:
       # HusbandOutWorld and the games copy views/, so it has to be what the layouts give.
       - name: The city views are up to date
         run: npm run views -- --check
+      # Vraki-Wanderer copies models/ and runs nothing, so the files have to be what the shapes give.
+      - name: The 3D models are sound and up to date
+        run: npm run models -- --check
       - name: The white paper's chapters, ideas log and links
         run: node tools/ideas-log.ts --check
       - name: Copy the official map and build the site

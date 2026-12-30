@@ -11,6 +11,8 @@
  "n": 1,
  "name": "Southwest Tower",
  "access": "guests",
+ "metres_per_unit": 0.0212766,
+ "scale_basis": "proposed",
  "lamps": [[227, 252], [267, 268], [252, 104], [370, 330]],
  "points": [],
  "exits": [],

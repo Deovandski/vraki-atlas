@@ -1,0 +1,18 @@
+{
+ "format": 1,
+ "_about": [
+  "How the houses of a town stand and how tall they are, where nothing else says it. The format is in README.md, under houses.json.",
+  "Deovandski, 2026-12-30, asked for the facts about Sanbi and Tolerideme to be kept here, so that Vraki-Wanderer can read them.",
+  "A house that has something of its own, such as a village leader's two floors or a named house, comes before the rule of its town.",
+  "A town that isn't here has nothing told about its houses."
+ ],
+ "facts": [
+  {"id": "sanbi-order", "place": "sanbi", "about": "order", "is": "loose", "say": "The houses are a bit disorganized.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "sanbi-gap", "place": "sanbi", "about": "gap", "is": "none", "where": "near", "of": "sanbi-sanbi-castle", "say": "Close to the castle the houses are glued to each other.", "basis": "stated", "source": "HusbandOutWorld, Kingdoms.md > Sanbi > Roads; World Lore Q&A > Old Notes, O19"},
+  {"id": "sanbi-storeys-near", "place": "sanbi", "about": "storeys", "is": [3, 3], "where": "near", "of": "sanbi-sanbi-castle", "say": "Houses near a castle are usually three storeys tall.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "sanbi-storeys-far", "place": "sanbi", "about": "storeys", "is": [1, 2], "where": "far", "of": "sanbi-sanbi-castle", "say": "They go down to one or two storeys the farther they are from the center.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "tolerideme-order", "place": "tolerideme", "about": "order", "is": "strict", "say": "The houses are very strictly organized.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "tolerideme-gap", "place": "tolerideme", "about": "gap", "is": "none", "say": "They are very neatly packed, almost down to the millimeter.", "basis": "stated", "source": "Deovandski, 2026-12-30"},
+  {"id": "tolerideme-storeys", "place": "tolerideme", "about": "storeys", "is": [5, 5], "say": "All constructions tend to be vertical, about five floors, and nearly identical.", "basis": "stated", "source": "HusbandOutWorld, Kingdoms.md > Tolerideme"}
+ ]
+}

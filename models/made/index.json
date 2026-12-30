@@ -1,0 +1,6 @@
+{
+ "format": 1,
+ "models": [
+  {"id": "sanbi-fountain", "name": "Sanbi's Fountain", "status": "draft", "file": "sanbi-fountain.glb", "made": "code", "box": [[-2.32, 0, -2.32], [2.32, 2.582, 2.32]], "triangles": 5080}
+ ]
+}
