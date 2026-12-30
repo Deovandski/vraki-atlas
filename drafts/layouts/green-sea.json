@@ -59,7 +59,7 @@
   {"id": "house-34", "kind": "house", "name": null, "points": [[-203.0, 44.9], [-215.4, 48.3], [-217.7, 39.9], [-205.2, 36.5]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
  "places": [
-  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "at": [29.5, -21.6], "from": null, "to": null, "basis": "proposed", "source": "the herb dryer (shops/shops.json); where it stands is Claude's proposal"}
+  {"id": "herb-dryer-1", "ref": null, "kind": "herb-dryer", "name": null, "at": [-71.2, 114.7], "from": null, "to": null, "basis": "proposed", "source": "the herb dryer (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-230.0, 61.4], "from": null, "to": null, "basis": "proposed", "source": "to sanbi-east, the nearest place by land; no road is drawn here", "leads": ["sanbi-east"], "km": 17}

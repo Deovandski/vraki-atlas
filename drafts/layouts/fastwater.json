@@ -71,7 +71,7 @@
   {"id": "house-46", "kind": "house", "name": null, "points": [[130.1, -18.5], [139.8, -20.9], [141.7, -13.5], [132.0, -11.1]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
  "places": [
-  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [-11.7, 8.9], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"}
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [9, 47.4], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "boat-1", "ref": null, "kind": "boat", "name": null, "at": [0.0, 120.0], "from": null, "to": null, "basis": "drawn", "source": "the saltwater to fastwater road, by boat here", "leads": ["saltwater"]},

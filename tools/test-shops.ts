@@ -9,7 +9,12 @@ import { Atlas, type Point } from '../src/atlas/model.ts';
 import { shopTowns } from '../src/atlas/shops.ts';
 import type { Detail } from '../src/atlas/towns.ts';
 import { check, missing, typesOf } from '../src/shops/shops.ts';
-import { layouts, makersOf, shops, spotsOf, townsBy, trades } from './shops.ts';
+import { inside } from '../src/atlas/districts.ts';
+import type { Second } from '../src/atlas/pixel/inside.ts';
+import { Scenery } from '../src/atlas/pixel/scenery.ts';
+import { pixelView, type Looks } from '../src/atlas/pixel/view.ts';
+import type { Ground } from '../src/shops/stands.ts';
+import { judge, layouts, makersOf, shops, spotsOf, townsBy, trades } from './shops.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const list = shops(),
@@ -98,4 +103,39 @@ test('on the world map a city’s shops are in the city, and a village has them 
   }
   const smiths = shopTowns(atlas, list, views, 'blacksmith');
   assert.equal(smiths.length, list.types.find((t) => t.id === 'blacksmith')!.towns.length);
+});
+
+test('no shop stands in the water of its layout', () => {
+  const ids = new Set(list.types.map((t) => t.id));
+  for (const [town, l] of Object.entries(all)) {
+    const rings = (kind: string) =>
+        (l.ground as Ground[]).filter((g) => g.closed && g.kind === kind).map((g) => g.points),
+      water = rings('water'),
+      islands = rings('island');
+    for (const p of spots[town] as { id: string; kind: string; at: Point; source?: string }[])
+      if (ids.has(p.kind) && p.source?.includes('shops/shops.json'))
+        assert.ok(
+          !water.some((r) => inside(p.at, r)) || islands.some((r) => inside(p.at, r)),
+          `${town}: ${p.id} is in the water`,
+        );
+  }
+});
+
+test('a shop stands among the houses, and one in the water or in a field is noticed', () => {
+  // a few towns, because drawing one takes a second: `npm run shops -- --look` measures them all
+  const read = <T>(file: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts', file), 'utf8')) as T,
+    looks = read<Looks>('pixel.json'),
+    second = read<Second>('sides.json'),
+    scenery = new Scenery(read('scenery.json')),
+    levels = (l: (typeof all)[string]) =>
+      Object.fromEntries(judge(l, (x) => pixelView(x, looks, scenery, second)).map((j) => [j.spot.kind, j.is.level]));
+  for (const town of ['broken-tip', 'endlessfog', 'freeish', 'waterfall'])
+    for (const [kind, level] of Object.entries(levels(all[town])))
+      assert.ok(level < 3, `${town}: ${kind} is at ${level}`);
+  const moved = structuredClone(all.endlessfog),
+    put = (id: string, at: Point) => ((moved.places as { id: string; at: Point }[]).find((p) => p.id === id)!.at = at);
+  put('butcher-1', [3057.8, 1373]); // where it stood at first, in the water of the layout
+  put('fishmonger-1', [3030, 1445]); // in the woods in the south-west
+  const now = levels(moved);
+  assert.deepEqual([now.butcher, now.fishmonger], [4, 4]);
 });

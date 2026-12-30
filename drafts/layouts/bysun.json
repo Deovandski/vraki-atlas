@@ -69,8 +69,8 @@
   {"id": "house-46", "kind": "house", "name": null, "points": [[-150.8, -40.0], [-161.6, -46.1], [-158.1, -52.4], [-147.3, -46.3]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it"}
  ],
  "places": [
-  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "at": [46.4, 86.3], "from": null, "to": null, "basis": "proposed", "source": "the tanner (shops/shops.json); where it stands is Claude's proposal"},
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [170.9, -121.1], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "at": [40.5, 83.3], "from": null, "to": null, "basis": "proposed", "source": "the tanner (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [79, -64.8], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "lane-2", "ref": null, "kind": "lane", "name": null, "at": [230.0, -170.1], "from": null, "to": null, "basis": "proposed", "source": "to the sundeath to blood road", "leads": ["blood", "sundeath"], "km": 13}

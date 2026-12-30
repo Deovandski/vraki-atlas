@@ -82,8 +82,8 @@
   {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "at": [1928, 358.1], "from": null, "to": null, "basis": "proposed", "source": "the fishmonger (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "at": [1943.7, 347.6], "from": null, "to": null, "basis": "proposed", "source": "the fishing store (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "at": [1943.7, 376.5], "from": null, "to": null, "basis": "proposed", "source": "the camping store (shops/shops.json); where it stands is Claude's proposal"},
-  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "at": [1929.3, 367.3], "from": null, "to": null, "basis": "proposed", "source": "the goods store (shops/shops.json); where it stands is Claude's proposal"},
-  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [1941.1, 359.4], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "at": [1930.6, 367.3], "from": null, "to": null, "basis": "proposed", "source": "the goods store (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "butcher-1", "ref": null, "kind": "butcher", "name": null, "at": [1960.8, 364.7], "from": null, "to": null, "basis": "proposed", "source": "the butcher (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "at": [1928, 347.6], "from": null, "to": null, "basis": "proposed", "source": "the market (shops/shops.json); where it stands is Claude's proposal"},
   {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "at": [1929.3, 376.5], "from": null, "to": null, "basis": "proposed", "source": "the steen seller (shops/shops.json); where it stands is Claude's proposal"}
  ],
