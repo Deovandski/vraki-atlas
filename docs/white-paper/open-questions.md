@@ -25,3 +25,6 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | Do the villages of the Tolerideme Kingdom also have houses of five floors? | [19](19-things-to-walk-around.md) |
 | What is the blue thing in the corner of the parlor in Sanbi Castle? It is drawn as a couch | [19](19-things-to-walk-around.md) |
 | How wide is the basin of Sanbi's fountain, and does the fish look away from the castle? | [19](19-things-to-walk-around.md) |
+| Is a full road in Sanbi 6 metres wide, and a small one 3? | [19](19-things-to-walk-around.md) |
+| Are all of Sanbi's streets cobblestone, or only the ones by the castle? | [19](19-things-to-walk-around.md) |
+| How far does Sanbi's fountain stand from the castle's gate? It is drawn at 11 metres | [19](19-things-to-walk-around.md) |

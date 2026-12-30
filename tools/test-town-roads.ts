@@ -1,0 +1,92 @@
+// The roads of the towns (src/atlas/town-roads.ts), and the ones around Sanbi's castle: in metres, because the city view
+// draws the castle several times larger than life. Run with `npm test`.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test } from 'node:test';
+import { inside } from '../src/atlas/districts.ts';
+import type { Layout, Point } from '../src/atlas/model.ts';
+import { measured } from '../src/atlas/pixel/inside.ts';
+import { isRoad, roadProblems, waysOf } from '../src/atlas/town-roads.ts';
+
+const read = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
+const layouts = fs
+  .readdirSync('drafts/layouts')
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => read<Layout>(`drafts/layouts/${f}`));
+const sanbi = layouts.find((l) => l.id === 'sanbi')!,
+  metres = sanbi.frame.metres_per_unit!,
+  spots = sanbi.places as { id: string; at: Point }[],
+  spot = (id: string): Point => spots.find((p) => p.id === id)!.at,
+  castle = spot('sanbi-sanbi-castle'),
+  /** Metres to the east and to the south of the middle of the castle. */
+  from = ([x, y]: Point): Point => [(x - castle[0]) * metres, (y - castle[1]) * metres],
+  way = (id: string) => waysOf(sanbi).find((w) => w.id === id)!;
+/** The outside of the castle's wall, as castleGrounds() in src/atlas/pixel/castle.ts draws it, in metres. */
+const unit = measured(read('drafts/sides.json'), 'sanbi-castle-grounds').metres_per_unit!,
+  half: Point = [76, 47].map((cells) => cells * 4 * 1.06 ** (1 / 3) * unit) as Point;
+const wall: Point[] = Array.from({ length: 180 }, (_, i) => {
+  const c = Math.cos((i * Math.PI) / 90),
+    s = Math.sin((i * Math.PI) / 90),
+    r = (Math.abs(c) ** 3 + Math.abs(s) ** 3) ** (-1 / 3);
+  return [half[0] * c * r, half[1] * s * r];
+});
+const toLine = ([x, y]: Point, [a, b]: Point, [c, d]: Point): number => {
+  const [u, v] = [c - a, d - b],
+    k = Math.max(0, Math.min(1, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1)));
+  return Math.hypot(x - a - k * u, y - b - k * v);
+};
+const toWay = (p: Point, w: { points: Point[]; closed?: boolean }): number => {
+  const all = (w.closed ? [...w.points, w.points[0]] : w.points).map(from);
+  return Math.min(...all.slice(1).map((q, i) => toLine(p, all[i], q)));
+};
+
+test('every road that says how wide it is or what it is made of says it in a way that a game can read', () => {
+  for (const l of layouts) assert.deepEqual(roadProblems(l), [], l.id);
+  const road = { id: 'a', kind: 'street', points: [], width: 0, surface: 'jelly' },
+    wrong = roadProblems({ ...sanbi, roads: { width: { basis: 'proposed' } }, ways: [road] });
+  for (const word of ['0 metres', 'jelly', 'surface_basis', 'roads.width', 'no source'])
+    assert.ok(
+      wrong.some((w) => w.includes(word)),
+      word,
+    );
+});
+
+test('every road of Sanbi has a width and a surface', () => {
+  for (const w of waysOf(sanbi)) if (isRoad(w)) assert.ok(w.width && w.surface, w.id);
+});
+
+test("Sanbi's fountain is straight in front of the castle's door, in the middle of its roundabout", () => {
+  const [east, south] = from(spot('sanbi-sanbi-fountain')),
+    around = way('fountain-roundabout');
+  assert.equal(east, 0, 'not off to a side');
+  assert.ok(-south > half[1] && -south < half[1] + 20, `${-south - half[1]} metres from the wall`);
+  const reach = around.points.map(from).map(([x, y]) => Math.hypot(x - east, y - south));
+  assert.ok(Math.max(...reach) - Math.min(...reach) < 0.1, 'as far from it on every side');
+  const [marker] = read<{ places: { id: string; x: number; y: number }[] }>('world/world-map.json').places.filter(
+    (p) => p.id === 'sanbi-sanbi-fountain',
+  );
+  assert.deepEqual([marker.x, marker.y], spot('sanbi-sanbi-fountain'), 'the world map has it at the same spot');
+});
+
+test('a road goes around the castle right outside of its wall, and the others leave from it', () => {
+  const ring = way('castle-ring'),
+    line = ring.points.map(from);
+  for (const p of wall) {
+    const gap = toWay(p, ring) - ring.width! / 2;
+    assert.ok(inside(p, line), 'the wall is inside of it');
+    assert.ok(gap > 1 && gap < 2.5, `${gap} metres between the wall and the road`);
+  }
+  const starts = waysOf(sanbi).filter((w) => w.id.startsWith('castle-road-'));
+  assert.equal(starts.length, 6);
+  assert.deepEqual([...new Set(starts.map((w) => w.width))].sort(), [3, 6], 'some are bigger and some are smaller');
+  const others = waysOf(sanbi).filter((w) => isRoad(w) && !starts.includes(w));
+  for (const w of starts) {
+    const [first, last] = [w.points[0], w.points.at(-1)!].map(from),
+      start = way(w.id === 'castle-road-north' ? 'fountain-roundabout' : 'castle-ring');
+    assert.ok(toWay(first, start) < 0.2, `${w.id} starts at the road around the castle`);
+    assert.ok(Math.min(...others.map((o) => toWay(last, o))) < 0.2, `${w.id} leads on to another street`);
+  }
+  for (const w of waysOf(sanbi))
+    for (const p of wall)
+      assert.ok(w === ring || !isRoad(w) || toWay(p, w) > w.width! / 2, `${w.id} runs into the wall`);
+});

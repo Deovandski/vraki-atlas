@@ -26,6 +26,8 @@ const FIELDS: Record<string, string> = {
   to: 'last year',
   look: 'road colour',
   closed: 'area or line',
+  surface: 'what it is made of',
+  surface_basis: 'how sure what it is made of is',
   color: 'colour',
   about: 'what they are',
   why: 'why they exist',
