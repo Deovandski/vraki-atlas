@@ -2,6 +2,7 @@
 // Nothing here is remembered or random: where everybody is comes from the day alone (clock.ts), so the same day shows
 // the same thing in every game, and a day can be opened again. No screen code: src/scripts/atlas/life.ts draws it.
 import rules from '../../life/life.json' with { type: 'json' };
+import type { Boats } from './boats.ts';
 import { MONTHS, YEAR, dateOf } from './clock.ts';
 import type { WayIn } from './gates.ts';
 import type { Item, Point } from './model.ts';
@@ -17,6 +18,8 @@ export interface Mover {
   to: Point;
   /** A trader on the water is in a boat. */
   boat: boolean;
+  /** It sleeps under a roof, so there is no campfire. */
+  roof?: boolean;
   /** It stands still. For the night: a trader at a road circle. Or a Winga is at a stop, where another one
    *  takes its letters. */
   rests: boolean;
@@ -41,7 +44,11 @@ export interface Places {
   circles: Item[];
   roads: Road[];
   /** The towns that Winga mail flies to, and the days and the way of a letter between two of them (winga.ts). */
-  mail: Pick<Mail, 'posts' | 'days' | 'line' | 'own' | 'rests'>;
+  mail: Pick<Mail, 'posts' | 'days' | 'line' | 'own' | 'rests'> & Partial<Pick<Mail, 'resting' | 'spot'>>;
+  /** The way a boat takes between two neighbours of a road, where the straight one goes ashore (world/paths.json). */
+  boats?: Boats;
+  /** Is the stretch between a town and a road circle on land, by world/paths.json? A dock can have a road along its quay. */
+  onLand?: (town: string, circle: number) => boolean;
   /** The days that storms take from a letter: for each, how many days it has flown by then (winga.ts). Without it: none. */
   held?: (from: string, to: string, day: number) => number[];
   /** When the sun comes up and goes down at a spot on a day, in days past midnight (sun.ts). Without it: at six and at six. */
@@ -124,6 +131,8 @@ interface Way {
   camps: number[];
   /** Those of them that are on the water. */
   afloat: number[];
+  /** Where it sleeps under a roof, by the corner: a Sunpathing Tower or an inn, by its id. */
+  roofs: Map<number, string>;
 }
 interface Post {
   id: string;
@@ -173,7 +182,57 @@ export class Life {
         wet = ids.map((id) => WATER.has(String(circle.get(id)!.look)));
       const ends = [road.from, road.to],
         chance = ends.includes('cruro') ? trader.cruro : main(road.from, road.to) ? trader.main : trader.other;
-      const way = (from: string, to: string, line: Point[], boat: boolean[], camps: number[], wetHere: boolean[]) => {
+      // The way there, corner by corner, and for each corner whether a boat brings it there.
+      const line: Point[] = [],
+        by: boolean[] = [],
+        add = (to: Point, boat: boolean) => {
+          const last = line[line.length - 1];
+          if (last && last[0] === to[0] && last[1] === to[1]) return;
+          line.push(to);
+          by.push(boat);
+        };
+      // From a town to a circle, the way is that circle's, or its gate's; between two circles it is by boat when either is
+      // on the water. A boat has a way of its own where the straight one goes ashore.
+      const end = (town: string, dot: Point, n: number): { corners: Point[]; by: boolean[] } => {
+        const gate = places.wayIn?.(town, ids[n]),
+          boat = (gate ? !gate.land : wet[n]) && !places.onLand?.(town, ids[n]),
+          own = places.boats?.(town, ids[n]),
+          road = gate?.points.slice().reverse() ?? [dot];
+        if (!own) return { corners: [...road, at[n]], by: [...road.map(() => boat), boat] };
+        const to = own.line.map((_, i) => boat && !own.dry.includes(i));
+        // The line starts after the gate. A village has none, and its line starts where its boats land.
+        if (!gate) return { corners: own.line, by: to };
+        const start = boat ? road.slice(0, 1) : road;
+        return { corners: [...start, ...own.line], by: [...start.map(() => boat), ...to] };
+      };
+      const last = ids.length - 1,
+        first = end(road.from, a, 0),
+        home = end(road.to, b, last),
+        camps: number[] = [],
+        roofs = new Map<number, string>(),
+        // At a Sunpathing Tower or an inn a trader goes right in for the night. A boat stays on the water.
+        lodges = places.mail.resting?.(ids, ['tower', 'inn']);
+      first.corners.slice(0, -1).forEach((p, i) => add(p, first.by[i]));
+      ids.forEach((id, n) => {
+        const own = n ? places.boats?.(ids[n - 1], id) : null,
+          lodge = wet[n] ? undefined : lodges?.get(n);
+        if (own) own.line.slice(1, -1).forEach((p, i) => add(p, !own.dry.includes(i + 1)));
+        const here = !n ? first.corners[first.corners.length - 1] : (own?.line.at(-1) ?? at[n]),
+          boat = !n ? first.by[first.by.length - 1] : (wet[n] || wet[n - 1]) && !own?.dry.includes(own.line.length - 1);
+        add(lodge ? places.mail.spot!(lodge) : here, boat);
+        camps.push(line.length - 1);
+        if (lodge) roofs.set(line.length - 1, lodge.id);
+      });
+      // The last piece is the first one of the way back, so what brings a trader to a corner there takes it away here.
+      home.corners
+        .slice(0, -1)
+        .reverse()
+        .forEach((p, i, all) => add(p, home.by[all.length - i]));
+      const whole = line.length - 1,
+        pieces = by.slice(1),
+        afloat = camps.filter((i, n) => wet[n] && (pieces[i - 1] || pieces[i])),
+        turn = (i: number) => whole - i;
+      const way = (from: string, to: string, w: Pick<Way, 'line' | 'boat' | 'camps' | 'afloat' | 'roofs'>) => {
         if (trader.never_to.includes(to) || trader.never_to.includes(from)) return;
         this.ways.push({
           id: `trader ${n} ${from} ${to}`,
@@ -181,38 +240,22 @@ export class Life {
           to,
           days: ids.length,
           chance,
-          line,
-          far: along(line),
-          boat,
-          camps,
-          afloat: camps.filter((_, i) => wetHere[i]),
+          ...w,
+          far: along(w.line),
           goods: places
             .goods(from)
             .filter((g) => !trader.leaves_out.includes(g.id))
             .map((g) => g.name),
         });
       };
-      // From a town to a circle, the way is that circle's, or its gate's; between two circles it is by boat when either is
-      // on the water.
-      const end = (town: string, dot: Point, n: number): { line: Point[]; by: boolean[] } => {
-        const gate = places.wayIn?.(town, ids[n]),
-          line = gate?.points ?? [dot];
-        return { line, by: line.map(() => (gate ? !gate.land : wet[n])) };
-      };
-      const first = end(road.from, a, 0),
-        last = end(road.to, b, ids.length - 1);
-      const line = [...first.line.slice().reverse(), ...at, ...last.line],
-        by = [...first.by, ...wet.slice(1).map((w, i) => w || wet[i]), ...last.by];
-      const camps = at.map((_, i) => first.line.length + i);
-      way(road.from, road.to, line, by, camps, wet);
-      way(
-        road.to,
-        road.from,
-        line.slice().reverse(),
-        by.slice().reverse(),
-        camps.map((i) => line.length - 1 - i).reverse(),
-        wet.slice().reverse(),
-      );
+      way(road.from, road.to, { line, boat: pieces, camps, afloat, roofs });
+      way(road.to, road.from, {
+        line: line.slice().reverse(),
+        boat: pieces.slice().reverse(),
+        camps: camps.map(turn).reverse(),
+        afloat: afloat.map(turn),
+        roofs: new Map([...roofs].map(([i, id]) => [turn(i), id])),
+      });
     }
     const stops = new Set(places.mail.rests.map(String)),
       restsOn = (line: Point[]) =>
@@ -345,7 +388,16 @@ export class Life {
         { i, spot } = spotOn(w.line, w.far, far),
         boat = rests ? w.afloat.includes(i - 1) : w.boat[i - 1],
         load = w.goods[Math.floor(trip.load * w.goods.length)],
-        how = rests ? (boat ? ', asleep in a bunk' : ', at a campfire for the night') : boat ? ', by boat' : '';
+        roof = rests ? w.roofs.get(i - 1) : undefined,
+        how = roof
+          ? `, at ${name(roof)} for the night`
+          : rests
+            ? boat
+              ? ', asleep in a bunk'
+              : ', at a campfire for the night'
+            : boat
+              ? ', by boat'
+              : '';
       yield {
         id: `${w.id} ${trip.day}`,
         kind: 'trader',
@@ -353,6 +405,7 @@ export class Life {
         to: step(w.line[i - 1], w.line[i]),
         boat,
         rests,
+        roof: !!roof,
         up: 1,
         there: 1,
         says: () =>
