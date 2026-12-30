@@ -42,6 +42,7 @@
    {"id": "winga-mood", "says": "The castle's mood has a way of its own, from Bahyum's village straight to Tolerideme.", "basis": "ruled", "source": "World Lore Q&A › Travel, T19"},
    {"id": "winga-leaves", "says": "They leave once a day, at Sunnulow.", "basis": "ruled", "source": "World Lore Q&A › Travel, Q19"},
    {"id": "winga-speed", "says": "A letter takes as many days as Winga mail takes in every game: winga_mail in world/travel.json, a day for every two road circles.", "basis": "ruled", "source": "World Lore Q&A › Travel, T13"},
+   {"id": "winga-tower", "says": "They fly right to the Sunpathing Tower, inn, lighthouse or village where they rest, and not to the road circle beside it.", "basis": "ruled", "source": "Deovandski, 2026-12-30: \"actually have that go into the towers where the wynga themselves goes there\""},
    {"id": "winga-relay", "says": "Letters fly on through the night. At every rest stop and embassy on the way, the people there hand them to a fresh Winga. The day they land stays the same.", "basis": "ruled", "source": "World Lore Q&A › Travel, T22"},
    {"id": "winga-storms", "says": "Each storm or snowfall on the way costs a letter a day. The Winga waits for it to pass, at the last stop before it, or it leaves a day later.", "basis": "ruled", "source": "World Lore Q&A › Travel, Q21 and Q22"},
    {"id": "winga-pouch", "says": "One Winga carries several letters, in the small pouch on its back. How many depends on what is written, and on what else is in the pouch.", "basis": "ruled", "source": "World Lore Q&A › Travel, T22 and Q25"},
@@ -62,6 +63,9 @@
    {"id": "trader-night", "says": "They sleep at a road circle every night: by a campfire on land, in a bunk on the water.", "basis": "ruled", "source": "World Lore › Economy, Nights on the Road; World Lore Q&A › Travel, T2, T5 and T23"},
    {"id": "trader-day", "says": "They leave as the sun comes up, and reach the next circle as it goes down there.", "basis": "proposed"},
    {"id": "trader-boat", "says": "On the circles of water they go by boat, and on land with an Egua and a wagon.", "basis": "written", "source": "World Lore › Economy, Travel"},
+   {"id": "trader-tower", "says": "In the desert they sleep in the Sunpathing Tower beside the road circle, and the road goes right to it.", "basis": "ruled", "source": "Deovandski, 2026-12-30: \"it would make more sense to actually have that go into the towers\""},
+   {"id": "trader-inn", "says": "Where a road inn stands beside the circle, they sleep in it.", "basis": "proposed"},
+   {"id": "trader-water", "says": "A boat stays on the water. Where the map has no water between two circles of a waterway, they go by wagon.", "basis": "proposed"},
    {"id": "trader-hifuna", "says": "No trader goes to Hifuna: only adventurers, people getting banned and Forway guards do.", "basis": "ruled", "source": "World Lore › Economy, Travel; World Lore Q&A › Travel, T12"},
    {"id": "trader-load", "says": "A trader carries something their region has the comparative advantage in, from trade/trade.json, but no Winga and no Wood People.", "basis": "proposed"},
    {"id": "trader-how-often", "says": "On three days out of ten, one leaves each end of a main road. On the other roads it is about one day in eleven, and to Cruro one in twenty-five.", "basis": "proposed"}

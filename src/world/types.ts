@@ -27,9 +27,12 @@ export interface World {
   zones: { id: string }[];
   places: { id: string; name: string; kind: string; x: number; y: number; in?: string; off_map?: unknown }[];
   unnamed: { id: string; x: number; y: number }[];
-  circles: { id: number; x: number; y: number; look: string; zone?: string }[];
+  /** `boat` is where a boat is when it is at a circle that is drawn on land. */
+  circles: { id: number; x: number; y: number; look: string; zone?: string; boat?: Point }[];
   routes: { from: string; to: string; ids: number[] }[];
   lanes: { from: string; to?: string; ids: number[] }[];
+  /** The corners of a boat's way between two ends, by hand, where the map's picture hides the river. `dry` goes by land. */
+  boat_ways: { id: string; points: Point[]; dry?: boolean }[];
   small_roads: { id: string; to: End }[];
   economy: { id: string }[];
   factions: {
@@ -87,6 +90,9 @@ export interface Path {
   who: string[];
   zones: string[];
   points?: Point[];
+  /** The way a boat takes, where the straight one goes ashore, and the numbers of the corners it reaches over land. */
+  line?: Point[];
+  dry?: number[];
 }
 export interface WorldFiles {
   world: World;

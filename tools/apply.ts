@@ -59,7 +59,8 @@ if (write && done.some((d) => d.includes('layout'))) {
   const { views } = await import('./views.ts');
   console.log(`\nviews/: ${(await views()).length} files drawn again. Look at the pictures in the diff.`);
 }
-if (write && done.some((d) => /^\w+ (places|unnamed|circles|zones)\//.test(d))) {
+// The boats keep to the water of the cities' pictures, so a changed layout can change their ways.
+if (write && done.some((d) => d.includes('layout') || /^\w+ (places|unnamed|circles|zones)\//.test(d))) {
   const { makePaths, problems } = await import('./world.ts');
   if (makePaths()) console.log('\nworld/paths.json: made again, because the map changed.');
   list('The files in world/ no longer fit together:', problems());
