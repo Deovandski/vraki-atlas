@@ -16,7 +16,7 @@ chart:
 sheet:
   reads: "`drafts/layouts/`, `shops/shops.json`, `drafts/scenery.json`, `drafts/pixel.json` and `drafts/pictures/`"
   writes: "`views/`, which is committed and never edited by hand"
-  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-shops.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
+  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-shops.ts`, `tools/test-town-roads.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
   code: ["src/atlas/pixel/", "tools/views.ts", "tools/scenery.ts", "views/README.md", "shops/README.md", "drafts/layouts/README.md"]
 why:
   - { what: "The same layout always gives the same picture, pixel for pixel", because: "When a street moves, only that town’s picture changes, so a person can look at the one that did." }
@@ -38,6 +38,8 @@ Beside each picture is a data file, the same for every type of picture:
 - where the ways out are, and where each one leads;
 - where one can walk, as a grid of 160 by 100 squares;
 - where light comes from at night.
+
+A road can also say how wide it is, in metres, and what it is made of. The picture doesn't use that, because its streets are drawn wider than life so that they can be seen. It is for a game where somebody walks through the town.
 
 The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, and never moves a place that was there before.
 

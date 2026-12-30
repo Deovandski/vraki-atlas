@@ -9,6 +9,7 @@ import { BASES, keyOf, layoutList, splitKey, type Item, type Key, type Point } f
 import { guildRides, noSharedBoat, privateOnly, tiesUpAt, tripCost } from '../../atlas/travel.ts';
 import { changeRows } from '../../atlas/words.ts';
 import type { Side } from '../../atlas/pixel/sides.ts';
+import { SURFACES, isRoad } from '../../atlas/town-roads.ts';
 import { MISSING, counted } from '../../atlas/towns.ts';
 import type { App } from './app.ts';
 import { esc } from './draw.ts';
@@ -450,6 +451,16 @@ export function selectedPanel(app: App, el: HTMLElement): void {
       field('Last year', number('to', it.to, 'placeholder="Still there"')),
       field('Source', text('source', it.source), true),
     );
+    if (l.part === 'ways' && isRoad(it))
+      fields.push(
+        field('Metres wide', number('width', it.width, 'placeholder="Not said"')),
+        field(
+          'Made of',
+          `<select name="surface" id="f-surface">${option('', 'Not said', it.surface)}${Object.entries(SURFACES)
+            .map(([k, s]) => option(k, s.words, it.surface))
+            .join('')}</select>`,
+        ),
+      );
     if (l.part === 'gates') {
       const dock = it.kind === 'dock',
         ends = (it as Gate).joins.map((j) => j.slice(l.place.length + 1));
@@ -562,6 +573,13 @@ export function editField(
   if (checked !== null) {
     if (name === 'ruins' && !checked) delete item.ruins;
     else item[name] = checked;
+  } else if (name === 'width') {
+    if (value !== '' && !(no > 0)) return wrong('That is a number of metres.');
+    if (value !== '') item.width = no;
+    else delete item.width;
+  } else if (name === 'surface') {
+    if (value) Object.assign(item, { surface: value, surface_basis: 'stated' });
+    else for (const k of ['surface', 'surface_basis']) delete item[k];
   } else if (['pop', 'from', 'to', 'hash', 'nature', 'bandits'].includes(name)) {
     if (value !== '' && (!Number.isInteger(no) || (limit && (no < 1 || no > limit))))
       return wrong(limit ? `That goes from 1 to ${limit}.` : 'That is a whole number.');

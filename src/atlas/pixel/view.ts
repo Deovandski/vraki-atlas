@@ -434,8 +434,10 @@ function aside(owner: { at: Point; sprite: { tall: number; yard?: Yard } }, p: {
 /** Moves the places apart until each can be pressed by itself, and off the water's edge. Shops come after the rest and make
  *  room for it, so a new shop never moves a place that the games know. */
 function spread<T extends { at: Point; sprite: { wide: number; tall: number; yard?: Yard }; shoreside: boolean; shop: boolean }>(places: T[], water: Mask, planks: Mask, W: number, H: number, only?: Mask, rampart: Point[] = []): T[] {
-  const first = settle(places.filter((p) => !p.shop), [], water, planks, W, H, only, rampart), after = settle(places.filter((p) => p.shop), first, water, planks, W, H, only, rampart);
-  return places.map((p) => (p.shop ? after : first).shift()!);
+  // What the layout puts straight in front of a walled castle's gate stays there, as Sanbi's fountain does: just past the gate, with the rest around it.
+  const gated = (p: T) => places.find((o) => o !== p && o.sprite.yard && !o.sprite.yard.moat && Math.abs(o.at[0] - p.at[0]) < 1 && p.at[1] < o.at[1]), front = places.map((p): T | undefined => { const o = gated(p); return o && { ...p, at: [Math.round(o.at[0]), Math.round(o.at[1] - o.sprite.tall - 1)] }; }), held = front.filter((p) => p !== undefined);
+  const first = settle(places.filter((p, i) => !p.shop && !front[i]), held, water, planks, W, H, only, rampart), after = settle(places.filter((p, i) => p.shop && !front[i]), [...first, ...held], water, planks, W, H, only, rampart);
+  return places.map((p, i) => front[i] ?? (p.shop ? after : first).shift()!);
 }
 /** `held` is what stands already: it makes the others move and stays where it is. */
 function settle<T extends { at: Point; sprite: { wide: number; tall: number; yard?: Yard }; shoreside: boolean }>(places: T[], held: T[], water: Mask, planks: Mask, W: number, H: number, only: Mask | undefined, rampart: Point[]): T[] {
@@ -471,6 +473,7 @@ function settle<T extends { at: Point; sprite: { wide: number; tall: number; yar
       if (px <= py) { const s = dx < 0 || (dx === 0 && i % 2) ? -1 : 1; a.at[0] += (s * px) / 2 + s * 0.6; b.at[0] -= (s * px) / 2 + s * 0.6; } else { const s = dy < 0 ? -1 : 1; a.at[1] += (s * py) / 2 + s * 0.6; b.at[1] -= (s * py) / 2 + s * 0.6; }
     }
     for (const a of out) for (const b of held) {
+      if (a.sprite.yard) continue; // a castle stays where its ground is
       if (b.sprite.yard) { if (aside(b as typeof b & { sprite: { yard: Yard } }, a)) moved = true; continue; }
       const needX = Math.max(25, (a.sprite.wide + b.sprite.wide) / 2 + 3), dx = a.at[0] - b.at[0], dy = a.at[1] - b.at[1], low = dy > 0 ? a : b, needY = Math.max(24, low.sprite.tall > 56 ? low.sprite.tall + 4 : Math.min(46, low.sprite.tall + 4)), px = needX - Math.abs(dx), py = needY - Math.abs(dy);
       if (px <= 0 || py <= 0) continue;
