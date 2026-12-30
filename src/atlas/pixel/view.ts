@@ -29,6 +29,8 @@ export interface Look {
   land?: keyof typeof LANDS; roofs?: string[]; walls?: string[]; trees?: string; water?: keyof typeof WATERS; size?: number; shift?: Point;
   /** How full of houses the blocks are (1 is every free spot; 0 leaves only the ones the layout draws), and how full of trees the open country is. */
   houses?: number; wild?: number;
+  /** True: a village's houses are as wide as the layout draws them. Without it every one is 9 to 11 pixels. */
+  sized?: boolean;
   /** How far from a major road the town reaches, in pixels. */
   reach?: number;
   /** How many Sweet Stings fly around the nests the layout draws, and big flowers grow there. */
@@ -118,6 +120,8 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   const list = (part: string): Shape[] => (layout[part] as Shape[] | undefined) ?? [], kinds = (part: string, ...k: string[]) => list(part).filter((s) => k.includes(s.kind));
   const blank = () => new Mask(W, H), full = new Mask(W, H, new Uint8Array(W * H).fill(1)), area = (shapes: Shape[]) => shapes.reduce((m, s) => m.area(all(s.points)), blank());
   const line = (s: Shape, w?: number, points = s.points) => new Mask(W, H).line(all(s.closed ? [...points, points[0]] : points), w ?? WIDE[s.kind] ?? 3);
+  // How many pixels wide a village's house is, where it isn't one size for every village.
+  const sized = look.sized ? list('buildings').filter((b) => b.kind === 'house' && b.points.length === 4).map((b) => Math.max(6, Math.round(Math.hypot(b.points[1][0] - b.points[0][0], b.points[1][1] - b.points[0][1]) * scale)))[0] : undefined;
   const thingOf = (s: { id: unknown }): Thing | undefined => looks.things[`${id}/${String(s.id)}`];
 
   // What the ground is, from the world map. The town itself keeps its scale; past it the map draws together towards the
@@ -317,13 +321,13 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     const [mx, my] = middle(all(b.points)), special = thingOf(b), big = special ?? (['castle', 'gateway', 'watchtower'].includes(b.kind) ? {} : undefined), k = special?.draw ?? (b.kind === 'home' && look.land === 'snow' ? 'snow-house' : b.kind === 'stilt-house' ? 'stilt' : b.kind === 'to-go-restaurant' ? 'stall' : b.kind === 'shop' ? 'hall' : b.kind in SPRITES ? b.kind : 'house');
     const foot = big ? Math.max(...all(b.points).map((p) => p[1])) : my + 4, x = Math.round(mx), y = Math.round(foot);
     if (!big && (!free(x, y, 11) || (k === 'house' && street.at(x, y)))) continue;
-    const dress = { roof: roofAt(x, y), wall: wallAt(), w: pick([9, 10, 11]), floors: 1, chimney: roll() < 0.25, lit: !fire, lamps };
+    const dress = { roof: roofAt(x, y), wall: wallAt(), w: k === 'house' ? (sized ?? pick([9, 10, 11])) : pick([9, 10, 11]), floors: 1, chimney: roll() < 0.25, lit: !fire, lamps };
     if (/house|home|stilt/.test(k)) lived.push([x, y]);
     put(x, y, SPRITES[k].wide > 14 ? SPRITES[k].wide : 12, () => SPRITES[k].draw(c, x, y, dress));
   }
   // A village's lanes have more houses than its layout draws, further back from the road.
   const allRuins = local && kinds('buildings', 'ruined-house', 'ruin').length > homes.length / 2;
-  if (local && !allRuins) for (const l of lines) walk(l, 13, (x0, y0, ux, uy) => { for (const side of [-1, 1]) for (const off of [15, 29, 43]) { const x = Math.round(x0 - uy * off * side + (roll() - 0.5) * 9), y = Math.round(y0 + ux * off * side + 3 + (roll() - 0.5) * 7); if (roll() < (look.houses ?? 1) * (off === 15 ? 0.85 : off === 29 ? 0.6 : 0.28) && free(x, y, 11) && x > 16 && y > 20 && x < W - 16 && !wetNear(water, x, y, 9) && !street.at(x, y) && !street.at(x, y - 5) && !street.at(x - 5, y) && !street.at(x + 5, y) && !planks.at(x, y) && !fields.at(x, y) && !greens.at(x, y) && !cliff.at(x, y) && !walled.at(x, y)) { const roof = roofAt(x, y), wide = pick([8, 9, 10]); lived.push([x, y]); put(x, y, 12, () => SPRITES[cold ? 'snow-house' : 'house'].draw(c, x, y, { roof, wall: wallAt0(x, y), w: wide, floors: 1, chimney: (x + y) % 4 === 0, lit: !fire, lamps })); } } });
+  if (local && !allRuins) for (const l of lines) walk(l, 13, (x0, y0, ux, uy) => { for (const side of [-1, 1]) for (const off of [15, 29, 43]) { const x = Math.round(x0 - uy * off * side + (roll() - 0.5) * 9), y = Math.round(y0 + ux * off * side + 3 + (roll() - 0.5) * 7); if (roll() < (look.houses ?? 1) * (off === 15 ? 0.85 : off === 29 ? 0.6 : 0.28) && free(x, y, 11) && x > 16 && y > 20 && x < W - 16 && !wetNear(water, x, y, 9) && !street.at(x, y) && !street.at(x, y - 5) && !street.at(x - 5, y) && !street.at(x + 5, y) && !planks.at(x, y) && !fields.at(x, y) && !greens.at(x, y) && !cliff.at(x, y) && !walled.at(x, y)) { const roof = roofAt(x, y), wide = sized ?? pick([8, 9, 10]); lived.push([x, y]); put(x, y, 12, () => SPRITES[cold ? 'snow-house' : 'house'].draw(c, x, y, { roof, wall: wallAt0(x, y), w: wide, floors: 1, chimney: (x + y) % 4 === 0, lit: !fire, lamps })); } } });
   const extra = (n: number, gapX: number, gapY: number, draw: (x: number, y: number) => void, wide: number) => { // spread over the layout's own ground
     let left = n; for (let turn = 0; turn < n * 14 && left > 0; turn++) { const x = Math.round((roll() * W * 0.94 + W * 0.03) / gapX) * gapX + ((roll() * 7) | 0) - 3, y = Math.round((roll() * H * 0.9 + H * 0.07) / gapY) * gapY + ((roll() * 7) | 0) - 3; if (!inside.at(x, y) || !free(x, y, wide) || wetNear(water, x, y, (wide >> 1) + 1) || street.at(x, y) || (cliff.at(x, y) && !look.ruins)) continue; left--; draw(x, y); }
   };
