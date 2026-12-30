@@ -11,6 +11,8 @@
  "n": 3,
  "name": "South Tower, third floor",
  "access": "guests",
+ "metres_per_unit": 0.0212766,
+ "scale_basis": "proposed",
  "lamps": [[374, 62], [366, 216]],
  "points": [
   {"id": "stairs", "ref": null, "kind": "stairs", "name": null, "basis": "drawn", "at": [428, 128], "tall": 0}

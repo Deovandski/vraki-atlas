@@ -34,6 +34,8 @@ These are only there when a view has them. A reader that doesn't know one of the
 | `rooms` | The named parts of a floor seen from above: `id`, `name`, `kind`, `area` (its outline) |
 | `joins` | Which rooms open into each other, and where: `["kitchen", "parlor", [450, 196]]` |
 | `n`, `name` | On a view that is one floor of a building: its number and its name |
+| `metres_per_unit`, `scale_basis` | How many metres one unit of a second view is, and how sure that is. Worked out from the `measures` in `drafts/sides.json`. A town's own scale is in its layout |
+| `storey`, `storey_basis` | How many metres it is from this floor to the next one up |
 | `ways` | The public ways through a town whose other streets are closed to visitors: `id`, `name`, `points`, `width` |
 | `access` | On a point, door, floor, room or way, or on the whole view: who it is for. `public` (left out), `badge`, `citizens`, `guests`, `staff`, `danger` or `closed`. It says what is true there; each game decides what its character does about it |
 
@@ -84,6 +86,8 @@ The castle is seven views, all for `guests`. The door is the castle on Sanbi's o
 | `sanbi-castle-2` | `floor` | Second floor: dining room west, the king-maid's office and the monarchy's east | `sanbi-castle-1` |
 | `sanbi-castle-southwest`, `-south`, `-southeast` | `tower` | The main floor of each tower | `sanbi-castle-grounds` |
 | `sanbi-castle-south-3` | `tower` | The South Tower's third floor | `sanbi-castle-south` |
+
+The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. What stands in the rooms, in metres, will be in [models/places/](../models/README.md).
 
 The towers' other floors aren't drawn, because no floor plan shows them.
 

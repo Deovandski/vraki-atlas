@@ -19,3 +19,5 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | How empty do the streets get at night? | [13](13-a-map-that-moves.md) |
 | How large is the planet, and how many days are there from one full moon to the next? | [15](15-day-and-night.md) |
 | Does a Time Keeper far in the east show another time than one in Forway? | [15](15-day-and-night.md) |
+| Is a floor of Sanbi Castle 4 metres high, up to the next? | [19](19-things-to-walk-around.md) |
+| How wide is the basin of Sanbi's fountain, and does the fish look away from the castle? | [19](19-things-to-walk-around.md) |

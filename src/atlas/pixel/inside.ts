@@ -16,8 +16,11 @@ export interface Room { view: string; id: string; name: string; kind: string; ar
 export interface Join { view: string; rooms: [string, string]; at: Point }
 /** What is different about a shared building in one of its towns. */
 export interface Town { view: string; town: string; general: string | null; basis: string }
+/** A length somebody can walk or climb, in metres. `spans` says where it lies on each view that shows it, which gives those views their
+ *  scale; `storey_of` lists the floors it is the height of, from the floor to the next one. */
+export interface Measure { id: string; name: string; metres: number; basis: string; source: string; spans?: Record<string, [Point, Point]>; storey_of?: string[] }
 /** drafts/sides.json: the second views, what is in them, and how they join the main ones. */
-export interface Second { sides: Side[]; points: SidePoint[]; doors: Door[]; floors: Floor[]; rooms: Room[]; joins: Join[]; ways: Way[]; towns: Town[];
+export interface Second { sides: Side[]; points: SidePoint[]; doors: Door[]; floors: Floor[]; rooms: Room[]; joins: Join[]; ways: Way[]; towns: Town[]; measures?: Measure[];
   /** What has nothing to go into, by Deovandski's word (`places/<id>`): the Add panel stops asking about it (enter.ts). */
   nothing?: { key: string; source: string }[] }
 
@@ -42,6 +45,14 @@ export function around(layout: Layout, second: Second): Joined {
 /** Only the lists that have something in them, so a view without doors stays as it was. */
 export function joined(doors: ViewDoor[], floors: ViewFloor[], ways: ViewWay[]): Joined {
   return { ...(doors.length && { doors }), ...(floors.length && { floors }), ...(ways.length && { ways }) };
+}
+/** How many metres a unit of a view is, and how high its floor is, where a measure says so. */
+export function measured({ measures = [] }: Pick<Second, 'measures'>, view: string): { metres_per_unit?: number; scale_basis?: string; storey?: number; storey_basis?: string } {
+  const wide = measures.filter((m) => m.spans?.[view]), high = measures.filter((m) => m.storey_of?.includes(view));
+  if (wide.length > 1 || high.length > 1) throw new Error(`drafts/sides.json: ${view} is measured twice (${[...wide, ...high].map((m) => m.id).join(', ')}).`);
+  const [a, b] = wide[0]?.spans?.[view] ?? [], long = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0;
+  if (wide.length && !(long > 0)) throw new Error(`drafts/sides.json: ${wide[0].id} has no length on ${view}.`);
+  return { ...(wide.length && { metres_per_unit: Number((wide[0].metres / long).toPrecision(6)), scale_basis: wide[0].basis }), ...(high.length && { storey: high[0].metres, storey_basis: high[0].basis }) };
 }
 export const round = ([x, y]: Point): Point => [Math.round(x), Math.round(y)];
 export const access = (a: Access | undefined): { access?: Access } => (a ? { access: a } : {});

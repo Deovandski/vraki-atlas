@@ -1,0 +1,133 @@
+// 3D models for games that are walked through: what a thing looks like (models/shapes/), and what stands where
+// (models/places/). The format is in models/README.md. No screen code, and nothing here reads a file.
+
+export const FORMAT = 1;
+export type V2 = [number, number];
+export type V3 = [number, number, number];
+/** The same three words as in a layout: in one of Deovandski's pictures, in the lore, or an idea of Claude's. */
+export const BASIS = ['drawn', 'stated', 'proposed'] as const;
+export type Basis = (typeof BASIS)[number];
+
+/** What something is made of, for a reader that has its own stone or its own water. */
+export const MATERIALS = ['stone', 'wood', 'metal', 'cloth', 'glass', 'leaves', 'paper', 'water', 'fire'] as const;
+export interface Paint {
+  id: string;
+  /** `rrggbb`, as the eye sees it (sRGB). */
+  colour: string;
+  material: (typeof MATERIALS)[number];
+}
+
+interface Any {
+  id: string;
+  paint: string;
+  /** Where the part's own zero goes, in metres. */
+  at?: V3;
+  /** Degrees clockwise, seen from above. */
+  turn?: number;
+  basis: Basis;
+  /** An id of the model's `sources`. */
+  source: string;
+}
+/** Six flat sides. Its zero is the middle of its foot. */
+export interface Box extends Any {
+  form: 'box';
+  size: V3;
+}
+/** A round thing, larger or smaller along each axis. Its zero is its middle. */
+export interface Ball extends Any {
+  form: 'ball';
+  size: V3;
+}
+/** An outline that goes round, as on a potter's wheel: `profile` is [away from the middle, up]. */
+export interface Turned extends Any {
+  form: 'turned';
+  profile: V2[];
+  sides?: number;
+}
+/** A flat outline with a thickness, half of it on each side. */
+export interface Sheet extends Any {
+  form: 'sheet';
+  /** What the two numbers of a corner are: front [x, y], side [z, y] or flat [x, z]. */
+  plane: 'front' | 'side' | 'flat';
+  outline: V2[];
+  thick: number;
+}
+/** A path with a width and a height at every point: [x, y, z, wide, high]. */
+export interface Tube extends Any {
+  form: 'tube';
+  path: [number, number, number, number, number][];
+  /** Into how many pieces the way from one point to the next is bent. 1 is straight. */
+  curve?: number;
+  closed?: boolean;
+  sides?: number;
+}
+export type Part = Box | Ball | Turned | Sheet | Tube;
+
+export interface Shape {
+  format: number;
+  id: string;
+  name: string;
+  status: 'draft' | 'official';
+  what: string;
+  /** How sure the sizes are, as a whole. */
+  sizes: { basis: Basis; source: string };
+  sources: Record<string, string>;
+  paints: Paint[];
+  parts: Part[];
+}
+
+/** Something that stands somewhere: at a point of a town, or in a room. */
+export interface Thing {
+  id: string;
+  /** What it is, one of models/kinds.json. */
+  kind: string;
+  /** What it looks like, one of models/shapes/. Left out, a reader has its own look for the kind. */
+  model?: string;
+  point?: string;
+  room?: string;
+  /** The middle of its foot, in the units of the view. */
+  at?: V2;
+  /** Metres over the floor. */
+  up?: number;
+  /** Wide, high and deep, in metres, seen from its front. */
+  size?: V3;
+  /** Where its front looks: 0 north, 90 east, 180 south, 270 west. */
+  faces: number;
+  basis: Basis;
+  source: string;
+}
+export interface Place {
+  format: number;
+  /** The town, or the second view (drafts/sides.json), that `at` and `point` belong to. */
+  view: string;
+  /** The rooms whose furniture is all here, so nothing has to be made up in them. */
+  told: string[];
+  things: Thing[];
+}
+export interface Kind {
+  id: string;
+  what: string;
+}
+
+/** One thing that is true about the houses of a town (models/houses.json). */
+export interface HouseFact {
+  id: string;
+  /** The town, a layout in drafts/layouts/. */
+  place: string;
+  /** How they stand in their rows, how far apart they are, or how many storeys they have. */
+  about: 'order' | 'gap' | 'storeys';
+  /** order: loose or strict. gap: none. storeys: the least and the most. */
+  is: string | [number, number];
+  /** Only near the spot `of`, or far from it. Left out, it is true of the whole town. */
+  where?: 'near' | 'far';
+  of?: string;
+  /** The fact in words. */
+  say: string;
+  basis: Basis;
+  source: string;
+}
+export interface Houses {
+  format: number;
+  _about: string[];
+  facts: HouseFact[];
+}
