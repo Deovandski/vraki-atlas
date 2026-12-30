@@ -44,6 +44,7 @@ export const PART_KINDS: Record<string, string[]> = {
     'street',
     'main-street',
     'main-road',
+    'ring-road',
     'lane',
     'trail',
     'canal',

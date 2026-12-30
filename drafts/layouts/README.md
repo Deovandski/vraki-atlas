@@ -6,7 +6,7 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `../unplaced.json`: names the World Lore has and no map does: `{id, name, in, kind, why}`.
 
 ## Keys of a place
-`format`, `id`, `name` (null when it has none yet), `kind` (city, village, unnamed), `status`, `frame`, `ground`, `ways`, `walls`, `districts`, `buildings`, `places`, `exits`, `gates`, `people`, `notes`.
+`format`, `id`, `name` (null when it has none yet), `kind` (city, village, unnamed), `status`, `frame`, `roads`, `ground`, `ways`, `walls`, `districts`, `buildings`, `places`, `exits`, `gates`, `people`, `notes`.
 
 **frame**: what the coordinates are.
 - `space`: `world` (pixels of the 4000 x 2000 world map), `picture` (pixels of `frame.picture.path`; Sanbi until 2026-12-26, none now) or `local` (metres from the centre, x east and y south; `frame.at` is the centre on the world map; every village).
@@ -14,9 +14,11 @@ Drafts by Claude from Deovandski's sketches, map and World Lore (2026-12-24). No
 - `view`: `top`, or `front` for Gandew, drawn as a mountainside.
 - `bounds`: `[x0, y0, x1, y1]`. `metres_per_unit` is a proposal (`scale_basis`), null when there is nothing to work it out from.
 
-**ground, ways, walls, districts, buildings**: `id`, `kind`, `name`, `points` `[[x, y], …]`, `closed` (true for an area), `from`, `to`, `basis`, `source`, and sometimes `width` (metres, villages only), `leads` (ids of the places a road goes to) or `direction`.
+**ground, ways, walls, districts, buildings**: `id`, `kind`, `name`, `points` `[[x, y], …]`, `closed` (true for an area), `from`, `to`, `basis`, `source`, and sometimes `width` (metres), `surface`, `leads` (ids of the places a road goes to) or `direction`.
 
 - **The roads are the major roads** (Deovandski, 2026-12-24: "all of them are the major roads. so it's actually much bigger city"). The small streets and houses between them are drawn by the city view, never written here.
+- **How wide a road is and what it is made of** (asked by Deovandski, 2026-12-30, for whoever walks through a town): `width` in metres, and `surface`, an id of `SURFACES` in `src/atlas/town-roads.ts` (`cobblestone` or `dirt`). `surface_basis` says how sure the surface is, because the road itself can be drawn and its stones a guess. `roads` at the top of the file says where both come from: `{"width": {basis, source}, "surface": {basis, source}}`. A road without them hasn't been told, so a game may choose. The city views don't use them: their streets are drawn wider than life.
+- **A road that ends where it began** has `closed` true, and is a road along that line, not an area. `ring-road` is the kind of a road around something.
 - **Districts** of a kingdom or a city have the kind `district`, and Gandew's three `level`s are its districts. Neighbours share every corner of their border (`npm test` checks it). A name or border Claude worked out says `proposed`; one that Deovandski named or approved says `stated`. They are never drawn in the city view, so a new one changes no picture.
 - Kinds with a drawing of their own: `level` (a district cut into a mountain like a step, Gandew), `palisade`, `barricade` and `barrier` (walls), and `castle`, `gateway`, `watchtower`, `ruin`, `sting-nest` (buildings).
 - `"gated": true` on a wall puts a gate wherever a street of the layout crosses it. It is only a drawing: the list `gates` below is where the world's roads arrive.

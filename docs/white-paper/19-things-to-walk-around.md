@@ -1,6 +1,6 @@
 # 19. Things to walk around
 
-*Status: the order is decided, and so is what to add, 2026-12-30. The format and the sizes of the houses are proposed.*
+*Status: the order is decided, and so is what to add, 2026-12-30. The format, the sizes of the houses and the widths of the roads are proposed.*
 
 The Atlas draws its towns from above. A game where somebody walks through them needs to know more: how large a thing is, what its back looks like, and which way it faces. This chapter is about how the Atlas came to keep that, beginning with a fountain.
 
@@ -67,6 +67,24 @@ How large a house is stands nowhere. The one thing to measure is an old sketch b
 In the Atlas's own picture of Sanbi, every roof was blue. The World Lore says orange or blue, and an illustration in volume 1 shows them side by side, so now half of them are orange.
 
 The five floors, the "nearly identical" and Sanbi's wall to wall were in the World Lore already. The rest came from Deovandski on 2026-12-30. Where near the castle ends was not said, so the list doesn't say it either.
+
+## The road around the castle
+
+On the first walk through Sanbi, the fountain stood 54 metres to the side of the castle's gate. It belongs right in front of it (Deovandski, 2026-12-30). On the world map the mistake was two dots wide. One dot there is about 27 metres of Sanbi, so what looks close enough from above is a street away on foot. The fountain now stands straight in front of the gate.
+
+There was no road around the castle either, and there should be one, with bigger and smaller roads that go off in different directions (Deovandski, 2026-12-30). The World Lore has a sketch of that corner, and the novels walk through it:
+
+- **The sketch** has a full road around the wall, the fountain in the middle of a crossing in front of the gate, a full road going north from it, and two of half the size to the north-west and the north-east.
+- **Volume 1** calls the place in front of the gate a large roundabout, with a large fountain in the middle.
+- **Volume 2** goes around the wall in a carriage. Past the first side road comes a second one, straight and as large as the road around the castle. It leads east.
+
+![A plan of the castle's surroundings, to scale. A road goes around the oval wall. In front of the gate, to the north, it meets a roundabout with the fountain in the middle. Three wide roads leave to the north, the east and the south, and three narrow ones to the north-west, the north-east and the west.](img/2026-12-30-roads-around-sanbi-castle.png)
+
+**How wide they are** comes from the sketch. Where its castle is 40 metres long, a full road is about 6 metres wide, and so half a road is 3. Every main street in Sanbi has the first width now, and every smaller street the second.
+
+**What they are made of** is in two illustrations by Mitsukiven and Feiourm: large flat stones, no two alike, in grey mortar. One shows the fountain and the other the castle's gate. That the rest of Sanbi looks the same is a guess, and the Atlas marks each road as drawn or as a guess.
+
+In the Atlas's picture of the town the road around the castle was there already, because the drawing program puts one around every castle. But the program draws the castle several times too large, so that one can see it. A picture like that can't tell a game where to walk, and a list in metres can.
 
 ## Seen from across the street
 

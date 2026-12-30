@@ -145,7 +145,7 @@
   {"id": "sanbi-old-wharf", "name": "Old Wharf", "kind": "landmark", "n": "8", "x": 2466, "y": 962, "in": "sanbi", "cx": 1350, "cy": 490},
   {"id": "sanbi-ungandys-factory", "name": "Ungady's factory", "was": "Ungandy's factory", "kind": "landmark", "n": "9", "x": 2472, "y": 967, "in": "sanbi", "cx": 1443, "cy": 519},
   {"id": "sanbi-sanbi-castle", "name": "Sanbi Castle", "kind": "landmark", "x": 2440, "y": 980, "in": "sanbi", "cx": 1123, "cy": 702},
-  {"id": "sanbi-sanbi-fountain", "name": "Sanbi Fountain", "kind": "landmark", "x": 2442, "y": 978, "in": "sanbi", "cx": 1138, "cy": 681},
+  {"id": "sanbi-sanbi-fountain", "name": "Sanbi Fountain", "kind": "landmark", "x": 2440, "y": 978.75, "in": "sanbi", "cx": 1138, "cy": 681},
   {"id": "sanbi-sanbi-embassy", "name": "Sanbi Embassy", "kind": "landmark", "x": 2434, "y": 984, "in": "sanbi", "cx": 1070, "cy": 750},
   {"id": "sanbi-half-cruros", "name": "Half-Cruros", "kind": "landmark", "x": 2462, "y": 980, "in": "sanbi", "cx": 1382, "cy": 652},
   {"id": "sanbi-shaved-bagarisa", "name": "Shaved Bagarisa", "kind": "landmark", "x": 2437, "y": 973, "in": "sanbi", "cx": 1056, "cy": 649},
