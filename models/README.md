@@ -12,7 +12,8 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `kinds.json` | The words for what a thing is, such as `bed` | Hand |
 | `by-hand/<model>.glb` | A model somebody made in a 3D program. It comes before what is made from the shape | Hand |
 | `made/<model>.glb` | The model to use, whichever way it was made | `npm run models` |
-| `made/index.json` | Every model, with its size and its number of triangles | `npm run models` |
+| `made/<model>.light.glb` | The same thing with at most 1,000 triangles, for whoever sees it from across a street | `npm run models` |
+| `made/index.json` | Every model, with its size, its number of triangles, its light model and what one bumps into | `npm run models` |
 | `made/<model>.png` | A picture of it beside somebody of 1.7 metres, with a line on the ground at every metre | `npm run models` |
 
 **A game takes `made/`, `places/`, `houses.json` and `kinds.json`.** `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
@@ -43,11 +44,28 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `up` | How many metres over the floor its foot is, for a lamp or a picture on a wall |
 | `size` | Wide, high and deep in metres, seen from its front. With a `model` too, the model is stretched to it |
 | `faces` | Where its front looks |
+| `colour` | The colour it mostly has, `rrggbb`. Left out, the reader chooses |
 | `basis`, `source` | `drawn` (in a picture or a plan), `stated` (in the lore, or by Deovandski) or `proposed`, and where that is |
 
 **`told` lists the rooms that are finished.** In a room that isn't there, a reader may still add furniture of its own. In a room that is, whatever the file doesn't have isn't there.
 
+The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/atlas/pixel/castle.ts`), so a bed that moves here moves there. People, food and papers are only in the picture.
+
 **From the units of a view to metres:** a second view says how large its unit is, in `metres_per_unit` of `views/sides/<id>.json`. It is worked out from `measures` in `drafts/sides.json`, where a length in metres lies between two spots of the picture. `storey` is the height of the floor, up to the next one. A view without a scale can't have furniture yet: `npm run models` says so.
+
+## What one walks under, over and into
+
+- **A thing in `places/`** is as solid as its `size`, turned by `faces`. Two kinds of it aren't in the way: one with an `up` of 2 metres or more is walked under, and a kind with `"walk": "over"` in `kinds.json` is walked over, such as a rug.
+- **A model** says it by itself, in `solid` of `made/index.json`: a few simple bodies, in the model's own metres. Whatever isn't inside one of them is free. So an arch has two bodies, one for each pillar, and one walks through the middle.
+
+| Key of a body | What it is |
+|---|---|
+| `form` | `box`, or `round` for an upright drum |
+| `at` | The middle of its foot, [x, z] |
+| `size` | [wide, high, deep] |
+| `turn` | Degrees clockwise, seen from above. Left out, 0 |
+
+An empty list means that nothing is in the way. The check looks at the height of a body, from 0.3 to 2 metres: a part of the model there has to be inside of `solid`.
 
 ## `houses.json`, format 1
 
@@ -56,19 +74,21 @@ A game that fills the streets between the named houses needs to know how a town 
 | Key | What it is |
 |---|---|
 | `id` | Its own. It never changes once it is out |
-| `place` | The town, by its id in `drafts/layouts/` |
-| `about`, `is` | `order` is `loose` (a bit out of line, no two rows alike) or `strict` (in line, all alike). `gap` is `none` (wall to wall). `storeys` is [the least, the most], with the ground floor counted |
+| `place` or `kingdom` | The town, by its id in `drafts/layouts/`, or a kingdom of `kingdoms` below |
+| `about`, `is` | `order` is `loose` (a bit out of line, no two rows alike) or `strict` (in line, all alike). `gap` is `none` (wall to wall). `storeys` is [the least, the most], with the ground floor counted. `storey` (the height of one, up to the next), `wide` (along the street) and `deep` are [the least, the most] in metres. Two numbers that are the same mean that every house has it |
 | `where`, `of` | Only `near` the spot `of`, or `far` from it. Without them it is true of the whole town. Where near ends isn't told, so each game goes from one to the other in its own way |
 | `say` | The fact in words. It wins where `is` is too short for it |
 | `basis`, `source` | As in `places/` |
 
-It is how a town usually builds, and not a rule for each house. A house with something of its own comes first. How high a storey of a house is in metres isn't told either.
+**`kingdoms`** lists the towns and villages that build as one: an `id` and its `places`. A fact of a kingdom is true in each of them.
+
+**What comes first:** a house with something of its own, then the rule of its town, then the one of its kingdom. It is how they usually build, and not a rule for each house. Every size in metres is `proposed` so far: no source says how large a house is.
 
 ## `shapes/<model>.json`, format 1
 
-`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints` and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `water` or `fire`, for a reader that has a stone or a water of its own.
+`name`, `what` (a sentence), `status` (`draft`, or `official` once Deovandski approves it), `sizes` (how sure the sizes are, as a whole), `sources` (by a short id), `paints`, `solid` (above, under what one walks into) and `parts`. Colours are written `rrggbb`, as the eye sees them. A paint's `material` is `stone`, `wood`, `metal`, `cloth`, `glass`, `leaves`, `paper`, `water` or `fire`, for a reader that has a stone or a water of its own.
 
-Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `sources`), and may have `at` and `turn`.
+Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `sources`), and may have `at` and `turn`. **`"near": true`** is for a part that nobody misses from across the street, such as the joints between stones: the light model leaves it out.
 
 | `form` | What it has | Its own zero |
 |---|---|---|
@@ -83,6 +103,8 @@ Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `
 A file made from a shape is as simple as glTF gets: one part of the shape is one node with one mesh, with positions, normals and 16-bit indices. There are no transforms, textures, animations or extensions, and nothing is compressed. Each part has its `basis` in `extras`, and each material the word from the shape. `made/index.json` says `"made": "code"`.
 
 A file made by hand (`"made": "hand"`) may have more, such as textures and transforms. It is always one file that needs no other, with triangles only and no required extension. Both kinds have at most 20,000 triangles.
+
+**The light model** is the same thing in the same place, so a game can change from one to the other. It is made from the shape without the `near` parts, and round things have fewer sides. It may have at most 1,000 triangles. From how far away a game uses it is the game's own choice. A file made by hand with more than that needs a light one beside it, `by-hand/<model>.light.glb`.
 
 ## Adding one
 

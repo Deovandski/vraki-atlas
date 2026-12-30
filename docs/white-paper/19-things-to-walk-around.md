@@ -1,6 +1,6 @@
 # 19. Things to walk around
 
-*Status: the order is decided, 2026-12-30. The format is proposed.*
+*Status: the order is decided, and so is what to add, 2026-12-30. The format and the sizes of the houses are proposed.*
 
 The Atlas draws its towns from above. A game where somebody walks through them needs to know more: how large a thing is, what its back looks like, and which way it faces. This chapter is about how the Atlas came to keep that, beginning with a fountain.
 
@@ -45,6 +45,14 @@ A size in metres is written down once. Deovandski gave the castle's: its house i
 
 How high a floor is can't be read from a plan. It stands at 4 metres, an estimate from the illustrations that nobody has confirmed.
 
+## The rooms of the castle
+
+The furniture of the two floors was compared, piece by piece, with Deovandski's floor plans, the novels and their illustrations. A good part of it was wrong. The dining room has two long tables from east to west, with a couch at its west end. The drinking parlor has a bar, a dartboard and a fireplace. The two offices have no door between them, and neither do the kitchen and the parlor.
+
+All of it is now a list, 107 things long, and each one says whether a picture shows it. The Atlas's own picture of the floors is drawn from that list. So there is no second place where a table could stand somewhere else.
+
+![The second floor of Sanbi Castle from above, drawn from the list: two long red tables with golden chairs in the dining room on the west side, the stairs in the middle, and the two offices on the east side, with blue bookshelves, desks and couches.](../../views/sides/pixel/sanbi-castle-2.png)
+
 ## How a town builds
 
 Between the named houses there are hundreds that nobody will ever name. A game fills those streets by itself, and for that it needs to know the habits of the town.
@@ -52,9 +60,21 @@ Between the named houses there are hundreds that nobody will ever name. A game f
 - **In Sanbi** the houses are a bit disorganized. Near the castle they are usually three storeys tall and stand wall to wall. Farther from the center they go down to one or two storeys.
 - **In Tolerideme** they are strictly organized, and packed almost down to the millimeter. They are about five floors tall and nearly identical.
 
+Tolerideme's rule holds for its whole kingdom, villages included. The World Lore says that each village under its protection acts like an extended version of it, and names them: fourteen, from Tobame to Totame. Bahyum and Waterfall lie in the same region, but they aren't part of it.
+
+How large a house is stands nowhere. The one thing to measure is an old sketch by Deovandski of a home with a single room. Next to its bed, the home is about 5 metres wide and a bit less deep. The list starts from there: 5 to 10 metres wide in Sanbi, where no two houses have to be alike, and 7 in Tolerideme, where they nearly are. A storey is 3 metres high. All of these are estimates.
+
+In the Atlas's own picture of Sanbi, every roof was blue. The World Lore says orange or blue, and an illustration in volume 1 shows them side by side, so now half of them are orange.
+
 The five floors, the "nearly identical" and Sanbi's wall to wall were in the World Lore already. The rest came from Deovandski on 2026-12-30. Where near the castle ends was not said, so the list doesn't say it either.
+
+## Seen from across the street
+
+The fountain has about 5,000 triangles. That is little for one thing up close, and a lot for a street full of things. So each model now comes twice. The light one leaves out what nobody sees from far away, such as the joints between the stones, and round things get fewer sides. The fountain's has 750 triangles, and it is as large as the full one, so a game can change from one to the other.
+
+A model also says what one bumps into, as a few boxes and drums. A fountain is a single drum. An arch is two boxes, one for each pillar, and between them one walks through. A thing on the wall or the ceiling is walked under when it hangs 2 metres up, and a rug is walked over.
 
 ## What comes next
 
-- The furniture of the castle, room by room, out of the drawing program and into the list. The picture will then be drawn from the same list.
+- The furniture of the castle's towers, which is still only in the drawing program.
 - Whatever else the Wanderer finds that it had to make up.

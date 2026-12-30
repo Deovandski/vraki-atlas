@@ -8,6 +8,7 @@ export type Roof = [roof: string, shade: string, light: string];
 export const ROOFS: Record<string, Roof> = {
   blue: ['0099db', '124e89', '4fc1ee'], navy: ['3a77b8', '124e89', '5b9bd8'], deep: ['1b6fa8', '0d3a66', '2ba6e0'], teal: ['2f9c95', '1d5c63', '6fd0c0'],
   red: ['be4a2f', '733e39', 'f77622'], brick: ['a33c26', '5a2a22', 'd9573c'], brown: ['b86f50', '733e39', 'e4a672'], bark: ['733e39', '3f2832', 'b86f50'],
+  orange: ['e07b39', '8f4a2b', 'f7a65e'],
   green: ['3e8948', '265c42', '63c74d'], moss: ['2f7a45', '193c3e', '63c74d'], lime: ['63c74d', '3e8948', 'a8e06a'],
   straw: ['e8b84a', 'a5714c', 'fee08a'], hay: ['d99f3e', '8f5f45', 'f6d070'], clay: ['d2925f', '8f5f45', 'ead4aa'], sand: ['ead4aa', 'b8956a', 'fff6dc'],
   slate: ['5a6988', '3a4466', '8b9bb4'], ice: ['c0cbdc', '8b9bb4', 'ffffff'], white: ['ffffff', '8b9bb4', 'ffffff'], pink: ['f6757a', 'b55088', 'ffb6b9'], violet: ['8d5fc4', '4d2f7a', 'c49bf0'],

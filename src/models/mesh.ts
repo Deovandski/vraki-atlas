@@ -1,6 +1,6 @@
 // The parts of a model as triangles: metres, x east, y up, z south, and the front looks south. The same part always
 // gives the same numbers, so models/made/ only changes when a shape does.
-import type { Ball, Box, Part, Sheet, Tube, Turned, V2, V3 } from './model.ts';
+import type { Ball, Box, Part, Shape, Sheet, Tube, Turned, V2, V3 } from './model.ts';
 
 /** Corners and the direction each one looks, three numbers apiece, and triangles that go round against the clock. */
 export interface Mesh {
@@ -56,18 +56,18 @@ const circle = (i: number, n: number): V2 => {
   const a = (2 * Math.PI * (i % n)) / n;
   return [Math.sin(a), Math.cos(a)];
 };
-function ball({ size }: Ball): Mesh {
+function ball({ size }: Ball, sides = SIDES): Mesh {
   const m = empty(),
-    rows = SIDES / 2,
+    rows = sides / 2,
     half = size.map((s) => s / 2);
   for (let r = 0; r <= rows; r++)
-    for (let i = 0; i <= SIDES; i++) {
+    for (let i = 0; i <= sides; i++) {
       const [ring, up] = [Math.sin((Math.PI * r) / rows), Math.cos((Math.PI * r) / rows)],
-        [s, c] = circle(i, SIDES),
+        [s, c] = circle(i, sides),
         p: V3 = [s * ring, up, c * ring];
       add(m, p.map((v, k) => v * half[k]) as V3, unit(p.map((v, k) => v / half[k]) as V3));
     }
-  grid(m, rows, SIDES, (r) => [r === 0, r === rows - 1]);
+  grid(m, rows, sides, (r) => [r === 0, r === rows - 1]);
   return m;
 }
 /** Joins rows of `n` + 1 corners each, from the top one down. `ends` says where a row is a single point. */
@@ -234,13 +234,25 @@ function tube(part: Tube): Mesh {
   return m;
 }
 
-/** One part of a model where it stands, rounded to a tenth of a millimetre. */
-export function mesh(part: Part): Mesh {
+/** The parts of the light model, for a thing that is seen from across a street: straight pieces instead of bends, fewer
+ *  sides, and without what is `near`. */
+export const light = ({ parts }: Pick<Shape, 'parts'>): Part[] =>
+  parts
+    .filter((p) => !p.near)
+    .map((p) =>
+      p.form === 'turned'
+        ? { ...p, sides: Math.min(p.sides ?? SIDES, 12) }
+        : p.form === 'tube'
+          ? { ...p, curve: 1, sides: (p.sides ?? SIDES / 2) > 8 ? 6 : 3 }
+          : p,
+    );
+/** One part of a model where it stands, rounded to a tenth of a millimetre. A ball has as many sides as `round`. */
+export function mesh(part: Part, round = SIDES): Mesh {
   const m =
       part.form === 'box'
         ? box(part)
         : part.form === 'ball'
-          ? ball(part)
+          ? ball(part, round)
           : part.form === 'turned'
             ? turned(part)
             : part.form === 'sheet'
