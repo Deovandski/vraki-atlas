@@ -15,27 +15,6 @@
    "says": "The rule says the word for an ID. Spanish has insignia and Portuguese has distintivo, which are words for an insignia."
   },
   {
-   "id": "boats-and-wagons",
-   "who": "translators",
-   "languages": [
-    "ar",
-    "de",
-    "fr",
-    "hi",
-    "id",
-    "it",
-    "ja",
-    "ko",
-    "ms",
-    "pt",
-    "th",
-    "vi",
-    "zh"
-   ],
-   "name": "Shared Boat",
-   "says": "Sinoi the Fisherman writes Shared Boat, Shared Wagon, Private Boat and Private Wagon another way in up to seven languages, maybe to fit the screen. The words of the lore site stand here."
-  },
-  {
    "id": "campaign-place-names",
    "who": "Deovandski",
    "languages": [
@@ -323,7 +302,8 @@
     "th"
    ],
    "name": "Ganyrami Bay",
-   "says": "Is the name of the village Ganyrami Bay written by sound, as the names of other villages are, or with the word for a bay? These three languages write it with the word for a bay, the same as the water beside it. The others write the village by sound or in English."
+   "says": "Is the name of the village Ganyrami Bay written by sound, as the names of other villages are, or with the word for a bay? These three languages write it with the word for a bay, the same as the water beside it. The others write the village by sound or in English.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   }
  ]
 }
