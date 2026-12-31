@@ -284,6 +284,7 @@
   "Fuhrair Mountains": "Montagne di Fuhrair",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "Gabiro, scienziato di Sundeath, presenta: un'analisi più approfondita dell'anima dei Buhraies",
   "Gandew’s Way Of Life": "Lo stile di vita di Gandew",
+  "Ganyrami Bay (water)": "Baia di Ganyrami",
   "Ganyrami Flanker": "L'ala di Ganyrami",
   "Geyser Side Hostel": "Ostello Accanto al Geyser",
   "Glowing Harbor Inn": "Locanda Porto Luminoso",
@@ -556,6 +557,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village keeps Ganyrami Bay.",
   "landmarks/Moody Castle": "il castello di Bahyum",
   "names/Endless Forest": "coined, Deovandski #459: it refers to the Endlessfog forest",
   "names/PPs": "feminine plural: le PPs; Deovandski, #459: always in Latin letters",

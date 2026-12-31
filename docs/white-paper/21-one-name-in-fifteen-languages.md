@@ -32,6 +32,8 @@ The rule that settles most cases is Deovandski's, of 2026-12-17: a coined name i
 
 So one word can go two ways. The Pharaohs are a guild in somebody's name, written by sound, and a place on the map, translated. The glossary has an entry for each.
 
+Ganyrami Bay is another: a village, and the water beside it. The water has the word for a bay in every language, and most write the village by sound or leave it in English. Chinese, Japanese and Thai give the village the word for a bay too. Whether that stays is a question for Deovandski.
+
 ## What was chosen
 
 - **The Atlas has the rules and the glossaries, and the projects read them.** The translations stay in the projects, beside the English that they belong to.

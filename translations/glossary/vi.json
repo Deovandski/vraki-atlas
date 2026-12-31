@@ -250,6 +250,7 @@
   "Fuhrair Mountains": "Dãy núi Fuhrair",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "Gabiro, Nhà Khoa Học Sundeath, Giới Thiệu: Đi Sâu Hơn Vào Phân Tích Linh Hồn Buhraies",
   "Gandew’s Way Of Life": "Lối Sống Của Gandew",
+  "Ganyrami Bay (water)": "Vịnh Ganyrami",
   "Ganyrami Flanker": "Kẻ Đánh Sườn Ganyrami",
   "Geyser Side Hostel": "Nhà trọ Cạnh Mạch Nước Phun",
   "Glowing Harbor Inn": "Quán trọ Bến Cảng Sáng",
@@ -524,6 +525,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village keeps Ganyrami Bay.",
   "landmarks/Moody Castle": "lâu đài Bahyum",
   "names/Endless Forest": "coined, Deovandski #459: it refers to the Endlessfog forest",
   "names/Lofinghy": "also Lofhinghy in the source",

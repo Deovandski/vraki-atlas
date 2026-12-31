@@ -604,6 +604,7 @@
   "Fuhrair Mountains": "フライア山脈",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "ガビロ・サンデス科学者が贈る：ブライエスの魂分析をさらに深く",
   "Gandew’s Way Of Life": "ガンデューの生き方",
+  "Ganyrami Bay (water)": "ガニラミ湾",
   "Ganyrami Flanker": "ガニラミの側面攻撃者",
   "Geyser Side Hostel": "間欠泉わきのホステル",
   "Glowing Harbor Inn": "輝く港の宿",
@@ -1149,6 +1150,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village of the same name is another entry.",
   "names/Endless Forest": "coined, by sound like Endlessfog: Deovandski's ruling on #459",
   "names/PPs": "Latin letters in every language, Deovandski's ruling on #459; the faction's name since #307, formerly Pussy Power",
   "names/Pussy Power": "the PPs' former name",

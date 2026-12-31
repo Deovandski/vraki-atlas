@@ -15,27 +15,6 @@
    "says": "The rule says the word for an ID. Spanish has insignia and Portuguese has distintivo, which are words for an insignia."
   },
   {
-   "id": "boats-and-wagons",
-   "who": "translators",
-   "languages": [
-    "ar",
-    "de",
-    "fr",
-    "hi",
-    "id",
-    "it",
-    "ja",
-    "ko",
-    "ms",
-    "pt",
-    "th",
-    "vi",
-    "zh"
-   ],
-   "name": "Shared Boat",
-   "says": "Sinoi the Fisherman writes Shared Boat, Shared Wagon, Private Boat and Private Wagon another way in up to seven languages, maybe to fit the screen. The words of the lore site stand here."
-  },
-  {
    "id": "campaign-place-names",
    "who": "Deovandski",
    "languages": [
@@ -113,7 +92,7 @@
     "Fuhrair Mountains",
     "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis",
     "Gandew’s Way Of Life",
-    "Ganyrami Bay",
+    "Ganyrami Bay (water)",
     "Ganyrami Flanker",
     "Geyser Side Hostel",
     "Glowing Harbor Inn",
@@ -277,7 +256,8 @@
     "id"
    ],
    "name": "Night-Sight Gel",
-   "says": "Is Night-Sight Gel a coined name, as Time Quicken and Bleed Out are, or plain words that are translated? The World Lore only describes it, in small letters, and the lore site and Sinoi the Fisherman both translate it today."
+   "says": "Is Night-Sight Gel a coined name, as Time Quicken and Bleed Out are, or plain words that are translated? The World Lore only describes it, in small letters, and the lore site and Sinoi the Fisherman both translate it today.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   },
   {
    "id": "reader-form",
@@ -302,7 +282,7 @@
    ],
    "name": "Sanbi Royals",
    "says": "Is the group always written as the guild, by sound, or as “the royal family of Sanbi”? For French Deovandski ruled that it stays the guild (issue #313). These four languages write it both ways.",
-   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/313"
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   },
   {
    "id": "storm-create-ar",
@@ -312,6 +292,18 @@
    ],
    "name": "Storm Create",
    "says": "Two spellings of Create. Which one stays?"
+  },
+  {
+   "id": "ganyrami-bay",
+   "who": "Deovandski",
+   "languages": [
+    "zh",
+    "ja",
+    "th"
+   ],
+   "name": "Ganyrami Bay",
+   "says": "Is the name of the village Ganyrami Bay written by sound, as the names of other villages are, or with the word for a bay? These three languages write it with the word for a bay, the same as the water beside it. The others write the village by sound or in English.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   }
  ]
 }
