@@ -57,6 +57,43 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 
 The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/atlas/pixel/castle.ts`), so a bed that moves here moves there. People, food and papers are only in the picture.
 
+### How the rooms look: `surfaces`, `openings` and `posts`
+
+Three more lists, for a view that is seen from above and has rooms. A file can do without them, and then the reader chooses. Each line has an `id`, a `basis` and a `source`, as the things have.
+
+```json
+{"id": "kitchen-floor", "room": "kitchen", "part": "floor", "look": "stone", "colour": "e6e0d2", "basis": "drawn", "source": "…"}
+{"id": "window-kitchen", "kind": "window", "model": "castle-window", "rooms": ["kitchen"], "at": [600, 125], "up": 0.3, "size": [1.3, 2.8, 0.12], "arch": 0.65, "faces": 270, "basis": "drawn", "source": "…"}
+{"id": "monarchy-guard-1", "guard": "sanbi", "room": "monarchy-office", "at": [432, 257], "faces": 90, "basis": "stated", "source": "…"}
+```
+
+**`surfaces`** is what the walls, the floor and the ceiling are like. A line without a `room` holds for every room of the view, and a line that names a room comes before it.
+
+| Key | What it is |
+|---|---|
+| `part` | `walls`, `skirting` (the strip at the foot of the walls), `floor` or `ceiling` |
+| `look` | `plaster`, `planks`, `tiles`, `stone`, `wood` or `painted` |
+| `colour` | `rrggbb` |
+| `pattern` | What is on it everywhere, and in which colour: `{"what": "flowers", "colour": "8a6a4a"}`. `what` is `flowers` or `fish` |
+| `high` | Metres. For a skirting, how high it is. For a ceiling, how far it is over the floor |
+
+**`openings`** is every window and every door. Where there is no line, the wall is closed.
+
+| Key | What it is |
+|---|---|
+| `kind` | `window` or `door` |
+| `model` | What it looks like. The part of a door that opens has an id that starts with `leaf` |
+| `rooms` | One room, when it is in an outside wall. The two rooms that it joins, when it is between them |
+| `at` | In an outside wall, the middle of it on the inside of the wall. Between two rooms, the middle of the wall |
+| `up` | How many metres over the floor it starts. Left out, it starts on the floor |
+| `size`, `arch` | Wide, high and deep in metres, as large as its model, and how much of the height is a round top. So a game knows what to cut out of the wall |
+| `faces` | It looks into its room, or into the first of its two rooms |
+| `door` | The door of `drafts/sides.json` that it is, when one leaves the view through it |
+
+**`posts`** is who stands guard in a room: `guard` is one of the guards in `folk.json`, which has their models. The guards outside are in `made/folk.json`.
+
+`npm run models` checks all of it: that a window is in an outside wall, that rooms that meet have a door between them, that every way out has one, and that nothing stands in front of a door.
+
 **From the units of a view to metres:** a second view says how large its unit is, in `metres_per_unit` of `views/sides/<id>.json`. It is worked out from `measures` in `drafts/sides.json`, where a length in metres lies between two spots of the picture. `storey` is the height of the floor, up to the next one. A view without a scale can't have furniture yet: `npm run models` says so.
 
 ## `made/street-lamps.json`, format 1

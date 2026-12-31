@@ -93,13 +93,17 @@ export function modelsOf(): Model[] {
 
   const spotsOf = (id: string): Spot[] => {
     const all = uses.filter((u) => u.model === id),
-      mine = all.filter((u) => u.as !== 'post' && u.kind !== 'worn'),
+      // A guard in a room is told as the things in it are.
+      mine = all.filter((u) => (u.as !== 'post' || u.kind === 'room') && u.kind !== 'worn'),
       out: Spot[] = [];
     for (const view of [...new Set(mine.map((u) => u.view))]) {
       const towns = townsOf(second, view).map(town),
         { marks, rows } = inView(atlas, second, mine, view, id),
         lamps = rows.reduce((n, r) => n + r.at.length, 0);
-      for (const { where } of marks) out.push({ words: where, towns });
+      for (const where of new Set(marks.map((m) => m.where))) {
+        const n = marks.filter((m) => m.where === where).length;
+        out.push({ words: n > 1 ? `${where}, ${n} of them` : where, towns });
+      }
       if (lamps) out.push({ words: `${lamps.toLocaleString('en')} along ${rows.length} roads`, towns });
     }
     const homes = mine.filter((u) => u.as === 'houses').map((u) => town(u.view));
@@ -115,7 +119,7 @@ export function modelsOf(): Model[] {
     }
     // The towns whose guards have the same posts share a line.
     const posts = new Map<string, Spot>();
-    for (const view of new Set(all.filter((u) => u.as === 'post').map((u) => u.view))) {
+    for (const view of new Set(all.filter((u) => u.as === 'post' && u.kind !== 'room').map((u) => u.view))) {
       const n = (...kinds: string[]): number =>
           all.filter((u) => u.view === view && kinds.includes(u.kind ?? '')).length,
         many = (n: number, one: string): string => (n ? `${n} ${one}${n > 1 ? 's' : ''}` : ''),

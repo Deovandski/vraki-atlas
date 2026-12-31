@@ -190,7 +190,15 @@ The furniture of the castle stands where the floor plans have it, but its rooms 
 
 The first step is twelve models. Mitsukiven and Feiourm's illustrations show most of them. The door between the atrium and the kitchen is only in the text, which says that it swings and has a hole to look through. So its colours come from the other doors, and it is marked as a proposal. The leaves of each door are parts of their own, so a game can open them.
 
-None of them hangs in a room yet. The rooms themselves come next.
+The second step is the rooms of the two floors. Until then, the Atlas only knew what stood in them, so the Wanderer made up everything around it. Now each room says what its walls, its floor and its ceiling are like: white plaster, brown planks and a thin dark red strip at the foot of the wall nearly everywhere, a pale floor in the kitchen, dark tiles with flowers in the bathrooms, and a deep blue ceiling with dark fish over the dining room. Every window and door has its spot and its size.
+
+![The two floors of Sanbi Castle from above, before on the left and now on the right. Now all rooms have brown planks, apart from a pale kitchen and two dark bathrooms. Upstairs, each long wall has three brown double doors, each between two tall arched windows.](img/2026-12-31-castle-rooms.png)
+
+A program checks these lists. Two rooms that meet need a door between them, each of the six ways out needs one too, a window has to be in an outside wall, and nothing may stand in front of a door. The picture of each floor is drawn from the same lists, so the two can't drift apart.
+
+Four things were not clear from the pictures, and Deovandski answered them on 2026-12-31. There are two dining tables. The wall behind the royal couch is plain, with a tall window on each side of the couch. On the first floor, a tall window is beside each of the two doors of the atrium. In the towers, a floor that nothing shows has a landing with two doors, and they stay shut.
+
+Some of it is still a guess and is marked so: which side of its door each window of the atrium is on, the two windows of the storage, and which wall of the kitchen has the sink. The staircase and the towers come next.
 
 ## Where each picture was taken
 

@@ -16,7 +16,7 @@ chart:
 sheet:
   reads: "`models/shapes/`, `models/places/`, `models/houses.json`, `models/creatures.json`, `models/folk.json`, `models/people.json`, `models/by-hand/`, `people/`, `drafts/layouts/` and `drafts/sides.json`"
   writes: "`models/made/`: a model file (glTF 2.0) and a picture each, a list of them all, where the street lamps stand, who lives and stands guard in each place, and whom one meets there by name. The build copies them for the Models page and adds a list of where each one is used"
-  checked: "`npm run models -- --check`, `tools/test-models.ts`, `tools/test-model-places.ts`, `tools/test-roster.ts` and `tools/test-profiles.ts`"
+  checked: "`npm run models -- --check`, `tools/test-models.ts`, `tools/test-rooms.ts`, `tools/test-model-places.ts`, `tools/test-roster.ts` and `tools/test-profiles.ts`"
   code: ["models/README.md", "src/models/", "tools/models.ts", "drafts/sides.json", "src/pages/models.astro", "src/components/reusable/ModelViewer.astro", "src/atlas/model-places.ts", "src/scripts/atlas/draw-models.ts"]
 why:
   - { what: "It is in the Atlas, and not in a game", because: "Deovandski, 2026-12-30: anything factual lives in the Atlas and nowhere else." }
@@ -38,6 +38,8 @@ Everything is in metres. East is x, up is y and south is z, and the front of a m
 **Every part says how sure it is:** drawn in a picture, stated in the lore, or proposed. The word is in the model file too.
 
 What stands where is a list for each town and each floor. A thing stands at a spot of the town, by the spot’s id, or in a room, with its size and the way its front looks. A program checks that it fits inside the room. The Atlas’s own picture of a castle floor is drawn from the same list, so a bed that moves in one moves in the other.
+
+The same list can say how the rooms look: the walls, the floor and the ceiling, every window and door with its size, and the guards who stand there. A door says which two rooms it joins, or which way out it is. So a program can check that no way through a wall was forgotten, and that nothing stands in front of a door.
 
 Street lamps stand in rows, so a road only says how far apart they are. The program works out every spot, equally far apart, clear of the crossings and never in the sea, and writes them into a list for the games.
 

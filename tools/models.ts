@@ -65,7 +65,8 @@ const names = (folder: string, end: string): string[] =>
 /** What the layouts and the second views have, for the files in models/places/. */
 export function atlas(): Atlas {
   const second = read<Second>(ROOT, 'drafts', 'sides.json'),
-    layouts = path.join(ROOT, 'drafts', 'layouts');
+    layouts = path.join(ROOT, 'drafts', 'layouts'),
+    guards = new Set(read<Folk>(ROOT, 'models', 'folk.json').guards.map((g) => g.id));
   return {
     points: new Map([
       ...names(layouts, '.json').map((id): [string, Set<string>] => [
@@ -90,6 +91,18 @@ export function atlas(): Atlas {
       }),
     ),
     upright: new Set(second.sides.filter((s) => s.seen).map((s) => s.id)),
+    inner: new Map(
+      second.sides
+        .filter((s) => !s.seen)
+        .map((s) => [
+          s.id,
+          {
+            joins: (second.joins ?? []).filter((j) => j.view === s.id).map((j) => ({ rooms: j.rooms, at: j.at as V2 })),
+            doors: second.doors.flatMap((d) => (d.view === s.id && d.at ? [{ id: d.id, at: d.at as V2 }] : [])),
+            guards,
+          },
+        ]),
+    ),
   };
 }
 
