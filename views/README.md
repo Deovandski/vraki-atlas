@@ -88,7 +88,7 @@ The castle is fifteen views, all for `guests`. The door is the castle on Sanbi's
 | `sanbi-castle-southwest`, `-south`, `-southeast` | `tower` | The main floor of each tower | `sanbi-castle-grounds` |
 | `sanbi-castle-southwest-2` to `-4`, `-south-2` to `-4`, `-southeast-2` to `-4` | `tower` | The floors above it, one view each. The lab is on the Southwest Tower's fourth, Eori's room on the South Tower's third and Harry's on the Southeast Tower's fourth | The floor below |
 
-The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. A tower is 8 metres across. What stands in the rooms, in metres, is in [models/places/](../models/README.md), and the pictures are drawn from it.
+The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. A tower is 10 metres across (Deovandski, 2026-12-31). What stands in the rooms, in metres, is in [models/places/](../models/README.md), and the pictures are drawn from it.
 
 In a tower one goes from floor to floor by the doors `up` and `down`, where the stairs start and end. Nothing tells what is behind the two doors on six of the floors, or behind one on Harry's. So `models/places/` says that they are `shut`, and the view has no room behind them. The fifth floor of each tower is its top under the roof, and has no view.
 

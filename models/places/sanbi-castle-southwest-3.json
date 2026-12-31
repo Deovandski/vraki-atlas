@@ -13,10 +13,10 @@
   {"id": "door-south", "kind": "door", "model": "tower-door", "rooms": ["common"], "at": [342, 186], "size": [0.8, 2.1, 0.14], "arch": 0.3, "shut": true, "faces": 0, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower has a door here. That it is blue, as in the southeast tower, is a guess. What is behind it isn't told, so it stays shut (Deovandski, 2026-12-31). Its size is an estimate"}
  ],
  "holes": [
-  {"id": "stairwell", "room": "common", "area": [[480.1, 164.1], [461.4, 119], [430.4, 81.4], [389.7, 54.5], [343, 40.6], [294.2, 41], [301.5, 87.5], [336.4, 87.1], [369.9, 97.1], [399, 116.3], [421.1, 143.2], [434.5, 175.5]], "below": {"view": "sanbi-castle-southwest-2", "room": "common"}, "basis": "proposed", "source": "Where the stairs from the floor below come up. Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower puts them in the northeast"}
+  {"id": "stairwell", "room": "common", "area": [[458.2, 112.9], [433.9, 83.9], [403.6, 61.2], [369.1, 45.9], [331.9, 38.9], [294.1, 40.5], [300, 77.6], [329.2, 76.3], [357.9, 81.8], [384.7, 93.6], [408.1, 111.1], [426.9, 133.5]], "below": {"view": "sanbi-castle-southwest-2", "room": "common"}, "basis": "proposed", "source": "Where the stairs from the floor below come up. Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower puts them in the northeast"}
  ],
  "things": [
   {"id": "lamp", "kind": "lamp", "model": "jar-lamp", "room": "common", "at": [300, 130], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "proposed", "source": "As on the fourth floor of the southwest tower, where a lamp hangs outside the door"},
-  {"id": "stairs", "kind": "stairs", "model": "tower-stairs-top", "room": "common", "at": [380.5, 106.5], "size": [3.95, 5.03, 2.94], "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower: the stairs are in the northeast. Vol1/2_4.png shows how they look. Which way round they go up is a proposal"}
+  {"id": "stairs", "kind": "stairs", "model": "tower-stairs-top", "room": "common", "at": [376, 86], "size": [3.95, 5.03, 2.94], "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower: the stairs are in the northeast. Vol1/2_4.png shows how they look. Which way round they go up is a proposal"}
  ]
 }
