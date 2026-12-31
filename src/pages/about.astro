@@ -2,12 +2,12 @@
 // The About page (Deovandski, 2026-12-26: "On the about page have a summary of the different websites tied to this
 // project and cards to them. Also link to the writers room on the HusbandOutWorld website directly"). The websites are
 // listed once, in src/lib/sites.ts, and the guide is src/components/Guide.astro.
-import { Image } from 'astro:assets';
 import Guide from '../components/Guide.astro';
+import SiteCard from '../components/SiteCard.astro';
 import FlowChart from '../components/reusable/FlowChart.astro';
 import Base from '../layouts/Base.astro';
 import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
-import { SERIES, SITES, WHITE_PAPERS_URL, WRITERS_ROOM } from '../lib/sites';
+import { AUTHOR_SITE, SERIES, SITES, WHITE_PAPERS_URL, WRITERS_ROOM } from '../lib/sites';
 import { REPO_URL, SITE_NAME, url } from '../lib/site';
 import '../styles/about.css';
 ---
@@ -15,7 +15,7 @@ import '../styles/about.css';
   <article class="page about">
     <h1>About</h1>
     <p class="lede">{SITE_NAME} is the workbench behind the world of <cite>A Husband Out of This World</cite>, a light novel series by {AUTHOR}. The world map is edited here, and what is true about the world in every game is written down here.</p>
-    <p>One world is shared by a light novel, two games, a campaign for the table and a few tools. When a town moves, it has to move in all of them. So each fact has one home, and every website reads it from there.</p>
+    <p>One world is shared by a light novel, two games, a walk in 3D, a campaign for the table and a few tools. When a town moves, it has to move in all of them. So each fact has one home, and every website reads it from there.</p>
 
     <nav class="about-jump" aria-label="On this page">
       <a href="#websites">The websites</a>
@@ -38,40 +38,12 @@ import '../styles/about.css';
     />
 
     <h2 id="websites">The websites</h2>
-    <a class="about-card about-card--wide" href={SERIES.href}>
-      <Image src={SERIES.picture!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 520px" loading="lazy" />
-      <span class="about-words">
-        <small>{SERIES.kind}</small>
-        <b>{SERIES.name}</b>
-        <span>{SERIES.about}</span>
-        <span class="about-atlas">{SERIES.atlas}</span>
-      </span>
-    </a>
-    <a class="about-card about-card--wide about-card--room" href={WRITERS_ROOM.href}>
-      <Image src={WRITERS_ROOM.picture!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 520px" loading="lazy" />
-      <span class="about-words">
-        <small>{WRITERS_ROOM.kind}</small>
-        <b>{WRITERS_ROOM.name}</b>
-        <span>{WRITERS_ROOM.about}</span>
-        <span class="about-atlas">{WRITERS_ROOM.spoilers}</span>
-      </span>
-    </a>
+    <SiteCard site={SERIES} wide />
+    <SiteCard site={WRITERS_ROOM} wide class="about-card--room" />
     <ul class="about-cards">
-      {SITES.map((s) => (
-        <li>
-          <a class="about-card" href={s.href}>
-            {s.picture && <Image src={s.picture} alt="" widths={[360, 720]} sizes="(max-width: 760px) 100vw, 350px" loading="lazy" />}
-            <span class="about-words">
-              <small>{s.kind}</small>
-              <b>{s.name}</b>
-              <span>{s.about}</span>
-              {s.atlas && <span class="about-atlas">{s.atlas}</span>}
-              {s.spoilers && <span class="about-atlas">{s.spoilers}</span>}
-            </span>
-          </a>
-        </li>
-      ))}
+      {SITES.map((s) => <li><SiteCard site={s} /></li>)}
     </ul>
+    <SiteCard site={AUTHOR_SITE} wide />
 
     <h2 id="guide">How to use the Atlas</h2>
     <Guide />

@@ -1,0 +1,23 @@
+---
+// One website of the project as a card, on the About page: the whole card is one link. `wide` puts the picture beside
+// the words where there is room. Its looks are in src/styles/about.css.
+import { Image } from 'astro:assets';
+import type { ProjectSite } from '../lib/sites';
+
+interface Props {
+  site: ProjectSite;
+  wide?: boolean;
+  class?: string;
+}
+const { site, wide = false, class: extra } = Astro.props;
+---
+<a class:list={['about-card', wide && 'about-card--wide', extra]} href={site.href}>
+  <Image src={site.picture} alt="" widths={wide ? [480, 960] : [360, 720]} sizes={`(max-width: 760px) 100vw, ${wide ? 520 : 350}px`} loading="lazy" />
+  <span class="about-words">
+    <small>{site.kind}</small>
+    <b>{site.name}</b>
+    <span>{site.about}</span>
+    {site.atlas && <span class="about-atlas">{site.atlas}</span>}
+    {site.spoilers && <span class="about-atlas">{site.spoilers}</span>}
+  </span>
+</a>
