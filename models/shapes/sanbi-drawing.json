@@ -1,0 +1,36 @@
+{
+ "format": 1,
+ "id": "sanbi-drawing",
+ "name": "Drawing of Sanbi",
+ "status": "draft",
+ "what": "A plan of Sanbi drawn on the white wall itself, in black lines: streets, a blue bay, and the blue seal of the fish.",
+ "sizes": {"basis": "proposed", "source": "It is larger than the two people on the couch below it are wide: about 1.6 metres wide and 1.3 high."},
+ "sources": {
+  "picture": "The illustration of Vol 3, Chapter II, 1 (Vol3/2_1.png), by Mitsukiven and Feiourm",
+  "older": "The illustration of Vol 1, Chapter III, 3 (Vol1/3_3.png), by Mitsukiven and Feiourm: the same wall",
+  "rest": "The illustrations show a part of it. The rest of the lines are Claude's proposal"
+ },
+ "paints": [
+  {"id": "black-line", "colour": "2b2d33", "material": "paper"},
+  {"id": "bay-blue", "colour": "4fa3d6", "material": "paper"},
+  {"id": "seal-blue", "colour": "2f6fb8", "material": "paper"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [1.56, 1.31, 0.05]}
+ ],
+ "parts": [
+  {"id": "bay", "form": "sheet", "paint": "bay-blue", "plane": "front", "outline": [[-0.1, 1.25], [0.45, 1.28], [0.75, 1.05], [0.7, 0.85], [0.45, 0.95], [0.2, 1]], "thick": 0.012, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "seal", "form": "sheet", "paint": "seal-blue", "plane": "front", "outline": [[0.1, 0.62], [0.09, 0.672], [0.062, 0.714], [0.022, 0.737], [-0.022, 0.737], [-0.062, 0.714], [-0.09, 0.672], [-0.1, 0.62], [-0.09, 0.568], [-0.062, 0.526], [-0.022, 0.503], [0.022, 0.503], [0.062, 0.526], [0.09, 0.568]], "thick": 0.012, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "coast", "form": "tube", "paint": "black-line", "path": [[-0.75, 1.15, 0, 0.016, 0.01], [-0.35, 1.28, 0, 0.016, 0.01], [-0.1, 1.24, 0, 0.016, 0.01], [0.2, 1, 0, 0.016, 0.01], [0.45, 0.95, 0, 0.016, 0.01], [0.7, 0.85, 0, 0.016, 0.01], [0.78, 0.55, 0, 0.016, 0.01], [0.6, 0.2, 0, 0.016, 0.01], [0.25, 0.04, 0, 0.016, 0.01], [-0.3, 0.08, 0, 0.016, 0.01], [-0.68, 0.4, 0, 0.016, 0.01], [-0.75, 1.15, 0, 0.016, 0.01]], "sides": 4, "curve": 3, "basis": "drawn", "source": "picture"},
+  {"id": "street-1", "form": "tube", "paint": "black-line", "path": [[-0.68, 0.75, 0, 0.016, 0.01], [-0.3, 0.8, 0, 0.016, 0.01], [0, 0.75, 0, 0.016, 0.01], [0.4, 0.9, 0, 0.016, 0.01]], "sides": 4, "basis": "drawn", "source": "picture"},
+  {"id": "street-2", "form": "tube", "paint": "black-line", "path": [[-0.35, 1.27, 0, 0.016, 0.01], [-0.28, 0.8, 0, 0.016, 0.01], [-0.3, 0.1, 0, 0.016, 0.01]], "sides": 4, "basis": "drawn", "source": "picture"},
+  {"id": "street-3", "form": "tube", "paint": "black-line", "path": [[0.2, 1, 0, 0.016, 0.01], [0.16, 0.62, 0, 0.016, 0.01], [0.24, 0.05, 0, 0.016, 0.01]], "sides": 4, "basis": "drawn", "source": "picture"},
+  {"id": "street-4", "form": "tube", "paint": "black-line", "path": [[-0.62, 0.38, 0, 0.016, 0.01], [-0.28, 0.45, 0, 0.016, 0.01], [0.18, 0.42, 0, 0.016, 0.01], [0.7, 0.36, 0, 0.016, 0.01]], "sides": 4, "basis": "drawn", "source": "picture"},
+  {"id": "word-1", "form": "tube", "paint": "black-line", "path": [[-0.6, 1.02, 0, 0.016, 0.01], [-0.5599999999999999, 1.05, 0, 0.016, 0.01], [-0.52, 1.02, 0, 0.016, 0.01], [-0.45999999999999996, 1.05, 0, 0.016, 0.01], [-0.39999999999999997, 1.02, 0, 0.016, 0.01]], "sides": 4, "near": true, "basis": "proposed", "source": "rest"},
+  {"id": "word-2", "form": "tube", "paint": "black-line", "path": [[-0.12, 0.98, 0, 0.016, 0.01], [-0.07999999999999999, 1.01, 0, 0.016, 0.01], [-0.039999999999999994, 0.98, 0, 0.016, 0.01], [0.020000000000000018, 1.01, 0, 0.016, 0.01], [0.08000000000000002, 0.98, 0, 0.016, 0.01]], "sides": 4, "near": true, "basis": "proposed", "source": "rest"},
+  {"id": "word-3", "form": "tube", "paint": "black-line", "path": [[0.45, 0.68, 0, 0.016, 0.01], [0.49, 0.7100000000000001, 0, 0.016, 0.01], [0.53, 0.68, 0, 0.016, 0.01], [0.5900000000000001, 0.7100000000000001, 0, 0.016, 0.01], [0.65, 0.68, 0, 0.016, 0.01]], "sides": 4, "near": true, "basis": "proposed", "source": "rest"},
+  {"id": "word-4", "form": "tube", "paint": "black-line", "path": [[-0.5, 0.58, 0, 0.016, 0.01], [-0.46, 0.61, 0, 0.016, 0.01], [-0.42, 0.58, 0, 0.016, 0.01], [-0.36, 0.61, 0, 0.016, 0.01], [-0.3, 0.58, 0, 0.016, 0.01]], "sides": 4, "near": true, "basis": "proposed", "source": "rest"},
+  {"id": "word-5", "form": "tube", "paint": "black-line", "path": [[0.4, 0.2, 0, 0.016, 0.01], [0.44, 0.23, 0, 0.016, 0.01], [0.48000000000000004, 0.2, 0, 0.016, 0.01], [0.54, 0.23, 0, 0.016, 0.01], [0.6000000000000001, 0.2, 0, 0.016, 0.01]], "sides": 4, "near": true, "basis": "proposed", "source": "rest"},
+  {"id": "word-6", "form": "tube", "paint": "black-line", "path": [[-0.12, 0.25, 0, 0.016, 0.01], [-0.07999999999999999, 0.28, 0, 0.016, 0.01], [-0.039999999999999994, 0.25, 0, 0.016, 0.01], [0.020000000000000018, 0.28, 0, 0.016, 0.01], [0.08000000000000002, 0.25, 0, 0.016, 0.01]], "sides": 4, "near": true, "basis": "proposed", "source": "rest"}
+ ]
+}

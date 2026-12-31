@@ -1,0 +1,40 @@
+{
+ "format": 1,
+ "id": "castle-window",
+ "name": "Window of Sanbi Castle",
+ "status": "draft",
+ "what": "A tall window that starts almost at the floor: small panes in a pale metal frame, under a round arch with a lotus flower in it.",
+ "sizes": {"basis": "proposed", "source": "Measured against the people in front of it in the illustrations, in a room 4 metres high: about 1.3 metres wide and 2.8 high."},
+ "sources": {
+  "picture": "The illustration of Vol 2, Chapter III, 1 (Vol2/3_1.png), by Mitsukiven and Feiourm: two of them, one over the other, seen from outside",
+  "inside": "The illustration of Vol 3, Chapter II, 1 (Vol3/2_1.png), by Mitsukiven and Feiourm: the same window from inside",
+  "thick": "How thick the frame is can't be seen, so that is Claude's proposal"
+ },
+ "paints": [
+  {"id": "pale-metal", "colour": "c3cad0", "material": "metal"},
+  {"id": "pane", "colour": "cfe4ee", "material": "glass"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [1.3, 2.8, 0.12]}
+ ],
+ "parts": [
+  {"id": "glass", "form": "sheet", "paint": "pane", "plane": "front", "outline": [[-0.6, 0.05], [0.6, 0.05], [0.6, 2.15], [0.58, 2.305], [0.52, 2.45], [0.424, 2.574], [0.3, 2.67], [0.155, 2.73], [0, 2.75], [-0.155, 2.73], [-0.3, 2.67], [-0.424, 2.574], [-0.52, 2.45], [-0.58, 2.305], [-0.6, 2.15]], "thick": 0.02, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "frame", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.65, 0], [0.65, 2.15], [0.628, 2.318], [0.563, 2.475], [0.46, 2.61], [0.325, 2.713], [0.168, 2.778], [0, 2.8], [-0.168, 2.778], [-0.325, 2.713], [-0.46, 2.61], [-0.563, 2.475], [-0.628, 2.318], [-0.65, 2.15], [-0.65, 0], [-0.58, 0], [-0.58, 2.15], [-0.56, 2.3], [-0.502, 2.44], [-0.41, 2.56], [-0.29, 2.652], [-0.15, 2.71], [0, 2.73], [0.15, 2.71], [0.29, 2.652], [0.41, 2.56], [0.502, 2.44], [0.56, 2.3], [0.58, 2.15], [0.58, 0]], "thick": 0.12, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "sill", "form": "box", "paint": "pale-metal", "size": [1.16, 0.07, 0.12], "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "bar-arch", "form": "box", "paint": "pale-metal", "size": [1.18, 0.06, 0.07], "at": [0, 2.1, 0], "basis": "drawn", "source": "picture"},
+  {"id": "bar-1", "form": "box", "paint": "pale-metal", "size": [0.035, 2.05, 0.05], "at": [-0.29, 0.06, 0], "basis": "drawn", "source": "picture"},
+  {"id": "bar-2", "form": "box", "paint": "pale-metal", "size": [0.035, 2.05, 0.05], "at": [0, 0.06, 0], "basis": "drawn", "source": "picture"},
+  {"id": "bar-3", "form": "box", "paint": "pale-metal", "size": [0.035, 2.05, 0.05], "at": [0.29, 0.06, 0], "basis": "drawn", "source": "picture"},
+  {"id": "cross-1", "form": "box", "paint": "pale-metal", "size": [1.18, 0.035, 0.045], "at": [0, 0.38, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "cross-2", "form": "box", "paint": "pale-metal", "size": [1.18, 0.035, 0.045], "at": [0, 0.73, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "cross-3", "form": "box", "paint": "pale-metal", "size": [1.18, 0.035, 0.045], "at": [0, 1.08, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "cross-4", "form": "box", "paint": "pale-metal", "size": [1.18, 0.035, 0.045], "at": [0, 1.43, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "cross-5", "form": "box", "paint": "pale-metal", "size": [1.18, 0.035, 0.045], "at": [0, 1.78, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "arch-inner", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.47, 0], [0.47, 2.16], [0.454, 2.282], [0.407, 2.395], [0.332, 2.492], [0.235, 2.567], [0.122, 2.614], [0, 2.63], [-0.122, 2.614], [-0.235, 2.567], [-0.332, 2.492], [-0.407, 2.395], [-0.454, 2.282], [-0.47, 2.16], [-0.47, 0], [-0.435, 0], [-0.435, 2.16], [-0.42, 2.273], [-0.377, 2.377], [-0.308, 2.468], [-0.217, 2.537], [-0.113, 2.58], [0, 2.595], [0.113, 2.58], [0.218, 2.537], [0.308, 2.468], [0.377, 2.377], [0.42, 2.273], [0.435, 2.16], [0.435, 0]], "thick": 0.05, "at": [0, 0, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "lotus-middle", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.002, 2.17], [0.048, 2.242], [0.079, 2.313], [0.088, 2.385], [0.072, 2.457], [0.04, 2.528], [0, 2.6], [-0.04, 2.528], [-0.072, 2.457], [-0.088, 2.385], [-0.079, 2.313], [-0.048, 2.242], [-0.002, 2.17], [-0.002, 2.205], [-0.037, 2.265], [-0.062, 2.325], [-0.068, 2.385], [-0.056, 2.445], [-0.031, 2.505], [0, 2.565], [0.031, 2.505], [0.056, 2.445], [0.068, 2.385], [0.062, 2.325], [0.037, 2.265], [0.002, 2.205]], "thick": 0.04, "at": [0, 0, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "lotus-west", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.002, 2.171], [-0.007, 2.253], [-0.027, 2.327], [-0.064, 2.387], [-0.118, 2.433], [-0.186, 2.469], [-0.259, 2.501], [-0.245, 2.423], [-0.226, 2.348], [-0.195, 2.284], [-0.146, 2.234], [-0.079, 2.197], [-0.002, 2.169], [-0.023, 2.196], [-0.085, 2.222], [-0.139, 2.254], [-0.18, 2.296], [-0.207, 2.349], [-0.224, 2.41], [-0.237, 2.473], [-0.178, 2.445], [-0.124, 2.414], [-0.079, 2.375], [-0.048, 2.325], [-0.03, 2.265], [-0.02, 2.199]], "thick": 0.04, "at": [0, 0, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "lotus-east", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.002, 2.169], [0.079, 2.197], [0.146, 2.234], [0.195, 2.284], [0.226, 2.348], [0.245, 2.423], [0.259, 2.501], [0.186, 2.469], [0.118, 2.433], [0.064, 2.387], [0.027, 2.327], [0.007, 2.253], [-0.002, 2.171], [0.02, 2.199], [0.03, 2.265], [0.048, 2.325], [0.079, 2.375], [0.124, 2.414], [0.178, 2.445], [0.237, 2.473], [0.224, 2.41], [0.207, 2.349], [0.18, 2.296], [0.139, 2.254], [0.085, 2.222], [0.023, 2.196]], "thick": 0.04, "at": [0, 0, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "lotus-far-west", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.001, 2.172], [-0.055, 2.228], [-0.114, 2.274], [-0.178, 2.301], [-0.248, 2.311], [-0.323, 2.308], [-0.399, 2.3], [-0.343, 2.248], [-0.284, 2.202], [-0.221, 2.168], [-0.153, 2.153], [-0.078, 2.155], [-0.001, 2.168], [-0.034, 2.179], [-0.097, 2.172], [-0.158, 2.173], [-0.215, 2.187], [-0.268, 2.213], [-0.318, 2.249], [-0.366, 2.289], [-0.304, 2.293], [-0.242, 2.293], [-0.184, 2.283], [-0.13, 2.261], [-0.08, 2.225], [-0.033, 2.183]], "thick": 0.04, "at": [0, 0, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "lotus-far-east", "form": "sheet", "paint": "pale-metal", "plane": "front", "outline": [[0.001, 2.168], [0.078, 2.155], [0.153, 2.153], [0.221, 2.168], [0.284, 2.202], [0.343, 2.248], [0.399, 2.3], [0.323, 2.308], [0.248, 2.311], [0.178, 2.301], [0.114, 2.274], [0.055, 2.228], [-0.001, 2.172], [0.033, 2.183], [0.08, 2.225], [0.13, 2.261], [0.184, 2.283], [0.242, 2.293], [0.304, 2.293], [0.366, 2.289], [0.318, 2.249], [0.268, 2.213], [0.215, 2.187], [0.158, 2.173], [0.097, 2.172], [0.034, 2.179]], "thick": 0.04, "at": [0, 0, 0], "near": true, "basis": "drawn", "source": "picture"}
+ ]
+}

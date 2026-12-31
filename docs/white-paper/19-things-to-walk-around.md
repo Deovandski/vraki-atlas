@@ -182,6 +182,16 @@ The page could have used one of the well-known 3D libraries. These models are pl
 
 A Big Winga flies about, so it has no place on the map at all, and the page says so.
 
+## The windows and doors of Sanbi Castle
+
+The furniture of the castle stands where the floor plans have it, but its rooms don't look like the illustrations yet. So Claude Duet compared the Wanderer with every picture of volumes 1 to 3 that is set inside the castle, and Deovandski had the part about the Atlas done here (2026-12-31).
+
+![Twelve models, each beside a person of 1.7 metres: a tall arched window with a lotus in its arch, a wide brown double door, a blue door with a round top, one with a straight top, one with a round hole to look through, a white board with coloured buttons, four black pans, a rack of plates, three small shelves, a copper pipe, a pale blue cloth with a fish, and a plan of Sanbi in black lines.](img/2026-12-31-castle-models.png)
+
+The first step is twelve models. Mitsukiven and Feiourm's illustrations show most of them. The door between the atrium and the kitchen is only in the text, which says that it swings and has a hole to look through. So its colours come from the other doors, and it is marked as a proposal. The leaves of each door are parts of their own, so a game can open them.
+
+None of them hangs in a room yet. The rooms themselves come next.
+
 ## Where each picture was taken
 
 Volumes 1 to 3 have 88 pictures, one for each subchapter. Deovandski wants to be able to stand where each of them was "taken" (2026-12-27). So the Atlas has a list with a line for every picture: the place it shows, the room, the landmark beside it, and then the spot itself and which way to look.
@@ -190,6 +200,7 @@ The places are filled in, read from the text of the volumes, and they are propos
 
 ## What comes next
 
+- The walls, floors, ceilings, windows and doors of each room of the castle, and its staircase.
 - The furniture of the castle's towers, which is still only in the drawing program.
 - Hats and armour of single people, such as a witch's hat, that no model shows yet.
 - Whatever else the Wanderer finds that it had to make up.
