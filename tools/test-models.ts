@@ -586,7 +586,7 @@ test('a creature without a model says in words what it looks like', () => {
   assert.match(say([{ ...benti.looks![0], source: '' }]), /size: needs an id, the look in words/);
   assert.match(say([benti.looks![0], benti.looks![0]]), /the look "size" twice/);
 });
-test('a White Roundie is as long as in its picture, and has no model yet', () => {
+test('a White Roundie is as large as in its picture, and has no model yet', () => {
   const list = read<Creatures>('models/creatures.json'),
     roundie = list.creatures.find((c) => c.id === 'white-roundies')!,
     say = (is: number): string =>
@@ -596,8 +596,8 @@ test('a White Roundie is as long as in its picture, and has no model yet', () =>
   assert.deepEqual(
     roundie.facts.map((f) => [f.about, f.is]),
     [
-      ['long-male', 4.6],
-      ['long-female', 4.1],
+      ['tall-male', 4.6],
+      ['tall-female', 4.1],
     ],
   );
   assert.equal(say(4.6), '');

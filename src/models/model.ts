@@ -225,7 +225,7 @@ export interface CreatureFact {
   id: string;
   /** How tall it is to its head and to its crest, how wide with its wings spread, how high the eyes of its rider are,
    *  how fast it flies, also in a hurry, how fast it goes up and down, also in a hurry, how high it goes,
-   *  and how long the male and the female are, from the head to the end of the tail. */
+   *  and how tall the male and the female of a swimmer are, from the tips of the tail to the top of the head. */
   about:
     | 'tall'
     | 'crest'
@@ -236,8 +236,8 @@ export interface CreatureFact {
     | 'climb'
     | 'climb-fast'
     | 'highest'
-    | 'long-male'
-    | 'long-female';
+    | 'tall-male'
+    | 'tall-female';
   /** Metres, or metres a second. */
   is: number;
   say: string;

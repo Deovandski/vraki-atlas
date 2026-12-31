@@ -134,9 +134,9 @@ A bird in the air doesn't have the shape of a bird on its feet, so there are two
 
 ## As large as in the picture
 
-The White Roundies visit Freeish, Sanbi and other towns by the water. In words they were the size of a human. In their illustration, by Mitsukiven and Feiourm, there is a ruler, and by that the male is about 4.6 metres long and the female 4.1. A game that shows one in 3D can't have both. Deovandski decided: "The illustration takes precedent" (2026-12-31).
+The White Roundies visit Freeish, Sanbi and other towns by the water. In words they were the size of a human. In their illustration, by Mitsukiven and Feiourm, there is a ruler, and by that the male is about 4.6 metres from its tail to the top of its head, and the female 4.1. A game that shows one in 3D can't have both. Deovandski decided: "The illustration takes precedent" (2026-12-31).
 
-So the Atlas has the two lengths and what a White Roundie looks like, and no model yet.
+So the Atlas has the two sizes and what a White Roundie looks like, and no model yet.
 
 ## The people in the streets
 
