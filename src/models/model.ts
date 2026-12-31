@@ -240,6 +240,8 @@ export interface Creature {
   /** Where its wings turn in the model that flies: the parts whose id starts with `parts`, around the spot `at`. */
   wings: { parts: string; at: V3 }[];
   facts: CreatureFact[];
+  /** What it looks like in words, for one that has no model yet. */
+  looks?: { id: string; say: string; basis: Basis; source: string }[];
 }
 export interface Creatures {
   format: number;

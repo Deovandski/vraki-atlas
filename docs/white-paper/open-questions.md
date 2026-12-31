@@ -35,7 +35,8 @@ Each question is also in an issue on GitHub, with its options and what each of t
 | How wide is the basin of Sanbi's fountain, and does the fish look away from the castle? | [19](19-things-to-walk-around.md) | [#127](https://github.com/Deovandski/vraki-atlas/issues/127) |
 | Is a full road in Sanbi 6 metres wide, and a small one 3? | [19](19-things-to-walk-around.md) | [#127](https://github.com/Deovandski/vraki-atlas/issues/127) |
 | Do Sanbi's street lamps stand on every wide road? | [19](19-things-to-walk-around.md) | [#127](https://github.com/Deovandski/vraki-atlas/issues/127) |
-| Which real birds does a Winga sound like, does it sleep at night, and are there other small birds? | [20](20-what-vraki-sounds-like.md) | [#141](https://github.com/Deovandski/vraki-atlas/issues/141) |
+| Which real birds does a Winga sound like, does it sleep at night, and are the birds over Sanbi small birds or Wingas? | [20](20-what-vraki-sounds-like.md) | [#141](https://github.com/Deovandski/vraki-atlas/issues/141) |
+| How large is a Benti, which part of it is black and which blue, what does it eat, where does it live, and how often does one hear it? | [20](20-what-vraki-sounds-like.md) | [#145](https://github.com/Deovandski/vraki-atlas/issues/145) |
 | Which way round does the staircase of Sanbi Castle go up? It is drawn from the northeast corner to the northwest one | [19](19-things-to-walk-around.md) | [#129](https://github.com/Deovandski/vraki-atlas/issues/129) |
 | What is behind the shut doors in the towers of Sanbi Castle? Six floors have two of them, and the floor with Harry's room has one | [19](19-things-to-walk-around.md) | [#129](https://github.com/Deovandski/vraki-atlas/issues/129) |
 | Which way round do the stairs in the towers go up? They are drawn against the clock | [19](19-things-to-walk-around.md) | [#129](https://github.com/Deovandski/vraki-atlas/issues/129) |

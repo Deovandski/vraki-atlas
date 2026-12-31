@@ -379,7 +379,7 @@ export function creatureProblems(c: Creatures, shapes: Map<string, Shape>): stri
   const out = c.format === FORMAT ? [] : [`its format is ${c.format}, not ${FORMAT}`];
   for (const id of twice(c.creatures.map((x) => x.id))) out.push(`has "${id}" twice`);
   for (const x of c.creatures) {
-    const bad = strange(x, ['id', 'name', 'models', 'wings', 'facts']),
+    const bad = strange(x, ['id', 'name', 'models', 'wings', 'facts', 'looks']),
       size = (does: string, more = (_: Part): boolean => true): [number, number] | null => {
         const s = shapes.get(x.models.find((m) => m.does === does)?.model ?? ''),
           parts = s?.parts.filter(more);
@@ -410,6 +410,13 @@ export function creatureProblems(c: Creatures, shapes: Map<string, Shape>): stri
       if (!(f.about in CREATURES)) say(`is about "${f.about}", which nobody reads`);
       else if (!(f.is > 0 && f.is <= CREATURES[f.about])) say(`needs a number up to ${CREATURES[f.about]} in "is"`);
       if (!f.say || !f.source || !BASIS.includes(f.basis)) say('needs the fact in words, a basis and a source');
+    }
+    if (!x.models.length && !x.looks?.length) bad.push('has neither a model nor a word about what it looks like');
+    for (const id of twice((x.looks ?? []).map((l) => l.id))) bad.push(`has the look "${id}" twice`);
+    for (const l of x.looks ?? []) {
+      bad.push(...strange(l, ['id', 'say', 'basis', 'source']).map((y) => `${l.id}: ${y}`));
+      if (!ID.test(l.id) || !l.say || !l.source || !BASIS.includes(l.basis))
+        bad.push(`${l.id}: needs an id, the look in words, a basis and a source`);
     }
     // The numbers and the models say the same, or one of them is old.
     same('crest', size('stands')?.[1]);
