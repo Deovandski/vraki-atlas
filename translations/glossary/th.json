@@ -753,6 +753,7 @@
   "Fuhrair Mountains": "เทือกเขาฟูแรร์",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "«นักวิทยาศาสตร์กาบีโร ซันเดธ ขอนำเสนอ: เจาะลึกการวิเคราะห์วิญญาณของบูไรส์»",
   "Gandew’s Way Of Life": "«วิถีชีวิตของแกนดิว»",
+  "Ganyrami Bay (water)": "อ่าวแกนีรามี",
   "Ganyrami Flanker": "«ทัพโอบปีกแกนีรามี»",
   "Geyser Side Hostel": "โฮสเทลข้างน้ำพุร้อน",
   "Glowing Harbor Inn": "โรงเตี๊ยมท่าเรือเรืองแสง",
@@ -998,6 +999,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village of the same name is another entry.",
   "terms/PTO": "To take it: ขอลา, ไปลา.",
   "terms/Vol 2 - Lab Soreno": "like หนูทดลอง, 'lab rat'",
   "terms/Vol 3 - Third Wheel": "author's choice: the Thai idiom for someone who gets in the way of a couple, a 'bone stuck in the throat', which fits Arukia barging into Eori's hideout and taking Harry away",

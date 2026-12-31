@@ -162,7 +162,7 @@
   "Fuhrair Mountains": "Montañas de Fuhrair",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "Gabiro, científico de Sundeath, presenta: una inmersión más profunda en el análisis del alma de los Buhraies",
   "Gandew’s Way Of Life": "El modo de vida de Gandew",
-  "Ganyrami Bay": "Bahía de Ganyrami",
+  "Ganyrami Bay (water)": "Bahía de Ganyrami",
   "Ganyrami Flanker": "El flanqueador de Ganyrami",
   "Geyser Side Hostel": "Albergue Junto al Géiser",
   "Glowing Harbor Inn": "Posada Puerto Brillante",
@@ -611,7 +611,7 @@
  "about": {
   "dnd5e/gp": "in prose; keep gp/sp next to numbers in tools",
   "dnd5e/sp": "in prose; keep gp/sp next to numbers in tools",
-  "landmarks/Ganyrami Bay": "the water region; the village keeps Ganyrami Bay",
+  "landmarks/Ganyrami Bay (water)": "The water region. The village keeps Ganyrami Bay.",
   "names/Buhraies Plains": "kept as the site already writes it, over 40 times",
   "names/PPs": "formerly Pussy Power: the old name stays as written where the text uses it",
   "terms/balls (currency)": "sing. bola",

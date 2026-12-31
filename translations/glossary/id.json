@@ -219,6 +219,7 @@
   "Fuhrair Mountains": "Pegunungan Fuhrair",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "Gabiro, Ilmuwan Sundeath, Mempersembahkan: Telaah Lebih Dalam tentang Analisis Jiwa Buhraies",
   "Gandew’s Way Of Life": "Cara Hidup Gandew",
+  "Ganyrami Bay (water)": "Teluk Ganyrami",
   "Ganyrami Flanker": "Pengapit Ganyrami",
   "Geyser Side Hostel": "Hostel Tepi Geiser",
   "Glowing Harbor Inn": "Penginapan Pelabuhan Bercahaya",
@@ -486,6 +487,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village keeps Ganyrami Bay.",
   "names/Ceralin / Cerelin": "both spellings kept as in the source",
   "names/Lofhinghy": "source spelling kept where it appears",
   "terms/Vol 2 - Lab Soreno": "a play on 'kelinci percobaan', the Indonesian 'lab rat'",
