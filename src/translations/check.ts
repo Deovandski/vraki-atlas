@@ -68,7 +68,7 @@ const wordsOf = (spelling: string): string[] =>
   spelling
     .toLowerCase()
     .replace(/[«»《》“”"]/g, '')
-    .split(/[\s-]+/)
+    .split(/[\s・·-]+/)
     .filter(Boolean)
     .map((w) => w.replace(/^ال(?=..)/, ''));
 
@@ -90,7 +90,6 @@ function clashes(g: Glossary, open: Set<string>): string[] {
       .filter(([where]) => where !== 'dnd5e')
       .flatMap(([where, words]) => Object.entries(words).map(([name, spelling]) => ({ where, name, spelling })))
       .filter((e) => !/\([^()]*\)$/.test(e.name) || e.where in g.projects),
-    shared = all.filter((e) => !(e.where in g.projects)),
     meant = (e: { where: string; name: string }): boolean =>
       `${e.where}/${e.name}` in g.about || open.has(single(e.name));
   const first = new Map<string, (typeof all)[number]>();
@@ -107,7 +106,7 @@ function clashes(g: Glossary, open: Set<string>): string[] {
         `${e.name} is ${e.spelling} under ${e.where}, and ${other.name} is ${other.spelling} under ${other.where}.`,
       );
   }
-  const long = shared
+  const long = all
     .filter((e) => sameName(e.name).includes(' '))
     .map((e) => ({ ...e, id: single(e.name) }))
     .filter((e) => !open.has(e.id));
@@ -118,7 +117,7 @@ function clashes(g: Glossary, open: Set<string>): string[] {
       if (
         s.id !== id &&
         (name.includes(` ${s.id} `) || name.includes(` ${s.id}s `)) &&
-        !wordsOf(e.spelling).join(' ').includes(wordsOf(s.spelling).join(' '))
+        !wordsOf(s.spelling).every((w) => e.spelling.toLowerCase().includes(w))
       )
         wrong.push(`${e.name} is ${e.spelling} under ${e.where}, but ${s.name} is ${s.spelling} under ${s.where}.`);
   }
