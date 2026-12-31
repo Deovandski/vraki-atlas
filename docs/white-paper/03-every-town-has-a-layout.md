@@ -61,7 +61,7 @@ There are twenty types now, in one list for every game (`shops/shops.json`):
 |---|---|
 | Sinoi the Fisherman | Market, fishmonger, stable, restaurant, Nari Gel shop, tailor, fishing store, camping store, goods store, Steen seller, toy store |
 | Deovandski's example | Blacksmith |
-| Proposed | Butcher, baker, cheesemaker, brewer, tanner, paper and ink, herb dryer, wood and stone |
+| Proposed, and kept by Deovandski on 2026-12-31 | Butcher, baker, cheesemaker, brewer, tanner, paper and ink, herb dryer, wood and stone |
 
 **Which town has which** was worked out, not guessed town by town. The game's shops are where the game has them. A trade goes by [the people who live there](08-four-hundred-thousand-people.md): a town has a butcher when at least four of its people in the sample are butchers.
 
@@ -79,6 +79,28 @@ In the smallest towns a few shops still stand at the edge, right beside the last
 ![Sanbi's pixel picture, up close: small houses with striped awnings in different colours, each with a square sign beside its door, among the plain blue roofs](img/2026-12-30-shops.png)
 
 *Shops in Sanbi. Each type has its own awning and sign, the same in every town.*
+
+### Every region has a market culture
+
+Up to then a shop stood wherever the town had a good spot for it, and every town was laid out the same way. On 2026-12-31 Deovandski said how the regions differ, in answers to questions of Sinoi the Fisherman, and that "Cities will follow the culture of the region they are in":
+
+| Region | In Deovandski's words | On the map |
+|---|---|---|
+| Tolerideme | "a very clear separation between business and housing. They are very strict with zoning like America." | One central market with every stall, and the shops around it. In Tolerideme itself no house stands among them |
+| Sanbi | "group of markets, like fish related market, food related market etc." | Four groups of shops, side by side: fish, food, road and craft, and home |
+| Gandew | "all in the middle region so it sits somewhere in between Tolerideme and Sanbi" | All shops in the middle of town. In Gandew itself, on the middle terrace |
+| Freeish | "will not have a central market" | No market square, and no two shops of a kind side by side |
+| Forway | "a mixture of cultures, pending for individual stores like Freeish" | A market square, and each shop by itself |
+
+![Four towns with a coloured mark on every shop. Sanbi has four clusters, each in a colour of its own. Tolerideme's shops stand together on the bare neck of land in the north, away from the houses. Flatland's stand in one belt beside its market. Freeish's are spread over the whole town.](img/2026-12-31-market-cultures.png)
+
+*Four ways to lay out the same shops. Blue is fish, yellow food, orange road and craft, and pink home. White is the market square.*
+
+Which shops make a group is the proposal of the Sinoi the Fisherman project, and so is the distance of 48 units within which shops count as one market. Of 50 towns with shops, 24 went against their culture and were laid out again.
+
+**Tolerideme had to be zoned.** Its island is full of houses and farms, so there was no ground where a market could stand by itself. The neck of land in the north has room, and every wagon comes in there. It is a business quarter now, with no houses.
+
+**Three towns lost shops by it.** Gandew's middle terrace is narrow and has room for two shops besides its market. All the others sell at the market there, and nine do in Tolerideme. In Deltacross and Sweetlake a few trades found no spot among the houses that was theirs alone. Without a market square, whoever makes these goods sells them at their own door.
 
 None of the new shops has a name: names are Deovandski's. All the spots, and the looks, are proposals until Deovandski has seen them.
 

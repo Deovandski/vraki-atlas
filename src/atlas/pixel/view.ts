@@ -300,7 +300,9 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   });
   const heights = levelsOf(layout).filter((l) => l.height !== undefined);
   const onLevel = (p: Spot): { level?: string } => { const l = levelAt(heights, p.at); return l ? { level: l.id } : {}; };
-  const points: ViewPoint[] = []; let plaza = blank();
+  // Where a town keeps business and housing apart (shops/shops.json, `cultures`): paved ground for its shops, and no house on it.
+  const trade = area(kinds('districts', 'business')).not(fields);
+  const points: ViewPoint[] = []; let plaza = trade;
   let decks = planks;
   for (const { p, at: [x, y], special, name, sprite, shoreside } of places) {
     const own = dice(String(p.id)), roof = special?.roof ? ROOFS[special.roof] : OWN_ROOF[p.kind] ? ROOFS[OWN_ROOF[p.kind]] : name === 'embassy' ? ROOFS.white : name === 'castle' ? roofsOf(look.roofs)[0] : roofsOf(['red', 'green', 'brown', 'slate', 'pink', 'teal', 'violet', 'straw'])[(own() * 8) | 0];
@@ -325,14 +327,14 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     if (b.kind === 'ruin' || b.kind === 'ruined-house') { const [x, y] = middle(all(b.points)).map(Math.round); if (free(x, y, 15) && !wetNear(water, x, y, 8)) { lived.push([x, y]); put(x, y, 17, () => ruins(c, x, y, `${id} ${String(b.id)}`, look.land === 'snow')); } continue; }
     const [mx, my] = middle(all(b.points)), special = thingOf(b), big = special ?? (['castle', 'gateway', 'watchtower'].includes(b.kind) ? {} : undefined), k = special?.draw ?? (b.kind === 'home' && look.land === 'snow' ? 'snow-house' : b.kind === 'stilt-house' ? 'stilt' : b.kind === 'to-go-restaurant' ? 'stall' : b.kind === 'shop' ? 'hall' : b.kind in SPRITES ? b.kind : 'house');
     const foot = big ? Math.max(...all(b.points).map((p) => p[1])) : my + 4, x = Math.round(mx), y = Math.round(foot);
-    if (!big && (!free(x, y, 11) || (k === 'house' && street.at(x, y)))) continue;
+    if (!big && (!free(x, y, 11) || trade.at(x, y) || (k === 'house' && street.at(x, y)))) continue;
     const dress = { roof: roofAt(x, y), wall: wallAt(), w: k === 'house' ? (sized ?? pick([9, 10, 11])) : pick([9, 10, 11]), floors: 1, chimney: roll() < 0.25, lit: !fire, lamps };
     if (/house|home|stilt/.test(k)) lived.push([x, y]);
     put(x, y, SPRITES[k].wide > 14 ? SPRITES[k].wide : 12, () => SPRITES[k].draw(c, x, y, dress));
   }
   // A village's lanes have more houses than its layout draws, further back from the road.
   const allRuins = local && kinds('buildings', 'ruined-house', 'ruin').length > homes.length / 2;
-  if (local && !allRuins) for (const l of lines) walk(l, 13, (x0, y0, ux, uy) => { for (const side of [-1, 1]) for (const off of [15, 29, 43]) { const x = Math.round(x0 - uy * off * side + (roll() - 0.5) * 9), y = Math.round(y0 + ux * off * side + 3 + (roll() - 0.5) * 7); if (roll() < (look.houses ?? 1) * (off === 15 ? 0.85 : off === 29 ? 0.6 : 0.28) && free(x, y, 11) && x > 16 && y > 20 && x < W - 16 && !wetNear(water, x, y, 9) && !street.at(x, y) && !street.at(x, y - 5) && !street.at(x - 5, y) && !street.at(x + 5, y) && !planks.at(x, y) && !fields.at(x, y) && !greens.at(x, y) && !cliff.at(x, y) && !walled.at(x, y)) { const roof = roofAt(x, y), wide = sized ?? pick([8, 9, 10]); lived.push([x, y]); put(x, y, 12, () => SPRITES[cold ? 'snow-house' : 'house'].draw(c, x, y, { roof, wall: wallAt0(x, y), w: wide, floors: 1, chimney: (x + y) % 4 === 0, lit: !fire, lamps })); } } });
+  if (local && !allRuins) for (const l of lines) walk(l, 13, (x0, y0, ux, uy) => { for (const side of [-1, 1]) for (const off of [15, 29, 43]) { const x = Math.round(x0 - uy * off * side + (roll() - 0.5) * 9), y = Math.round(y0 + ux * off * side + 3 + (roll() - 0.5) * 7); if (roll() < (look.houses ?? 1) * (off === 15 ? 0.85 : off === 29 ? 0.6 : 0.28) && free(x, y, 11) && !trade.at(x, y) && x > 16 && y > 20 && x < W - 16 && !wetNear(water, x, y, 9) && !street.at(x, y) && !street.at(x, y - 5) && !street.at(x - 5, y) && !street.at(x + 5, y) && !planks.at(x, y) && !fields.at(x, y) && !greens.at(x, y) && !cliff.at(x, y) && !walled.at(x, y)) { const roof = roofAt(x, y), wide = sized ?? pick([8, 9, 10]); lived.push([x, y]); put(x, y, 12, () => SPRITES[cold ? 'snow-house' : 'house'].draw(c, x, y, { roof, wall: wallAt0(x, y), w: wide, floors: 1, chimney: (x + y) % 4 === 0, lit: !fire, lamps })); } } });
   const extra = (n: number, gapX: number, gapY: number, draw: (x: number, y: number) => void, wide: number) => { // spread over the layout's own ground
     let left = n; for (let turn = 0; turn < n * 14 && left > 0; turn++) { const x = Math.round((roll() * W * 0.94 + W * 0.03) / gapX) * gapX + ((roll() * 7) | 0) - 3, y = Math.round((roll() * H * 0.9 + H * 0.07) / gapY) * gapY + ((roll() * 7) | 0) - 3; if (!inside.at(x, y) || !free(x, y, wide) || wetNear(water, x, y, (wide >> 1) + 1) || street.at(x, y) || (cliff.at(x, y) && !look.ruins)) continue; left--; draw(x, y); }
   };

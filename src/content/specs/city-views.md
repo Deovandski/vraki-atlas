@@ -23,6 +23,7 @@ why:
   - { what: "A layout holds only the major roads", because: "Deovandski, 2026-12-24: “all of them are the major roads. so it’s actually much bigger city”." }
   - { what: "A picture has a type", because: "Deovandski wanted the games to use the pixel art now, and “replace it as needed as well, while also supporting different types of background”." }
   - { what: "The pictures are committed, though they could be built", because: "The other repositories copy files and never run this one’s code, and a pull request shows each picture that changed." }
+  - { what: "Each region lays out its shops in its own way", because: "Deovandski, 2026-12-31: \"Cities will follow the culture of the region they are in.\"" }
   - { what: "A shop looks the same in every town", because: "So that a player knows a blacksmith again anywhere, and so that a game that only knows houses can still tell one apart.", guess: true }
 papers: [every-town-has-a-layout, towns-from-above]
 see: { page: "", name: "The map, with a town’s layout open" }
@@ -42,6 +43,6 @@ Beside each picture is a data file, the same for every type of picture:
 
 A road can also say how wide it is, in metres, and what it is made of. The picture doesn't use that, because its streets are drawn wider than life so that they can be seen. It is for a game where somebody walks through the town. The same goes for its street lamps: a road says how far apart they stand, `npm run models` works out every spot, and the picture shows only a few of them.
 
-The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, on a street among the houses and clear of the water, and never moves a place that was there before.
+The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, on a street among the houses and clear of the water, and never moves a place that was there before. How the shops of a town stand together follows from the market culture of its region: one central market, groups of related shops, all in the middle of town, or each by itself.
 
 There are two pixel types. **Pixel (AI)** is the drawn one. **Pixel (Mitsukiven & Feiourm)** is for the pictures by the illustrators, who go over the drawn ones place by place. Where they have none yet, the drawn one shows.

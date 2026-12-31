@@ -6,7 +6,7 @@
  "size": [640, 400],
  "frame": {"space": "world", "from": [199.969, 34.543], "scale": 1.62},
  "pictures": {"pixel": {"file": "pixel/gandew.png", "size": [640, 400], "made": "code"}},
- "lamps": [[322, 135], [338, 135], [407, 142], [271, 146], [287, 146], [174, 194], [372, 190], [388, 190], [440, 202], [407, 208], [253, 217], [292, 214], [284, 221], [300, 221], [327, 223], [546, 227], [97, 237], [492, 250], [524, 254], [433, 262], [232, 256], [248, 256], [140, 266], [209, 269], [178, 270], [463, 274], [311, 279], [406, 282], [339, 288], [68, 354], [56, 349], [80, 349], [543, 362], [531, 357], [555, 357], [316, 378], [304, 373], [328, 373]],
+ "lamps": [[322, 135], [338, 135], [271, 146], [287, 146], [174, 194], [372, 190], [388, 190], [440, 202], [407, 208], [253, 217], [292, 214], [284, 221], [300, 221], [327, 223], [546, 227], [97, 237], [232, 256], [248, 256], [209, 269], [311, 279], [339, 288], [68, 354], [56, 349], [80, 349], [543, 362], [531, 357], [555, 357], [316, 378], [304, 373], [328, 373]],
  "levels": [
   {"id": "level-1", "name": "Low Gandew", "height": 4000, "basis": "proposed", "area": [[70, 234], [101, 257], [132, 271], [189, 280], [257, 290], [324, 295], [376, 293], [448, 284], [500, 272], [537, 259], [565, 218], [550, 197], [542, 214], [526, 225], [513, 234], [490, 245], [438, 257], [376, 265], [324, 269], [257, 265], [194, 253], [148, 244], [112, 229], [81, 207]]},
   {"id": "level-2", "name": "Mid Gandew", "height": 4200, "basis": "proposed", "area": [[150, 195], [184, 205], [226, 217], [272, 227], [324, 229], [376, 224], [423, 218], [459, 205], [482, 192], [480, 159], [454, 174], [417, 190], [376, 196], [334, 203], [283, 200], [231, 191], [189, 179], [164, 160]]},
@@ -28,16 +28,8 @@
   {"id": "gandew-both-tusks-hotel", "ref": "gandew-both-tusks-hotel", "kind": "landmark", "name": null, "basis": "stated", "at": [253, 219], "tall": 18, "level": "level-2"},
   {"id": "gandew-the-mountain-greeting", "ref": "gandew-the-mountain-greeting", "kind": "landmark", "name": null, "basis": "stated", "at": [277, 287], "tall": 13, "level": "level-1"},
   {"id": "market-1", "ref": null, "kind": "market", "name": null, "basis": "proposed", "at": [292, 220], "tall": 18, "level": "level-2"},
-  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "basis": "proposed", "at": [182, 272], "tall": 18, "level": "level-1"},
-  {"id": "blacksmith-1", "ref": null, "kind": "blacksmith", "name": null, "basis": "proposed", "at": [467, 276], "tall": 18, "level": "level-1"},
-  {"id": "stable-1", "ref": null, "kind": "stable", "name": null, "basis": "proposed", "at": [144, 268], "tall": 18, "level": "level-1"},
-  {"id": "restaurant-1", "ref": null, "kind": "restaurant", "name": null, "basis": "proposed", "at": [410, 284], "tall": 18, "level": "level-1"},
-  {"id": "nari-gel-shop-1", "ref": null, "kind": "nari-gel-shop", "name": null, "basis": "proposed", "at": [178, 196], "tall": 18, "level": "level-2"},
-  {"id": "tailor-1", "ref": null, "kind": "tailor", "name": null, "basis": "proposed", "at": [444, 204], "tall": 18, "level": "level-2"},
-  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "basis": "proposed", "at": [411, 144], "tall": 18, "level": "level-3"},
-  {"id": "camping-store-1", "ref": null, "kind": "camping-store", "name": null, "basis": "proposed", "at": [528, 256], "tall": 18, "level": "level-1"},
-  {"id": "goods-store-1", "ref": null, "kind": "goods-store", "name": null, "basis": "proposed", "at": [437, 264], "tall": 18, "level": "level-1"},
-  {"id": "steen-seller-1", "ref": null, "kind": "steen-seller", "name": null, "basis": "proposed", "at": [496, 252], "tall": 18, "level": "level-1"}
+  {"id": "fishmonger-1", "ref": null, "kind": "fishmonger", "name": null, "basis": "proposed", "at": [178, 196], "tall": 18, "level": "level-2"},
+  {"id": "fishing-store-1", "ref": null, "kind": "fishing-store", "name": null, "basis": "proposed", "at": [444, 204], "tall": 18, "level": "level-2"}
  ],
  "exits": [
   {"id": "road-1", "kind": "road", "leads": ["flatland", "sundeath"], "at": [555, 388]},

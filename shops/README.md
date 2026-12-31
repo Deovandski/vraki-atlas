@@ -14,8 +14,28 @@ The types of shop in Vraki, for every game in any engine: what each one sells, w
 | `makers` | Trades of `people/trades.json`, for a game that wants somebody behind the counter |
 | `already` | A named place that is this shop already, by town. That town gets no second one |
 | `at_market` | The towns with no room for one. There it sells on the market square, so the market's spot is its spot |
+| `at_home` | The same in a town that has no market square: whoever makes it sells it at their own door |
 | `front` | What it looks like (below). A market has none: it is an open square with stalls |
 | `basis`, `source` | Whose word the line is: `written`, `ruled` or `proposed`, as in the [fact sheets](../facts/README.md) |
+
+## How a town lays out its shops
+
+Each region has a market culture of its own (Deovandski, 2026-12-31, [Sinoi the Fisherman #1181](https://github.com/Deovandski/Sinoi-the-fisherman/issues/1181#issuecomment-8265185750): "Cities will follow the culture of the region they are in."). `cultures` has one line for each:
+
+| Region | `way` | How the shops stand |
+|---|---|---|
+| Tolerideme | `central` | One central market with every stall, and the shops around it. In Tolerideme itself no house may stand among them |
+| Sanbi | `groups` | Several markets: the shops that belong together stand side by side |
+| Gandew | `middle` | Every shop in the middle of town. In Gandew itself that is the middle terrace |
+| Freeish | `single` | No central market, and each shop by itself |
+| Forway | `mixed` | A mixture: a market square, and each shop by itself |
+
+- `towns` are the towns that follow it, and `say` says it in a sentence. `between` gives the reason for a town that lies between two regions: that is a proposal.
+- `zoned` names the towns that keep business and housing strictly apart. Their layout has a district of the kind `business` round the shops, and the picture draws no house in it.
+- `groups` says which shops belong together: `fish`, `food`, `road` and `home`. The groups are proposed.
+- `joined` is how far apart two shops may stand and still be one market, in the units of a town's picture: 48.
+
+A shop with no neighbour of its own group within `joined` is by itself. So a game can put one button on a group of shops, wherever they stand.
 
 ## What a shop looks like
 
@@ -32,15 +52,17 @@ Colours are written `rrggbb`.
 
 - **Go by `kind`, and skip one you don't know.** More types may come.
 - **What a shop sells for, when it is open and what it does belong to each game.** Usual prices are in [trade/](../trade).
-- A town with several shops may open them all from its market, as Sinoi the Fisherman does. `market` is the spot for that.
+- A town with several shops may open them all from its market, and `market` is the spot for that. The towns of the Freeish region have none, so don't count on it.
 - `format` goes up only when an older reader would misread the file.
 
 ## What is decided
 
-Deovandski named the markets of Sinoi the Fisherman and the blacksmith. The other medieval trades, the rule of four people, the looks and where every shop stands are proposals.
+Deovandski named the markets of Sinoi the Fisherman and the blacksmith, kept the eight other medieval trades (2026-12-31), and said how each region lays out its shops (the same day). The rule of four people, the groups, the looks and where every shop stands are proposals, and so are the middle terrace for Gandew and that Forway leans towards single shops.
 
 ## After an edit
 
 `npm run shops` says what is missing or wrong. `npm run shops -- --write` works out the towns of the trades again and gives every shop without a spot one. It never moves a spot that is there. Then run `npm run views`, look at the towns that changed, and commit it all.
 
 **A shop stands on a street among the houses of its own town,** never in the water or alone in a field, as Deovandski asked on 2026-12-30. `npm run shops -- --look` measures every spot that the program chose and lists the ones that could be better, from level 1 (fewer houses around it) to level 4 (against the water, or by itself). `npm run shops -- --move` finds those a better one. After either, a list of towns can follow. How it is measured is in `src/shops/stands.ts`.
+
+**`npm run shops -- --arrange` lays out a town again by its market culture,** where it doesn't follow it. Run it after `--write` or `--move`, because those only look for a good spot for each shop. It moves only the spots that the program chose, and in the Tolerideme and Freeish regions the market square that Claude proposed. The rules are in `src/shops/cultures.ts`, and `npm test` holds every town to them.

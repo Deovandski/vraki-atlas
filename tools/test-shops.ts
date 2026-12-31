@@ -9,12 +9,13 @@ import { Atlas, type Point } from '../src/atlas/model.ts';
 import { shopTowns } from '../src/atlas/shops.ts';
 import type { Detail } from '../src/atlas/towns.ts';
 import { check, missing, typesOf } from '../src/shops/shops.ts';
+import { against, cultureOf, groupOf, lots, quarter } from '../src/shops/cultures.ts';
 import { inside } from '../src/atlas/districts.ts';
 import type { Second } from '../src/atlas/pixel/inside.ts';
 import { Scenery } from '../src/atlas/pixel/scenery.ts';
-import { pixelView, type Looks } from '../src/atlas/pixel/view.ts';
+import { pixelView, type Looks, type ViewData } from '../src/atlas/pixel/view.ts';
 import type { Ground } from '../src/shops/stands.ts';
-import { judge, layouts, makersOf, shops, spotsOf, townsBy, trades } from './shops.ts';
+import { judge, layouts, makersOf, placedOf, shops, spotsOf, townsBy, trades } from './shops.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const list = shops(),
@@ -138,4 +139,73 @@ test('a shop stands among the houses, and one in the water or in a field is noti
   put('fishmonger-1', [3030, 1445]); // in the woods in the south-west
   const now = levels(moved);
   assert.deepEqual([now.butcher, now.fishmonger], [4, 4]);
+});
+
+test('every town lays out its shops by the culture of its region', () => {
+  const view = (town: string) =>
+    JSON.parse(fs.readFileSync(path.join(ROOT, 'views', `${town}.json`), 'utf8')) as ViewData;
+  for (const town of new Set(list.types.flatMap((t) => t.towns)))
+    assert.deepEqual(against(list, town, placedOf(list, town, view(town))), [], town);
+  assert.equal(cultureOf(list, 'long-bridge')?.id, 'sanbi');
+  assert.equal(groupOf(list, 'steen-seller'), 'fish');
+  // no market square in the Freeish region, and none of its shops says that it sells at one
+  const freeish = list.cultures.find((c) => c.way === 'single')!.towns;
+  for (const town of freeish) assert.ok(!spots[town].some((s) => s.kind === 'market'), town);
+  for (const t of list.types) assert.ok(!t.at_market?.some((town) => freeish.includes(town)), t.id);
+});
+
+test('a shop that goes against the culture of its town is noticed', () => {
+  const says = (town: string, ...shops: [string, Point][]) =>
+    against(
+      list,
+      town,
+      shops.map(([kind, at]) => ({ kind, at })),
+    ).length;
+  const near: [string, Point][] = [
+      ['fishmonger', [100, 100]],
+      ['steen-seller', [140, 100]],
+    ],
+    far: [string, Point][] = [near[0], ['steen-seller', [200, 100]]];
+  assert.deepEqual([says('sanbi', ...near), says('sanbi', ...far)], [0, 1]);
+  assert.deepEqual([says('freeish', ...near), says('freeish', ...far)], [1, 0]);
+  assert.deepEqual([says('forway', ...near), says('forway', ...far)], [1, 0]);
+  assert.deepEqual([says('tolerideme', ...near), says('tolerideme', ...far)], [0, 1]);
+  assert.equal(says('freeish', ['market', [100, 100]]), 1);
+  assert.equal(
+    lots(
+      [
+        { kind: 'a', at: [0, 0] },
+        { kind: 'b', at: [40, 0] },
+        { kind: 'c', at: [80, 0] },
+      ],
+      48,
+    ).length,
+    1,
+  );
+  const spoilt = structuredClone(list);
+  spoilt.cultures[0].towns.push('sanbi');
+  spoilt.groups[0].types.push('butcher');
+  const wrong = check(spoilt, spots, trades());
+  assert.ok(wrong.includes('sanbi is in two market cultures.') && wrong.includes('butcher is in 2 groups.'));
+});
+
+test('no house stands among the shops of Tolerideme', () => {
+  const read = <T>(file: string) => JSON.parse(fs.readFileSync(path.join(ROOT, 'drafts', file), 'utf8')) as T,
+    { data, homes } = pixelView(
+      all.tolerideme,
+      read<Looks>('pixel.json'),
+      new Scenery(read('scenery.json')),
+      read<Second>('sides.json'),
+    ),
+    { from, scale } = data.frame,
+    ring = (all.tolerideme.districts as { kind: string; points: Point[] }[])
+      .find((d) => d.kind === 'business')!
+      .points.map(([x, y]): Point => [(x - from[0]) * scale, (y - from[1]) * scale]);
+  const shopsIn = placedOf(list, 'tolerideme', data).filter((s) => s.kind !== 'restaurant');
+  for (const s of shopsIn) assert.ok(inside(s.at, ring), s.kind);
+  assert.deepEqual(
+    homes.filter((h) => inside(h, ring)),
+    [],
+  );
+  assert.equal(quarter([[0, 0]], [2, 3, 1]).length, 4);
 });
