@@ -29,4 +29,4 @@ A zone has a level of each danger: bandits, nature and Hash. The official map gi
 
 The rules started as the ones of Sinoi the Fisherman, and in 1039 they give the same chances as that game did. Now the game takes them from here.
 
-The words of an event, its choices and its dice belong to each game. The Atlas only says how likely it is, and where.
+The words of an event, its choices and its dice belong to each game. The Atlas only says how likely it is, and where. Somebody rare can get rarer with every meeting, and each game counts its own.
