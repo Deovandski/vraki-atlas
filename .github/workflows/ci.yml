@@ -42,6 +42,9 @@ jobs:
       # Vraki-Wanderer copies models/ and runs nothing, so the files have to be what the shapes give.
       - name: The 3D models are sound and up to date
         run: npm run models -- --check
+      # And sounds/: every sound has its author and licence, and what each place sounds like follows from the map.
+      - name: The sound library is sound and up to date
+        run: npm run sounds -- --check
       - name: The white paper's chapters, ideas log and links
         run: node tools/ideas-log.ts --check
       - name: Copy the official map and build the site

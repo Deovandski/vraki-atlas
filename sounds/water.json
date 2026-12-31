@@ -1,0 +1,72 @@
+{
+ "format": 1,
+ "status": "draft",
+ "_about": [
+  "Where water is heard, and what it sounds like. The format is in README.md, and `npm run sounds` checks it.",
+  "`kinds` are the sounds. `metres` is about how far away one still hears it.",
+  "`regions` says which kind each water of the map is (world/water-regions.json). In a layout, a river is a `river`, a canal is a `canal`, a dock or a quay is a `dock`, and any other water is what the nearest water of the map is, unless `towns` says otherwise. A town whose layout has no water, but whose picture (views/) is water for a twentieth or more, sounds like the nearest water too.",
+  "`spots` are the places with a sound of their own, by their id in world/world-map.json.",
+  "`basis` is written, ruled or proposed, as in voices.json, and `guessed` lists the parts of a line that are proposed all the same."
+ ],
+ "kinds": [
+  {"id": "boiling", "says": "A whole lake boils: deep bubbles that burst, and steam.", "metres": 1500, "basis": "written", "source": "World Lore › Land, Endlessboil", "guessed": ["says", "metres"]},
+  {"id": "canal", "says": "Water that hardly moves, and laps at stone.", "metres": 15, "basis": "proposed"},
+  {"id": "dock", "says": "Waves slap against wood, ropes and planks creak, and paddles splash.", "metres": 60, "basis": "written", "source": "Vol 3, Chapter I, 2: the Old Wharf in Sanbi", "guessed": ["says", "metres"]},
+  {"id": "fountain", "says": "A steady stream falls into a basin.", "metres": 40, "basis": "proposed"},
+  {"id": "geyser", "says": "Hisses and bubbles, and now and then a roar with a column of steam.", "metres": 400, "basis": "proposed"},
+  {"id": "lake", "says": "Small waves on a shore.", "metres": 60, "basis": "proposed"},
+  {"id": "mill", "says": "A large wheel turns, drips and knocks.", "metres": 120, "basis": "proposed"},
+  {"id": "river", "says": "Runs and gurgles.", "metres": 100, "basis": "proposed"},
+  {"id": "swamp", "says": "Drips and plops, and bubbles that come up from the bottom.", "metres": 30, "basis": "proposed"},
+  {"id": "waterfall", "says": "Thunders without a pause. One gets used to it, or it drives one insane.", "metres": 2500, "basis": "written", "source": "World Lore › City, Waterfall", "guessed": ["metres"]},
+  {"id": "waves", "says": "The sea rolls onto the shore and draws back.", "metres": 400, "basis": "proposed"}
+ ],
+ "regions": {
+  "F1": "lake",
+  "F2": "lake",
+  "F3": "river",
+  "F4": "swamp",
+  "F5": "river",
+  "F6": "river",
+  "F7": "lake",
+  "F8": "lake",
+  "F9": "lake",
+  "F10": "lake",
+  "F11": "boiling",
+  "F12": "lake",
+  "F13": "lake",
+  "S1": "waves",
+  "S2": "waves",
+  "S3": "waves",
+  "S4": "waves",
+  "S5": "waves",
+  "S6": "waves",
+  "S7": "waves",
+  "S8": "waves",
+  "S9": "waves",
+  "S10": "waves",
+  "S11": "waves",
+  "S12": "waves",
+  "basis": "proposed"
+ },
+ "towns": [
+  {"id": "forway", "kind": "lake", "basis": "proposed"}
+ ],
+ "spots": [
+  {"at": "flatland-geyser", "kind": "geyser", "basis": "proposed"},
+  {"at": "flatland-geyser-2", "kind": "geyser", "basis": "proposed"},
+  {"at": "flatland-geyser-3", "kind": "geyser", "basis": "proposed"},
+  {"at": "flatland-geyser-4", "kind": "geyser", "basis": "proposed"},
+  {"at": "flatland-geyser-5", "kind": "geyser", "basis": "proposed"},
+  {"at": "flatland-skin-peeler-geyser", "kind": "geyser", "basis": "proposed"},
+  {"at": "sanbi-old-wharf", "kind": "dock", "basis": "written", "source": "Vol 3, Chapter I, 2"},
+  {"at": "sanbi-sanbi-dockyard", "kind": "dock", "basis": "proposed"},
+  {"at": "sanbi-sanbi-fountain", "kind": "fountain", "basis": "written", "source": "Vol 1, Chapter VI, 2: water falls from the fish's mouth in the illustration"},
+  {"at": "tastyleaf-tastyleaf-port", "kind": "dock", "basis": "proposed"},
+  {"at": "waterfall-lower-docks", "kind": "waterfall", "basis": "written", "source": "World Lore › City, Waterfall: the lower half of the city"},
+  {"at": "waterfall-upper-docks", "kind": "waterfall", "basis": "proposed"},
+  {"at": "waterfall-waterfall-mill-left", "kind": "mill", "basis": "proposed"},
+  {"at": "waterfall-waterfall-mill-right", "kind": "mill", "basis": "proposed"},
+  {"at": "wingarest", "kind": "waterfall", "metres": 200, "basis": "written", "source": "World Lore › City, Wingarest: the small waterfall", "guessed": ["metres"]}
+ ]
+}

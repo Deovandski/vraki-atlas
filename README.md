@@ -31,6 +31,7 @@ How to use it is on the site's About page ([src/components/Guide.astro](src/comp
 | The pixel art faces of the people, for every game | [people/faces.json](people/faces.json) (colours, and how common each part is) and [src/people/face-parts.ts](src/people/face-parts.ts) (the drawings), packed by `npm run faces`. Everybody has one, dressed for their trade. Shown on the Adventurers and People pages. |
 | The research behind all of it, and every idea with the reason it was kept or cut | [docs/white-paper/](docs/white-paper/README.md), shown on [husbandoutworld.com](https://www.husbandoutworld.com/white-papers/) too. |
 | The shops and markets: every type, which towns have it and what it looks like, for every game (a draft) | [shops/shops.json](shops/shops.json). Where each one stands is in the layouts. The format is in its [README](shops/README.md). |
+| The sounds of Vraki, whose they are, and which animals, ground and water one hears in each place, for every game (a draft) | [sounds/sounds.json](sounds/sounds.json), [sounds/voices.json](sounds/voices.json), [sounds/ground.json](sounds/ground.json) and [sounds/water.json](sounds/water.json). The format is in its [README](sounds/README.md). |
 | The travel rules: what a seat on a wagon or boat costs, where no Shared Boat or Shared Wagon goes, and the Half-Cruro guild's boats | [world/travel.json](world/travel.json) (`fares`, `ways`, `private_only`, `guild_rides`). The rules in words are in HusbandOutWorld's World Lore. |
 | The weather of any place on any day, worked out from the date, for every game | [weather/weather.json](weather/weather.json). How to use it, and the same steps for Godot and Python, are in its [README](weather/README.md), and so is the light way to show it, which a game or website can turn on. |
 | What every kingdom and city is like through the year, the winds, how each region changes over 50 years, and the odds of any day | [src/atlas/climate.ts](src/atlas/climate.ts) and [src/atlas/odds.ts](src/atlas/odds.ts) add it up from the weather's rules, for the Climate/Weather page. |
@@ -90,6 +91,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run seasons` | Writes the examples and the greens of the seasons again, for the games (`-- winter <picture>` puts a painted season in) |
 | `npm run shared-map` | Makes the map for other websites again, after a build (`dist/map/`) |
 | `npm run shops` | Checks the list of shops against the layouts (`-- --write` gives every shop without a spot one; then `npm run views`) |
+| `npm run sounds` | Checks the sound library and works out again what each place sounds like (`-- --check` only looks, and CI runs that; `-- --of sanbi` says what one hears in a place) |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run world` | Makes `world/paths.json` again after a road, a zone's border or a travel rule changed, and says what doesn't fit together (`-- --check` only looks, and `npm test` does that too; `-- --mail sanbi forway` says how long a letter takes) |
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
@@ -119,6 +121,8 @@ seasons/              the map in its other seasons, and when it turns
 life/                 what moves on the map: its rules and its sprites
 models/               3D models, and what stands where, in metres
 src/models/           makes the model files and checks them
+sounds/               the sound library, and who and what is heard where
+src/sounds/           checks the library, and works out what each place sounds like
 people/               the rules for the people of Vraki, their names, and the people made from them
 src/people/           makes the people, reads their file and checks their limits
 tools/data.ts         gathers the official map and the drafts into public/data/ (not committed), one kind of data per file in tools/data/steps/

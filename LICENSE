@@ -17,6 +17,9 @@ The MIT license covers this repository's code only. These keep their own terms:
 - The world map, its pictures, the city and village layouts (drafts/), and the #HusbandOutWorld series (the A
   Husband Out of This World light novels and webcomic, their story and characters, and the world of Vraki with its
   lore) and its artwork, illustrated by Mitsukiven and Feiourm, © Deovandski Skibinski Junior.
+- The sounds in sounds/files/: each has its author and its licence in sounds/sounds.json. The ones from Sinoi the
+  Fisherman are © Deovandski Skibinski Junior, under CC BY-NC-SA 4.0
+  (https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - Trademarks: A Husband Out of This World and #HusbandOutWorld are trademarks of Deovandski Skibinski Junior.
   This license grants no trademark rights.
 
