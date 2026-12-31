@@ -13,6 +13,7 @@
     "test": "node --test tools/test-*.ts",
     "views": "node tools/views.ts",
     "shops": "node tools/shops.ts",
+    "sounds": "node tools/sounds.ts",
     "facts": "node tools/facts.ts",
     "danger": "node tools/danger.ts",
     "people": "node tools/people.ts",

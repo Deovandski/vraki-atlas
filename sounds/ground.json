@@ -1,0 +1,75 @@
+{
+ "format": 1,
+ "status": "draft",
+ "_about": [
+  "What is under somebody's feet, for footsteps, for an egua's hooves and for wheels. The format is in README.md, and `npm run sounds` checks it.",
+  "`materials` are what a step can land on. The ones a layout can give a road (`surface`, src/atlas/town-roads.ts) have the same id there.",
+  "What a road is made of is looked up in this order: the `surface` of the way in drafts/layouts/, then `towns`, then `streets` for a city or a village. Outside the towns it is `roads`.",
+  "`ways` are the kinds of way in a layout that are what they are in every town. `lands` is what is beside the road, by the kind of a zone (world/zones.json), or by its id.",
+  "`wet` is what a material turns into in the rain. Snow lies over all of them where the weather left it (seasons/).",
+  "`gaits` are an egua's. `km_h` is the World Lore's. `beats` are the hooves one hears in a stride, `stride_m` is how long that stride is, and so beats a second = km_h / 3.6 / stride_m x beats.",
+  "`steps` are a person's: `step_m` is from one foot to the other.",
+  "`basis` is written, ruled or proposed, as in voices.json, and `guessed` lists the parts of a line that are proposed all the same."
+ ],
+ "materials": [
+  {"id": "boards", "foot": "A hollow knock, and a creak now and then.", "hoof": "A deep, hollow drum.", "wheel": "Rattles from board to board.", "basis": "proposed"},
+  {"id": "cobblestone", "foot": "A hard, clear step.", "hoof": "A sharp clop.", "wheel": "Rumbles and shakes.", "basis": "written", "source": "Vol 2, Chapter II, 2: \"constant lazy trot against the rocky road that shook the carriage\"", "guessed": ["foot", "hoof"]},
+  {"id": "dirt", "foot": "A dull step, with a little grit in it.", "hoof": "A soft thud.", "wheel": "A low roll, and a bump when it kicks a stone. A thunderous rumble at a gallop.", "basis": "written", "source": "Vol 1, Epilogue, 2; Vol 3, Chapter III, 5", "guessed": ["foot", "hoof"]},
+  {"id": "grass", "foot": "A soft swish.", "hoof": "A soft thump.", "wheel": "Rustles softly.", "basis": "written", "source": "Vol 2, Chapter VII, 1: a wagon through dirt and grass", "guessed": ["foot", "hoof"]},
+  {"id": "leaves", "foot": "Dry leaves and small twigs crackle.", "hoof": "A thump, with a crackle over it.", "wheel": "Crackles and snaps.", "basis": "proposed"},
+  {"id": "mud", "foot": "Squelches, and sucks at the boot.", "hoof": "A wet slap.", "wheel": "Splashes and drags.", "basis": "written", "source": "Vol 3, Chapter VI, 5: the dirt road is mud, and splatters whoever stands beside it", "guessed": ["foot", "hoof", "wheel"]},
+  {"id": "rock", "foot": "A hard step, with an echo in the mountains and inside them.", "hoof": "A sharp clop, with an echo.", "wheel": "Grinds.", "basis": "proposed"},
+  {"id": "sand", "foot": "A soft crunch that gives way.", "hoof": "Nearly nothing, a muffled puff.", "wheel": "Hisses.", "basis": "proposed"},
+  {"id": "snow", "foot": "Creaks and crunches.", "hoof": "A muffled crunch.", "wheel": "Creaks.", "basis": "proposed"},
+  {"id": "water", "foot": "Splashes.", "hoof": "A light, flat splash. It doesn't sink, because an egua walks on water.", "wheel": "Swishes.", "basis": "written", "source": "World Lore › Fauna, Egua: \"They naturally can walk on water\"", "guessed": ["foot", "hoof", "wheel"]}
+ ],
+ "wet": {"dirt": "mud", "basis": "written", "source": "Vol 3, Chapter VI, 5: \"If it weren't for the mudding dirt on the road\", the eguas would kick up dust"},
+ "roads": {"material": "dirt", "basis": "written", "source": "Vol 1, Epilogue, 2 and Vol 3, Chapter VI, 5: the roads around Sanbi. That the others are too is Claude's proposal"},
+ "roads_in": [
+  {"zones": ["gandew-desert-open", "gandew-desert-south", "gandew-desert-sunpathing"], "material": "sand", "basis": "proposed"},
+  {"zones": ["endlessboil", "fuhrair-mountains-north", "fuhrair-mountains-south", "nari-mountains"], "material": "rock", "basis": "proposed"}
+ ],
+ "streets": {"city": "cobblestone", "village": "dirt", "basis": "proposed"},
+ "towns": [
+  {"ids": ["flatland"], "material": "sand", "basis": "proposed"},
+  {"ids": ["fuhrair", "gandew", "old-fuhrair", "sundeath"], "material": "rock", "basis": "proposed"},
+  {"ids": ["tastyleaf"], "material": "boards", "basis": "proposed"},
+  {"ids": ["aldemeri", "cruro", "hifuna", "wingarest"], "material": "dirt", "basis": "proposed"}
+ ],
+ "ways": {
+  "boardwalk": "boards",
+  "bridge": "boards",
+  "cliff-walk": "rock",
+  "dock": "boards",
+  "elevator": "boards",
+  "quay": "cobblestone",
+  "stairs": "rock",
+  "terrace": "rock",
+  "trail": "dirt",
+  "basis": "proposed"
+ },
+ "lands": {
+  "buhraies-plains-east": "grass",
+  "buhraies-plains-west": "grass",
+  "forest": "leaves",
+  "gandew-desert-open": "sand",
+  "gandew-desert-south": "sand",
+  "gandew-desert-sunpathing": "sand",
+  "highland": "rock",
+  "open": "grass",
+  "swamp": "mud",
+  "basis": "proposed"
+ },
+ "gaits": [
+  {"id": "walk", "km_h": 7, "beats": 4, "stride_m": 1.8, "says": "Four even beats. The World Lore calls it the gait.", "basis": "written", "source": "World Lore › Fauna, Egua", "guessed": ["beats", "stride_m", "says"]},
+  {"id": "trot", "km_h": 10, "beats": 2, "stride_m": 2.4, "says": "Two even beats, as steady as a drum.", "basis": "written", "source": "World Lore › Fauna, Egua; Vol 1, Chapter I, 2: \"a constant beat\"", "guessed": ["beats", "stride_m"]},
+  {"id": "canter", "km_h": 20, "beats": 3, "stride_m": 3.3, "says": "Three beats and a pause.", "basis": "written", "source": "World Lore › Fauna, Egua", "guessed": ["beats", "stride_m", "says"]},
+  {"id": "gallop", "km_h": 30, "beats": 4, "stride_m": 4.5, "says": "Four quick beats and a pause.", "basis": "written", "source": "World Lore › Fauna, Egua", "guessed": ["beats", "stride_m", "says"]}
+ ],
+ "hooves": {"says": "An egua is as heavy as a draft horse and has long hair over its hooves, so every beat is deeper and softer than a riding horse's.", "basis": "written", "source": "World Lore › Fauna, Egua", "guessed": ["says"]},
+ "wagon": {"says": "The wood creaks at every start and in every turn, and in the time of the trot in between.", "basis": "written", "source": "Vol 2, Chapter II, 1 to 4"},
+ "steps": [
+  {"id": "walk", "km_h": 5, "step_m": 0.7, "basis": "proposed"},
+  {"id": "run", "km_h": 11, "step_m": 1.2, "basis": "proposed"}
+ ]
+}

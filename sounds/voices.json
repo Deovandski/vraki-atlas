@@ -1,0 +1,138 @@
+{
+ "format": 1,
+ "status": "draft",
+ "_about": [
+  "Who is heard in Vraki, and what it sounds like. The format is in README.md, and `npm run sounds` checks it.",
+  "`voices` are creatures of world/habitats.json, by their `name` there, A to Z. Where each one lives is written there and nowhere else. `others` are the few that have no entry there, so they name their areas here.",
+  "`silent` make no sound. `untold` are the ones nobody has said anything about: a game stays silent too, or asks. A fish that isn't listed makes none.",
+  "`hours` are dawn, day, dusk and night. `seasons` are those of world/calendar.json, and a voice without them is heard all year.",
+  "`when` is what brings a call about: startled, close (somebody comes near), attacked, birth-or-death. A call without it comes by itself.",
+  "`in_towns` voices are heard inside a town as well. `also_in` are the only seasons in which it is at its `also` places. `only` is where a call is heard, of the places where the creature lives: forests or embassies.",
+  "`often` is often, sometimes or rarely. `metres` is about how far away one still hears it.",
+  "`basis` is written (the lore or a published volume says it), ruled (Deovandski said it) or proposed (Claude's, and it waits for Deovandski). On a call that isn't proposed, `guessed` lists the parts of it that are.",
+  "`like` is the real animal to listen to, for whoever looks for a recording or makes the sound."
+ ],
+ "voices": [
+  {"name": "Bagarisa", "calls": [
+   {"id": "grunt", "says": "Deep, short grunts, several animals at once.", "like": {"animal": "Babirusa, a wild pig", "basis": "written", "source": "World Lore › Fauna, Bagarisa"}, "hours": ["dawn", "dusk", "night"], "often": "sometimes", "metres": 60, "basis": "proposed"}
+  ]},
+  {"name": "Barina", "calls": [
+   {"id": "croak", "says": "A frog's croak, from the edge of the water. One begins and the others join in.", "like": {"animal": "Frog", "basis": "written", "source": "World Lore › Fauna, Barina"}, "hours": ["dusk", "night"], "often": "often", "metres": 150, "seasons": ["spring", "summer"], "basis": "proposed"}
+  ]},
+  {"name": "Big Wingas", "calls": [
+   {"id": "scream", "says": "A Winga's scream, but deep and rough. Only the wild ones, which are rare.", "like": {"animal": "Red-and-green macaw, slowed down", "latin": "Ara chloropterus", "basis": "proposed"}, "hours": ["dawn", "day", "dusk"], "often": "rarely", "metres": 2000, "basis": "proposed"},
+   {"id": "wings", "says": "Slow, heavy beats of very large wings. This is all one hears of the ones that carry Forway's guards, because those are guards themselves.", "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 150, "basis": "proposed"}
+  ]},
+  {"name": "Bruntos", "calls": [
+   {"id": "hoot", "says": "Hoots that get faster and louder, and end in screams.", "like": {"animal": "Chimpanzee", "basis": "written", "source": "World Lore › Beasts, Bruntos"}, "hours": ["dawn", "day"], "often": "sometimes", "metres": 1000, "basis": "proposed"}
+  ]},
+  {"name": "Crocus", "calls": [
+   {"id": "bellow", "says": "A low bellow, felt as much as heard.", "like": {"animal": "Chinese alligator", "latin": "Alligator sinensis", "basis": "written", "source": "World Lore › Fauna, Crocus"}, "hours": ["dawn", "night"], "often": "sometimes", "metres": 400, "seasons": ["spring", "summer"], "basis": "proposed"}
+  ]},
+  {"name": "Egua", "in_towns": true, "calls": [
+   {"id": "neigh", "says": "A loud neigh.", "like": {"animal": "Heavy horse", "basis": "written", "source": "World Lore › Fauna, Egua: Ardennes, among others"}, "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 500, "basis": "written", "source": "Vol 2, Chapter II, 3; Vol 3, Chapter III, 5", "guessed": ["hours", "often", "metres"]},
+   {"id": "snort", "says": "Blows air through its nose, when it stands or has to wait.", "like": {"animal": "Heavy horse", "basis": "written", "source": "World Lore › Fauna, Egua: Ardennes, among others"}, "hours": ["dawn", "day", "dusk", "night"], "often": "often", "metres": 25, "basis": "proposed"}
+  ]},
+  {"name": "Fanchaki", "calls": [
+   {"id": "cluck", "says": "Clucks and scratches in the leaves.", "like": {"animal": "Chicken", "basis": "written", "source": "World Lore › Fauna, Fanchaki"}, "hours": ["day"], "often": "often", "metres": 30, "basis": "proposed"},
+   {"id": "crow", "says": "The male crows.", "like": {"animal": "Rooster", "basis": "written", "source": "World Lore › Fauna, Fanchaki: a chicken"}, "hours": ["dawn"], "often": "often", "metres": 500, "basis": "proposed"}
+  ]},
+  {"name": "Flinga", "seasons": ["spring", "summer", "fall"], "note": "Flingas are gone in winter, in most years. In 1039 A.G. they stayed (life/life.json, `winters`).", "calls": [
+   {"id": "cry", "says": "One long, hoarse cry from very high up, and nothing after it.", "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 3000, "basis": "proposed"}
+  ]},
+  {"name": "Hifuna Wood People", "calls": [
+   {"id": "whip", "says": "A vine cracks through the air faster than sound.", "like": {"animal": "The crack of a whip", "basis": "proposed"}, "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 1500, "basis": "written", "source": "World Lore › Beasts, Hifuna People: their vines make sonic booms", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Koalin", "calls": [
+   {"id": "whistle", "says": "Whistles, clicks and short barks, from one to the other.", "like": {"animal": "Capybara", "latin": "Hydrochoerus hydrochaeris", "basis": "written", "source": "World Lore › Beasts, Koalin"}, "hours": ["dawn", "day", "dusk"], "often": "sometimes", "metres": 60, "basis": "proposed"}
+  ]},
+  {"name": "Lansha", "calls": [
+   {"id": "trumpet", "says": "A small, wet trumpet, and a grunt after it.", "like": {"animal": "Elephant and hippopotamus, but a small one", "basis": "written", "source": "World Lore › Fauna, Lansha"}, "hours": ["dawn", "dusk"], "often": "rarely", "metres": 300, "basis": "proposed"}
+  ]},
+  {"name": "Legunia", "calls": [
+   {"id": "honk", "says": "Honks like a goose, many at once.", "like": {"animal": "Flamingo", "basis": "written", "source": "World Lore › Fauna, Legunia"}, "hours": ["dawn", "day", "dusk"], "often": "sometimes", "metres": 400, "basis": "proposed"}
+  ]},
+  {"name": "Nari Worms", "calls": [
+   {"id": "tremor", "says": "The ground growls and shakes. Noise in the caverns makes it worse.", "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 3000, "basis": "written", "source": "World Lore › Beasts, Nari Worms; World Lore › Land, Nari Mountains", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Pink Winga", "note": "It hides so well that it is incredibly hard to find (World Lore › Fauna, Winga/Pink Winga), so it is seldom heard.", "calls": [
+   {"id": "murmur", "says": "Quiet chatter from somewhere close by, with nothing to be seen.", "like": {"animal": "Parakeet, very soft", "basis": "proposed"}, "hours": ["dawn", "dusk"], "often": "rarely", "metres": 25, "basis": "proposed"}
+  ]},
+  {"name": "Piratu", "calls": [
+   {"id": "cough", "says": "\"Hrrrk\": it comes up for air and coughs.", "like": {"animal": "Arapaima, gulping air", "latin": "Arapaima gigas", "basis": "written", "source": "World Lore › Fauna, Piratu"}, "hours": ["day"], "often": "often", "metres": 800, "every_minutes": 20, "basis": "written", "source": "World Lore › Fauna, Piratu", "guessed": ["metres"]}
+  ]},
+  {"name": "Rusiara", "calls": [
+   {"id": "song", "says": "Hums like a woman singing, over the lake.", "like": {"animal": "A woman's voice, humming", "basis": "written", "source": "World Lore › Fauna, Rusiara"}, "hours": ["dusk"], "often": "often", "metres": 1200, "basis": "written", "source": "World Lore › Fauna, Rusiara", "guessed": ["often", "metres"]}
+  ]},
+  {"name": "Samiena", "calls": [
+   {"id": "giggle", "says": "Clicks and giggles under the hull.", "like": {"animal": "Hyena, under water", "latin": "Crocuta crocuta", "basis": "written", "source": "World Lore › Fauna, Samiena"}, "hours": ["night"], "often": "sometimes", "metres": 60, "basis": "written", "source": "World Lore › Fauna, Samiena", "guessed": ["often", "metres"]}
+  ]},
+  {"name": "Sayna", "calls": [
+   {"id": "pohw", "says": "\"Pohw-pohhhhwww!\"", "like": {"animal": "Fennec fox", "latin": "Vulpes zerda", "basis": "written", "source": "World Lore › Fauna, Sayna"}, "hours": ["dusk", "night"], "often": "sometimes", "metres": 300, "basis": "written", "source": "World Lore › Fauna, Sayna", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Soreno", "in_towns": true, "calls": [
+   {"id": "squeak", "says": "Very high squeaks, at the edge of what somebody can hear.", "like": {"animal": "Rat and shrew", "basis": "written", "source": "World Lore › Fauna, Soreno"}, "hours": ["dusk", "night"], "often": "sometimes", "metres": 15, "basis": "written", "source": "World Lore › Fauna, Soreno: \"their high pitched nature\"", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Sweet Sting", "calls": [
+   {"id": "buzz", "says": "A deep buzz, heard from quite a way off.", "like": {"animal": "Wallace's giant bee, but far larger", "latin": "Megachile pluto", "basis": "written", "source": "World Lore › Beasts, Sweet Sting"}, "hours": ["day"], "often": "often", "metres": 200, "seasons": ["spring", "summer", "fall"], "basis": "written", "source": "World Lore › Beasts, Sweet Sting", "guessed": ["hours", "often", "metres", "seasons"]}
+  ]},
+  {"name": "Tobilula", "calls": [
+   {"id": "school", "says": "A whole school bursts out of the water and buzzes over the waves on hundreds of wings.", "when": "startled", "like": {"animal": "Dragonflies, and small splashes", "basis": "written", "source": "World Lore › Fauna, Tobilula"}, "hours": ["day"], "often": "sometimes", "metres": 150, "basis": "written", "source": "World Lore › Fauna, Tobilula", "guessed": ["often", "metres"]}
+  ]},
+  {"name": "White Roundies", "also_in": ["winter"], "note": "They come up to the shores of Freeish, and sometimes Sanbi, in winter. In Whiteland they are at home all year.", "calls": [
+   {"id": "rumble", "says": "The hair on its neck shakes, with a soft rumble like a cat's purr. Only above the water.", "like": {"animal": "A very large cat, purring", "basis": "proposed"}, "hours": ["dawn", "day", "dusk", "night"], "often": "often", "metres": 20, "basis": "written", "source": "World Lore › Beasts, White Roundies", "guessed": ["hours", "often", "metres"]},
+   {"id": "talk", "says": "Odd sounds that are almost Vraki, as if it tried to say back what it heard from people.", "like": {"animal": "Seal", "basis": "written", "source": "World Lore › Beasts, White Roundies"}, "hours": ["day"], "often": "sometimes", "metres": 60, "basis": "written", "source": "World Lore › Beasts, White Roundies", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Winga", "in_towns": true, "calls": [
+   {"id": "shriek", "says": "\"Quil! Quil! Quil! Quil!\" Loud and harsh, from a branch or in flight, and another one answers.", "like": {"animal": "Blue-and-yellow macaw", "latin": "Ara ararauna", "basis": "written", "source": "World Lore › Fauna, Winga/Pink Winga: a macaw. Which one is Claude's proposal, by the blue feathers"}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 1500, "basis": "written", "source": "Vol 1, Epilogue, 2; World Lore › Fauna, Winga/Pink Winga", "guessed": ["hours", "often", "metres"]},
+   {"id": "chirp", "says": "Chirps like jazz, from tree to tree: three clear notes, now and then turned around.", "like": {"animal": "Bem-te-vi (great kiskadee)", "latin": "Pitangus sulphuratus", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["dawn", "day"], "often": "often", "metres": 300, "basis": "written", "source": "Vol 1, Epilogue, 2", "guessed": ["hours", "often", "metres"]},
+   {"id": "quack", "says": "Quacks and scolds, when two of them argue.", "like": {"animal": "Parrot", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["dawn", "day", "dusk"], "often": "sometimes", "metres": 300, "basis": "written", "source": "Vol 1, Epilogue, 2", "guessed": ["hours", "often", "metres"]},
+   {"id": "cackle", "says": "A cackle, like somebody who laughs through the nose.", "like": {"animal": "Parrot", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["day", "dusk"], "often": "sometimes", "metres": 150, "basis": "written", "source": "Vol 3, Chapter VI, 1", "guessed": ["hours", "often", "metres"]},
+   {"id": "whistle", "says": "A piercing whistle in three parts, from far away under the trees.", "like": {"animal": "Screaming piha, a bird of the Amazon", "latin": "Lipaugus vociferans", "basis": "proposed"}, "hours": ["dawn", "day"], "often": "sometimes", "metres": 800, "only": ["forests"], "basis": "proposed"},
+   {"id": "flock", "says": "A whole flock leaves its tree at once, screaming. Somebody came too close.", "when": "startled", "like": {"animal": "A flock of macaws taking off", "basis": "proposed"}, "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 1500, "basis": "written", "source": "Vol 2, Chapter II, 3", "guessed": ["hours", "often", "metres"]},
+   {"id": "wings", "says": "Quick wing beats overhead.", "like": {"animal": "Macaw", "basis": "written", "source": "World Lore › Fauna, Winga/Pink Winga"}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 40, "basis": "proposed"},
+   {"id": "twee", "says": "\"Twee-twee!\" A tame one, to somebody it likes. At every embassy.", "like": {"animal": "Parrot, tame", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 25, "only": ["embassies"], "basis": "written", "source": "Vol 3, Chapter IV, 1", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Wooly", "calls": [
+   {"id": "low", "says": "Something between a cow's moo and a sheep's bleat.", "like": {"animal": "Cow and sheep", "basis": "written", "source": "World Lore › Fauna, Wooly"}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 300, "basis": "proposed"},
+   {"id": "scream", "says": "A massive scream, when one gives birth or dies. It carries for kilometres.", "when": "birth-or-death", "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 4000, "basis": "written", "source": "World Lore › Fauna, Wooly", "guessed": ["hours", "often"]}
+  ]},
+  {"name": "Yuyta", "calls": [
+   {"id": "hiss", "says": "Hisses at whoever comes close.", "when": "close", "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 10, "basis": "written", "source": "World Lore › Fauna, Yuyta; Vol 3, Chapter III, 2", "guessed": ["hours", "often", "metres"]},
+   {"id": "scream", "says": "A piercing scream, like a human dying. Only when somebody attacks it.", "when": "attacked", "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 800, "basis": "written", "source": "World Lore › Fauna, Yuyta; Vol 3, Chapter III, 2", "guessed": ["metres"]}
+  ]}
+ ],
+ "others": [
+  {"id": "desert-birds", "name": "Birds of the desert", "main": ["gandew-desert"], "also": ["desert-fringe"], "basis": "written", "source": "World Lore › Fauna, Food Chains, Desert ponds. Where they live follows from it", "calls": [
+   {"id": "call", "says": "A few thin, dry calls, far apart.", "hours": ["dawn", "dusk"], "often": "sometimes", "metres": 200, "basis": "proposed"}
+  ]},
+  {"id": "mosquitoes", "name": "Mosquitoes", "main": ["cruro-swamps", "woodland"], "also": ["wooded-lowlands"], "basis": "written", "source": "Vol 3, Chapter III, 1 and 2. Where they live is Claude's proposal", "calls": [
+   {"id": "whine", "says": "A thin whine, close to the ear.", "hours": ["dusk", "night"], "often": "sometimes", "metres": 2, "seasons": ["spring", "summer"], "basis": "proposed"}
+  ]},
+  {"id": "small-birds", "name": "Small birds", "main": ["wooded-lowlands"], "also": ["four-kingdoms-no-desert"], "basis": "written", "source": "World Lore › Fauna, Luchuka, which eats \"small birds and Wingas\". Where they live is Claude's proposal", "in_towns": true, "calls": [
+   {"id": "chirp", "says": "Birds chirp, near and far.", "like": {"animal": "Small birds of Brazil's forests", "basis": "proposed"}, "hours": ["dawn", "day"], "often": "often", "metres": 100, "basis": "written", "source": "Vol 2, Chapter I, 1 (Sanbi); Vol 3, Chapter III, 1 (the woods)", "guessed": ["hours", "often", "metres"]}
+  ]}
+ ],
+ "silent": [
+  {"name": "Cinika", "why": "Butterfly", "basis": "proposed"},
+  {"name": "Culuim", "why": "A worm in the ground of the banks", "basis": "proposed"},
+  {"name": "Dock Sanbi", "why": "A fish", "basis": "proposed"},
+  {"name": "Fatupari", "why": "It glides on the air, and nothing says that it makes a sound", "basis": "proposed"},
+  {"name": "Monica", "why": "Butterfly", "basis": "proposed"},
+  {"name": "Trunk People", "why": "They can't hear, and speak with light", "basis": "written", "source": "World Lore › Beasts, Trunk People"},
+  {"name": "Wozen", "why": "It hunts without a sound: near impossible to be seen or heard", "basis": "written", "source": "World Lore › Fauna, Wozen"},
+  {"name": "Zanfuku", "why": "It glides up under its prey without a sound", "basis": "written", "source": "World Lore › Fauna, Zanfuku"}
+ ],
+ "untold": [
+  "Crazed Muckman",
+  "Monica Swarm",
+  "Sand Worms",
+  "Shapeshifter",
+  "Sucker Lady",
+  "Teefyro",
+  "Walking Flathead",
+  "Walking {X} Flesh",
+  "Walking {X} Skin",
+  "Wood People"
+ ]
+}
