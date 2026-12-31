@@ -37,17 +37,25 @@
    "id": "coined",
    "group": "names",
    "title": "Coined names are written by sound",
-   "rule": "Coined names (Sanbi, Cruro, Bagarisa, Forway, Pearl) are never translated. They are written by sound in Chinese, Japanese, Korean, Arabic, Thai and Hindi, and stay as in English in the other eight languages. Creatures, plants, items, nari gels, factions, guilds and ranks count as coined.",
+   "rule": "Coined names (Sanbi, Cruro, Bagarisa, Forway, Pearl) are never translated. They are written by sound in Chinese, Japanese, Korean, Arabic, Thai and Hindi, and stay as in English in the other eight languages.",
    "basis": "ruled",
    "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "coined-things",
+   "group": "names",
+   "title": "Creatures, items and factions count as coined",
+   "rule": "Creatures, plants, items, nari gels, factions, guilds and ranks count as coined names, unless another rule says that one of them is translated.",
+   "basis": "written",
+   "source": "HusbandOutWorld’s glossaries, before 2026-12-31"
   },
   {
    "id": "places",
    "group": "names",
    "title": "Cities and villages are coined",
    "rule": "A city or a village is a coined name, even when it is made of English words: Waterfall, Sweetlake, Long Bridge.",
-   "basis": "ruled",
-   "source": "HusbandOutWorld issue #310, 2026-12-17"
+   "basis": "written",
+   "source": "HusbandOutWorld’s glossaries, before 2026-12-31"
   },
   {
    "id": "plain-names",
@@ -63,7 +71,7 @@
    "title": "A guild inside a name stays the guild",
    "rule": "In a name such as Eori Sanbi Royal the last part is the guild. It is never translated: Sanbi Royal, Half-Cruro.",
    "basis": "ruled",
-   "source": "HusbandOutWorld issue #310, 2026-12-17"
+   "source": "HusbandOutWorld issues #313 (French) and #314 (Italian), 2026-12-17"
   },
   {
    "id": "plurals",

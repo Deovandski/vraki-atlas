@@ -59,6 +59,7 @@
   "Bata": "บาตา",
   "Beer Ball": "เบียร์บอล",
   "Beer Balls": "เบียร์บอลส์",
+  "Benti": "เบนตี",
   "Big Gyut": "บิ๊กกยุต",
   "Big Winga": "บิ๊กวิงกา",
   "Big Wingas": "บิ๊กวิงกา",
@@ -483,7 +484,7 @@
   "Sanbi Castle": "ปราสาทซันบี",
   "Sanbi East": "ซันบีอีสต์",
   "Sanbi Eye": "ซันบีอาย",
-  "Sanbi Royal Guild": "กิลด์ราชวงศ์ซันบี",
+  "Sanbi Royal Guild": "กิลด์ซันบี รอยัล",
   "Sanbi-eye": "ซันบีอาย",
   "Sand Toll": "แซนด์โทลล์",
   "Sand Worm": "แซนด์เวิร์ม",
@@ -999,6 +1000,7 @@
  "about": {
   "terms/PTO": "To take it: ขอลา, ไปลา.",
   "terms/Vol 2 - Lab Soreno": "like หนูทดลอง, 'lab rat'",
-  "terms/Vol 3 - Third Wheel": "author's choice: the Thai idiom for someone who gets in the way of a couple, a 'bone stuck in the throat', which fits Arukia barging into Eori's hideout and taking Harry away"
+  "terms/Vol 3 - Third Wheel": "author's choice: the Thai idiom for someone who gets in the way of a couple, a 'bone stuck in the throat', which fits Arukia barging into Eori's hideout and taking Harry away",
+  "websites/Vraki West March Campaign": "Vraki stands between the word for campaign and West March."
  }
 }
