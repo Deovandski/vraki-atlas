@@ -206,16 +206,30 @@ The third step is the staircase. In the first drawing the stairs were three plai
 
 A storey is 4 metres high, which takes 30 steps of 13 centimetres. That is a low step for a house, but it fills the three sides as the plan has them. The steps under the lower half are closed, and one can walk under the upper half. The blue rail and the pale bars are the ones that an illustration shows on the stairs of a tower. No source says which way round the staircase goes up. It starts at the northeast corner and ends at the northwest one, and that is a proposal.
 
-The towers come next.
+The fourth step is the towers. Sanbi Castle has three, and each has four floors to walk through under its roof. Until now the Atlas had one floor of each and one more of the south tower. Deovandski's floor plan of a tower shows a landing with the stairs in the northeast, a bedroom, a storage and a bathroom. The novels say what is on some of the floors: the large living room of volume 1, the laboratory at the top of another tower, the room where Harry sleeps with its dark tiled bathroom, the workshop of volume 2 with its shelves of jars, and Eori's room.
+
+![Four floors of the towers of Sanbi Castle from above, before at the top and now at the bottom. Before, each had a few pieces of furniture. Now a workshop has shelves along the wall, cauldrons and a stone table with a stove. Two living rooms have couches around a rug, and one of them easels and a table with a battlefield on it. On an upper floor is a bedroom all in purple. Winding stairs with a blue rail go up along the wall.](img/2026-12-31-castle-towers.png)
+
+![Three floors that had no picture before. The laboratory has shelves round the wall and a large table in the middle. The next one is a bedroom with a yellow bed beside a bathroom with dark tiles, and behind one shut door nothing is drawn. The last is only a landing with the stairs, a lamp and two shut blue doors.](img/2026-12-31-castle-tower-floors.png)
+
+The stairs wind along the round wall with wide brown steps, and have a blue rail with white bars, as in an illustration of volume 1. They have 20 steps of 20 centimetres to a storey. On the ground floor they pass over the large door, so a program checks that there is room for a head there. Where they start and which way round they go are proposals.
+
+Nothing shows six of the twelve floors. They have the landing of the plan, and its two doors stay shut. That is better than furniture that somebody made up, because a reader of the lists can tell a room that is empty from one that nobody has described.
+
+The last step is the clothes of the maids. The first models had them in long navy dresses with white aprons, as maids are often drawn. Those of Sanbi Castle look different. Volume 1 has a "tight blue corset on top of the black clothing", and Mitsukiven and Feiourm drew three of them from head to foot. So now they have a short black dress with a frilled edge, a blue corset that is laced at the front, a blue petticoat, a black band with a blue bow at the neck, and tall black boots.
+
+![Three maids of Sanbi Castle, before on the left and now on the right. Before, two had long navy dresses with white aprons, and the third had a dark shirt, blue shorts and brown boots. Now all three have a short black dress with a blue corset, a blue petticoat and tall black boots, and the third one has a black cap.](img/2026-12-31-castle-maids.png)
+
+One of the three in the pictures is a Wozefaries, a race that is smaller than humans. She had the shirt and shorts of her race in other colours, and got a model of her own in the uniform. Another has short sleeves in her picture. The model has long ones, as the other two do. Whether maids elsewhere in Sanbi wear the uniform of the castle is a guess.
 
 ## Where each picture was taken
 
 Volumes 1 to 3 have 88 pictures, one for each subchapter. Deovandski wants to be able to stand where each of them was "taken" (2026-12-27). So the Atlas has a list with a line for every picture: the place it shows, the room, the landmark beside it, and then the spot itself and which way to look.
 
-The places are filled in, read from the text of the volumes, and they are proposals. The spots are empty until Deovandski sets them. The list also shows what the Atlas can't show yet: 42 of the pictures are in rooms or places it has no view of.
+The places are filled in, read from the text of the volumes, and they are proposals. The spots are empty until Deovandski sets them. The list also shows what the Atlas can't show yet: 34 of the pictures are in rooms or places it has no view of.
 
 ## What comes next
 
-- The rooms and the furniture of the castle's towers, which are still only in the drawing program.
+- What is behind the shut doors of the castle's towers.
 - Hats and armour of single people, such as a witch's hat, that no model shows yet.
 - Whatever else the Wanderer finds that it had to make up.

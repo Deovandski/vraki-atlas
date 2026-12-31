@@ -77,7 +77,7 @@ Forway has no embassy building. Its embassy is the lowest seven floors of the pa
 
 ## Sanbi Castle
 
-The castle is seven views, all for `guests`. The door is the castle on Sanbi's own view, and leads to the grounds inside its wall. From there one goes in by any of the six doors, or into one of the three towers.
+The castle is fifteen views, all for `guests`. The door is the castle on Sanbi's own view, and leads to the grounds inside its wall. From there one goes in by any of the six doors, or into one of the three towers.
 
 | View | `side` | What it is | `parent` |
 |---|---|---|---|
@@ -85,11 +85,11 @@ The castle is seven views, all for `guests`. The door is the castle on Sanbi's o
 | `sanbi-castle-1` | `floor` | First floor: storage and bathrooms west, the atrium with the spiral stairs in the middle, kitchen and drinking parlor east | `sanbi-castle-grounds` |
 | `sanbi-castle-2` | `floor` | Second floor: dining room west, the king-maid's office and the monarchy's east | `sanbi-castle-1` |
 | `sanbi-castle-southwest`, `-south`, `-southeast` | `tower` | The main floor of each tower | `sanbi-castle-grounds` |
-| `sanbi-castle-south-3` | `tower` | The South Tower's third floor | `sanbi-castle-south` |
+| `sanbi-castle-southwest-2` to `-4`, `-south-2` to `-4`, `-southeast-2` to `-4` | `tower` | The floors above it, one view each. The lab is on the Southwest Tower's fourth, Eori's room on the South Tower's third and Harry's on the Southeast Tower's fourth | The floor below |
 
-The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. What stands in the rooms of the two floors, in metres, is in [models/places/](../models/README.md), and the pictures are drawn from it.
+The house is 40 metres long (Deovandski, 2026-12-30), and the views have their scale from that. A tower is 8 metres across. What stands in the rooms, in metres, is in [models/places/](../models/README.md), and the pictures are drawn from it.
 
-The towers' other floors aren't drawn, because no floor plan shows them.
+In a tower one goes from floor to floor by the doors `up` and `down`, where the stairs start and end. Nothing tells what is behind the two doors on six of the floors, or behind one on Harry's. So `models/places/` says that they are `shut`, and the view has no room behind them. The fifth floor of each tower is its top under the roof, and has no view.
 
 ## Tolerideme's castle
 

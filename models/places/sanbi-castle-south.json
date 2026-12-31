@@ -1,0 +1,31 @@
+{
+ "format": 1,
+ "view": "sanbi-castle-south",
+ "told": ["main"],
+ "surfaces": [
+  {"id": "walls", "part": "walls", "look": "plaster", "colour": "f6f4ea", "basis": "drawn", "source": "Vol1/2_4.png and Vol1/0_1.png: plain white. No picture shows this floor, so here it is a guess"},
+  {"id": "floor", "part": "floor", "look": "planks", "colour": "a9764a", "basis": "drawn", "source": "Vol1/2_4.png and Vol3/2_3.png: wooden planks. No picture shows this floor, so here it is a guess"},
+  {"id": "ceiling", "part": "ceiling", "look": "plaster", "colour": "f6f4ea", "high": 3.7, "basis": "proposed", "source": "White, as in the castle's house. How high it is, is an estimate: a storey is 4 metres"}
+ ],
+ "openings": [
+  {"id": "front", "kind": "door", "model": "castle-double-door", "rooms": ["main"], "at": [320, 36], "size": [1.8, 2.5, 0.16], "arch": 0.55, "door": "front", "faces": 180, "basis": "drawn", "source": "The way out to the grounds. Brown with a round top, as the doors of the castle in Vol3/2_1.png. Its size is an estimate"},
+  {"id": "window-south", "kind": "window", "model": "tower-window", "rooms": ["main"], "at": [320, 372], "up": 0.9, "size": [1.2, 1.9, 0.16], "arch": 0.6, "faces": 0, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower has a window here, on another floor. Vol1/0_1.png, Vol1/2_4.png and Vol3/2_3.png: an arched window in a brown frame. Its size is an estimate"},
+  {"id": "window-east", "kind": "window", "model": "tower-window", "rooms": ["main"], "at": [488, 204], "up": 1.7, "size": [1.2, 1.9, 0.16], "arch": 0.6, "faces": 270, "basis": "proposed", "source": "Claude's idea: a window over the stairs, as in Vol1/2_4.png. How high it is, is an estimate"}
+ ],
+ "things": [
+  {"id": "stairs", "kind": "stairs", "model": "tower-stairs-first", "room": "main", "at": [389.5, 174.5], "size": [4.05, 5.03, 5.75], "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower: the stairs are in the northeast. Vol1/2_4.png shows how they look. Which way round they go up is a proposal"},
+  {"id": "rug", "kind": "rug", "room": "main", "at": [288, 222], "size": [2.5, 0.02, 1.9], "faces": 180, "colour": "7d3345", "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "couch-1", "kind": "couch", "room": "main", "at": [288, 160], "size": [1.9, 0.85, 0.8], "faces": 180, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "couch-2", "kind": "couch", "room": "main", "at": [214, 222], "size": [1.7, 0.85, 0.8], "faces": 90, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "couch-3", "kind": "couch", "room": "main", "at": [362, 222], "size": [1.6, 0.85, 0.8], "faces": 270, "colour": "3f78a8", "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "low-table", "kind": "table", "room": "main", "at": [288, 222], "size": [1.2, 0.45, 0.6], "faces": 180, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "bookshelf-1", "kind": "bookshelf", "room": "main", "at": [174.3, 257], "size": [1.1, 2, 0.3], "faces": 70, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "bookshelf-2", "kind": "bookshelf", "room": "main", "at": [176.3, 145.9], "size": [1.1, 2, 0.3], "faces": 112, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "bookshelf-3", "kind": "bookshelf", "room": "main", "at": [267, 349.7], "size": [0.9, 2, 0.3], "faces": 20, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "bookshelf-4", "kind": "bookshelf", "room": "main", "at": [373, 349.7], "size": [0.9, 2, 0.3], "faces": 340, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "side-table", "kind": "table", "room": "main", "at": [215.3, 308.7], "size": [0.5, 0.6, 0.5], "faces": 45, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "table-lamp", "kind": "lamp", "model": "jar-lamp", "room": "main", "at": [215.3, 308.7], "up": 0.6, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "proposed", "source": "Claude's idea. The lore only says that the monarchy lives in this tower"},
+  {"id": "lamp-1", "kind": "lamp", "model": "jar-lamp", "room": "main", "at": [288, 190], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "proposed", "source": "Claude's idea. Vol1/2_5.png shows the kind"},
+  {"id": "lamp-2", "kind": "lamp", "model": "jar-lamp", "room": "main", "at": [330, 300], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "proposed", "source": "Claude's idea. Vol1/2_5.png shows the kind"}
+ ]
+}

@@ -309,7 +309,8 @@ export function madeRoster(
           if (!bald) wear(worn('hair', look.style), { hair });
           wear(worn('hat', look.hat), { hat: look.hat_colour, band: look.band });
           wear(worn('beard', look.beard), { hair });
-          wear(worn('apron', `${look.work}-${sex}${build === 'fat' ? '-fat' : ''}`));
+          // A uniform is whole, so nothing goes over it.
+          if (!outfit?.trade) wear(worn('apron', `${look.work}-${sex}${build === 'fat' ? '-fat' : ''}`));
           wear(worn('tool', look.tool));
         }
         return {

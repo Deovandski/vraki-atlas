@@ -529,9 +529,11 @@ test('one bumps into the pillars of an arch and walks under it', () => {
 });
 
 test('the castle’s picture has a drawing for everything that stands in its rooms', () => {
-  for (const floor of [1, 2])
-    for (const t of read<Place>(`models/places/sanbi-castle-${floor}.json`).things) {
-      assert.ok(PIECES[t.kind], `${t.id}: a ${t.kind}`);
+  const floors = fs.readdirSync(path.join(ROOT, 'models/places')).filter((f) => f.startsWith('sanbi-castle-'));
+  assert.equal(floors.length, 14);
+  for (const floor of floors)
+    for (const t of read<Place>(`models/places/${floor}`).things) {
+      assert.ok(PIECES[t.kind], `${floor}, ${t.id}: a ${t.kind}`);
       assert.ok(t.size && t.room, t.id);
     }
 });
@@ -578,7 +580,14 @@ test('the races and the guards fit their models, the people and the layouts', ()
   const f = read<Folk>('models/folk.json'),
     { year, homes, towns, embassies, ground, faces } = peopled(),
     places = new Set([...towns.keys(), ...homes.keys()]),
-    shapes = new Map(f.bodies.map((b) => [b.model, read<Shape>(`models/shapes/${b.model}.json`)])),
+    shape = (id: string) => read<Shape>(`models/shapes/${id}.json`),
+    // The Wozefaries in the maid's uniform has the head and the hands of another model.
+    shapes = new Map(
+      f.bodies.map((b) => {
+        const s = shape(b.model);
+        return [b.model, s.like ? joined(s, shape(s.like.model)) : s];
+      }),
+    ),
     people = read<Roster>('models/people.json'),
     // Most humans are dressed by models/people.json, not by a race.
     worn = new Set([

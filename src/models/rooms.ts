@@ -34,6 +34,8 @@ export interface Opening {
   size: V3;
   /** How high its round top is, in metres. Left out, it is straight. */
   arch?: number;
+  /** A door that nobody opens, because nothing tells what is behind it. */
+  shut?: true;
   /** The door of drafts/sides.json that it is. */
   door?: string;
   /** Where its front looks: into its room, or into the first of the two. */
@@ -141,6 +143,7 @@ export function roomProblems(p: Place, models: string[], rooms: Rooms): string[]
         'size',
         'arch',
         'door',
+        'shut',
         'faces',
         'basis',
         'source',
@@ -152,6 +155,8 @@ export function roomProblems(p: Place, models: string[], rooms: Rooms): string[]
     if (!two(o.size, 3) || o.size.some((v) => v <= 0)) bad.push('needs a "size" of three numbers over 0');
     else if (o.arch !== undefined && !(o.arch > 0 && o.arch < o.size[1]))
       bad.push('its "arch" is a part of its height');
+    if (o.shut !== undefined && !(o.shut === true && o.kind === 'door' && o.rooms?.length === 1 && !o.door))
+      bad.push('only a door of one room that leads nowhere is "shut"');
     if (!square) bad.push('"faces" is 0, 90, 180 or 270');
     if (![1, 2].includes(o.rooms?.length) || areas.some((a) => !a)) bad.push('needs one or two rooms of its view');
     else if (!two(o.at)) bad.push('needs two numbers in "at"');
@@ -169,7 +174,7 @@ export function roomProblems(p: Place, models: string[], rooms: Rooms): string[]
       } else {
         if (!rooms.joins.some((j) => far(j.at, o.at) < 6 && o.rooms.every((r) => j.rooms.includes(r))))
           bad.push(`${o.rooms.join(' and ')} don't meet there in drafts/sides.json`);
-        if (!inside(ahead(9), areas[0]!)) bad.push(`doesn't look into ${o.rooms[0]}`);
+        if (!inside(ahead(12), areas[0]!)) bad.push(`doesn't look into ${o.rooms[0]}`);
       }
       if (o.door !== undefined) {
         const door = rooms.doors.find((d) => d.id === o.door);
@@ -188,7 +193,7 @@ export function roomProblems(p: Place, models: string[], rooms: Rooms): string[]
       // Nobody can open a door that something stands in front of, 0.6 metres deep.
       if (o.kind === 'door' && o.size)
         for (const t of p.things)
-          if (t.at && t.size && (t.up ?? 0) < 2 && !['rug', 'platform'].includes(t.kind)) {
+          if (t.at && t.size && (t.up ?? 0) < 2 && !['paper', 'platform', 'rug', 'stairs'].includes(t.kind)) {
             const [w, d] = t.faces % 180 ? [t.size[2], t.size[0]] : [t.size[0], t.size[2]],
               [x, y] = [(t.at[0] - o.at[0]) * rooms.metres, (t.at[1] - o.at[1]) * rooms.metres],
               [along, away] = dx ? [y, x] : [x, y],
@@ -225,7 +230,7 @@ export function roomProblems(p: Place, models: string[], rooms: Rooms): string[]
     else {
       if (area && !h.area.every((q) => inside(q, area))) bad.push(`reaches out of ${h.room}`);
       if (below && !h.area.every((q) => inside(q, below))) bad.push(`isn't over ${h.below.room}`);
-      for (const t of [...p.things.filter((t) => !t.up), ...posts])
+      for (const t of [...p.things.filter((t) => !t.up && t.kind !== 'stairs'), ...posts])
         if (t.at && t.room === h.room && inside(t.at, h.area)) bad.push(`${t.id} would fall into it`);
     }
     told(h, bad);

@@ -1,7 +1,7 @@
 // Sanbi Castle, from Deovandski's floor plans (Kingdoms.md › Sanbi's Castle, pictures 43 to 48) and Volumes 1 and 2: its grounds inside
-// the wall, the two floors of the castle, and the towers. Seen from above, with the walls' fronts showing, on a grid of 4 pixels a cell.
+// the wall, and the two floors of the castle. The floors of its towers are in tower.ts. Seen from above, with the walls' fronts showing, on a grid of 4 pixels a cell.
 // The rooms, doors and furniture were laid out with the Sinoi the Fisherman project, so the two fit each other to the pixel.
-// What stands on the two floors of the house, and how large it is, is models/places/ (.claude/rules/models.md): it is only drawn here.
+// What stands on the floors, and how large it is, is models/places/ (.claude/rules/models.md): it is only drawn here.
 import first from '../../../models/places/sanbi-castle-1.json' with { type: 'json' };
 import second from '../../../models/places/sanbi-castle-2.json' with { type: 'json' };
 import stairs from '../../../models/shapes/castle-staircase.json' with { type: 'json' };
@@ -10,15 +10,15 @@ import { surfaceOf, type Surface } from '../../models/rooms.ts';
 import type { Point } from '../model.ts';
 import type { Canvas } from './canvas.ts';
 
-const CELL = 4, COLS = 160, ROWS = 100;
+export const CELL = 4, COLS = 160, ROWS = 100;
 /** `#` is a wall. The rest can be walked on: w wood, s stone, b bath tiles, c carpet, g grass, p path, and 0 to 9 the rooms of the castle's house. */
-type Grid = string[][];
+export type Grid = string[][];
 export interface Drawn { grid: Grid; lamps: Point[] }
 
-const noise = (x: number, y: number) => ((Math.imul(x * 73 + 11, 19349663) ^ Math.imul(y * 151 + 7, 83492791)) >>> 8) % 100;
+export const noise = (x: number, y: number) => ((Math.imul(x * 73 + 11, 19349663) ^ Math.imul(y * 151 + 7, 83492791)) >>> 8) % 100;
 const part = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
 /** A rectangle by its corner and its size. A colour of eight digits is seen through, like a shadow. */
-function rect(c: Canvas, x: number, y: number, w: number, h: number, colour: string): void {
+export function rect(c: Canvas, x: number, y: number, w: number, h: number, colour: string): void {
   const X = Math.round(x), Y = Math.round(y), [W, H] = [Math.round(w), Math.round(h)];
   if (W < 1 || H < 1) return;
   if (colour.length < 8) { c.box(X, Y, X + W - 1, Y + H - 1, colour); return; }
@@ -32,8 +32,8 @@ const GROUND: Record<string, [string, string, string]> = {
   w: ['a9764a', 'b38052', '96653d'], s: ['d8d2c0', 'e1dccb', 'c6bfab'], b: ['9fc4d6', 'b0d1e0', '8bb3c7'], c: ['7d3345', '8a3b4e', '6b2a3b'],
   g: ['5a9a45', '64a54d', '4f8c3d'], p: ['d9bd8b', 'e2c898', 'c9ab78'],
 };
-/** The ground and the walls of a grid: white plaster fronts with blue tops. `floors` is what lies in the rooms 0 to 9, and `foot` the colour at the foot of a wall. */
-function tiles(c: Canvas, g: Grid, floors: Surface[] = [], foot = WALL.edge): void {
+/** The ground and the walls of a grid: white plaster fronts with blue tops. `floors` is what lies in the rooms 0 to 9, and `foot` the colour at the foot of a wall. `walls` is the plaster of those rooms. */
+export function tiles(c: Canvas, g: Grid, floors: Surface[] = [], foot = WALL.edge, walls: string[] = []): void {
   const open = (x: number, y: number) => (g[y]?.[x] ?? '#') !== '#';
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const k = g[y][x], X = x * CELL, Y = y * CELL;
@@ -48,7 +48,7 @@ function tiles(c: Canvas, g: Grid, floors: Surface[] = [], foot = WALL.edge): vo
       continue;
     }
     const up = [1, 2, 3].find((i) => open(x, y + i));
-    if (up) { rect(c, X, Y, 4, 4, WALL.face[up - 1]); if (up === 1) rect(c, X, Y + 3, 4, 1, g[y + 1][x] === 'g' ? WALL.edge : foot); if ((x + up * 2) % 5 === 0) rect(c, X, Y, 1, 4, '0000001c'); if (up === 3) rect(c, X, Y, 4, 1, 'ffffff30'); continue; }
+    if (up) { const own = walls[Number(g[y + up][x])]; rect(c, X, Y, 4, 4, own && own !== WALL.face[2] ? shade(own, [0.82, 0.93, 1][up - 1]) : WALL.face[up - 1]); if (up === 1) rect(c, X, Y + 3, 4, 1, g[y + 1][x] === 'g' ? WALL.edge : foot); if ((x + up * 2) % 5 === 0) rect(c, X, Y, 1, 4, '0000001c'); if (up === 3) rect(c, X, Y, 4, 1, 'ffffff30'); continue; }
     const by = [-1, 0, 1, 2, 3, 4, 5].some((j) => [-1, 0, 1].some((i) => open(x + i, y + j)));
     rect(c, X, Y, 4, 4, by ? WALL.top : WALL.edge);
     if (by && noise(x, y) > 85) rect(c, X, Y, 2, 1, 'ffffff1e');
@@ -56,9 +56,9 @@ function tiles(c: Canvas, g: Grid, floors: Surface[] = [], foot = WALL.edge): vo
 }
 
 // ---- What stands in the rooms, each one by its top left corner; people by their feet.
-const chest = (c: Canvas, x: number, y: number, w: number, h: number, top: string, front: string, d = 5) => { rect(c, x + 2, y + h, w, 3, '00000030'); rect(c, x, y, w, h - d, top); rect(c, x, y + h - d, w, d, front); rect(c, x, y, w, 1, 'ffffff40'); };
-const BOOKS = ['b8433a', '3b7a57', 'd9a441', '3a5fa8', 'e8dfc6'], JARS = ['c94f4f', '7ec06a', 'd9a441', '7e6bc4'], WOOD = '6b4326';
-const THINGS = {
+export const chest = (c: Canvas, x: number, y: number, w: number, h: number, top: string, front: string, d = 5) => { rect(c, x + 2, y + h, w, 3, '00000030'); rect(c, x, y, w, h - d, top); rect(c, x, y + h - d, w, d, front); rect(c, x, y, w, 1, 'ffffff40'); };
+export const BOOKS = ['b8433a', '3b7a57', 'd9a441', '3a5fa8', 'e8dfc6'], JARS = ['c94f4f', '7ec06a', 'd9a441', '7e6bc4'], WOOD = '6b4326';
+export const THINGS = {
   table: (c: Canvas, x: number, y: number, w = 40, h = 16) => { chest(c, x, y, w, h, 'c48a52', '7e4f2a'); rect(c, x + 2, y + 2, w - 4, 1, 'd9a26a'); },
   desk: (c: Canvas, x: number, y: number, w = 34, h = 16) => { chest(c, x, y, w, h, '8f5a34', '5f3a20', 7); rect(c, x + 5, y + 2, 9, 6, 'f5efda'); rect(c, x + 6, y + 4, 6, 1, '8b9bb4'); rect(c, x + 18, y + 3, 7, 5, 'e6dcc0'); rect(c, x + w - 6, y + 2, 2, 5, '2b4a86'); },
   shelf: (c: Canvas, x: number, y: number, w = 30, h = 20) => { chest(c, x, y, w, h, '7a4b2a', '5a351c', 14); for (let i = 2; i < w - 3; i += 3) { rect(c, x + i, y + h - 13, 2, 5, BOOKS[(i * 7 + x) % 5]); rect(c, x + i, y + h - 6, 2, 5, BOOKS[(i * 5 + x + 2) % 5]); } },
@@ -85,13 +85,13 @@ const THINGS = {
   guard: (c: Canvas, x: number, y: number) => { THINGS.person(c, x, y, 'e6e8ee', 'd99a6c', '23202b'); rect(c, x + 5, y - 17, 1, 17, '8a6235'); rect(c, x + 4, y - 20, 3, 3, 'e6e8ee'); },
 };
 /** A lamp of glowing stone on a stand. */
-const lamp = (c: Canvas, x: number, y: number, lamps: Point[]) => { rect(c, x - 4, y - 6, 13, 13, 'e9fff430'); rect(c, x, y + 4, 5, 9, '5f3a20'); rect(c, x - 1, y - 3, 7, 7, 'e9fff4'); rect(c, x + 1, y - 1, 3, 3, 'b6f0d4'); lamps.push([x + 2, y]); };
+export const lamp = (c: Canvas, x: number, y: number, lamps: Point[]) => { rect(c, x - 4, y - 6, 13, 13, 'e9fff430'); rect(c, x, y + 4, 5, 9, '5f3a20'); rect(c, x - 1, y - 3, 7, 7, 'e9fff4'); rect(c, x + 1, y - 1, 3, 3, 'b6f0d4'); lamps.push([x + 2, y]); };
 
 // ---- The things of models/places/, drawn as large as they are there.
 /** Its top left corner, how wide it is, how far its top goes back, how much of its front shows, its colour, and where it looks. */
 type Piece = (c: Canvas, x: number, y: number, w: number, d: number, f: number, k: string | undefined, t: Thing, lamps: Point[], metres: number) => void;
 /** A colour, lighter (over 1) or darker. */
-const shade = (k: string, by: number) => [0, 2, 4].map((i) => Math.min(255, Math.round(part(k, i) * by)).toString(16).padStart(2, '0')).join('');
+export const shade = (k: string, by: number) => [0, 2, 4].map((i) => Math.min(255, Math.round(part(k, i) * by)).toString(16).padStart(2, '0')).join('');
 const block = (c: Canvas, x: number, y: number, w: number, d: number, f: number, top: string) => chest(c, x, y, w, d + f, top, shade(top, 0.64), f);
 /** The back of a seat is on the side away from where it looks. */
 const back = (c: Canvas, x: number, y: number, w: number, h: number, faces: number, n: number, k: string) => { if (faces === 180) rect(c, x, y, w, n, k); else if (faces === 0) rect(c, x, y + h - n, w, n, k); else rect(c, faces === 90 ? x : x + w - n, y, n, h, k); };
@@ -101,8 +101,11 @@ const rows = (c: Canvas, x: number, y: number, w: number, d: number, f: number, 
   else for (let i = 2; i < (w > d ? w : d) - 3; i += 3) rect(c, w > d ? x + i : x + 2, w > d ? y + 2 : y + i, w > d ? 2 : w - 4, w > d ? d - 3 : 2, colours[(i * 7 + 1) % colours.length]);
 };
 export const PIECES: Record<string, Piece> = {
-  bathtub: (c, x, y, w, d, f) => { block(c, x, y, w, d, f, 'f6f4ea'); rect(c, x + 4, y + 3, w - 8, d - 5, '6fb7d8'); rect(c, x + 6, y + 4, 6, 1, 'e2f6fd'); },
-  barrel: (c, x, y, w, d, f) => { rect(c, x + 1, y + d + f - 3, w, 4, '00000030'); rect(c, x, y + 1, w - 1, d + f - 4, '8a5a30'); rect(c, x, y, w - 1, 4, 'a9764a'); for (const j of [5, 9]) rect(c, x - 1, y + j, w + 1, 1, '474052'); },
+  basket: (c, x, y, w, d, f) => { rect(c, x + 1, y + d + f - 2, w, 3, '00000030'); rect(c, x, y + 1, w, d + f - 2, 'a9764a'); for (let j = 3; j < d + f - 2; j += 3) for (let i = (j / 3) % 2 ? 0 : 2; i < w - 1; i += 4) rect(c, x + i, y + j, 2, 1, 'd9b27c'); rect(c, x, y, w, 3, 'd9b27c'); rect(c, x + 2, y + 1, w - 4, 2, 'f6f4ea'); },
+  bathtub: (c, x, y, w, d, f, k = 'f6f4ea') => { block(c, x, y, w, d, f, k); rect(c, x + 4, y + 3, w - 8, d - 5, '6fb7d8'); rect(c, x + 6, y + 4, 6, 1, 'e2f6fd'); },
+  barrel: (c, x, y, w, d, f, k) => { rect(c, x + 1, y + d + f - 3, w, 4, '00000030'); rect(c, x, y + 1, w - 1, d + f - 4, k ?? '8a5a30'); rect(c, x, y, w - 1, 4, k ? shade(k, 1.25) : 'a9764a'); for (const j of [5, 9]) rect(c, x - 1, y + j, w + 1, 1, '474052'); },
+  /** Its pillow is at the end it looks away from. */
+  bed: (c, x, y, w, d, f, k = '3f78a8', t) => { block(c, x, y, w, d, f, k); rect(c, x, y, w, 2, WOOD); rect(c, x + 3, y + 9, w - 6, 1, shade(k, 1.2)); const Y = t.faces === 0 ? y + d - 14 : y + 4; rect(c, x + 5, Y, w - 10, 10, 'f6f4ea'); rect(c, x + 5, Y + 9, w - 10, 1, 'c9d3d8'); if (t.faces === 0) rect(c, x, y + d + f - 5, w, 5, WOOD); },
   bench: (c, x, y, w, d, f) => block(c, x, y, w, d, f, 'a8713f'),
   blackboard: (c, x, y, w, d) => { rect(c, x, y, w, d, WOOD); rect(c, x + 1, y + 1, w - 1, d - 2, '474e5c'); for (let j = 4; j < d - 3; j += 5) rect(c, x + 2, y + j, 1, 3, 'eef6e8'); },
   bookshelf: (c, x, y, w, d, f, k = '7a4b2a', t) => { block(c, x, y, w, d, f, k); rows(c, x, y, w, d, f, BOOKS, t.faces === 180); },
@@ -110,6 +113,7 @@ export const PIECES: Record<string, Piece> = {
     block(c, x, y, w, d, f, k); if (t.faces !== 180) { rect(c, x + 2, y + d + 2, w - 4, f - 4, shade(k, 0.5)); return; }
     for (let i = 3; i < w - 10; i += 15) { rect(c, x + i, y + d + 1, 13, f - 2, shade(k, 0.4)); for (let n = 0; n < 4; n++) for (const j of [2, 8]) { rect(c, x + i + 1 + n * 3, y + d + j, 2, 4, [...JARS, 'a9def2'][(i + n * 2 + j) % 5]); rect(c, x + i + 1 + n * 3, y + d + j, 1, 1, 'ffffffa0'); } }
   },
+  cauldron: (c, x, y, w, d, f) => { const X = x + (w >> 1), Y = y + (w >> 1), r = w >> 1; void d; rect(c, x + 2, Y + f, w, 5, '00000030'); for (let j = f; j >= 0; j--) c.round(X, Y + j, r - (j > f - 2 ? 2 : 0), r * 0.7, j > f - 3 ? '23202b' : '3a3a46'); c.round(X, Y, r, r * 0.7, '5a5f6e'); c.round(X, Y, r - 2, r * 0.7 - 2, '4f9a5a'); rect(c, X - 3, Y - 2, 3, 2, '9fdc8a'); rect(c, X + 2, Y + 1, 2, 1, '9fdc8a'); },
   chair: (c, x, y, w, d, f, k = 'd9a441', t) => { const n = t.size![1] > 1.3 ? 5 : 2, seat = k === 'a8303c' ? k : 'b8433a'; rect(c, x + 1, y + d + f - 2, w, 3, '00000030'); rect(c, x, y + f - 3, w, d + 3, shade(k, 0.7)); rect(c, x + 1, y + f - 2, w - 2, d - 1, seat); back(c, x, y + f - 3 - (t.faces === 180 ? n : 0), w, d + 3 + (t.faces === 180 ? n : 0), t.faces, t.faces === 180 ? n + 2 : 2, k); if (t.faces === 0) rect(c, x, y + f + d - n - 1, w, n + 1, shade(k, 0.85)); },
   /** It lies over a counter, so it is drawn as high as that. */
   cloth: (c, x, y, w, d) => { rect(c, x, y - 6, w, d + 1, 'b5d6e2'); rect(c, x, y - 6, w, 1, 'dcecf1'); rect(c, x + 5, y - 3, 6, 3, '3f7fb5'); rect(c, x + 3, y - 4, 2, 5, '3f7fb5'); },
@@ -117,19 +121,27 @@ export const PIECES: Record<string, Piece> = {
   chandelier: (c, x, y, w, d, f, _, t, lamps) => { const [X, Y] = t.at!, r = (w >> 1) - 1; void f; void x; void y; void d; c.round(X, Y, r, r * 0.75, '2f7f96'); c.round(X, Y - 1, r - 1, r * 0.75 - 1, '7fdcea'); c.round(X, Y - 1, r * 0.45, r * 0.35, 'f2ffff'); lamps.push([X, Y]); },
   couch: (c, x, y, w, d, f, k = 'a8443f', t) => { block(c, x, y, w, d, f, k); const [lit, side] = [shade(k, 1.22), shade(k, 0.82)], h = d + f - (t.faces === 0 ? 0 : 3); if (t.faces % 180) { rect(c, x, y, w, 3, side); rect(c, x, y + h - 4, w, 4, side); } else { rect(c, x, y, 4, h, side); rect(c, x + w - 4, y, 4, h, side); } back(c, x, y, w, h, t.faces, 4, lit); },
   counter: (c, x, y, w, d, f, k = 'c48a52') => { chest(c, x, y, w, d + f, k, '56301f', f); for (let i = 5; i < w - 4; i += 8) rect(c, x + i, y + d + 2, 1, f - 3, '3b2116'); },
-  crate: (c, x, y, w, d, f) => { chest(c, x, y, w, d + f, 'b98d55', '8a6235', f); rect(c, x + 1, y + d + 1, w - 2, 1, '5f3a20'); rect(c, x + (w >> 1), y + d, 1, f, '5f3a20'); },
+  crate: (c, x, y, w, d, f, k) => { chest(c, x, y, w, d + f, k ?? 'b98d55', k ? shade(k, 0.7) : '8a6235', f); if (k) for (let i = 2; i < w - 3; i += 3) rect(c, x + i, y + 2, 2, Math.max(1, d - 4), i % 2 ? '3a5fa8' : '7fdcea'); rect(c, x + 1, y + d + 1, w - 2, 1, '5f3a20'); rect(c, x + (w >> 1), y + d, 1, f, '5f3a20'); },
   dartboard: (c, x, y, w) => { rect(c, x, y - 15, w, 13, '3a5fa8'); rect(c, x + 1, y - 14, w - 2, 11, 'e08a34'); rect(c, x + 4, y - 13, w - 8, 9, '7e4f9a'); const X = x + (w >> 1); c.round(X, y - 9, 3, 3, 'b8433a'); rect(c, X - 1, y - 11, 2, 2, '3b9a57'); rect(c, X, y - 9, 2, 2, '3b9a57'); },
   desk: (c, x, y, w, d, f, k = '8f5a34') => { block(c, x, y, w, d, f, k); const [i, j] = w > d ? [w * 0.18, d * 0.25] : [w * 0.2, d * 0.15]; rect(c, x + i, y + j, 7, 5, 'f5efda'); rect(c, x + i + 1, y + j + 2, 5, 1, '8b9bb4'); if (w > d) { rect(c, x + w * 0.6, y + j + 1, 6, 4, 'e6dcc0'); rect(c, x + w * 0.45, y + j, 3, 3, '3a5fa8'); rect(c, x + w * 0.85, y + j, 2, 4, '2b4a86'); } else { rect(c, x + i + 1, y + d * 0.55, 6, 5, 'e6dcc0'); rect(c, x + w * 0.55, y + d * 0.42, 3, 3, '2b2230'); rect(c, x + i, y + d * 0.8, 7, 4, 'f5efda'); } },
   /** A door that is only seen from above: the wall it is in stands with its back to us. */
   door: (c, x, y, w, _, __, k = WOOD) => { rect(c, x, y - 1, w, 3, k); rect(c, x, y - 1, w, 1, shade(k, 1.3)); rect(c, x + w - 4, y, 2, 1, 'ffd166'); },
   fireplace: (c, x, y, w, d, f, k = 'a7a294', t, lamps) => { block(c, x, y, w, d, f, k); rect(c, x, y + 3, w - 3, d - 4, '33261f'); rect(c, x + 1, y + 6, w - 5, d - 10, 'e0672a'); rect(c, x + 2, y + 9, w - 7, d - 16, 'ffd166'); lamps.push([Math.round(t.at![0]) - 4, Math.round(t.at![1])]); },
-  lamp: (c, x, y, w, d, f, _, t, lamps) => { void w; lamp(c, x, y + d + f - 13, lamps); void t; },
+  /** A glass jar of glowing water stands or hangs. The others are glowing stone on a stand. */
+  lamp: (c, x, y, w, d, f, _, t, lamps) => {
+    if (t.model !== 'jar-lamp') { lamp(c, x, y + d + f - 13, lamps); return; }
+    const X = x + (w >> 1), Y = y + d + f - 5; rect(c, X - 7, Y - 7, 14, 14, 'e9fff428'); rect(c, X - 3, Y - 5, 7, 2, '8a5230'); rect(c, X - 4, Y - 3, 9, 8, 'b6f0d4'); rect(c, X - 3, Y - 2, 7, 6, 'f2ffff'); lamps.push([X, Y]);
+  },
   mannequin: (c, x, y, w, d, f, k = 'd7638b') => { const X = x + (w >> 1) - 4, Y = y + d + f - 15; rect(c, X + 1, Y + 13, 7, 2, '00000030'); rect(c, X + 3, Y, 3, 3, '6d7482'); rect(c, X + 1, Y + 3, 7, 6, k); rect(c, X + 2, Y + 6, 5, 2, 'e9c46a'); rect(c, X, Y + 8, 9, 3, k); rect(c, X + 4, Y + 11, 1, 3, '474e5c'); },
   /** A white board of coloured buttons, on a wall that looks south. */
   noticeboard: (c, x, y, w, d, f) => { const Y = y + d + f - 15; rect(c, x, Y, w, 12, 'c9d3d8'); rect(c, x + 1, Y + 1, w - 2, 8, 'fdfdf8'); for (let i = 3; i < w - 3; i += 3) for (const j of [2, 4, 6]) if ((i * 7 + j * 5) % 4) rect(c, x + i, Y + j, 1, 1, JARS[(i + j * 3) % 4]); for (let i = 2; i < w - 6; i += 7) rect(c, x + i, Y + 9, 6, 3, 'a9def2'); },
   oven: (c, x, y, w, d, f, k = 'c98a86', t, lamps) => { block(c, x, y, w, d, f, k); for (let j = 2; j < d; j += 4) for (let i = (j >> 2) % 2 ? 1 : 4; i < w - 2; i += 6) rect(c, x + i, y + j, 3, 1, shade(k, 0.82)); rect(c, x, y + 5, w - 4, d - 8, '33261f'); rect(c, x + 1, y + 8, w - 6, d - 14, 'e0672a'); rect(c, x + 2, y + 11, w - 8, d - 20, 'ffd166'); lamps.push([Math.round(t.at![0]) - 4, Math.round(t.at![1])]); },
+  paper: (c, x, y, w, d, _, k = 'fdfdf8') => { rect(c, x, y, w, d, k); rect(c, x + 3, y + 4, w - 6, 2, 'b8433a'); },
+  easel: (c, x, y, w, d, f, k = 'fdfdf8') => { rect(c, x, y + d + f - 16, w, 13, WOOD); rect(c, x + 1, y + d + f - 15, w - 2, 10, k); },
   /** On a wall that looks south one sees it. On the others it is a strip along the wall. */
   painting: (c, x, y, w, d, _, __, t) => {
+    if (t.model === 'cloud-fisher') { rect(c, x, y, 4, d, WOOD); rect(c, x + 1, y + 2, 3, d - 4, '8ecae6'); rect(c, x + 1, y + 7, 3, 12, 'fdfdf8'); rect(c, x + 1, y + d - 14, 3, 9, '2b5a9a'); return; }
+    if (t.size![0] < 0.6) { const [n, m] = t.faces % 180 ? [3, d] : [w, 13]; rect(c, x, t.faces % 180 ? y : y - 15, n, m, 'c9c4d6'); rect(c, x, t.faces % 180 ? y : y - 15, n, m - 1, t.colour ?? 'fdfdf8'); if (t.faces === 180) { rect(c, x + 3, y - 11, w - 7, 3, '8a5cc0'); rect(c, x + 4, y - 8, 1, 3, '8a5cc0'); rect(c, x + w - 6, y - 8, 1, 3, '8a5cc0'); } else rect(c, x + 1, y + 4, 1, d - 9, '8a5cc0'); return; }
     if (t.model === 'sanbi-drawing') { rect(c, x, y - 14, w, 12, 'fdfdf8'); for (const [i, j, n, m] of [[2, 2, 9, 1], [2, 2, 1, 6], [2, 8, 14, 1], [10, 2, 1, 4], [10, 5, 7, 1], [5, 4, 3, 1]]) rect(c, x + i, y - 14 + j, n, m, '2b2230'); rect(c, x + 13, y - 12, 4, 2, '5b8fb5'); rect(c, x + w - 5, y - 5, 3, 2, '3a5fa8'); return; }
     if (t.faces === 180) { rect(c, x, y - 15, w, 13, '3a5fa8'); rect(c, x + 1, y - 14, w - 2, 11, 'dfe4e4'); for (let i = 4; i < w - 5; i += 5) { rect(c, x + i, y - 11, 3, 3, i % 2 ? 'c98d62' : 'd99a6c'); rect(c, x + i, y - 12, 3, 1, '3b3140'); rect(c, x + i - 1, y - 8, 5, 5, i % 3 ? '3a5fa8' : '7e6bc4'); } return; }
     if (t.faces === 0) { rect(c, x, y - 1, w, 2, 'd9a441'); return; }
@@ -145,33 +157,73 @@ export const PIECES: Record<string, Piece> = {
   rug: (c, x, y, w, d, _, k = '2f6ea5') => THINGS.rug(c, x, y, w, d, k),
   shelf: (c, x, y, w, d, f, k = '7a4b2a', t) => {
     if (t.model === 'small-shelves') { for (const [n, j] of [-14, -10, -6].entries()) { const Y = y + d + f + j; rect(c, x, Y + 2, w, 1, WOOD); for (let i = 1; i < w - 2; i += 3) rect(c, x + i, Y, 2, 2, ['a9def2', 'd9a441', 'fdfdf8'][(n + i) % 3]); } return; }
-    block(c, x, y, w, d, f, k); rows(c, x, y, w, d, f, t.id === 'towels' ? ['7e6bc4', '6a58ad', 'e8a0bf'] : BOOKS, t.faces === 180); },
+    block(c, x, y, w, d, f, k); rows(c, x, y, w, d, f, t.id === 'towels' ? ['7e6bc4', '6a58ad', 'e8a0bf'] : t.id.startsWith('jars') ? [...JARS, 'e8dfc6'] : BOOKS, t.faces === 180); },
   sink: (c, x, y, w, d, f, _, t) => { block(c, x, y, w, d, f, 'c9d3d8'); rect(c, x + 2, y + 2, w - 4, d - 3, '6fb7d8'); const [i, j] = t.faces === 270 ? [w - 2, d >> 1] : t.faces === 90 ? [0, d >> 1] : [w >> 1, 0]; rect(c, x + i, y + j - 3, 2, 5, '8a7f70'); },
-  stairs: (c, _x, _y, _w, _d, _f, _k, t, _lamps, metres) => staircase(c, t, metres, false),
+  stairs: (c, _x, _y, _w, _d, _f, _k, t, _lamps, metres) => { if (t.model === STAIRS.id) staircase(c, t, metres, false); },
   stool: (c, x, y, w, d, f, k = 'a8713f') => { rect(c, x + 1, y + d + f - 3, w, 3, '00000030'); rect(c, x + 1, y + d, w - 2, f - 1, '5f3a20'); rect(c, x, y, w, d, k); rect(c, x, y, w, 1, 'ffffff40'); },
-  table: (c, x, y, w, d, f, k = 'c48a52') => { block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, 1, shade(k, 1.2)); },
-  toilet: (c, x, y, w, d, f) => { block(c, x, y, w, d, f, 'b98d55'); rect(c, x + 2, y + 2, w - 4, d - 4, '33261f'); },
+  table: (c, x, y, w, d, f, k = 'c48a52', t) => {
+    if (t.model === 'battlefield-table') { block(c, x, y, w, d, f, '8a5a34'); rect(c, x + 2, y + 2, w - 4, d - 4, '6fa04e'); rect(c, x + 2, y + (d >> 1), w - 4, 3, '4f9ac4'); rect(c, x + (w >> 1), y + 2, 4, d - 4, 'd9bd8b'); for (let i = 5; i < w - 4; i += 6) { rect(c, x + i, y + 5, 2, 4, 'b8433a'); rect(c, x + i + 2, y + d - 9, 2, 4, '2b4a86'); } return; }
+    block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, 1, shade(k, 1.2)); },
+  toilet: (c, x, y, w, d, f, k = 'b98d55') => { block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, d - 4, '33261f'); },
+  wardrobe: (c, x, y, w, d, f, k = '7a4b2a', t) => { block(c, x, y, w, d, f, k); if (t.faces === 180) { rect(c, x + (w >> 1), y + d + 1, 1, f - 2, shade(k, 0.4)); for (const i of [-3, 3]) rect(c, x + (w >> 1) + i, y + d + (f >> 1), 1, 2, 'd9a441'); } else rect(c, t.faces === 90 ? x + w - 3 : x, y, 3, d, shade(k, 0.8)); rect(c, x + 2, y + 2, w - 6, 1, shade(k, 1.25)); },
   worktop: (c, x, y, w, d, f, k = 'c48a52') => { block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, 1, shade(k, 1.15)); },
 };
+/** What is on the front of something that doesn't stand along a wall of the house: the colour at `i` along it and `j` up, or none. */
+const FRONTS: Record<string, (t: Thing, i: number, j: number, w: number, f: number) => string | undefined> = {
+  blackboard: (_, i, j, w, f) => (i < 2 || i > w - 3 || j < 1 || j > f - 2 ? WOOD : (i * 3 + j * 5) % 11 < 2 ? ['f2b8d0', 'fdfdf8', 'd9a441'][i % 3] : '474e5c'),
+  cabinet: (t, i, j, w, f) => (j === f - 2 || i % 14 === 1 || i > w - 2 ? shade(t.colour ?? '7a4b2a', 0.45) : i % 14 === 8 && j % 5 === 2 ? 'd9a441' : undefined),
+  easel: (_, i, j, w, f) => (j < 4 ? (i === 3 || i === w - 4 ? WOOD : 'none') : i < 1 || i > w - 2 || j > f - 2 ? WOOD : ['fdfdf8', '8ecae6', 'e88fb4', '6fa04e'][((i >> 2) + (j >> 1)) % 4]),
+  shelf: (t, i, j, _, f) => { const row = f > 10 ? f >> 1 : f, k = j % row; return k > row - 3 || i % 5 < 1 ? undefined : (t.id.startsWith('jars') ? [...JARS, 'e8dfc6'] : ['b8433a', 'd9a441', 'a9def2', '7ec06a', 'e8dfc6'])[((i / 5) * 3 + (j > row ? 2 : 0)) % 5 | 0]; },
+  bookshelf: (t, i, j, _, f) => { const row = t.model === 'wall-bookshelf' ? 4 : f >> 1, k = j % row; return k > row - 2 || i % 3 === 0 ? undefined : BOOKS[((i / 3 | 0) * 7 + (j / row | 0) * 2) % 5]; },
+  crate: (t, i, j, w, f) => (j === f - 2 || i === w >> 1 ? shade(t.colour ?? 'b98d55', 0.5) : undefined),
+  oven: (_, i, j, w, f) => (i > 2 && i < w - 3 && j < f - 2 ? (j < 2 ? 'ffd166' : '33261f') : undefined),
+};
+/** Something that stands at an angle, as along the round wall of a tower: its front if one sees it, its sides, and its top. */
+function turned(c: Canvas, t: Thing, metres: number, f: number, lift: number): void {
+  const a = (t.faces * Math.PI) / 180, [ux, uy] = [-Math.cos(a), -Math.sin(a)], [vx, vy] = [Math.sin(a), -Math.cos(a)], [w, d] = [t.size![0] / metres, t.size![2] / metres], [X, Y] = t.at!, k = t.colour ?? ({ easel: 'c9a066', crate: 'b98d55', table: 'c48a52', blackboard: WOOD, paper: 'fdfdf8' }[t.kind] ?? '7a4b2a');
+  const reach = Math.ceil(Math.hypot(w, d) / 2) + 1, on = (x: number, y: number): Point | null => { const [i, j] = [(x - X) * ux + (y - Y) * uy, (x - X) * vx + (y - Y) * vy]; return Math.abs(i) <= w / 2 && Math.abs(j) <= d / 2 ? [i, j] : null; };
+  const each = (up: number, colour: (i: number, j: number) => string | undefined) => { for (let y = Math.floor(Y) - reach; y <= Y + reach; y++) for (let x = Math.floor(X) - reach; x <= X + reach; x++) { const q = on(x + 0.5, y + 0.5), hue = q && colour(q[0], q[1]); if (hue && hue !== 'none') rect(c, x, y - up, 1, 1, hue); } };
+  if (t.kind === 'paper') { each(0, (i, j) => (Math.abs(i) < w / 2 - 3 && Math.abs(j) < d / 2 - 4 && Math.floor(j / 3) % 2 === 0 ? shade(k, 0.72) : k)); return; }
+  if (!lift) each(-3, () => '00000030');
+  for (let h = 0; h < f; h++) each(lift + h, (i, j) => { const front = vy > 0.2 && j > d / 2 - 1.6; return (front ? FRONTS[t.kind]?.(t, Math.floor(i + w / 2), h, Math.round(w), f) : undefined) ?? (t.kind === 'easel' ? (front ? 'none' : undefined) : shade(k, front ? 0.68 : 0.55)); });
+  each(lift + f, (i, j) => (t.kind === 'easel' && j < d / 2 - 2 ? undefined : vy <= 0.2 && /shelf/.test(t.kind) && Math.abs(j) < d / 2 - 2 && Math.abs(i) < w / 2 - 2 && Math.floor(i + 99) % 3 ? BOOKS[(Math.floor((i + 99) / 3) * 7) % 5] : j > d / 2 - 1.5 ? shade(k, 1.25) : k));
+}
+/** Whether it stands on something else. */
+const raised = (t: Thing): boolean => ['jar-lamp', 'crate', 'oven'].includes(t.model ?? t.kind) && t.up !== undefined && t.up <= 1.2;
 /** Every thing of one floor: what lies on the ground first, then from the back to the front, and what hangs from the ceiling last. */
-function furnish(c: Canvas, place: Place, metres: number, lamps: Point[]): void {
-  const px = (m: number) => Math.max(1, Math.round(m / metres)), order = (t: Thing) => (t.kind === 'rug' || t.kind === 'platform' ? 0 : t.kind === 'stairs' ? 1 : t.kind === 'chandelier' ? 2000 : t.kind === 'cloth' || t.model === 'hanging-pans' ? 1500 : 500 + t.at![1] + (t.size![t.faces % 180 ? 0 : 2] / metres) / 2);
+export function furnish(c: Canvas, place: Place, metres: number, lamps: Point[]): void {
+  const px = (m: number) => Math.max(1, Math.round(m / metres)), order = (t: Thing) => (t.kind === 'rug' || t.kind === 'platform' ? 0 : t.kind === 'paper' ? 1 : t.model === 'jar-lamp' && t.up! > 1.5 ? 2000 : t.kind === 'stairs' ? 1 : t.kind === 'chandelier' ? 2000 : t.kind === 'cloth' || t.model === 'hanging-pans' ? 1500 : 500 + t.at![1] + (t.size![t.faces % 180 ? 0 : 2] / metres) / 2 + (raised(t) ? 60 : 0));
   for (const t of [...place.things].sort((a, b) => order(a) - order(b))) {
-    const [wide, high, deep] = t.size!, [w, d] = t.faces % 180 ? [px(deep), px(wide)] : [px(wide), px(deep)], f = deep < 0.1 ? 0 : Math.min(14, Math.max(t.kind === 'platform' ? 1 : 4, Math.round(high * 7))), draw = PIECES[t.kind];
+    const [wide, high, deep] = t.size!, [w, d] = t.faces % 180 ? [px(deep), px(wide)] : [px(wide), px(deep)], f = t.kind === 'blackboard' && t.faces % 90 ? 11 : deep < 0.1 ? 0 : Math.min(14, Math.max(t.kind === 'platform' ? 1 : 4, Math.round(high * 7))), draw = PIECES[t.kind];
     if (!draw) throw new Error(`models/places/${place.view}.json: ${t.id} is a ${t.kind}, which has no drawing in src/atlas/pixel/castle.ts.`);
-    draw(c, Math.round(t.at![0] - w / 2), Math.round(t.at![1] + d / 2) - d - f, w, d, f, t.colour, t, lamps, metres);
+    // What stands on a table or hangs on a round wall is drawn that much higher.
+    const lift = t.faces % 90 || raised(t) ? Math.round(Math.min(t.up ?? 0, 1.2) * 7) : 0;
+    if (t.faces % 90) { turned(c, t, metres, f, lift); if (t.kind === 'oven') lamps.push([Math.round(t.at![0]), Math.round(t.at![1]) - lift]); continue; }
+    draw(c, Math.round(t.at![0] - w / 2), Math.round(t.at![1] + d / 2) - d - f - lift, w, d, f, t.colour, t, lamps, metres);
   }
 }
 
 /** The windows and doors. One sees the front of what is in a wall that looks south, and only the top edge in the others. */
-function open(c: Canvas, place: Place, metres: number): void {
+export function open(c: Canvas, place: Place, metres: number): void {
   const [frame, blue, brown] = ['6e1f2a', '3a6ea5', '8a5a30'];
   for (const o of place.openings ?? []) {
     const w = Math.round(o.size[0] / metres), [x, y] = o.at, X = Math.round(x - w / 2), Y = Math.round(y - w / 2), flat = o.faces % 180 === 0;
     if (o.kind === 'window') {
+      // A tower's windows have a brown frame, and no flower in the glass.
+      if (o.model === 'tower-window') {
+        if (o.faces !== 180) { const [i, j, n, m] = flat ? [X, y, w, 5] : [o.faces === 90 ? x - 5 : x, Y, 5, w]; rect(c, i, j, n, m, brown); rect(c, i + (flat ? 2 : 1), j + (flat ? 1 : 2), n - (flat ? 4 : 2), m - (flat ? 2 : 4), 'a9def2'); continue; }
+        for (let j = 0; j < 12; j++) { const in_ = [12, 7, 4, 2, 1][j] ?? 0; rect(c, X + in_, y - 13 + j, w - in_ * 2, 1, brown); if (j && j < 11) rect(c, X + in_ + 2, y - 13 + j, w - in_ * 2 - 4, 1, j < 5 ? 'd3eef7' : 'a9def2'); }
+        rect(c, x - 1, y - 12, 2, 10, brown); rect(c, X, y - 7, w, 1, brown); continue;
+      }
       if (o.faces !== 180) { const [i, j, n, m] = flat ? [X, y, w, 4] : [o.faces === 90 ? x - 4 : x, Y, 4, w]; rect(c, i, j, n, m, 'a9def2'); rect(c, i, j, flat ? 1 : 4, flat ? 4 : 1, 'dfe6ea'); rect(c, flat ? i + n - 1 : i, flat ? j : j + m - 1, flat ? 1 : 4, flat ? 4 : 1, 'dfe6ea'); continue; }
       for (let j = 0; j < 11; j++) { const in_ = [6, 3, 1][j] ?? 0; rect(c, X + in_, y - 12 + j, w - in_ * 2, 1, 'aebcc4'); if (j) rect(c, X + in_ + 1, y - 12 + j, w - in_ * 2 - 2, 1, j < 4 ? 'd3eef7' : 'a9def2'); }
       const m = X + (w >> 1); rect(c, m - 1, y - 11, 2, 3, 'e8a0bf'); rect(c, m - 3, y - 9, 6, 1, 'e8a0bf'); rect(c, m, y - 8, 1, 7, 'aebcc4'); rect(c, X + 1, y - 8, w - 2, 1, 'aebcc4');
+    } else if (o.model === 'tower-door') {
+      // Shut, it is a blue line in the wall. Open, it has its frame on both sides, and its leaf into the first room.
+      if (o.shut) { const [i, j, n, m] = flat ? [X, o.faces ? y - 4 : y, w, 4] : [o.faces === 90 ? x - 4 : x, Y, 4, w]; rect(c, i, j, n, m, frame); rect(c, i + (flat ? 2 : 1), j + (flat ? 1 : 2), n - (flat ? 4 : 2), m - (flat ? 2 : 4), blue); rect(c, flat ? i + n - 6 : i + 2, flat ? j + 2 : j + m - 6, 1, 1, 'd9a441'); continue; }
+      const deep = flat ? 20 : 12, [i, j, n, m] = flat ? [X, y - 10, w, deep] : [x - 6, Y, deep, w];
+      for (const e of [0, 1]) rect(c, flat ? i + e * (n - 2) : i, flat ? j : j + e * (m - 2), flat ? 2 : n, flat ? m : 2, frame);
+      const way = o.faces === 90 || o.faces === 180 ? 1 : -1; if (flat) { rect(c, X + w - 3, way > 0 ? y + 10 : y - 10 - w, 3, w, blue); rect(c, X + w - 3, way > 0 ? y + 10 : y - 10 - w, 1, w, shade(blue, 1.3)); rect(c, X + w - 4, way > 0 ? y + 7 + w : y - 7 - w, 1, 2, 'd9a441'); } else { rect(c, way > 0 ? x + 6 : x - 6 - w, Y + w - 3, w, 3, blue); rect(c, way > 0 ? x + 6 : x - 6 - w, Y + w - 3, w, 1, shade(blue, 1.3)); rect(c, way > 0 ? x + 3 + w : x - 4 - w, Y + w - 2, 2, 1, 'd9a441'); }
     } else if (o.rooms.length === 2) {
       // A door between two rooms stands open, so that one sees the way through: its frame on both sides, and its leaf into the first of them.
       for (const j of [y - 11, y + 8]) rect(c, x - 4, j, 8, 2, frame); const at = o.faces === 90 ? y - 9 : y + 5, i = o.faces === 90 ? x + 4 : x - 4 - w;
@@ -211,8 +263,8 @@ function fences(g: Grid, t: Thing, metres: number, up: boolean): void {
   const [a, b] = [rails['rail-inner'][0], rails['rail-inner'][3]]; for (let z = a[1]; z < b[1]; z += 0.2) line([[a[0], z], [b[0], z]]);
 }
 
-const blank = (k: string): Grid => Array.from({ length: ROWS }, () => Array<string>(COLS).fill(k));
-const put = (g: Grid, x: number, y: number, w: number, h: number, k: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < COLS) g[j][i] = k; };
+export const blank = (k: string): Grid => Array.from({ length: ROWS }, () => Array<string>(COLS).fill(k));
+export const put = (g: Grid, x: number, y: number, w: number, h: number, k: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < COLS) g[j][i] = k; };
 
 /** One floor of the castle: three parts in a row, the spiral stairs in the middle one, and a chimney at the east end. */
 export function castleFloor(c: Canvas, n: 1 | 2, metres: number): Drawn {
@@ -248,37 +300,6 @@ export function castleFloor(c: Canvas, n: 1 | 2, metres: number): Drawn {
     for (const y of [137, 200]) for (let x = 91; x < 164; x += 11) { rect(c, x, y, 5, 4, 'f6f4ea'); rect(c, x, y + 8, 5, 4, 'f6f4ea'); }
     t.person(c, 78, 166, '23202b'); t.person(c, 178, 150, 'c98f2f'); t.person(c, 176, 236, '3b7a57'); t.person(c, 588, 139, '3a5fa8', 'e8b894', 'f0d68a'); t.person(c, 540, 150, '23202b', 'd99a6c', 'c8433f');
     for (const p of place.posts ?? []) t.guard(c, p.at[0], p.at[1] + 5); t.person(c, 566, 270, '3a5fa8', '8a5a3c', '2b3a5c');
-  }
-  return { grid: g, lamps };
-}
-
-/** One floor of a tower: a round room, or, on the third, four rooms. */
-export function towerFloor(c: Canvas, which: 'southwest' | 'south' | 'southeast', n: 1 | 3): Drawn {
-  const g = blank('g'), lamps: Point[] = [], main = n === 1, t = THINGS, round = (x: number, y: number, r: number) => (x - 79.5) ** 2 + ((y - 50) * 1.02) ** 2 < r * r;
-  const each = (f: (x: number, y: number) => void) => { for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) f(x, y); };
-  each((x, y) => { if (round(x, y, 47)) g[y][x] = '#'; });
-  each((x, y) => { if (round(x, y - 1.5, 43) && y > 7) g[y][x] = main ? 'w' : 's'; });
-  if (main) put(g, 76, 0, 8, 12, 'p');
-  else {
-    each((x, y) => { if (g[y][x] !== 'g' && g[y][x] !== '#') g[y][x] = x < 64 ? 'w' : y < 49 ? 's' : x < 96 ? 'c' : 'b'; });
-    const wall = (x: number, y: number) => { if (g[y][x] !== 'g') g[y][x] = '#'; };
-    for (let y = 8; y < 96; y++) if (g[y][64] !== 'g') { g[y][64] = '#'; g[y][65] = '#'; }
-    for (let x = 64; x < 124; x++) for (let y = 47; y < 51; y++) wall(x, y);
-    for (let y = 51; y < 96; y++) if (g[y][96] !== 'g') { g[y][96] = '#'; g[y][97] = '#'; }
-    put(g, 64, 38, 2, 6, 's'); put(g, 80, 47, 7, 4, 's'); put(g, 96, 56, 2, 6, 'c');
-  }
-  tiles(c, g);
-  t.stairs(c, 400, 90, 56, 34);
-  if (!main) {
-    t.pane(c, 330, 22); t.shelf(c, 176, 120, 40); for (const [x, y] of [[180, 180], [198, 186], [206, 250]]) t.crate(c, x, y); t.barrel(c, 176, 222); t.barrel(c, 222, 90); t.stairs(c, 288, 60, 56, 34, true); lamp(c, 372, 62, lamps);
-    t.shelf(c, 268, 206, 46); t.couch(c, 272, 240, 36, 14); t.shelf(c, 266, 280, 14, 36); t.desk(c, 344, 276, 34, 18); t.bed(c, 306, 322, 30, 38); t.crate(c, 288, 344, 12, 12); t.crate(c, 342, 344, 12, 12); lamp(c, 364, 216, lamps);
-    t.toilet(c, 412, 214); t.tub(c, 440, 234); t.toilet(c, 394, 262); t.barrel(c, 430, 290);
-  } else if (which === 'southwest') { // the soul energy laboratory
-    t.jars(c, 176, 150, 48); t.jars(c, 180, 178, 48); t.machine(c, 220, 236); t.machine(c, 260, 252); lamps.push([227, 252], [267, 268]); t.table(c, 300, 180, 60, 20); t.jars(c, 400, 200, 60); t.table(c, 380, 270, 50, 18); t.bones(c, 310, 184); t.person(c, 340, 236, 'f6f4ea'); lamp(c, 250, 104, lamps); lamp(c, 368, 330, lamps);
-  } else if (which === 'south') {
-    t.rug(c, 262, 150, 120, 90, '7d3345'); t.couch(c, 280, 140, 44, 16); t.shelf(c, 180, 150, 50); t.table(c, 290, 190, 60, 20); t.couch(c, 400, 210, 44, 16, '3f78a8'); t.shelf(c, 220, 270, 44); lamp(c, 240, 190, lamps); lamp(c, 392, 180, lamps); lamp(c, 340, 300, lamps);
-  } else {
-    t.rug(c, 254, 150, 130, 100, 'd9a441'); t.couch(c, 270, 138, 50, 16, '3f78a8'); t.couch(c, 200, 200, 40, 16); t.board(c, 180, 146, 50, 22); t.board(c, 400, 200, 50, 22); t.table(c, 300, 190, 46, 18); t.crate(c, 260, 270); t.crate(c, 278, 276); t.shelf(c, 370, 280, 46); t.person(c, 338, 250, 'd7638b', 'd99a6c', '3b8bd0'); lamp(c, 236, 110, lamps); lamp(c, 330, 310, lamps);
   }
   return { grid: g, lamps };
 }

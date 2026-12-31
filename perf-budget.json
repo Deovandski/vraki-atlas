@@ -20,5 +20,9 @@
   "The pictures on the map load after the map, with their own script.",
   "The drawing itself (13 KB) loads only when the pixel picture is first turned on."
  ],
- "pages": { "index.html": { "js": 53 } }
+ "_models": [
+  "The Models page, for its HTML only.",
+  "50 since the towers of Sanbi Castle (2026-12-31): the page has a part for every model, about 0.4 KB each, so that it can be read without JavaScript. With 113 models it came to 42. At about 130 it needs a page for each group instead of a higher number."
+ ],
+ "pages": { "index.html": { "js": 53 }, "models/index.html": { "html": 50 } }
 }

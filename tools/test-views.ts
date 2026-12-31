@@ -289,7 +289,7 @@ test('access is one of the words the games know', () => {
 });
 
 test('every room and door of the castle can be walked to, and it is all for guests', () => {
-  assert.equal(castle.length, 7);
+  assert.equal(castle.length, 15);
   for (const id of castle) {
     const v = viewOf(id) as ViewData & { access?: string },
       rows = open(v.walk),

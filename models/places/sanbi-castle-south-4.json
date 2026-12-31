@@ -1,0 +1,21 @@
+{
+ "format": 1,
+ "view": "sanbi-castle-south-4",
+ "told": ["common"],
+ "surfaces": [
+  {"id": "walls", "part": "walls", "look": "plaster", "colour": "f6f4ea", "basis": "drawn", "source": "Vol1/2_4.png and Vol1/0_1.png: plain white. No picture shows this floor, so here it is a guess"},
+  {"id": "floor", "part": "floor", "look": "planks", "colour": "a9764a", "basis": "drawn", "source": "Vol1/2_4.png and Vol3/2_3.png: wooden planks. No picture shows this floor, so here it is a guess"},
+  {"id": "ceiling", "part": "ceiling", "look": "plaster", "colour": "f6f4ea", "high": 3.7, "basis": "proposed", "source": "White, as in the castle's house. How high it is, is an estimate: a storey is 4 metres"}
+ ],
+ "openings": [
+  {"id": "window-common", "kind": "window", "model": "tower-window", "rooms": ["common"], "at": [320, 36], "up": 0.9, "size": [1.2, 1.9, 0.16], "arch": 0.6, "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower has a window here. Vol1/0_1.png, Vol1/2_4.png and Vol3/2_3.png: an arched window in a brown frame. Its size is an estimate"},
+  {"id": "door-west", "kind": "door", "model": "tower-door", "rooms": ["common"], "at": [264, 164], "size": [0.8, 2.1, 0.14], "arch": 0.3, "shut": true, "faces": 90, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower has a door here. That it is blue, as in the southeast tower, is a guess. What is behind it isn't told, so it stays shut (Deovandski, 2026-12-31). Its size is an estimate"},
+  {"id": "door-south", "kind": "door", "model": "tower-door", "rooms": ["common"], "at": [342, 186], "size": [0.8, 2.1, 0.14], "arch": 0.3, "shut": true, "faces": 0, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower has a door here. That it is blue, as in the southeast tower, is a guess. What is behind it isn't told, so it stays shut (Deovandski, 2026-12-31). Its size is an estimate"}
+ ],
+ "holes": [
+  {"id": "stairwell", "room": "common", "area": [[480.1, 164.1], [461.4, 119], [430.4, 81.4], [389.7, 54.5], [343, 40.6], [294.2, 41], [301.5, 87.5], [336.4, 87.1], [369.9, 97.1], [399, 116.3], [421.1, 143.2], [434.5, 175.5]], "below": {"view": "sanbi-castle-south-3", "room": "common"}, "basis": "proposed", "source": "Where the stairs from the floor below come up. Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower puts them in the northeast"}
+ ],
+ "things": [
+  {"id": "lamp", "kind": "lamp", "model": "jar-lamp", "room": "common", "at": [300, 130], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "proposed", "source": "As on the fourth floor of the southwest tower, where a lamp hangs outside the door"}
+ ]
+}

@@ -10,9 +10,10 @@ import type { Scenery } from './scenery.ts';
 import { lighthouseView } from './lighthouses.ts';
 import { insideEmbassy } from './embassy.ts';
 import { insidePalace } from './palace.ts';
-import { castleFloor, castleGrounds, towerFloor, walkOf, type Drawn } from './castle.ts';
+import { castleFloor, castleGrounds, walkOf, type Drawn } from './castle.ts';
+import { towerFloor } from './tower.ts';
 import { insideTolerideme } from './tolerideme.ts';
-import { access, floorsOf, joined, of, type Access, type Floor, type Second, type ViewDoor, measured } from './inside.ts';
+import { access, floorsOf, joined, of, type Access, type Floor, type Room, type Second, type ViewDoor, measured } from './inside.ts';
 import { SIZE, cells, type Looks, type ViewData, type ViewPoint } from './view.ts';
 
 /** `of` is the place it is a view of. A building that many towns have is `shared` instead. */
@@ -27,21 +28,20 @@ interface Scene { street: Mask; floor: Mask; blocked: Mask; lamps: Point[]; exit
 
 /** The second views that lie under the sky: the others have no weather, no night and no seasons. */
 export const OPEN_AIR: readonly string[] = ['outside', 'lighthouse', 'grounds'];
-const plan = (draw: (c: Canvas, metres: number) => Drawn) => (c: Canvas, _: SidePoint[], __: Layout, ___: Floor[], metres = 1): Scene => { const { grid, lamps } = draw(c, metres), none = new Mask(c.w, c.h); return { street: none, floor: none, blocked: none, lamps, exits: [], tall: { gatehouse: 42, stairs: 0 }, walk: walkOf(grid) }; };
+const plan = (draw: (c: Canvas, metres: number, rooms: Room[]) => Drawn) => (c: Canvas, _: SidePoint[], __: Layout, ___: Floor[], metres = 1, rooms: Room[] = []): Scene => { const { grid, lamps } = draw(c, metres, rooms), none = new Mask(c.w, c.h); return { street: none, floor: none, blocked: none, lamps, exits: [], tall: { gatehouse: 42, stairs: 0 }, walk: walkOf(grid) }; };
 /** Sanbi Castle's views, by their ids. */
 const CASTLE: Record<string, ReturnType<typeof plan>> = {
   'sanbi-castle-grounds': plan((c) => c.dyed(GROUNDS, () => castleGrounds(c))), 'sanbi-castle-1': plan((c, m) => castleFloor(c, 1, m)), 'sanbi-castle-2': plan((c, m) => castleFloor(c, 2, m)),
-  'sanbi-castle-southwest': plan((c) => towerFloor(c, 'southwest', 1)), 'sanbi-castle-south': plan((c) => towerFloor(c, 'south', 1)),
-  'sanbi-castle-southeast': plan((c) => towerFloor(c, 'southeast', 1)), 'sanbi-castle-south-3': plan((c) => towerFloor(c, 'south', 3)),
+  ...Object.fromEntries(['southwest', 'south', 'southeast'].flatMap((t) => ['', '-2', '-3', '-4'].map((n) => `sanbi-castle-${t}${n}`)).map((id) => [id, plan((c, m, rooms) => towerFloor(c, id, m, rooms))])),
 };
 
 export function sideView(side: Side, second: Second, layout: Layout | undefined, looks: Looks, scenery: Scenery, year = false): { picture: Canvas; data: SideData } {
   const whose = side.shared ? { shared: side.shared } : { of: side.of };
   if (!side.shared && !layout) throw new Error(`drafts/sides.json: ${side.id} is a view of ${side.of}, which has no layout.`);
   if (side.side === 'lighthouse') { if (!side.at) throw new Error(`drafts/sides.json: ${side.id} has no "at".`); const { picture, data } = lighthouseView(side.id, side.at, layout!, looks, scenery, side.coast, year); return { picture, data: { ...data, ...whose, side: side.side } }; }
-  const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, 'tolerideme-castle': insideTolerideme, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[], metres?: number) => Scene>)[side.id];
+  const draw = ({ 'gandew-inside': insideGandew, 'sundeath-outside': outsideSundeath, embassy: insideEmbassy, 'forway-palace': insidePalace, 'tolerideme-castle': insideTolerideme, ...CASTLE } as Record<string, (c: Canvas, points: SidePoint[], layout: Layout, floors: Floor[], metres?: number, rooms?: Room[]) => Scene>)[side.id];
   if (!draw) throw new Error(`drafts/sides.json: ${side.id} has no drawing in src/atlas/pixel/sides.ts.`);
-  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H, year && OPEN_AIR.includes(side.side)), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), size = measured(second, side.id), scene = draw(c, mine, layout!, floors, size.metres_per_unit);
+  const [W, H] = side.size ?? SIZE, c = new Canvas(W, H, year && OPEN_AIR.includes(side.side)), mine = second.points.filter((p) => p.side === side.id), floors = of(second.floors, side.id), doors = of(second.doors, side.id), size = measured(second, side.id), scene = draw(c, mine, layout!, floors, size.metres_per_unit, of(second.rooms, side.id));
   const list: ViewPoint[] = mine.map((p) => ({ id: p.id, ref: null, kind: p.kind, name: p.name, basis: p.basis, at: p.at, tall: scene.tall[p.id] ?? 20, ...access(p.access), ...(floorsOf(p, floors) && { floors: floorsOf(p, floors) }) })), none = new Mask(W, H);
   const ways: ViewDoor[] = doors.map((d) => {
     const at = d.point ? mine.find((p) => p.id === d.point)?.at : d.at;

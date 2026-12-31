@@ -271,7 +271,13 @@ export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: 
       else if (atlas.upright.has(p.view)) say(`${p.view} isn't seen from above, so nothing can be laid out in it`);
       else if (!metres) say(`${p.view} needs its "metres_per_unit" in drafts/sides.json before anything stands in it`);
       else if (!t.at) say('needs an "at" in its room');
-      else if (!(t.size ? foot(t, metres) : [t.at]).every((q) => inside(q, area))) say(`stands outside of ${t.room}`);
+      // The box around stairs that wind along a round wall reaches out of the room, and the stairs don't.
+      else if (
+        !(t.size && kinds.find((k) => k.id === t.kind)?.walk !== 'up' ? foot(t, metres) : [t.at]).every((q) =>
+          inside(q, area),
+        )
+      )
+        say(`stands outside of ${t.room}`);
     } else if (rooms?.size) say('needs a "room"');
   }
   if (p.surfaces || p.openings || p.posts || p.holes) {

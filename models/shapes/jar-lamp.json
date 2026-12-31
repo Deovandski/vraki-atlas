@@ -1,0 +1,31 @@
+{
+ "format": 1,
+ "id": "jar-lamp",
+ "name": "Jar lamp",
+ "status": "draft",
+ "what": "A jar of glass with a stone in it that glows white, between a foot and a round lid of brown metal, with a ring to hang it from.",
+ "sizes": {"basis": "proposed", "source": "Measured against the hands beside it in the illustration: about 24 centimetres wide and 45 high."},
+ "sources": {
+  "picture": "The illustration of Vol 1, Chapter II, 5 (Vol1/2_5.png), by Mitsukiven and Feiourm. The same lamp is in Vol1/3_1.png",
+  "light": "Deovandski, 2026-12-30, of the lamps of the houses: white, from Fost stones"
+ },
+ "paints": [
+  {"id": "brown-metal", "colour": "6b4a30", "material": "metal"},
+  {"id": "jar", "colour": "dfeaec", "material": "glass"},
+  {"id": "fost", "colour": "ffffff", "material": "glass", "glows": true}
+ ],
+ "solid": [
+  {"form": "round", "at": [0, 0], "size": [0.24, 0.45, 0.24]}
+ ],
+ "parts": [
+  {"id": "foot", "form": "turned", "paint": "brown-metal", "profile": [[0, 0], [0.12, 0], [0.12, 0.035], [0.105, 0.045], [0, 0.045]], "sides": 12, "basis": "drawn", "source": "picture"},
+  {"id": "stone", "form": "ball", "paint": "fost", "size": [0.11, 0.11, 0.11], "at": [0, 0.045, 0], "basis": "drawn", "source": "light"},
+  {"id": "glass", "form": "turned", "paint": "jar", "profile": [[0.1, 0.045], [0.1, 0.3]], "sides": 12, "basis": "drawn", "source": "picture"},
+  {"id": "lid", "form": "turned", "paint": "brown-metal", "profile": [[0, 0.3], [0.12, 0.3], [0.115, 0.33], [0.085, 0.375], [0.03, 0.4], [0, 0.4]], "sides": 12, "basis": "drawn", "source": "picture"},
+  {"id": "bar-1", "form": "box", "paint": "brown-metal", "size": [0.012, 0.255, 0.012], "at": [0.072, 0.045, 0.072], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "bar-2", "form": "box", "paint": "brown-metal", "size": [0.012, 0.255, 0.012], "at": [-0.072, 0.045, 0.072], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "bar-3", "form": "box", "paint": "brown-metal", "size": [0.012, 0.255, 0.012], "at": [-0.072, 0.045, -0.072], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "bar-4", "form": "box", "paint": "brown-metal", "size": [0.012, 0.255, 0.012], "at": [0.072, 0.045, -0.072], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "ring", "form": "tube", "paint": "brown-metal", "path": [[0.025, 0.0, 0, 0.01, 0.01], [0.018, 0.018, 0, 0.01, 0.01], [0.0, 0.025, 0, 0.01, 0.01], [-0.018, 0.018, 0, 0.01, 0.01], [-0.025, 0.0, 0, 0.01, 0.01], [-0.018, -0.018, 0, 0.01, 0.01], [0.0, -0.025, 0, 0.01, 0.01], [0.018, -0.018, 0, 0.01, 0.01]], "closed": true, "sides": 5, "at": [0, 0.42, 0], "near": true, "basis": "drawn", "source": "picture"}
+ ]
+}
