@@ -94,6 +94,19 @@ A map drawn by hand has no size in metres, but a game that one walks through nee
 
 All six are proposals.
 
+## How high is it?
+
+Gandew's three terraces and Waterfall's two halves lie one above the other. The picture always showed that, but only the picture knew it: in the layout they were outlines side by side. On 2026-12-31 Deovandski said yes to writing the heights down, so each level now says how many metres it is above the lowest ground of its town.
+
+- **Waterfall** needed no guess, because its height follows from the World Lore.
+- **Gandew** has a World Lore that says it in words, not in metres. So its three numbers are proposals.
+
+Every place of the two towns also says which level it stands on. One doesn't: Waterfall's Halfway Inn, which hangs between the two.
+
+## Why the big cities have no list of houses
+
+The villages have every house in their layout, with an id. The big cities have none, because their thousands of houses are filled in by the picture. A list of them was asked for once, so that a shop in The Lenders of Vraki would stay where it is when a street is redrawn. The [shops](#shops-and-markets) came first and solved it: each has an id and a spot of its own, and that game now stands its shops there. So the houses stay out of the layouts of the cities until a game needs them (Deovandski's yes, 2026-12-31).
+
 ## Questions the drawing raised
 
 Drawing a place shows what the words left open. Some that came up:

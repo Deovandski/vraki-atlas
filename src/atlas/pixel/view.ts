@@ -16,6 +16,7 @@ import { flower, sweetSting, type Yard } from './landmarks.ts';
 import { FRONTS, SHOP, shopfront } from './shops.ts';
 import { lanes, nearest, pack, small } from './town.ts';
 import { gates } from './gates.ts';
+import { levelAt, levelsOf } from '../heights.ts';
 import { groundOf, paintYard } from './yards.ts';
 
 /** The picture, in its own pixels: wide enough for a computer's screen in a game drawn at 1x, scrolled on a phone. */
@@ -73,13 +74,15 @@ export interface Looks { places: Record<string, Look>; things: Record<string, Th
 
 type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number; /** Metres from one street lamp to the next, down the middle of the road. */ lamps?: number; /** A wall with a gate on every road through it. */ gated?: boolean; /** What a field grows, when it isn't left to chance. */ crop?: string };
 type Spot = Item & { kind: string; at: Point; ref?: string | null; name?: string | null; basis?: string; leads?: string[]; access?: Access };
-export interface ViewPoint { id: string; ref: string | null; kind: string; name: string | null; basis: string; at: Point; tall: number; access?: Access; floors?: string[] }
+export interface ViewPoint { id: string; ref: string | null; kind: string; name: string | null; basis: string; at: Point; tall: number; access?: Access; floors?: string[]; /** The level of the town it stands on (`levels`). */ level?: string }
 export interface ViewData extends Joined {
   format: 1; id: string; status: string; size: Point;
   /** Picture pixel = (layout point - from) x scale. */
   frame: { space: string; from: Point; scale: number };
   /** What one unit of a second view is in metres, and how high its floor is up to the next one, where that is known. */
   metres_per_unit?: number; scale_basis?: string; storey?: number; storey_basis?: string;
+  /** The levels of a town that has some, one above the other: how high each is, in metres above the town's lowest ground, and its outline. */
+  levels?: { id: string; name: string | null; height: number; basis: string; area: Point[] }[];
   points: ViewPoint[]; exits: { id: string; kind: string; leads: string[]; at: Point }[]; lamps: Point[]; walk: string[];
 }
 
@@ -295,6 +298,8 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     if (!b) put(at[0], at[1], sprite.wide, () => sprite.draw(c, at[0], at[1], { roof: ROOFS.clay, wall: 'ead4aa', w: 13, floors: 1, lamps }));
     return { id: d.id, at, to: d.to, ...(d.arrive && { arrive: d.arrive }), kind: d.kind ?? 'gate', name: d.name ?? null, tall: sprite.tall, ...access(d.access), basis: d.basis };
   });
+  const heights = levelsOf(layout).filter((l) => l.height !== undefined);
+  const onLevel = (p: Spot): { level?: string } => { const l = levelAt(heights, p.at); return l ? { level: l.id } : {}; };
   const points: ViewPoint[] = []; let plaza = blank();
   let decks = planks;
   for (const { p, at: [x, y], special, name, sprite, shoreside } of places) {
@@ -305,7 +310,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     else if (grid && name !== 'none') for (let j = -7; j <= 5; j++) for (let i = -(sprite.wide >> 1) - 3; i <= (sprite.wide >> 1) + 3; i++) if (Math.abs(i) + Math.abs(j) < (sprite.wide >> 1) + 9) plaza.set(x + i, y + j);
     put(x, y, sprite.wide, () => sprite.draw(c, x, y, dress));
     if (name === 'tent' && /camp/.test(String(p.id))) for (const [i, j] of [[-19, 5], [18, 7], [-9, 15], [10, -10]]) if (!water.at(x + i, y + j)) put(x + i, y + j, 13, () => SPRITES.tent.draw(c, x + i, y + j, dress));
-    points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall, ...access(p.access) });
+    points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall, ...access(p.access), ...onLevel(p) });
   }
   plaza = plaza.not(water).not(street).not(kept); c.dyed(floors, () => { c.fill(plaza, land.floor[2]); c.speckle(plaza, [land.road[1]], 0.12, [1, 2], roll); });
 
@@ -370,7 +375,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
 
   // What it costs to walk there.
   const letters = cells({ street: yards.reduce((m, y) => m.or(y.paving), street.or(alleys)), planks: planks.or(decks), water, blocked: tiers ? tiers.walls : cliff.or(walled).or(yards.filter((y) => !y.yard.moat).reduce((m, y) => m.or(y.all), blank())), floor: tiers ? tiers.floors : town.or(plaza) });
-  return { picture: c, homes: lived, data: { format: 1, id, status: String(layout.status ?? 'draft'), ...around(layout, second), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, points, exits, ...joined(doors, [], open.map(({ view: _, ...w }) => ({ id: w.id, name: w.name, ...access(w.access), points: w.points.map(round), width: w.width, basis: w.basis }))), lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
+  return { picture: c, homes: lived, data: { format: 1, id, status: String(layout.status ?? 'draft'), ...around(layout, second), size: SIZE, frame: { space: layout.frame.space, from: [cut3(from[0]), cut3(from[1])], scale: cut3(scale) }, ...(heights.length && { levels: heights.map((l) => ({ id: l.id, name: l.name, height: l.height!, basis: l.height_basis!, area: all(l.points).map(round) })) }), points, exits, ...joined(doors, [], open.map(({ view: _, ...w }) => ({ id: w.id, name: w.name, ...access(w.access), points: w.points.map(round), width: w.width, basis: w.basis }))), lamps: lamps.map(([x, y]) => [Math.round(x), Math.round(y)]), walk: letters } };
 }
 
 /** `walk`: what most of each cell is, one letter a cell. */

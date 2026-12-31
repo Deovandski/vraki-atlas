@@ -16,7 +16,7 @@ chart:
 sheet:
   reads: "`drafts/layouts/`, `shops/shops.json`, `drafts/scenery.json`, `drafts/pixel.json` and `drafts/pictures/`"
   writes: "`views/`, which is committed and never edited by hand"
-  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-shops.ts`, `tools/test-town-roads.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
+  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-heights.ts`, `tools/test-shops.ts`, `tools/test-town-roads.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
   code: ["src/atlas/pixel/", "tools/views.ts", "tools/scenery.ts", "views/README.md", "shops/README.md", "drafts/layouts/README.md"]
 why:
   - { what: "The same layout always gives the same picture, pixel for pixel", because: "When a street moves, only that town’s picture changes, so a person can look at the one that did." }
@@ -37,7 +37,8 @@ Beside each picture is a data file, the same for every type of picture:
 - where the places are, by an id that never changes;
 - where the ways out are, and where each one leads;
 - where one can walk, as a grid of 160 by 100 squares;
-- where light comes from at night.
+- where light comes from at night;
+- how high each level is, in the two towns that lie on several, and which one a place stands on.
 
 A road can also say how wide it is, in metres, and what it is made of. The picture doesn't use that, because its streets are drawn wider than life so that they can be seen. It is for a game where somebody walks through the town. The same goes for its street lamps: a road says how far apart they stand, `npm run models` works out every spot, and the picture shows only a few of them.
 

@@ -3,6 +3,7 @@
  "default": { "html": 40, "css": 20, "js": 30, "eager": 3 },
  "_index": [
   "The editor.",
+  "54 since the heights (2026-12-31): the Selected panel has a field for how high a level of a town is. That is only a few hundred bytes, but the page was already 0.1 KB over 53.",
   "53 since the groups of the layers (2026-12-27): the Layers panel is what the page opens with, and it now has the groups, the ready-made sets and the choices under each layer (4 KB). What those choices do, the trip planner and the mail ways among them, loads when one is first used.",
   "48 since the status row at the foot (2026-12-27): it counts what is still on its way, so it has to be there before the rest is asked for (1 KB on every page). Its live stats load once the page is quiet.",
   "47 since the light weather (2026-12-27): the choice between the two ways to show the weather is in the Layers panel, and a few hundred bytes took it over. What draws the signs and the drops loads after the map.",
@@ -24,5 +25,5 @@
   "The Models page, for its HTML only.",
   "50 since the towers of Sanbi Castle (2026-12-31): the page has a part for every model, about 0.4 KB each, so that it can be read without JavaScript. With 113 models it came to 42. At about 130 it needs a page for each group instead of a higher number."
  ],
- "pages": { "index.html": { "js": 53 }, "models/index.html": { "html": 50 } }
+ "pages": { "index.html": { "js": 54 }, "models/index.html": { "html": 50 } }
 }
