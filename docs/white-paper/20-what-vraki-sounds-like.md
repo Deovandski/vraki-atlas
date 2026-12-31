@@ -51,16 +51,7 @@ The same goes for the ground. "Roads between kingdoms and forway are paved", sai
 
 The books are silent about many creatures. Nothing was made up for those: they were on a list of their own, and Deovandski went through it (2026-12-31).
 
-| Creature | What one hears |
-|---|---|
-| Flinga | "Dinosaur like. Hoarse. Shrill." One long cry from very high up, seldom |
-| Crazed Muckman | Wet, sloppy gurgles |
-| Sand Worms | Nothing. They vibrate in the sand to communicate |
-| Shapeshifter | It says back what it hears, like a raven |
-| Sucker Lady | A woman with really bad cramps |
-| Teefyro | A weird puff of air, "Ohhh" or "Ahh", with its mouth and throat wide open |
-| Walking Flathead | A snake's hiss, but deeper and meaner |
-| Wood People | Only the sound of wood that moves about |
+The Flinga is "Dinosaur like. Hoarse. Shrill": one long cry from very high up, seldom. Seven more creatures got their answer too. Six have a voice of their own now, and one makes no sound at all. Which is which stays out of this paper, because the World Lore keeps it for the readers of its Behind The Scenes pages.
 
 ## Which sounds may come in
 
