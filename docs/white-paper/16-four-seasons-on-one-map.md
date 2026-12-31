@@ -66,7 +66,7 @@ It also answers the question that Deovandski asked: should the seasons wait unti
 
 ![Sanbi, Tolerideme, Hifuna and Endlessfog in spring, summer, fall, winter and snow](img/2026-12-27-town-seasons.webp)
 
-The seasons differ by place, as on the map around them. Sanbi's trees turn orange and fall. The redtrees of the Wood People go deep red and then fade. The desert only gets a veil of snow, and Endlessfog gets none. The pink fields of Domar Carbey around Tolerideme are green in spring and stubble in winter. That last one is a proposal, because the lore doesn't say when they are harvested.
+The seasons differ by place, as on the map around them. Sanbi's trees turn orange and fall. The redtrees of the Wood People go deep red and then fade. The desert only gets a veil of snow, and Endlessfog gets none. The pink fields of Domar Carbey around Tolerideme are green in spring and stubble in winter. The lore didn't say how that crop goes through the year, so it began as a proposal, and Deovandski made it official on December 30, 2026.
 
 For now only the Atlas shows these. The final pictures of the towns will be painted by the illustrators in summer, and their other seasons can come from that painting as the map's did. That only works if a town is painted in layers, with the ground whole under the trees: a flat picture has nothing to show behind a leaf that fell.
 
