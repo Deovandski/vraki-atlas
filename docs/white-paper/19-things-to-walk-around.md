@@ -198,7 +198,7 @@ A program checks these lists. Two rooms that meet need a door between them, each
 
 Four things were not clear from the pictures, and Deovandski answered them on 2026-12-31. There are two dining tables. The wall behind the royal couch is plain, with a tall window on each side of the couch. On the first floor, a tall window is beside each of the two doors of the atrium. In the towers, a floor that nothing shows has a landing with two doors, and they stay shut.
 
-Some of it is still a guess and is marked so: which side of its door each window of the atrium is on, the two windows of the storage, and which wall of the kitchen has the sink.
+Some of it is still a guess and is marked so: which side of its door each window of the atrium is on, and the two windows of the storage.
 
 The third step is the staircase. In the first drawing the stairs were three plain strips, with nothing to say where they led. Deovandski's floor plan has them round three sides of a square, and the side to the north is open. Volume 2 says what is in the middle: somebody stands there, "surrounded by stairs and a sizeable fost lamp above". So the middle stays free, and the floor above is open over it. From the gallery one looks down on the lamp and the rug.
 
