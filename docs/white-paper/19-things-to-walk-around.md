@@ -216,7 +216,11 @@ The stairs wind along the round wall with wide brown steps, and have a blue rail
 
 Nothing shows six of the twelve floors. They have the landing of the plan, and its two doors stay shut. That is better than furniture that somebody made up, because a reader of the lists can tell a room that is empty from one that nobody has described.
 
-What remains is the clothes of the maids.
+The last step is the clothes of the maids. The first models had them in long navy dresses with white aprons, as maids are often drawn. Those of Sanbi Castle look different. Volume 1 has a "tight blue corset on top of the black clothing", and Mitsukiven and Feiourm drew three of them from head to foot. So now they have a short black dress with a frilled edge, a blue corset that is laced at the front, a blue petticoat, a black band with a blue bow at the neck, and tall black boots.
+
+![Three maids of Sanbi Castle, before on the left and now on the right. Before, two had long navy dresses with white aprons, and the third had a dark shirt, blue shorts and brown boots. Now all three have a short black dress with a blue corset, a blue petticoat and tall black boots, and the third one has a black cap.](img/2026-12-31-castle-maids.png)
+
+One of the three in the pictures is a Wozefaries, a race that is smaller than humans. She had the shirt and shorts of her race in other colours, and got a model of her own in the uniform. Another has short sleeves in her picture. The model has long ones, as the other two do. Whether maids elsewhere in Sanbi wear the uniform of the castle is a guess.
 
 ## Where each picture was taken
 

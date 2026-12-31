@@ -199,7 +199,7 @@ Who a game shows by name (Deovandski, 2026-12-30: a roster of humans "dressed ac
 | List | What a line has |
 |---|---|
 | `outfits` | A model for humans: `who` wears it, and `folk` (where they grew up) or `trade`. `fat` is the same clothes on a fat body. For a game that dresses more people than the ones listed here |
-| `wears` | A hat, hair, a beard, an apron or a tool: its `model` and where it goes, `on` the `head`, the `body` or in the `hand`. `hides` are the parts of the body it takes the place of, by the start of their ids |
+| `wears` | A hat, hair, a beard, an apron (never over a uniform) or a tool: its `model` and where it goes, `on` the `head`, the `body` or in the `hand`. `hides` are the parts of the body it takes the place of, by the start of their ids |
 | `named` | Everybody of the World Lore's Characters, below |
 | `places` | A town: its `folk`, how many of 100 humans are `fat`, and some of its `people` |
 

@@ -790,6 +790,20 @@
    ]
   },
   {
+   "model": "wozefaries-maid", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]},
+   "joints": [
+    {"parts": "head", "at": [0, 1.135, -0.022]},
+    {"parts": "arm-west", "at": [-0.155, 1.085, 0]},
+    {"parts": "arm-west-lower", "at": [-0.19, 0.86, -0.015]},
+    {"parts": "leg-west", "at": [-0.09, 0.6, 0]},
+    {"parts": "leg-west-lower", "at": [-0.09, 0.36, 0.01]},
+    {"parts": "arm-east", "at": [0.155, 1.085, 0]},
+    {"parts": "arm-east-lower", "at": [0.19, 0.86, -0.015]},
+    {"parts": "leg-east", "at": [0.09, 0.6, 0]},
+    {"parts": "leg-east-lower", "at": [0.09, 0.36, 0.01]}
+   ]
+  },
+  {
    "model": "wozefaries-male", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["shirt"], "trim": ["shorts"]},
    "joints": [
     {"parts": "head", "at": [0, 1.135, -0.022]},

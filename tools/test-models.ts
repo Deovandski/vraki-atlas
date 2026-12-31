@@ -580,7 +580,14 @@ test('the races and the guards fit their models, the people and the layouts', ()
   const f = read<Folk>('models/folk.json'),
     { year, homes, towns, embassies, ground, faces } = peopled(),
     places = new Set([...towns.keys(), ...homes.keys()]),
-    shapes = new Map(f.bodies.map((b) => [b.model, read<Shape>(`models/shapes/${b.model}.json`)])),
+    shape = (id: string) => read<Shape>(`models/shapes/${id}.json`),
+    // The Wozefaries in the maid's uniform has the head and the hands of another model.
+    shapes = new Map(
+      f.bodies.map((b) => {
+        const s = shape(b.model);
+        return [b.model, s.like ? joined(s, shape(s.like.model)) : s];
+      }),
+    ),
     people = read<Roster>('models/people.json'),
     // Most humans are dressed by models/people.json, not by a race.
     worn = new Set([

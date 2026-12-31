@@ -112,6 +112,13 @@ test('what somebody has on has a place on their body', () => {
     }
 });
 
+test('nobody has an apron over a uniform', () => {
+  const uniforms = new Set(people.outfits.filter((o) => o.trade).flatMap((o) => [o.model, o.fat]));
+  assert.ok(uniforms.has('human-maid-woman'));
+  for (const x of [...everybody, ...made.named])
+    if (uniforms.has(x.model!)) assert.ok(!x.wears?.some((w) => w.model.startsWith('apron')), x.name);
+});
+
 test('a town shows some of its grown people, and nothing that is a secret', () => {
   assert.ok(made.places.length > 50);
   for (const p of made.places) assert.ok(p.people.length > 0 && p.people.length <= 30, p.id);
