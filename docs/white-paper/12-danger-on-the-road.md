@@ -38,6 +38,12 @@ The list that came out of the game has 58 events and 8 things to find by the roa
 - Every event has a weight, so the likelier ones come up more often.
 - An event happens only where it belongs: a faction's on that faction's ground, in a year when it is there, and an animal's or a plant's where the World Lore says it lives.
 
+## Two feet in the ground
+
+One meeting is better as a surprise. In the woods northwest of Forway, a pair of feet may stick out of the ground, and nobody is sure whose they are. At first a traveller on the road to Flatland met them on about 1 trip in 20, by the game's own count. Deovandski made the first meeting likelier and every later one rarer: "make it 1/10, then it becomes 1/20, then 1/30..." (2026-12-31).
+
+So the list has the first number, and each game counts how often its player has met them. The chance comes from a weight among everybody else on that road, and other things on the list can move it. The check of these files works out the trips again and says when they are off.
+
 ## A level for every year
 
 Nobody wants to write the bandits' level of 53 zones by hand for seven hundred years. So the official map gives the levels of 1039 A.G., the year of the novels, and any other year is worked out from it. The worst faction on a piece of ground in that year is compared with the worst one in 1039, and the level goes up or down by the difference. A level Deovandski sets by hand always wins.

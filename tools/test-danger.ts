@@ -16,7 +16,7 @@ import {
   twice,
   type DangerFile,
 } from '../src/danger/danger.ts';
-import { oddsOn, weightOf, type Encounters, type Here } from '../src/danger/encounters.ts';
+import { again, oddsOn, weightOf, type Encounters, type Here } from '../src/danger/encounters.ts';
 import { groundOf, type LoreMap, type LoreZone } from '../src/danger/ground.ts';
 
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')) as T;
@@ -239,6 +239,15 @@ test('an event happens only where it belongs', () => {
   );
   assert.equal(w('wozen_pack', { lands: ['woods'] }, 'spring'), 1.2);
   assert.equal(w('hash_egua', { lands: ['open'] }), 0, 'a Hash creature needs band 1 or 2');
+});
+test('somebody rare gets rarer with every meeting', () => {
+  const feet = event('perderhora');
+  assert.equal(feet.one_in, 10);
+  assert.deepEqual(
+    [0, 1, 2].map((met) => Math.round(1 / again(feet, 0.1, met))),
+    [10, 20, 30],
+  );
+  assert.equal(again(event('merchants_camp'), 0.1, 2), 0.1, 'nobody else does');
 });
 test('the files say whose word each line is, and use an id once', () => {
   const { chances, seasons, types, ground: numbers, events, finds, limits, kinds, free } = encounters;
