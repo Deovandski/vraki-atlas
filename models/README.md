@@ -150,6 +150,9 @@ A creature that a game shows in 3D has a line of numbers beside its models. The 
 | `models` | What it looks like while it `stands` and while it `flies` (`does`). `model` is the creature, with nothing on its back, and `rider` is what a rider needs on it, such as a seat with its reins. Both have the same zero, so they are put down at one spot and turned alike |
 | `wings` | Where a wing turns, in the model that flies: all parts whose id starts with `parts`, around the spot `at` [x, y, z]. The zero of that model is on the ground under the creature, so a game lifts the whole of it |
 | `facts` | Numbers, each with an `id`, `about`, `is`, `say` (in words), `basis` and `source` |
+| `looks` | What it looks like in words, each with an `id`, `say`, `basis` and `source`. Left out where the model shows it |
+
+The Benti has `looks` and nothing else so far: no model, and no size, because nobody has said how small it is. So a game asks whether `models` and `facts` have something in them.
 
 | `about` | What `is` says |
 |---|---|

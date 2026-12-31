@@ -1,6 +1,6 @@
 # 20. What Vraki sounds like
 
-*Status: that the Atlas keeps the sounds is decided, 2026-12-31. The format, most of the real animals that the voices are like, and what the ground is made of are proposed.*
+*Status: that the Atlas keeps the sounds is decided, and so is the Benti with its call, 2026-12-31. The format, most of the real animals that the voices are like, and what the ground is made of are proposed.*
 
 A map shows where a place is, and a picture what it looks like. Somebody who walks through it also hears it. This chapter is about what a forest, a road and a harbor in Vraki sound like, and how the Atlas came to know.
 
@@ -27,14 +27,21 @@ Every sound has its source, its author, its licence and a fingerprint of the fil
 
 The books say more about sounds than one remembers. In the epilogue of volume 1, a pair of Wingas sits on a branch above a forest road, and one of them screams "Quil! Quil! Quil! Quil!" at the other. They chirp like jazz, or quack at one another. In volume 2 a whole flock leaves its tree at night because somebody came too close. In volume 3 a tame one says "Twee-twee!" to its guard.
 
-No single bird does all of that. The World Lore says that a Winga is a macaw, and Deovandski named the bem-te-vi, a small yellow bird that calls its own name all over Brazil. So the proposal is a choir:
+No single bird does all of that. The World Lore says that a Winga is a macaw, and Deovandski named parrots. So the proposal is a choir:
 
 | What one hears | The real bird | Why |
 |---|---|---|
 | The scream | The blue-and-yellow macaw | Its feathers are blue, like a Winga's. It screams so that others hear it from far away, mostly at dawn and at dusk |
-| The chirps | The bem-te-vi, or great kiskadee | Three clear notes. Deovandski named it |
 | A whistle far off in the forest | The screaming piha | One of the loudest birds of the Amazon, and hardly ever seen |
-| The quacks and the cackle | A parrot | Deovandski named parrots |
+| The chirps, the quacks and the cackle | A parrot | Deovandski named parrots |
+
+## A call that got a bird of its own
+
+At first the choir had one more bird in it: the bem-te-vi, or great kiskadee, a yellow bird that calls its own name all over Brazil. Deovandski had named it together with the parrots, so the Winga's chirps were like its three clear notes.
+
+But that call is "such a specific signature", as Deovandski put it on 2026-12-31. Whoever knows it hears that one bird, and looks for it. So Deovandski came up with the Benti, which Vraki didn't have before: a small, puffy bird, black and blue and nearly perfectly round, with a small beak. Its feathers are normal ones inside, and outside something like wool comes out of them. "That way when you hear the bem-te-vi call it's from an actual bird."
+
+The World Lore has an entry for it now, and the Winga keeps "the parrot calls". How large a Benti is, what it eats, where it lives and how often one hears it isn't said yet. Until then the Atlas lets it live where the Winga does, and marks that as a guess.
 
 ## Working out the rest
 

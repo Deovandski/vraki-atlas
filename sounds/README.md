@@ -43,7 +43,7 @@ Music isn't kept here. It is Deovandski's, and each game has its own.
 
 ## Who is heard
 
-`voices` in [voices.json](voices.json) are creatures of [world/habitats.json](../world/habitats.json), by their `name`. Where they live is written there and nowhere else. `others` are the few with no entry there, so they name their areas themselves. A voice's id is its name in small letters with dashes (`white-roundies`).
+`voices` in [voices.json](voices.json) are creatures of [world/habitats.json](../world/habitats.json), by their `name`. Where they live is written there and nowhere else. `others` are the few with no entry there, so they name their areas themselves. The Benti is one of them until Deovandski says where it lives, and keeps its id when it moves to `voices`. A voice's id is its name in small letters with dashes (`white-roundies`).
 
 | Key | What it says |
 |---|---|
