@@ -16,7 +16,7 @@ sheet:
   reads: "`drafts/sides.json` and the layouts"
   writes: "`views/sides/`"
   checked: "`tools/test-views.ts`: every door leads somewhere and back, and the embassy’s desks stand where they were settled. `tools/test-enter.ts`: which icon leads where"
-  code: ["drafts/sides.json", "src/atlas/pixel/inside.ts", "src/atlas/pixel/sides.ts", "src/atlas/pixel/embassy.ts", "src/atlas/pixel/castle.ts", "src/atlas/pixel/tolerideme.ts", "src/atlas/enter.ts"]
+  code: ["drafts/sides.json", "src/atlas/pixel/inside.ts", "src/atlas/pixel/sides.ts", "src/atlas/pixel/embassy.ts", "src/atlas/pixel/castle.ts", "src/atlas/pixel/tower.ts", "src/atlas/pixel/tolerideme.ts", "src/atlas/enter.ts"]
 why:
   - { what: "The Atlas says who a door is for, and never what happens there", because: "Deovandski, 2026-12-25: “We will build the pipeline to allow travel everywhere, but only certain people can go certain places”. What a guard does about it belongs to each game." }
   - { what: "The embassy’s spots don’t move", because: "Deovandski, 2026-12-26: “make sure this is set in stone as to where things are at”. The games open their own menus at these spots." }

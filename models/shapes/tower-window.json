@@ -1,0 +1,31 @@
+{
+ "format": 1,
+ "id": "tower-window",
+ "name": "Window of a tower of Sanbi Castle",
+ "status": "draft",
+ "what": "A window with a round top, in a frame of dark red-brown wood with six panes under two round ones, and a rim of grey stone around it.",
+ "sizes": {"basis": "proposed", "source": "Measured against the people in front of it in the illustrations: about 1.2 metres wide and 1.9 high."},
+ "sources": {
+  "picture": "The illustration of Vol 1, prologue, 1 (Vol1/0_1.png), by Mitsukiven and Feiourm. The same window is in Vol1/2_4.png, Vol1/2_5.png and Vol3/2_3.png",
+  "thick": "How thick the frame is can't be seen well, so that is Claude's proposal"
+ },
+ "paints": [
+  {"id": "stone", "colour": "a39a90", "material": "stone"},
+  {"id": "frame-wood", "colour": "5e2d22", "material": "wood"},
+  {"id": "pane", "colour": "cfe4ee", "material": "glass"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [1.2, 1.9, 0.16]}
+ ],
+ "parts": [
+  {"id": "rim", "form": "sheet", "paint": "stone", "plane": "front", "outline": [[0.6, 0], [0.6, 1.3], [0.58, 1.455], [0.52, 1.6], [0.424, 1.724], [0.3, 1.82], [0.155, 1.88], [0.0, 1.9], [-0.155, 1.88], [-0.3, 1.82], [-0.424, 1.724], [-0.52, 1.6], [-0.58, 1.455], [-0.6, 1.3], [-0.6, 0], [-0.52, 0], [-0.52, 1.3], [-0.502, 1.435], [-0.45, 1.56], [-0.368, 1.668], [-0.26, 1.75], [-0.135, 1.802], [0.0, 1.82], [0.135, 1.802], [0.26, 1.75], [0.368, 1.668], [0.45, 1.56], [0.502, 1.435], [0.52, 1.3], [0.52, 0]], "thick": 0.16, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "sill", "form": "box", "paint": "stone", "size": [1.2, 0.08, 0.16], "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "frame", "form": "sheet", "paint": "frame-wood", "plane": "front", "outline": [[0.52, 0], [0.52, 1.3], [0.502, 1.435], [0.45, 1.56], [0.368, 1.668], [0.26, 1.75], [0.135, 1.802], [0.0, 1.82], [-0.135, 1.802], [-0.26, 1.75], [-0.368, 1.668], [-0.45, 1.56], [-0.502, 1.435], [-0.52, 1.3], [-0.52, 0], [-0.46, 0], [-0.46, 1.3], [-0.444, 1.419], [-0.398, 1.53], [-0.325, 1.625], [-0.23, 1.698], [-0.119, 1.744], [0.0, 1.76], [0.119, 1.744], [0.23, 1.698], [0.325, 1.625], [0.398, 1.53], [0.444, 1.419], [0.46, 1.3], [0.46, 0]], "thick": 0.1, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "frame-foot", "form": "box", "paint": "frame-wood", "size": [1.04, 0.06, 0.1], "at": [0, 0.08, 0], "basis": "drawn", "source": "picture"},
+  {"id": "glass", "form": "sheet", "paint": "pane", "plane": "front", "outline": [[0.48, 0.1], [0.48, 1.3], [0.464, 1.424], [0.416, 1.54], [0.339, 1.639], [0.24, 1.716], [0.124, 1.764], [0.0, 1.78], [-0.124, 1.764], [-0.24, 1.716], [-0.339, 1.639], [-0.416, 1.54], [-0.464, 1.424], [-0.48, 1.3], [-0.48, 0.1]], "thick": 0.02, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "bar-middle", "form": "box", "paint": "frame-wood", "size": [0.07, 1.7, 0.08], "at": [0, 0.1, 0], "basis": "drawn", "source": "picture"},
+  {"id": "cross-1", "form": "box", "paint": "frame-wood", "size": [0.98, 0.05, 0.07], "at": [0, 0.5, 0], "basis": "drawn", "source": "picture"},
+  {"id": "cross-2", "form": "box", "paint": "frame-wood", "size": [0.98, 0.05, 0.07], "at": [0, 0.92, 0], "basis": "drawn", "source": "picture"},
+  {"id": "cross-3", "form": "box", "paint": "frame-wood", "size": [0.98, 0.05, 0.07], "at": [0, 1.32, 0], "basis": "drawn", "source": "picture"}
+ ]
+}

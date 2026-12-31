@@ -39,7 +39,7 @@ Everything is in metres. East is x, up is y and south is z, and the front of a m
 
 What stands where is a list for each town and each floor. A thing stands at a spot of the town, by the spot’s id, or in a room, with its size and the way its front looks. A program checks that it fits inside the room. The Atlas’s own picture of a castle floor is drawn from the same list, so a bed that moves in one moves in the other.
 
-The same list can say how the rooms look: the walls, the floor and the ceiling, every window and door with its size, and the guards who stand there. A door says which two rooms it joins, or which way out it is. So a program can check that no way through a wall was forgotten, and that nothing stands in front of a door.
+The same list can say how the rooms look: the walls, the floor and the ceiling, every window and door with its size, and the guards who stand there. A door says which two rooms it joins, or which way out it is. So a program can check that no way through a wall was forgotten, and that nothing stands in front of a door. A door that nobody knows the other side of is marked as shut, so a game doesn’t make up a room behind it.
 
 A staircase stands on the floor where it starts, and its model reaches up to the next one. The floor above says where it is open. One walks up on the steps themselves, so each step is a body of its own.
 

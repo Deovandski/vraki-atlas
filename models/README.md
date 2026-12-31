@@ -55,7 +55,7 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 
 **`told` lists the rooms that are finished.** In a room that isn't there, a reader may still add furniture of its own. In a room that is, whatever the file doesn't have isn't there.
 
-The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/atlas/pixel/castle.ts`), so a bed that moves here moves there. People, food and papers are only in the picture.
+The pictures of Sanbi Castle's two floors and of its towers are drawn from these lists too (`castle.ts` and `tower.ts` in `src/atlas/pixel/`), so a bed that moves here moves there. People, food and papers are only in the picture.
 
 ### How the rooms look: `surfaces`, `openings`, `posts` and `holes`
 
@@ -90,12 +90,13 @@ Four more lists, for a view that is seen from above and has rooms. A file can do
 | `size`, `arch` | Wide, high and deep in metres, as large as its model, and how much of the height is a round top. So a game knows what to cut out of the wall |
 | `faces` | It looks into its room, or into the first of its two rooms |
 | `door` | The door of `drafts/sides.json` that it is, when one leaves the view through it |
+| `shut` | `true` on a door that nobody opens, because nothing tells what is behind it. It has one room and no `door` |
 
 **`posts`** is who stands guard in a room: `guard` is one of the guards in `folk.json`, which has their models. The guards outside are in `made/folk.json`.
 
 **`holes`** is where a room has no floor, such as over a staircase. `area` is its corners, in the units of the view, and `below` is the room under it, whose ceiling is open in the same place. The two views have the same frame, so a spot is at the same x and y in both.
 
-**A staircase** is a thing of the kind `stairs` on the floor where it starts, and its model reaches up to the next floor. In Sanbi Castle its last step up is the floor of the gallery, 4 metres higher. The railing round the opening belongs to the model too, so the floor above has no line for it.
+**A staircase** is a thing of the kind `stairs` on the floor where it starts, and its model reaches up to the next floor. In Sanbi Castle its last step up is the floor of the gallery, 4 metres higher. The railing round the opening belongs to the model too, so the floor above has no line for it. The stairs of a tower wind along its round wall, so the box of their `size` reaches out of the room. Only the middle of such a thing has to be in it.
 
 `npm run models` checks all of it: that a window is in an outside wall, that rooms that meet have a door between them, that every way out has one, that nothing stands in front of a door, and that a hole lies over the room under it, with nothing standing on it.
 

@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { Box, Place, Shape, V2 } from '../src/models/model.ts';
+import { inside } from '../src/atlas/districts.ts';
+import type { Box, Place, Shape, Sheet, V2 } from '../src/models/model.ts';
 import {
   roomProblems,
   step,
@@ -89,6 +90,7 @@ test('a window is in an outside wall of its room and looks into it', () => {
   assert.match(openings({ at: [55, 0], faces: 180 }), /is in the same place as way-out/);
   assert.match(openings({ model: 'hatch' }), /no model called "hatch"/);
   assert.match(openings({ arch: 3 }), /its "arch" is a part of its height/);
+  assert.match(openings({ shut: true }), /only a door of one room that leads nowhere is "shut"/);
 });
 test('every way through a wall has a door, and nothing stands in front of it', () => {
   assert.match(wrong({ openings: [OUT, PANE] }), /hall and den meet, and there is no door between them/);
@@ -96,6 +98,10 @@ test('every way through a wall has a door, and nothing stands in front of it', (
   assert.match(openings({ at: [104, 80] }, WAY), /den and hall don't meet there/);
   assert.match(openings({ faces: 270 }, WAY), /doesn't look into den/);
   assert.match(openings({ door: 'cellar' }, OUT), /the view has no door called "cellar"/);
+  const closed: Opening = { ...PANE, id: 'closed', kind: 'door', up: undefined, shut: true };
+  assert.equal(openings(closed), '');
+  assert.match(openings({ shut: true }, WAY), /only a door of one room that leads nowhere is "shut"/);
+  assert.match(openings({ shut: true }, OUT), /only a door of one room that leads nowhere is "shut"/);
   const crate = { ...made, id: 'crate', kind: 'crate', room: 'hall', faces: 180 },
     beside = (at: V2, up = 0): string =>
       wrong({ openings: [WAY, OUT, PANE], things: [{ ...crate, at, up, size: [1, 1, 1] }] });
@@ -170,6 +176,50 @@ test('the staircase of Sanbi Castle goes up to the second floor, right under the
       assert.ok(y > hole.area[0][1] - 1 && y < hole.area[2][1] + 1, p.id);
     }
 });
+/** The floors of the three towers, from the ground up. */
+const TOWERS = ['southwest', 'south', 'southeast'].map((t) =>
+  ['', '-2', '-3', '-4'].map((n) => `sanbi-castle-${t}${n}`),
+);
+/** The steps of a tower's stairs in its picture's units, each with how high its top is in metres. */
+const stepsOf = (view: string): { id: string; outline: V2[]; top: number }[] => {
+  const { metres_per_unit: metres } = read<{ metres_per_unit: number }>(`views/sides/${view}.json`),
+    thing = read<Place>(`models/places/${view}.json`).things.find((t) => t.kind === 'stairs')!,
+    { parts } = read<Shape>(`models/shapes/${thing.model}.json`);
+  return (parts.filter((p) => p.id.startsWith('step-')) as Sheet[]).map((p) => ({
+    id: `${view}, ${p.id}`,
+    outline: p.outline.map(([x, z]): V2 => [thing.at![0] + x / metres, thing.at![1] + z / metres]),
+    top: p.at![1] + p.thick / 2,
+  }));
+};
+const middle = (area: V2[]): V2 => [0, 1].map((k) => area.reduce((sum, q) => sum + q[k], 0) / area.length) as V2;
+
+test('the stairs of each tower go up to the next floor, in equal steps, right under the opening in it', () => {
+  for (const tower of TOWERS)
+    for (const [n, view] of tower.slice(0, -1).entries()) {
+      const steps = stepsOf(view),
+        [hole] = read<Place>(`models/places/${tower[n + 1]}.json`).holes!;
+      assert.equal(hole.below.view, view);
+      steps.forEach((s, k) => assert.ok(Math.abs(s.top - (4 * (k + 1)) / steps.length) < 0.01, s.id));
+      // Where a head would hit the floor above, that floor is open.
+      for (const s of steps.filter((q) => q.top > 1.8)) assert.ok(inside(middle(s.outline), hole.area), s.id);
+    }
+});
+test('the stairs of a tower leave room for a head in front of the large door', () => {
+  for (const [view] of TOWERS) {
+    const [door] = read<Place>(`models/places/${view}.json`).openings!.filter((o) => o.door);
+    for (const s of stepsOf(view))
+      if (s.outline.some(([x, y]) => Math.abs(x - door.at[0]) < 45 && y < door.at[1] + 100))
+        assert.ok(s.top > 2.5, s.id);
+  }
+});
+test('every door in a tower that leads to a room nobody has told of is shut', () => {
+  for (const view of TOWERS.flat()) {
+    const { openings: all, told } = read<Place>(`models/places/${view}.json`);
+    for (const o of all!.filter((q) => q.kind === 'door'))
+      assert.equal(o.shut ?? false, o.rooms.length === 1 && !o.door, `${view}: ${o.id}`);
+    if (told.length === 1 && told[0] === 'common') assert.equal(all!.filter((o) => o.shut).length, 2, view);
+  }
+});
 test('the four ways a wall can look', () => {
   assert.deepEqual([0, 90, 180, 270].map(step), [
     [0, -1],
@@ -180,8 +230,8 @@ test('the four ways a wall can look', () => {
 });
 test('the windows and doors of Sanbi Castle are as large as their models', () => {
   const { models } = read<{ models: { id: string; box: [number[], number[]] }[] }>('models/made/index.json');
-  for (const floor of [1, 2]) {
-    const { openings: all } = read<Place>(`models/places/sanbi-castle-${floor}.json`);
+  for (const view of ['sanbi-castle-1', 'sanbi-castle-2', ...TOWERS.flat()]) {
+    const { openings: all } = read<Place>(`models/places/${view}.json`);
     assert.ok(all?.length);
     for (const o of all) {
       const [low, high] = models.find((m) => m.id === o.model)!.box;

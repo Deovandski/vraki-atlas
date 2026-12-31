@@ -1,0 +1,28 @@
+{
+ "format": 1,
+ "id": "tower-door",
+ "name": "Door in a tower of Sanbi Castle",
+ "status": "draft",
+ "what": "A narrow door of blue wood in a dark red frame with round corners, with a ring to pull on both sides.",
+ "sizes": {"basis": "proposed", "source": "A tower is 8 metres across, so its rooms are small. 80 centimetres wide and 2.1 metres high is an estimate"},
+ "sources": {
+  "text": "Vol 1, Chapter II: the doors on the third and the fourth floor of the southeast tower are blue",
+  "house": "No picture shows one. That it looks like the blue doors of the castle's house is Claude's proposal, from Vol 3, Chapter II, 2 (Vol3/2_2.png), by Mitsukiven and Feiourm"
+ },
+ "paints": [
+  {"id": "dark-red", "colour": "8f2436", "material": "wood"},
+  {"id": "blue-wood", "colour": "1f6fa3", "material": "wood"},
+  {"id": "brass", "colour": "d9b56a", "material": "metal"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.8, 2.1, 0.14]}
+ ],
+ "parts": [
+  {"id": "frame", "form": "sheet", "paint": "dark-red", "plane": "front", "outline": [[0.4, 0], [0.4, 1.8], [0.38, 1.893], [0.324, 1.976], [0.235, 2.043], [0.124, 2.085], [0.0, 2.1], [-0.124, 2.085], [-0.235, 2.043], [-0.324, 1.976], [-0.38, 1.893], [-0.4, 1.8], [-0.4, 0], [-0.345, 0], [-0.345, 1.78], [-0.328, 1.86], [-0.279, 1.933], [-0.203, 1.99], [-0.107, 2.027], [0.0, 2.04], [0.107, 2.027], [0.203, 1.99], [0.279, 1.933], [0.328, 1.86], [0.345, 1.78], [0.345, 0]], "thick": 0.14, "at": [0, 0, 0], "basis": "proposed", "source": "house"},
+  {"id": "leaf", "form": "sheet", "paint": "blue-wood", "plane": "front", "outline": [[0.34, 0.01], [0.34, 1.78], [0.323, 1.857], [0.275, 1.927], [0.2, 1.982], [0.105, 2.018], [0.0, 2.03], [-0.105, 2.018], [-0.2, 1.982], [-0.275, 1.927], [-0.323, 1.857], [-0.34, 1.78], [-0.34, 0.01]], "thick": 0.06, "at": [0, 0, 0], "basis": "stated", "source": "text"},
+  {"id": "leaf-plate-front", "form": "box", "paint": "dark-red", "size": [0.09, 0.24, 0.02], "at": [-0.25, 1, 0.04], "near": true, "basis": "proposed", "source": "house"},
+  {"id": "leaf-ring-front", "form": "tube", "paint": "brass", "path": [[0.055, 0.0, 0, 0.018, 0.018], [0.039, 0.039, 0, 0.018, 0.018], [0.0, 0.055, 0, 0.018, 0.018], [-0.039, 0.039, 0, 0.018, 0.018], [-0.055, 0.0, 0, 0.018, 0.018], [-0.039, -0.039, 0, 0.018, 0.018], [0.0, -0.055, 0, 0.018, 0.018], [0.039, -0.039, 0, 0.018, 0.018]], "closed": true, "sides": 5, "at": [-0.25, 1.08, 0.065], "near": true, "basis": "proposed", "source": "house"},
+  {"id": "leaf-plate-back", "form": "box", "paint": "dark-red", "size": [0.09, 0.24, 0.02], "at": [-0.25, 1, -0.04], "near": true, "basis": "proposed", "source": "house"},
+  {"id": "leaf-ring-back", "form": "tube", "paint": "brass", "path": [[0.055, 0.0, 0, 0.018, 0.018], [0.039, 0.039, 0, 0.018, 0.018], [0.0, 0.055, 0, 0.018, 0.018], [-0.039, 0.039, 0, 0.018, 0.018], [-0.055, 0.0, 0, 0.018, 0.018], [-0.039, -0.039, 0, 0.018, 0.018], [0.0, -0.055, 0, 0.018, 0.018], [0.039, -0.039, 0, 0.018, 0.018]], "closed": true, "sides": 5, "at": [-0.25, 1.08, -0.065], "near": true, "basis": "proposed", "source": "house"}
+ ]
+}

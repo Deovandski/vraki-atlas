@@ -1,0 +1,37 @@
+{
+ "format": 1,
+ "view": "sanbi-castle-southwest",
+ "told": ["main"],
+ "surfaces": [
+  {"id": "walls", "part": "walls", "look": "plaster", "colour": "f6f4ea", "basis": "drawn", "source": "Vol1/2_4.png and Vol1/0_1.png: plain white. No picture shows this floor, so here it is a guess"},
+  {"id": "floor", "part": "floor", "look": "planks", "colour": "a9764a", "basis": "stated", "source": "Vol1/2_4.png and Vol3/2_3.png: wooden planks. No picture shows this floor, so here it is a guess"},
+  {"id": "ceiling", "part": "ceiling", "look": "plaster", "colour": "f6f4ea", "high": 3.7, "basis": "proposed", "source": "White, as in the castle's house. How high it is, is an estimate: a storey is 4 metres"}
+ ],
+ "openings": [
+  {"id": "front", "kind": "door", "model": "castle-double-door", "rooms": ["main"], "at": [320, 36], "size": [1.8, 2.5, 0.16], "arch": 0.55, "door": "front", "faces": 180, "basis": "drawn", "source": "The way out to the grounds. Brown with a round top, as the doors of the castle in Vol3/2_1.png. Its size is an estimate"},
+  {"id": "window-south", "kind": "window", "model": "tower-window", "rooms": ["main"], "at": [320, 372], "up": 0.9, "size": [1.2, 1.9, 0.16], "arch": 0.6, "faces": 0, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower has a window here, on another floor. Vol1/0_1.png, Vol1/2_4.png and Vol3/2_3.png: an arched window in a brown frame. Its size is an estimate"},
+  {"id": "window-east", "kind": "window", "model": "tower-window", "rooms": ["main"], "at": [488, 204], "up": 1.7, "size": [1.2, 1.9, 0.16], "arch": 0.6, "faces": 270, "basis": "proposed", "source": "Claude's idea: a window over the stairs, as in Vol1/2_4.png. How high it is, is an estimate"}
+ ],
+ "things": [
+  {"id": "stairs", "kind": "stairs", "model": "tower-stairs-first", "room": "main", "at": [389.5, 174.5], "size": [4.05, 5.03, 5.75], "faces": 180, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan of a tower: the stairs are in the northeast. Vol1/2_4.png shows how they look. Which way round they go up is a proposal"},
+  {"id": "jars-1", "kind": "shelf", "room": "main", "at": [176.3, 262.1], "size": [1.1, 3, 0.35], "faces": 68, "colour": "6b4326", "basis": "stated", "source": "Vol 1, Chapter II: jars of flesh, bones and feathers on the left, up to the ceiling. Where each shelf stands is a guess"},
+  {"id": "jars-2", "kind": "shelf", "room": "main", "at": [165, 204], "size": [1.1, 3, 0.35], "faces": 90, "colour": "6b4326", "basis": "stated", "source": "Vol 1, Chapter II: jars of flesh, bones and feathers on the left, up to the ceiling. Where each shelf stands is a guess"},
+  {"id": "jars-3", "kind": "shelf", "room": "main", "at": [176.3, 145.9], "size": [1.1, 3, 0.35], "faces": 112, "colour": "6b4326", "basis": "stated", "source": "Vol 1, Chapter II: jars of flesh, bones and feathers on the left, up to the ceiling. Where each shelf stands is a guess"},
+  {"id": "workbench-1", "kind": "table", "room": "main", "at": [214, 206], "size": [1.4, 0.85, 0.6], "faces": 90, "basis": "stated", "source": "Vol 1, Chapter II: workbenches with knives on the left. Their size and place are guesses"},
+  {"id": "workbench-2", "kind": "table", "room": "main", "at": [240.8, 124.8], "size": [1.2, 0.85, 0.6], "faces": 135, "basis": "stated", "source": "Vol 1, Chapter II: workbenches with knives on the left. Their size and place are guesses"},
+  {"id": "cauldron-large", "kind": "cauldron", "room": "main", "at": [258, 312], "size": [0.9, 0.8, 0.9], "faces": 180, "basis": "stated", "source": "Vol 1, Chapter II: small and large cauldrons. Their size and place are guesses"},
+  {"id": "cauldron-small-1", "kind": "cauldron", "room": "main", "at": [224, 282], "size": [0.5, 0.45, 0.5], "faces": 180, "basis": "stated", "source": "Vol 1, Chapter II: small and large cauldrons. Their size and place are guesses"},
+  {"id": "cauldron-small-2", "kind": "cauldron", "room": "main", "at": [290, 336], "size": [0.5, 0.45, 0.5], "faces": 180, "basis": "stated", "source": "Vol 1, Chapter II: small and large cauldrons. Their size and place are guesses"},
+  {"id": "wall-books", "kind": "bookshelf", "model": "wall-bookshelf", "room": "main", "at": [402.1, 72.6], "up": 1, "size": [1.6, 1.24, 0.25], "faces": 212, "basis": "drawn", "source": "Vol2/5_1.png and Vol2/8_1.png: three long shelves of coloured books on the wall. Vol 1, Chapter II: the bookshelves are on the right. Under the high part of the stairs is a guess"},
+  {"id": "bookshelf", "kind": "bookshelf", "room": "main", "at": [370.5, 350.6], "size": [0.9, 2, 0.3], "faces": 341, "basis": "stated", "source": "Vol 1, Chapter II: bookshelves on the right. Its size and place are guesses"},
+  {"id": "stone-table", "kind": "table", "room": "main", "at": [377.3, 130.7], "size": [1.3, 0.85, 0.6], "faces": 218, "colour": "a9a69c", "basis": "drawn", "source": "Vol2/5_1.png and Vol2/8_1.png: a table of grey stone with a small stove on it, by the shelves of books. Its size is an estimate"},
+  {"id": "table-stove", "kind": "oven", "room": "main", "at": [385.8, 138.2], "up": 0.85, "size": [0.32, 0.3, 0.32], "faces": 218, "colour": "8d8a84", "basis": "drawn", "source": "Vol2/5_1.png and Vol2/8_1.png: a table of grey stone with a small stove on it, by the shelves of books. Its size is an estimate"},
+  {"id": "grinder-table", "kind": "table", "room": "main", "at": [390, 215], "size": [1.3, 0.85, 0.6], "faces": 270, "basis": "stated", "source": "Vol 1, Chapter II: a table with grinders and boxes of green wood full of blue stones. Its size and place are guesses"},
+  {"id": "stone-box-1", "kind": "crate", "room": "main", "at": [390, 199], "up": 0.85, "size": [0.3, 0.2, 0.24], "faces": 270, "colour": "5f9a52", "basis": "stated", "source": "Vol 1, Chapter II: a table with grinders and boxes of green wood full of blue stones. Its size and place are guesses"},
+  {"id": "stone-box-2", "kind": "crate", "room": "main", "at": [390, 216], "up": 0.85, "size": [0.3, 0.2, 0.24], "faces": 270, "colour": "5f9a52", "basis": "stated", "source": "Vol 1, Chapter II: a table with grinders and boxes of green wood full of blue stones. Its size and place are guesses"},
+  {"id": "used-stones", "kind": "crate", "room": "main", "at": [389, 258], "size": [0.6, 0.5, 0.5], "faces": 270, "colour": "c9a066", "basis": "stated", "source": "Vol 1, Chapter II: a crate of raw wood for used stones, at the foot of the table. Its size is a guess"},
+  {"id": "lamp-1", "kind": "lamp", "model": "jar-lamp", "room": "main", "at": [262, 180], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "stated", "source": "Vol 1, Chapter II: metal jar lamps hang above. Vol1/2_5.png shows the kind. Where they hang is a guess"},
+  {"id": "lamp-2", "kind": "lamp", "model": "jar-lamp", "room": "main", "at": [330, 262], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "stated", "source": "Vol 1, Chapter II: metal jar lamps hang above. Vol1/2_5.png shows the kind. Where they hang is a guess"},
+  {"id": "lamp-3", "kind": "lamp", "model": "jar-lamp", "room": "main", "at": [352, 160], "up": 2.4, "size": [0.24, 0.46, 0.24], "faces": 180, "basis": "stated", "source": "Vol 1, Chapter II: metal jar lamps hang above. Vol1/2_5.png shows the kind. Where they hang is a guess"}
+ ]
+}

@@ -529,9 +529,11 @@ test('one bumps into the pillars of an arch and walks under it', () => {
 });
 
 test('the castle’s picture has a drawing for everything that stands in its rooms', () => {
-  for (const floor of [1, 2])
-    for (const t of read<Place>(`models/places/sanbi-castle-${floor}.json`).things) {
-      assert.ok(PIECES[t.kind], `${t.id}: a ${t.kind}`);
+  const floors = fs.readdirSync(path.join(ROOT, 'models/places')).filter((f) => f.startsWith('sanbi-castle-'));
+  assert.equal(floors.length, 14);
+  for (const floor of floors)
+    for (const t of read<Place>(`models/places/${floor}`).things) {
+      assert.ok(PIECES[t.kind], `${floor}, ${t.id}: a ${t.kind}`);
       assert.ok(t.size && t.room, t.id);
     }
 });

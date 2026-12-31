@@ -1,0 +1,57 @@
+{
+ "format": 1,
+ "id": "battlefield-table",
+ "name": "Table with a carved battlefield",
+ "status": "draft",
+ "what": "A small table for two. A battlefield is carved into its top and painted: green ground, a river, hills and trees, with the figures of two armies.",
+ "sizes": {"basis": "proposed", "source": "No picture shows it. Its size is an estimate for two people"},
+ "sources": {
+  "text": "Vol 1, Chapter II: in the living room of the southeast tower there is a table for two, carved as a battlefield and painted, with figures on it",
+  "look": "What is on the battlefield, and its colours, are Claude's proposal"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a5a34", "material": "wood"},
+  {"id": "grass", "colour": "6f9a4a", "material": "wood"},
+  {"id": "water", "colour": "4a8ab8", "material": "wood"},
+  {"id": "hill", "colour": "8a7a4a", "material": "wood"},
+  {"id": "tree", "colour": "3f6e3a", "material": "wood"},
+  {"id": "army-red", "colour": "a8303c", "material": "wood"},
+  {"id": "army-blue", "colour": "2f5fa8", "material": "wood"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.9, 0.9, 0.7]}
+ ],
+ "parts": [
+  {"id": "top", "form": "box", "paint": "wood", "size": [0.9, 0.06, 0.7], "at": [0, 0.69, 0], "basis": "stated", "source": "text"},
+  {"id": "ground", "form": "box", "paint": "grass", "size": [0.8, 0.02, 0.6], "at": [0, 0.75, 0], "basis": "proposed", "source": "look"},
+  {"id": "leg-west-north", "form": "box", "paint": "wood", "size": [0.07, 0.69, 0.07], "at": [-0.38, 0, -0.28], "basis": "proposed", "source": "look"},
+  {"id": "leg-west-south", "form": "box", "paint": "wood", "size": [0.07, 0.69, 0.07], "at": [-0.38, 0, 0.28], "basis": "proposed", "source": "look"},
+  {"id": "rim-west", "form": "box", "paint": "wood", "size": [0.05, 0.05, 0.7], "at": [-0.425, 0.75, 0], "basis": "proposed", "source": "look"},
+  {"id": "leg-east-north", "form": "box", "paint": "wood", "size": [0.07, 0.69, 0.07], "at": [0.38, 0, -0.28], "basis": "proposed", "source": "look"},
+  {"id": "leg-east-south", "form": "box", "paint": "wood", "size": [0.07, 0.69, 0.07], "at": [0.38, 0, 0.28], "basis": "proposed", "source": "look"},
+  {"id": "rim-east", "form": "box", "paint": "wood", "size": [0.05, 0.05, 0.7], "at": [0.425, 0.75, 0], "basis": "proposed", "source": "look"},
+  {"id": "rim-north", "form": "box", "paint": "wood", "size": [0.8, 0.05, 0.05], "at": [0, 0.75, -0.325], "basis": "proposed", "source": "look"},
+  {"id": "rim-south", "form": "box", "paint": "wood", "size": [0.8, 0.05, 0.05], "at": [0, 0.75, 0.325], "basis": "proposed", "source": "look"},
+  {"id": "river", "form": "sheet", "paint": "water", "plane": "flat", "outline": [[-0.06, -0.3], [0.03, -0.3], [0.09, -0.12], [0.02, 0.08], [0.08, 0.3], [-0.02, 0.3], [-0.07, 0.08], [0, -0.1]], "thick": 0.008, "at": [0, 0.772, 0], "basis": "proposed", "source": "look"},
+  {"id": "hill-1", "form": "turned", "paint": "hill", "profile": [[0.1, 0], [0.07, 0.048], [0, 0.08]], "sides": 8, "at": [-0.28, 0.77, -0.17], "basis": "proposed", "source": "look"},
+  {"id": "hill-2", "form": "turned", "paint": "hill", "profile": [[0.11, 0], [0.077, 0.06], [0, 0.1]], "sides": 8, "at": [0.27, 0.77, 0.16], "basis": "proposed", "source": "look"},
+  {"id": "hill-3", "form": "turned", "paint": "hill", "profile": [[0.07, 0], [0.049, 0.03], [0, 0.05]], "sides": 8, "at": [0.3, 0.77, -0.2], "basis": "proposed", "source": "look"},
+  {"id": "tree-1", "form": "turned", "paint": "tree", "profile": [[0.022, 0], [0, 0.06]], "sides": 6, "at": [-0.33, 0.77, 0.1], "near": true, "basis": "proposed", "source": "look"},
+  {"id": "tree-2", "form": "turned", "paint": "tree", "profile": [[0.022, 0], [0, 0.06]], "sides": 6, "at": [-0.27, 0.77, 0.17], "near": true, "basis": "proposed", "source": "look"},
+  {"id": "tree-3", "form": "turned", "paint": "tree", "profile": [[0.022, 0], [0, 0.06]], "sides": 6, "at": [-0.35, 0.77, 0.2], "near": true, "basis": "proposed", "source": "look"},
+  {"id": "tree-4", "form": "turned", "paint": "tree", "profile": [[0.022, 0], [0, 0.06]], "sides": 6, "at": [0.17, 0.77, -0.24], "near": true, "basis": "proposed", "source": "look"},
+  {"id": "tree-5", "form": "turned", "paint": "tree", "profile": [[0.022, 0], [0, 0.06]], "sides": 6, "at": [0.2, 0.77, -0.1], "near": true, "basis": "proposed", "source": "look"},
+  {"id": "figure-red-1", "form": "turned", "paint": "army-red", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [-0.13, 0.77, -0.12], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-red-2", "form": "turned", "paint": "army-red", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [-0.175, 0.77, -0.12], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-red-3", "form": "turned", "paint": "army-red", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [-0.13, 0.77, -0.03], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-red-4", "form": "turned", "paint": "army-red", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [-0.175, 0.77, -0.03], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-red-5", "form": "turned", "paint": "army-red", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [-0.13, 0.77, 0.06], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-red-6", "form": "turned", "paint": "army-red", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [-0.175, 0.77, 0.06], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-blue-1", "form": "turned", "paint": "army-blue", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [0.13, 0.77, -0.08], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-blue-2", "form": "turned", "paint": "army-blue", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [0.175, 0.77, -0.08], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-blue-3", "form": "turned", "paint": "army-blue", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [0.13, 0.77, 0.01], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-blue-4", "form": "turned", "paint": "army-blue", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [0.175, 0.77, 0.01], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-blue-5", "form": "turned", "paint": "army-blue", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [0.13, 0.77, 0.1], "near": true, "basis": "stated", "source": "text"},
+  {"id": "figure-blue-6", "form": "turned", "paint": "army-blue", "profile": [[0.012, 0], [0.008, 0.03], [0.01, 0.04], [0, 0.05]], "sides": 6, "at": [0.175, 0.77, 0.1], "near": true, "basis": "stated", "source": "text"}
+ ]
+}
