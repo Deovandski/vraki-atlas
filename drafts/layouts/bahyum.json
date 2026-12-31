@@ -4,7 +4,7 @@
  "name": "Bahyum",
  "kind": "city",
  "status": "draft",
- "frame": {"space": "world", "view": "top", "bounds": [1845, 300, 2032, 420], "metres_per_unit": 2.7, "scale_basis": "proposed: a watchtower is 8 metres across, like the towers of Sanbi Castle"},
+ "frame": {"space": "world", "view": "top", "bounds": [1845, 300, 2032, 420], "metres_per_unit": 2.7, "scale_basis": "proposed: a watchtower is 8 metres across, as the towers of Sanbi Castle were until 2026-12-31"},
  "ground": [],
  "ways": [
   {"id": "ring-road-1", "kind": "ring-road", "name": null, "points": [[1872, 359], [1884, 354], [1892, 352], [1900, 354], [1907, 360], [1912, 367], [1905, 375], [1897, 381], [1888, 382.5], [1880, 380.5], [1874, 375], [1870, 367]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png: the black ring, which is a road: Deovandski, 2026-12-24 (World Lore Q&A › World Map, M33)"},

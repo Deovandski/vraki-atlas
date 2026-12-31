@@ -109,6 +109,12 @@ test('each place hears who lives there', () => {
   assert.ok(all.zones.every((z) => !z.day.includes('winga/twee')));
   assert.ok(town('gandew').day.includes('winga/twee'));
   assert.ok(!town('cruro').day.includes('winga/twee'));
+  // The bem-te-vi's call is the Benti's, and no Winga has it.
+  const bemTeVi = [...told.voices.voices, ...told.voices.others].flatMap((v) =>
+    v.calls.filter((c) => c.like?.latin === 'Pitangus sulphuratus').map((c) => `${v.name}/${c.id}`),
+  );
+  assert.deepEqual(bemTeVi, ['Benti/call']);
+  assert.ok(zone('sanbi-forests-west').dawn.includes('benti/call'));
   // White Roundies are at home in the far south, and come to the coasts in winter.
   assert.equal(zone('whiteland-sea').seasons['white-roundies/rumble'], undefined);
   assert.deepEqual(zone('freeish-forests-south').seasons['white-roundies/rumble'], ['winter']);

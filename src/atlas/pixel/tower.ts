@@ -24,7 +24,7 @@ import type { Room } from './inside.ts';
 
 const PLACES = [southwest1, southwest2, southwest3, southwest4, south1, south2, south3, south4, southeast1, southeast2, southeast3, southeast4] as unknown as Place[];
 const FLIGHTS = [ground, upper, top] as unknown as Shape[];
-/** The middle of the tower, and how far out its wall reaches: 4 metres. */
+/** The middle of the tower, and how far out its wall reaches: 5 metres. */
 const MIDDLE: Point = [320, 204], OUT = 188;
 
 const within = ([x, y]: Point, area: Point[]): boolean => area.reduce((is, [ax, ay], i) => { const [bx, by] = area[(i + 1) % area.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !is : is; }, false);
@@ -67,7 +67,7 @@ function railing(c: Canvas, t: Thing, metres: number): void {
 function fences(g: Grid, whole: [number, number], split: number): void {
   for (let y = 0; y < g.length; y++) for (let x = 0; x < g[0].length; x++) {
     const [dx, dy] = [x * CELL + 2 - MIDDLE[0], y * CELL + 2 - MIDDLE[1]], r = Math.hypot(dx, dy), a = ((Math.atan2(dx, -dy) * 180) / Math.PI + 380) % 360 - 20;
-    if ((r > 113 && r < 120 && a > whole[0] && a < whole[1]) || (r > 113 && Math.abs(a - split) < 2.2)) g[y][x] = '#';
+    if ((r > 122 && r < 130 && a > whole[0] && a < whole[1]) || (r > 122 && Math.abs(a - split) < 2.2)) g[y][x] = '#';
   }
 }
 
@@ -85,7 +85,7 @@ export function towerFloor(c: Canvas, view: string, metres: number, rooms: Room[
   const below = place.holes?.[0] && PLACES.find((p) => p.view === place.holes![0].below.view)!, came = below?.things.find((q) => q.kind === 'stairs');
   if (below && came) down(c, came, metres, place.holes![0].area as Point[], surfaceOf(below, place.holes![0].below.room, 'floor')!.colour);
   if (stairs) up(c, stairs, metres); if (came) railing(c, came, metres);
-  fences(g, main ? [60, 118] : [-5, 68], main ? 58 : 34);
+  fences(g, main ? [44, 89] : [-2, 50], main ? 43 : 24);
   furnish(c, place, metres, lamps);
   // Who is there: that isn't true for good, so it is only in the picture.
   if (view === 'sanbi-castle-southwest') t.person(c, 318, 214, 'f6f4ea');

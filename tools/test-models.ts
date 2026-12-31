@@ -559,7 +559,7 @@ test('a shape borrows the parts it names from another one, and only those', () =
 });
 test('the numbers of a creature fit its models', () => {
   const list = read<Creatures>('models/creatures.json'),
-    { creatures } = list,
+    creatures = list.creatures.filter((c) => c.id === 'big-winga'),
     shapes = new Map(
       ['big-winga', 'big-winga-flying', 'big-winga-seat', 'big-winga-seat-flying'].map((id) => [
         id,
@@ -575,6 +575,16 @@ test('the numbers of a creature fit its models', () => {
   assert.match(say({ facts: told('wings', 9) }), /its "wings" is 9 metres, and its model has 7\.5/);
   assert.match(say({ facts: told('tall', 2) }), /its "tall" is 2 metres/);
   assert.match(say({ models: [{ ...creatures[0].models[0], model: 'dragon' }] }), /no model called "dragon"/);
+});
+test('a creature without a model says in words what it looks like', () => {
+  const list = read<Creatures>('models/creatures.json'),
+    benti = list.creatures.find((c) => c.id === 'benti')!,
+    say = (looks: typeof benti.looks): string =>
+      creatureProblems({ ...list, creatures: [{ ...benti, looks }] }, new Map()).join('; ');
+  assert.equal(say(benti.looks), '');
+  assert.match(say([]), /neither a model nor a word/);
+  assert.match(say([{ ...benti.looks![0], source: '' }]), /size: needs an id, the look in words/);
+  assert.match(say([benti.looks![0], benti.looks![0]]), /the look "size" twice/);
 });
 test('the races and the guards fit their models, the people and the layouts', () => {
   const f = read<Folk>('models/folk.json'),

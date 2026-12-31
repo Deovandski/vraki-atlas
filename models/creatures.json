@@ -5,9 +5,24 @@
   "What each looks like is a model of models/made/. The World Lore says what they are, and it wins.",
   "`models` has what it looks like while it stands and while it flies, and what a rider needs on it. Both have the same zero, so they are put down at one spot.",
   "`wings` says where a wing turns in the model that flies: every part whose id starts with `parts`, around the spot `at`.",
+  "`looks` says in words what it looks like. A creature without a model yet has only that.",
   "One fact on a line. `basis` is as in a layout: drawn, stated or proposed."
  ],
  "creatures": [
+  {
+   "id": "benti",
+   "name": "Benti",
+   "models": [],
+   "wings": [],
+   "facts": [],
+   "looks": [
+    {"id": "size", "say": "It is a small bird.", "basis": "stated", "source": "Deovandski, 2026-12-31: \"the small bird Benti\". How small, nobody has said yet"},
+    {"id": "colours", "say": "It is black and blue.", "basis": "stated", "source": "Deovandski, 2026-12-31: \"a puffy black and blue bird\". Which part has which colour, nobody has said yet"},
+    {"id": "body", "say": "It is puffy, and looks nearly perfectly round.", "basis": "stated", "source": "Deovandski, 2026-12-31: \"it looks nearly perfect round\""},
+    {"id": "beak", "say": "Its beak is small.", "basis": "stated", "source": "Deovandski, 2026-12-31: \"with a small beak\""},
+    {"id": "feathers", "say": "Its feathers are normal ones inside, and outside something like wool comes out of them.", "basis": "stated", "source": "Deovandski, 2026-12-31: \"normal feathers inside but outside it has this wool like thing coming out\""}
+   ]
+  },
   {
    "id": "big-winga",
    "name": "Big Winga",
