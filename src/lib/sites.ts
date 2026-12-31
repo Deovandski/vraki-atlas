@@ -2,6 +2,7 @@
 // that are online belong here. The pictures are each site's own home page, in src/assets/sites/ (960 x 600): take one
 // again when that site's home page looks different.
 import type { ImageMetadata } from 'astro';
+import deovandski from '../assets/sites/deovandski.webp';
 import husbandoutworld from '../assets/sites/husbandoutworld.webp';
 import lenders from '../assets/sites/the-lenders-of-vraki.webp';
 import sinoi from '../assets/sites/sinoi-the-fisherman.webp';
@@ -49,7 +50,7 @@ export const WRITERS_ROOM: ProjectSite = {
   picture: writersRoom,
 };
 
-/** The rest, in the order they are shown: the games, then the campaign, then the tools. */
+/** The rest, in the order they are shown: the games, then the campaign, then the tools, and Deovandski's own website last. */
 export const SITES: ProjectSite[] = [
   {
     id: 'sinoi-the-fisherman',
@@ -100,15 +101,15 @@ export const SITES: ProjectSite[] = [
       'The Windows app of 2017 that turned English into Vraki, the writing behind the series, with its converter working in the browser.',
     picture: windows,
   },
+  {
+    id: 'deovandski',
+    name: 'Deovandski’s website',
+    href: AUTHOR_URL,
+    kind: 'The author',
+    about: 'Who is behind the series, the games and the Atlas, and what else Deovandski makes.',
+    picture: deovandski,
+  },
 ];
-
-export const AUTHOR_SITE: ProjectSite = {
-  id: 'deovandski',
-  name: 'Deovandski’s website',
-  href: AUTHOR_URL,
-  kind: 'The author',
-  about: 'Who is behind the series, the games and the Atlas, and what else Deovandski makes.',
-};
 
 /** The research behind the Atlas, as pages on the series' website. */
 export const WHITE_PAPERS_URL = `${SERIES_URL}white-papers/`;

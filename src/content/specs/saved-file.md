@@ -24,7 +24,7 @@ why:
   - { what: "Every data file has one item on each line", because: "Two people can change the same town without getting in each other’s way, and a pull request shows exactly what moved." }
   - { what: "A file, and not a button that publishes", because: "Deovandski, 2026-12-24: “generate a JSON file that I’ll drop for you to make it official”." }
 papers: [one-world-many-games]
-see: { page: "guide/", name: "The Guide" }
+see: { page: "about/#guide", name: "The guide on the About page" }
 ---
 
 A change in the file names its list, its id and only the fields that differ, with what they were and what they are now. It also carries the notes left for Claude. The file says which commit of the official map it was made on.

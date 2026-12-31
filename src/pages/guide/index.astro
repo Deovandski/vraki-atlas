@@ -1,0 +1,21 @@
+---
+// The guide moved to the About page (2026-12-31). This only sends old links there, the one to Privacy included.
+import { SITE_NAME, url } from '../../lib/site';
+const guide = url('about/#guide');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{SITE_NAME} · Guide</title>
+  <meta name="robots" content="noindex, nofollow">
+  <script is:inline define:vars={{ guide, privacy: url('about/#privacy') }}>
+    location.replace(location.hash === '#privacy' ? privacy : guide);
+  </script>
+  <noscript><meta http-equiv="refresh" content={`0; url=${guide}`}></noscript>
+</head>
+<body>
+  <p>The guide is on the <a href={guide}>About page</a> now.</p>
+</body>
+</html>
