@@ -41,6 +41,8 @@ What stands where is a list for each town and each floor. A thing stands at a sp
 
 The same list can say how the rooms look: the walls, the floor and the ceiling, every window and door with its size, and the guards who stand there. A door says which two rooms it joins, or which way out it is. So a program can check that no way through a wall was forgotten, and that nothing stands in front of a door.
 
+A staircase stands on the floor where it starts, and its model reaches up to the next one. The floor above says where it is open. One walks up on the steps themselves, so each step is a body of its own.
+
 Street lamps stand in rows, so a road only says how far apart they are. The program works out every spot, equally far apart, clear of the crossings and never in the sea, and writes them into a list for the games.
 
 How the houses of a town stand is a short list too: how straight their rows are, how far apart they are and how many storeys they have. A game fills the streets between the named houses with it. What is true of a whole kingdom is written once, with the towns and villages it holds for. The list also has the colours of the walls, the roofs and the light, and the lamp that hangs by the door.

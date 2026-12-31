@@ -5,11 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { Place, V2 } from '../src/models/model.ts';
+import type { Box, Place, Shape, V2 } from '../src/models/model.ts';
 import {
   roomProblems,
   step,
   surfaceOf,
+  type Hole,
   type Opening,
   type Post,
   type Rooms,
@@ -34,6 +35,7 @@ const HOUSE: Rooms = {
   joins: [{ rooms: ['hall', 'den'], at: [106, 50] }],
   doors: [{ id: 'out', at: [50, -2] }],
   guards: new Set(['watch']),
+  others: new Map([['cellar', new Map([['vault', square(0, 0, 60, 60)]])]]),
 };
 const made = { basis: 'proposed', source: 'made up' } as const;
 const WAY: Opening = {
@@ -107,6 +109,66 @@ test('a guard in a room is one of the known guards, and stands inside', () => {
   assert.match(wrong({ posts: [{ ...GUARD, guard: 'cook' }] }), /no guard called "cook"/);
   assert.match(wrong({ posts: [{ ...GUARD, at: [50, 50] }] }), /stands outside of den/);
   assert.match(wrong({ posts: [GUARD, GUARD] }), /has "guard" twice/);
+});
+test('where a floor is open, there is a room under it, and nothing stands there', () => {
+  const well: Hole = {
+    ...made,
+    id: 'well',
+    room: 'hall',
+    area: square(10, 10, 40, 40),
+    below: { view: 'cellar', room: 'vault' },
+  };
+  const crate = {
+    ...made,
+    id: 'crate',
+    kind: 'crate',
+    room: 'hall',
+    faces: 180,
+    size: [1, 1, 1] as [number, number, number],
+  };
+  assert.equal(wrong({ holes: [well] }), '');
+  assert.match(wrong({ holes: [{ ...well, room: 'attic' }] }), /no room called "attic"/);
+  assert.match(wrong({ holes: [{ ...well, area: square(10, 10, 95, 40) }] }), /reaches out of hall/);
+  assert.match(wrong({ holes: [{ ...well, area: square(10, 10, 60, 40) }] }), /isn't over vault/);
+  assert.match(
+    wrong({
+      holes: [
+        {
+          ...well,
+          area: [
+            [10, 10],
+            [20, 20],
+          ],
+        },
+      ],
+    }),
+    /three corners or more/,
+  );
+  assert.match(wrong({ holes: [{ ...well, below: { view: 'cellar', room: 'den' } }] }), /needs the room "below" it/);
+  assert.match(wrong({ holes: [well], things: [{ ...crate, at: [30, 30] }] }), /well: crate would fall into it/);
+  assert.equal(wrong({ holes: [well], things: [{ ...crate, at: [30, 30], up: 2 }] }), '');
+  assert.equal(wrong({ holes: [well], things: [{ ...crate, at: [70, 70] }] }), '');
+});
+test('the staircase of Sanbi Castle goes up to the second floor, right under the opening in it', () => {
+  const stairs = read<Shape>('models/shapes/castle-staircase.json'),
+    { metres_per_unit: metres } = read<{ metres_per_unit: number }>('views/sides/sanbi-castle-1.json'),
+    [thing] = read<Place>('models/places/sanbi-castle-1.json').things.filter((t) => t.kind === 'stairs'),
+    [hole] = read<Place>('models/places/sanbi-castle-2.json').holes!,
+    steps = stairs.parts.filter((p) => p.id.startsWith('step-')) as Box[],
+    tops = steps.map((p) => p.at![1] + p.size[1]);
+  // The last step up is the floor of the second storey, 4 metres high.
+  tops.push(4);
+  tops.slice(1).forEach((y, n) => assert.ok(Math.abs(y - tops[n] - 4 / tops.length) < 0.01, `step ${n + 2}`));
+  for (const p of steps)
+    for (const [i, j] of [
+      [-1, -1],
+      [1, 1],
+    ]) {
+      const x = thing.at![0] + (p.at![0] + (i * p.size[0]) / 2) / metres,
+        y = thing.at![1] + (p.at![2] + (j * p.size[2]) / 2) / metres;
+      assert.ok(x > hole.area[0][0] - 1 && x < hole.area[2][0] + 1, p.id);
+      assert.ok(y > hole.area[0][1] - 1 && y < hole.area[2][1] + 1, p.id);
+    }
 });
 test('the four ways a wall can look', () => {
   assert.deepEqual([0, 90, 180, 270].map(step), [

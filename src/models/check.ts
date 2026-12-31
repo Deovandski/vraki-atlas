@@ -104,7 +104,8 @@ export function shapeProblems(s: Shape, byHand = false): string[] {
   else
     s.solid.forEach((b, i) => {
       const say = (x: string): void => void out.push(`solid ${i + 1}: ${x}`);
-      strange(b, ['form', 'at', 'size', 'turn']).forEach(say);
+      strange(b, ['form', 'at', 'size', 'up', 'turn']).forEach(say);
+      if (b.up !== undefined && !(b.up > 0)) say('its "up" is over 0, or left out');
       if (!['box', 'round'].includes(b.form)) say('is a box or round');
       if (!numbers(b.at, 2)) say('needs two numbers in "at"');
       if (!numbers(b.size, 3) || b.size.some((v) => v <= 0)) say('needs a "size" of three numbers over 0');
@@ -169,7 +170,11 @@ export function solidProblems(solid: Solid[], meshes: { at: number[]; tri: numbe
       for (let u = 0; u <= n && !out.length; u++)
         for (let w = 0; w <= n - u; w++) {
           const [x, y, z] = a.map((v, k) => v + ((b[k] - v) * u + (c[k] - v) * w) / n);
-          if (y > 0.3 && y < HEAD && !solid.some((s) => y <= s.size[1] + 0.05 && on(s, x, z, 0.05))) {
+          if (
+            y > 0.3 &&
+            y < HEAD &&
+            !solid.some((s) => y >= (s.up ?? 0) - 0.05 && y <= (s.up ?? 0) + s.size[1] + 0.05 && on(s, x, z, 0.05))
+          ) {
             const spot = [x, y, z].map((v) => Math.round(v * 100) / 100 || 0).join(', ');
             out.push(`one could walk through what is at [${spot}]: add it to "solid"`);
             break;
@@ -177,14 +182,14 @@ export function solidProblems(solid: Solid[], meshes: { at: number[]; tri: numbe
         }
     }
   // As far as it reaches from its middle: a turned box a bit less than its corners, which is near enough to find a mistake.
-  solid.forEach(({ at, size, turn }, i) => {
+  solid.forEach(({ at, size, up = 0, turn }, i) => {
     const [w, d] = turn ? [Math.min(size[0], size[2]), Math.min(size[0], size[2])] : [size[0], size[2]];
     if (
       at[0] - w / 2 < lo[0] - 0.1 ||
       at[0] + w / 2 > hi[0] + 0.1 ||
       at[1] - d / 2 < lo[2] - 0.1 ||
       at[1] + d / 2 > hi[2] + 0.1 ||
-      size[1] > hi[1] + 0.1
+      up + size[1] > hi[1] + 0.1
     )
       out.push(`solid ${i + 1}: is larger than the model`);
   });
@@ -222,7 +227,7 @@ export function foot({ at, size, faces }: Pick<Thing, 'at' | 'size' | 'faces'>, 
   ).map(([x, y]) => [at![0] + x * Math.cos(a) - y * Math.sin(a), at![1] + x * Math.sin(a) + y * Math.cos(a)]);
 }
 export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: Atlas): string[] {
-  const out: string[] = strange(p, ['format', 'view', 'told', 'things', 'surfaces', 'openings', 'posts']),
+  const out: string[] = strange(p, ['format', 'view', 'told', 'things', 'surfaces', 'openings', 'posts', 'holes']),
     points = atlas.points.get(p.view),
     rooms = atlas.rooms.get(p.view),
     metres = atlas.metres.get(p.view);
@@ -269,10 +274,10 @@ export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: 
       else if (!(t.size ? foot(t, metres) : [t.at]).every((q) => inside(q, area))) say(`stands outside of ${t.room}`);
     } else if (rooms?.size) say('needs a "room"');
   }
-  if (p.surfaces || p.openings || p.posts) {
+  if (p.surfaces || p.openings || p.posts || p.holes) {
     const inner = atlas.inner?.get(p.view);
     if (!inner || !metres || !rooms) out.push('has rooms to tell of, and its view has none with a scale');
-    else out.push(...roomProblems(p, models, { ...inner, areas: rooms, metres }));
+    else out.push(...roomProblems(p, models, { ...inner, areas: rooms, others: atlas.rooms, metres }));
   }
   return out;
 }

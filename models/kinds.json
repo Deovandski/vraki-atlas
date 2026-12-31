@@ -29,6 +29,7 @@
  {"id": "rug", "what": "A cloth on the floor, to walk on", "walk": "over"},
  {"id": "shelf", "what": "Shelves for anything but books"},
  {"id": "sink", "what": "To wash hands or dishes in, with its water above it"},
+ {"id": "stairs", "what": "Steps from one floor up to the next. Its model says how high each step is", "walk": "up"},
  {"id": "statue", "what": "A figure of somebody or something"},
  {"id": "stool", "what": "A seat without a back"},
  {"id": "table", "what": "A table, with the seats around it as things of their own"},

@@ -1,6 +1,6 @@
 // 3D models for games that are walked through: what a thing looks like (models/shapes/), and what stands where
 // (models/places/). The format is in models/README.md. No screen code, and nothing here reads a file.
-import type { Opening, Post, Surface } from './rooms.ts';
+import type { Hole, Opening, Post, Surface } from './rooms.ts';
 
 export const FORMAT = 1;
 export type V2 = [number, number];
@@ -84,13 +84,15 @@ export interface Tube extends Any {
 }
 export type Part = Box | Ball | Turned | Sheet | Tube;
 
-/** Something one bumps into, from the ground up: a box or a round thing. */
+/** Something one bumps into: a box or a round thing. */
 export interface Solid {
   form: 'box' | 'round';
   /** The middle of its foot: east and south of the model's own zero. */
   at: V2;
   /** Wide, high and deep, in metres. A round one is an oval of that width and depth. */
   size: V3;
+  /** Where it starts, in metres over the ground, such as a step one walks under. Left out, on the ground. */
+  up?: number;
   /** Degrees clockwise, seen from above. */
   turn?: number;
 }
@@ -161,16 +163,18 @@ export interface Place {
   /** The rooms whose furniture is all here, so nothing has to be made up in them. */
   told: string[];
   things: Thing[];
-  /** How its rooms look, their windows and doors, and the guards in them (src/models/rooms.ts). */
+  /** How its rooms look, their windows and doors, the guards in them, and where the floor is open (src/models/rooms.ts). */
   surfaces?: Surface[];
   openings?: Opening[];
   posts?: Post[];
+  holes?: Hole[];
 }
 export interface Kind {
   id: string;
   what: string;
-  /** `over`: it lies on the ground, and one walks over it. Left out, one bumps into it. */
-  walk?: 'over';
+  /** `over`: it lies on the ground, and one walks over it. `up`: one walks up it, on what is `solid` of its model. Left
+   *  out, one bumps into it. */
+  walk?: 'over' | 'up';
 }
 
 /** One thing that is true about the houses of a town or a kingdom (models/houses.json). */

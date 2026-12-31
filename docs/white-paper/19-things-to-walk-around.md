@@ -198,7 +198,15 @@ A program checks these lists. Two rooms that meet need a door between them, each
 
 Four things were not clear from the pictures, and Deovandski answered them on 2026-12-31. There are two dining tables. The wall behind the royal couch is plain, with a tall window on each side of the couch. On the first floor, a tall window is beside each of the two doors of the atrium. In the towers, a floor that nothing shows has a landing with two doors, and they stay shut.
 
-Some of it is still a guess and is marked so: which side of its door each window of the atrium is on, the two windows of the storage, and which wall of the kitchen has the sink. The staircase and the towers come next.
+Some of it is still a guess and is marked so: which side of its door each window of the atrium is on, the two windows of the storage, and which wall of the kitchen has the sink.
+
+The third step is the staircase. In the first drawing the stairs were three plain strips, with nothing to say where they led. Deovandski's floor plan has them round three sides of a square, and the side to the north is open. Volume 2 says what is in the middle: somebody stands there, "surrounded by stairs and a sizeable fost lamp above". So the middle stays free, and the floor above is open over it. From the gallery one looks down on the lamp and the rug.
+
+![The atrium of Sanbi Castle from above, the first floor over the second, before on the left and now on the right. Before, brown strips lay round a dark patch. Now stairs with blue rails go round an open square with a rug and a lamp, and upstairs a blue railing goes round the opening.](img/2026-12-31-castle-stairs.png)
+
+A storey is 4 metres high, which takes 30 steps of 13 centimetres. That is a low step for a house, but it fills the three sides as the plan has them. The steps under the lower half are closed, and one can walk under the upper half. The blue rail and the pale bars are the ones that an illustration shows on the stairs of a tower. No source says which way round the staircase goes up. It starts at the northeast corner and ends at the northwest one, and that is a proposal.
+
+The towers come next.
 
 ## Where each picture was taken
 
@@ -208,7 +216,6 @@ The places are filled in, read from the text of the volumes, and they are propos
 
 ## What comes next
 
-- The walls, floors, ceilings, windows and doors of each room of the castle, and its staircase.
-- The furniture of the castle's towers, which is still only in the drawing program.
+- The rooms and the furniture of the castle's towers, which are still only in the drawing program.
 - Hats and armour of single people, such as a witch's hat, that no model shows yet.
 - Whatever else the Wanderer finds that it had to make up.

@@ -57,14 +57,15 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 
 The pictures of Sanbi Castle's two floors are drawn from these lists too (`src/atlas/pixel/castle.ts`), so a bed that moves here moves there. People, food and papers are only in the picture.
 
-### How the rooms look: `surfaces`, `openings` and `posts`
+### How the rooms look: `surfaces`, `openings`, `posts` and `holes`
 
-Three more lists, for a view that is seen from above and has rooms. A file can do without them, and then the reader chooses. Each line has an `id`, a `basis` and a `source`, as the things have.
+Four more lists, for a view that is seen from above and has rooms. A file can do without them, and then the reader chooses. Each line has an `id`, a `basis` and a `source`, as the things have.
 
 ```json
 {"id": "kitchen-floor", "room": "kitchen", "part": "floor", "look": "stone", "colour": "e6e0d2", "basis": "drawn", "source": "…"}
 {"id": "window-kitchen", "kind": "window", "model": "castle-window", "rooms": ["kitchen"], "at": [600, 125], "up": 0.3, "size": [1.3, 2.8, 0.12], "arch": 0.65, "faces": 270, "basis": "drawn", "source": "…"}
 {"id": "monarchy-guard-1", "guard": "sanbi", "room": "monarchy-office", "at": [432, 257], "faces": 90, "basis": "stated", "source": "…"}
+{"id": "stairwell", "room": "gallery", "area": [[257.5, 157.7], …], "below": {"view": "sanbi-castle-1", "room": "atrium"}, "basis": "drawn", "source": "…"}
 ```
 
 **`surfaces`** is what the walls, the floor and the ceiling are like. A line without a `room` holds for every room of the view, and a line that names a room comes before it.
@@ -92,7 +93,11 @@ Three more lists, for a view that is seen from above and has rooms. A file can d
 
 **`posts`** is who stands guard in a room: `guard` is one of the guards in `folk.json`, which has their models. The guards outside are in `made/folk.json`.
 
-`npm run models` checks all of it: that a window is in an outside wall, that rooms that meet have a door between them, that every way out has one, and that nothing stands in front of a door.
+**`holes`** is where a room has no floor, such as over a staircase. `area` is its corners, in the units of the view, and `below` is the room under it, whose ceiling is open in the same place. The two views have the same frame, so a spot is at the same x and y in both.
+
+**A staircase** is a thing of the kind `stairs` on the floor where it starts, and its model reaches up to the next floor. In Sanbi Castle its last step up is the floor of the gallery, 4 metres higher. The railing round the opening belongs to the model too, so the floor above has no line for it.
+
+`npm run models` checks all of it: that a window is in an outside wall, that rooms that meet have a door between them, that every way out has one, that nothing stands in front of a door, and that a hole lies over the room under it, with nothing standing on it.
 
 **From the units of a view to metres:** a second view says how large its unit is, in `metres_per_unit` of `views/sides/<id>.json`. It is worked out from `measures` in `drafts/sides.json`, where a length in metres lies between two spots of the picture. `storey` is the height of the floor, up to the next one. A view without a scale can't have furniture yet: `npm run models` says so.
 
@@ -102,7 +107,7 @@ Street lamps stand in rows, so they are told by the road, and every spot is work
 
 ## What one walks under, over and into
 
-- **A thing in `places/`** is as solid as its `size`, turned by `faces`. Two kinds of it aren't in the way: one with an `up` of 2 metres or more is walked under, and a kind with `"walk": "over"` in `kinds.json` is walked over, such as a rug.
+- **A thing in `places/`** is as solid as its `size`, turned by `faces`. Three kinds of it are different: one with an `up` of 2 metres or more is walked under, a kind with `"walk": "over"` in `kinds.json` is walked over, such as a rug, and a kind with `"walk": "up"` is walked up, such as a staircase. Of that one, only the bodies of its model count, never its `size`: each step is a body, and one stands on its top.
 - **A model** says it by itself, in `solid` of `made/index.json`: a few simple bodies, in the model's own metres. Whatever isn't inside one of them is free. So an arch has two bodies, one for each pillar, and one walks through the middle.
 
 | Key of a body | What it is |
@@ -110,6 +115,7 @@ Street lamps stand in rows, so they are told by the road, and every spot is work
 | `form` | `box`, or `round` for an upright drum |
 | `at` | The middle of its foot, [x, z] |
 | `size` | [wide, high, deep] |
+| `up` | How many metres over the ground it starts, such as a step with room under it. Left out, on the ground |
 | `turn` | Degrees clockwise, seen from above. Left out, 0 |
 
 An empty list means that nothing is in the way. The check looks at the height of a body, from 0.3 to 2 metres: a part of the model there has to be inside of `solid`.
