@@ -231,7 +231,8 @@
     "hi",
     "id"
    ],
-   "says": "Are the names of food and items made of plain words translated, such as Grubs, Black Mead, Sanbi Beer, Bone Sack and Hard Mud? Issue #310 names landmarks, books and objects, not food, and the lore site and Sinoi the Fisherman differ."
+   "says": "Are the names of food and items made of plain words translated, such as Grubs, Black Mead, Sanbi Beer, Bone Sack and Hard Mud? Issue #310 names landmarks, books and objects, not food, and the lore site and Sinoi the Fisherman differ.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   },
   {
    "id": "largeadi-th",
