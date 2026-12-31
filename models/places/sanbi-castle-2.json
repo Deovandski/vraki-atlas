@@ -36,6 +36,9 @@
   {"id": "door-king-maids-office", "kind": "door", "model": "castle-door", "rooms": ["king-maids-office", "gallery"], "at": [416, 146], "size": [1.1, 2.2, 0.14], "arch": 0.35, "faces": 90, "basis": "proposed", "source": "Vol3/2_2.png: the inner doors are of blue wood, with a round top in a dark red frame and a ring for a handle. That this one is alike is a guess"},
   {"id": "door-monarchy-office", "kind": "door", "model": "castle-door", "rooms": ["monarchy-office", "gallery"], "at": [416, 242], "size": [1.1, 2.2, 0.14], "arch": 0.35, "faces": 90, "basis": "drawn", "source": "Vol3/2_2.png: the inner doors are of blue wood, with a round top in a dark red frame and a ring for a handle. Its size is an estimate"}
  ],
+ "holes": [
+  {"id": "stairwell", "room": "gallery", "area": [[257.5, 157.7], [382.5, 157.7], [382.5, 261.3], [257.5, 261.3]], "below": {"view": "sanbi-castle-1", "room": "atrium"}, "basis": "drawn", "source": "Kingdoms.md › Sanbi's Castle, Deovandski's floor plan; Vol 1, chapter V, part 1: a large rectangle with stairs that go down in the middle, and a walkway on both sides"}
+ ],
  "posts": [
   {"id": "monarchy-guard-1", "guard": "sanbi", "room": "monarchy-office", "at": [432, 257], "faces": 90, "basis": "stated", "source": "Kingdoms.md › Sanbi's Castle: two guards stand under the drawing of the world map, green on Deovandski's floor plan. How far apart they stand is an estimate"},
   {"id": "monarchy-guard-2", "guard": "sanbi", "room": "monarchy-office", "at": [432, 280], "faces": 90, "basis": "stated", "source": "Kingdoms.md › Sanbi's Castle: two guards stand under the drawing of the world map, green on Deovandski's floor plan. How far apart they stand is an estimate"}

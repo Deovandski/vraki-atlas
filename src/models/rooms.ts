@@ -1,6 +1,6 @@
-// How a room looks: its walls, its floor and its ceiling (`surfaces`), its windows and doors (`openings`), and the
-// guards who stand in it (`posts`). They are lists of models/places/<view>.json, beside its furniture. The format is in
-// models/README.md. No screen code, and nothing here reads a file.
+// How a room looks: its walls, its floor and its ceiling (`surfaces`), its windows and doors (`openings`), the
+// guards who stand in it (`posts`), and where it has no floor (`holes`). They are lists of models/places/<view>.json,
+// beside its furniture. The format is in models/README.md. No screen code, and nothing here reads a file.
 import { BASIS, type Basis, type Place, type V2, type V3 } from './model.ts';
 
 export const PARTS = ['walls', 'skirting', 'floor', 'ceiling'] as const;
@@ -52,6 +52,17 @@ export interface Post {
   basis: Basis;
   source: string;
 }
+/** Where a room has no floor, so that one sees and falls into the room under it, whose ceiling is open there too. */
+export interface Hole {
+  id: string;
+  room: string;
+  /** Its corners, in the units of the view. */
+  area: V2[];
+  /** The room under it. That view has the same frame, so the corners are the same spots there. */
+  below: { view: string; room: string };
+  basis: Basis;
+  source: string;
+}
 /** What the rest of the Atlas knows about the rooms of one view. */
 export interface Rooms {
   areas: Map<string, V2[]>;
@@ -60,6 +71,8 @@ export interface Rooms {
   /** Its doors that aren't stairs, with where they are. */
   doors: { id: string; at: V2 }[];
   guards: Set<string>;
+  /** The rooms of the other views, by the view's id. */
+  others: Map<string, Map<string, V2[]>>;
 }
 
 /** What a room has: its own line, or the one of the whole view. */
@@ -88,8 +101,8 @@ const two = (v: unknown, n = 2): boolean => Array.isArray(v) && v.length === n &
 /** What is wrong with them. `things` are looked at too, because nothing may stand in front of a door. */
 export function roomProblems(p: Place, models: string[], rooms: Rooms): string[] {
   const out: string[] = [],
-    { surfaces = [], openings = [], posts = [] } = p,
-    all = [...surfaces, ...openings, ...posts],
+    { surfaces = [], openings = [], posts = [], holes = [] } = p,
+    all = [...surfaces, ...openings, ...posts, ...holes],
     ids = [...all, ...p.things].map((x) => x.id);
   for (const id of new Set(all.map((x) => x.id)))
     if (ids.filter((x) => x === id).length > 1) out.push(`has "${id}" twice`);
@@ -201,6 +214,21 @@ export function roomProblems(p: Place, models: string[], rooms: Rooms): string[]
     if (!area) bad.push(`there is no room called "${s.room}"`);
     else if (!two(s.at) || !inside(s.at, area)) bad.push(`stands outside of ${s.room}`);
     told(s, bad);
+  }
+  for (const h of holes) {
+    const bad = strange(h, ['id', 'room', 'area', 'below', 'basis', 'source']),
+      area = rooms.areas.get(h.room),
+      below = rooms.others.get(h.below?.view)?.get(h.below?.room);
+    if (!area) bad.push(`there is no room called "${h.room}"`);
+    if (!below) bad.push('needs the room "below" it, with its view');
+    if (!(h.area?.length > 2 && h.area.every((q) => two(q)))) bad.push('needs three corners or more in "area"');
+    else {
+      if (area && !h.area.every((q) => inside(q, area))) bad.push(`reaches out of ${h.room}`);
+      if (below && !h.area.every((q) => inside(q, below))) bad.push(`isn't over ${h.below.room}`);
+      for (const t of [...p.things.filter((t) => !t.up), ...posts])
+        if (t.at && t.room === h.room && inside(t.at, h.area)) bad.push(`${t.id} would fall into it`);
+    }
+    told(h, bad);
   }
   return out;
 }

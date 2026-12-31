@@ -4,7 +4,8 @@
 // What stands on the two floors of the house, and how large it is, is models/places/ (.claude/rules/models.md): it is only drawn here.
 import first from '../../../models/places/sanbi-castle-1.json' with { type: 'json' };
 import second from '../../../models/places/sanbi-castle-2.json' with { type: 'json' };
-import type { Place, Thing } from '../../models/model.ts';
+import stairs from '../../../models/shapes/castle-staircase.json' with { type: 'json' };
+import type { Box, Place, Shape, Thing, Tube } from '../../models/model.ts';
 import { surfaceOf, type Surface } from '../../models/rooms.ts';
 import type { Point } from '../model.ts';
 import type { Canvas } from './canvas.ts';
@@ -88,7 +89,7 @@ const lamp = (c: Canvas, x: number, y: number, lamps: Point[]) => { rect(c, x - 
 
 // ---- The things of models/places/, drawn as large as they are there.
 /** Its top left corner, how wide it is, how far its top goes back, how much of its front shows, its colour, and where it looks. */
-type Piece = (c: Canvas, x: number, y: number, w: number, d: number, f: number, k: string | undefined, t: Thing, lamps: Point[]) => void;
+type Piece = (c: Canvas, x: number, y: number, w: number, d: number, f: number, k: string | undefined, t: Thing, lamps: Point[], metres: number) => void;
 /** A colour, lighter (over 1) or darker. */
 const shade = (k: string, by: number) => [0, 2, 4].map((i) => Math.min(255, Math.round(part(k, i) * by)).toString(16).padStart(2, '0')).join('');
 const block = (c: Canvas, x: number, y: number, w: number, d: number, f: number, top: string) => chest(c, x, y, w, d + f, top, shade(top, 0.64), f);
@@ -146,6 +147,7 @@ export const PIECES: Record<string, Piece> = {
     if (t.model === 'small-shelves') { for (const [n, j] of [-14, -10, -6].entries()) { const Y = y + d + f + j; rect(c, x, Y + 2, w, 1, WOOD); for (let i = 1; i < w - 2; i += 3) rect(c, x + i, Y, 2, 2, ['a9def2', 'd9a441', 'fdfdf8'][(n + i) % 3]); } return; }
     block(c, x, y, w, d, f, k); rows(c, x, y, w, d, f, t.id === 'towels' ? ['7e6bc4', '6a58ad', 'e8a0bf'] : BOOKS, t.faces === 180); },
   sink: (c, x, y, w, d, f, _, t) => { block(c, x, y, w, d, f, 'c9d3d8'); rect(c, x + 2, y + 2, w - 4, d - 3, '6fb7d8'); const [i, j] = t.faces === 270 ? [w - 2, d >> 1] : t.faces === 90 ? [0, d >> 1] : [w >> 1, 0]; rect(c, x + i, y + j - 3, 2, 5, '8a7f70'); },
+  stairs: (c, _x, _y, _w, _d, _f, _k, t, _lamps, metres) => staircase(c, t, metres, false),
   stool: (c, x, y, w, d, f, k = 'a8713f') => { rect(c, x + 1, y + d + f - 3, w, 3, '00000030'); rect(c, x + 1, y + d, w - 2, f - 1, '5f3a20'); rect(c, x, y, w, d, k); rect(c, x, y, w, 1, 'ffffff40'); },
   table: (c, x, y, w, d, f, k = 'c48a52') => { block(c, x, y, w, d, f, k); rect(c, x + 2, y + 2, w - 4, 1, shade(k, 1.2)); },
   toilet: (c, x, y, w, d, f) => { block(c, x, y, w, d, f, 'b98d55'); rect(c, x + 2, y + 2, w - 4, d - 4, '33261f'); },
@@ -153,11 +155,11 @@ export const PIECES: Record<string, Piece> = {
 };
 /** Every thing of one floor: what lies on the ground first, then from the back to the front, and what hangs from the ceiling last. */
 function furnish(c: Canvas, place: Place, metres: number, lamps: Point[]): void {
-  const px = (m: number) => Math.max(1, Math.round(m / metres)), order = (t: Thing) => (t.kind === 'rug' || t.kind === 'platform' ? 0 : t.kind === 'chandelier' ? 2000 : t.kind === 'cloth' || t.model === 'hanging-pans' ? 1500 : 500 + t.at![1] + (t.size![t.faces % 180 ? 0 : 2] / metres) / 2);
+  const px = (m: number) => Math.max(1, Math.round(m / metres)), order = (t: Thing) => (t.kind === 'rug' || t.kind === 'platform' ? 0 : t.kind === 'stairs' ? 1 : t.kind === 'chandelier' ? 2000 : t.kind === 'cloth' || t.model === 'hanging-pans' ? 1500 : 500 + t.at![1] + (t.size![t.faces % 180 ? 0 : 2] / metres) / 2);
   for (const t of [...place.things].sort((a, b) => order(a) - order(b))) {
     const [wide, high, deep] = t.size!, [w, d] = t.faces % 180 ? [px(deep), px(wide)] : [px(wide), px(deep)], f = deep < 0.1 ? 0 : Math.min(14, Math.max(t.kind === 'platform' ? 1 : 4, Math.round(high * 7))), draw = PIECES[t.kind];
     if (!draw) throw new Error(`models/places/${place.view}.json: ${t.id} is a ${t.kind}, which has no drawing in src/atlas/pixel/castle.ts.`);
-    draw(c, Math.round(t.at![0] - w / 2), Math.round(t.at![1] + d / 2) - d - f, w, d, f, t.colour, t, lamps);
+    draw(c, Math.round(t.at![0] - w / 2), Math.round(t.at![1] + d / 2) - d - f, w, d, f, t.colour, t, lamps, metres);
   }
 }
 
@@ -181,6 +183,34 @@ function open(c: Canvas, place: Place, metres: number): void {
   }
 }
 
+const STAIRS = stairs as unknown as Shape;
+/** A spot of the staircase's model on the picture. */
+const onFloor = (t: Thing, metres: number, x: number, z: number): Point => [t.at![0] + x / metres, t.at![1] + z / metres];
+/** The staircase from above: each step a bit lighter than the one below it, with the rails over them. From the floor above (`down`), into the dark. */
+function staircase(c: Canvas, t: Thing, metres: number, down: boolean): void {
+  const wood = STAIRS.paints.find((p) => p.id === 'step-wood')!.colour, blue = STAIRS.paints.find((p) => p.id === 'rail-blue')!.colour, steps = STAIRS.parts.filter((p) => p.id.startsWith('step-')) as Box[], top = Math.max(...steps.map((p) => p.at![1]));
+  if (!down) { const [x, y] = onFloor(t, metres, -4.4, -3.65), [i, j] = onFloor(t, metres, 4.4, 3.65); rect(c, x + 2, j, i - x, 3, '00000040'); rect(c, i, y + 2, 3, j - y, '00000030'); }
+  steps.forEach((p, n) => {
+    const [x, y] = onFloor(t, metres, p.at![0] - p.size[0] / 2, p.at![2] - p.size[2] / 2), [X, Y] = [Math.round(x), Math.round(y)], w = Math.round(x + p.size[0] / metres) - X, d = Math.round(y + p.size[2] / metres) - Y, k = p.at![1] / top;
+    const colour = shade(wood, down ? 0.45 + k * 0.75 : 0.8 + k * 0.7), before = steps[n - 1] ?? { at: [p.at![0], 0, p.at![2] - 1] }, [dx, dy] = [Math.sign(Math.round((p.at![0] - before.at![0]) * 10)), Math.sign(Math.round((p.at![2] - before.at![2]) * 10))];
+    // The edge of a step is on the side where one comes from.
+    rect(c, X, Y, w, d, colour); const edge = shade(colour, 0.62), light = shade(colour, 1.18);
+    if (dx) { const e = dx > 0 ? X : X + w - 1; rect(c, e, Y, 1, d, edge); rect(c, e + dx, Y, 1, d, light); } else { const e = dy > 0 ? Y : Y + d - 1; rect(c, X, e, w, 1, edge); rect(c, X, e + dy, w, 1, light); }
+  });
+  for (const r of STAIRS.parts.filter((p) => p.form === 'tube' && (down ? p.id !== 'railing-up-foot' : p.id.startsWith('rail-'))) as Tube[])
+    r.path.slice(1).forEach((b, n) => {
+      const a = r.path[n], [ax, ay] = onFloor(t, metres, a[0], a[2]), [bx, by] = onFloor(t, metres, b[0], b[2]), many = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay))), over = r.id === 'railing-up';
+      for (let i = 0; i <= many; i++) { const [x, y] = [ax + ((bx - ax) * i) / many, ay + ((by - ay) * i) / many], k = (a[1] + ((b[1] - a[1]) * i) / many) / top; rect(c, x - 1, y - 1, 2, 2, over ? blue : shade(blue, down ? 0.4 + k * 0.5 : 0.75 + k * 0.3)); if (over && ax !== bx && i % 4 === 0) rect(c, x - 1, y + 1, 1, 4, 'dfe3e6'); }
+    });
+}
+/** Nobody walks through a rail, or over the opening upstairs. */
+function fences(g: Grid, t: Thing, metres: number, up: boolean): void {
+  const line = (path: number[][]): void => path.slice(1).forEach(([x, z], n) => { const [i, k] = path[n]; for (let s = 0; s <= 100; s++) { const [a, b] = onFloor(t, metres, i + ((x - i) * s) / 100, k + ((z - k) * s) / 100); g[Math.floor(b / CELL)][Math.floor(a / CELL)] = '#'; } }), rails = Object.fromEntries(STAIRS.parts.filter((p) => p.form === 'tube').map((p) => [p.id, (p as Tube).path.map((q) => [q[0], q[2]])]));
+  line(rails['rail-inner']); line(rails[up ? 'railing-up' : 'rail-outer']);
+  if (!up) { line([rails['rail-outer'].at(-1)!, rails['rail-inner'].at(-1)!]); return; }
+  const [a, b] = [rails['rail-inner'][0], rails['rail-inner'][3]]; for (let z = a[1]; z < b[1]; z += 0.2) line([[a[0], z], [b[0], z]]);
+}
+
 const blank = (k: string): Grid => Array.from({ length: ROWS }, () => Array<string>(COLS).fill(k));
 const put = (g: Grid, x: number, y: number, w: number, h: number, k: string) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < COLS) g[j][i] = k; };
 
@@ -200,9 +230,14 @@ export function castleFloor(c: Canvas, n: 1 | 2, metres: number): Drawn {
   if (up) for (const x of doors) for (const y of [68, 304]) { rect(c, x * 4 - 14, y, 60, 12, 'e4e8e4'); rect(c, x * 4 - 14, y + 10, 60, 4, 'a9b6bd'); for (let i = 0; i < 60; i += 6) rect(c, x * 4 - 13 + i, y + 2, 2, 9, 'c9d3d8'); }
   open(c, place, metres);
   rect(c, 600, 172, 22, 48, 'c9764a'); rect(c, 600, 172, 22, 4, 'e09a6c'); rect(c, 604, 180, 14, 32, '33261f'); for (let i = 184; i < 212; i += 8) rect(c, 600, i, 4, 1, '8a4a2c');
-  // The stairs: up the two sides, and together at the south.
-  if (up) { rect(c, 268, 158, 100, 66, WOOD); rect(c, 272, 162, 92, 58, '2b2733'); rect(c, 292, 176, 52, 30, '7d3345'); put(g, 67, 40, 25, 16, '#'); } 
-  t.stairs(c, 236, 136, 26, 120); t.stairs(c, 374, 136, 26, 120); t.stairs(c, 266, 228, 104, 28, up);
+  // The staircase, as its model has it. Upstairs one looks down on it through the opening in the floor (`holes`).
+  if (up) for (const h of place.holes ?? []) {
+    const [xs, ys] = [h.area.map((p) => p[0]), h.area.map((p) => p[1])], [x, y] = [Math.min(...xs), Math.min(...ys)], [w, d] = [Math.max(...xs) - x, Math.max(...ys) - y], under = surfaceOf(first as Place, h.below.room, 'floor')!.colour;
+    rect(c, x, y, w, d, shade(under, 0.42)); for (let k = y + 3; k < y + d; k += 4) rect(c, x, k, w, 1, shade(under, 0.34));
+    for (const t of [...(first as Place).things].sort((a, b) => Number(b.kind === 'rug') - Number(a.kind === 'rug'))) if (t.room === h.below.room && t.kind === 'rug') { const [n, m] = [t.size![0] / metres, t.size![2] / metres]; rect(c, t.at![0] - n / 2, t.at![1] - m / 2, n, m, shade(t.colour!, 0.45)); }
+      else if (t.room === h.below.room && t.kind === 'chandelier' && t.up) { const [X, Y] = t.at!; rect(c, X - 9, Y - 6, 18, 12, 'a9def228'); c.round(X, Y, 8, 5, '2f7f96'); c.round(X, Y - 1, 7, 4, '7fdcea'); c.round(X, Y - 1, 3, 2, 'e2f6fd'); }
+  }
+  const flight = (first as Place).things.find((q) => q.kind === 'stairs')!; if (up) staircase(c, flight, metres, true); fences(g, flight, metres, up);
   furnish(c, place, metres, lamps);
   // Who is there, and what lies on the tables: that isn't true for good, so it is only in the picture.
   if (!up) {

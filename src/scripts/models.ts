@@ -24,9 +24,9 @@ function group(id: string): void {
   for (const g of page.querySelectorAll<HTMLElement>('.models-group')) g.hidden = g.dataset.group !== id;
 }
 
-/** What one bumps into, to see through: from the ground up, with four corners or round. */
+/** What one bumps into, to see through, with four corners or round. */
 function solids(all: Solid[]): Piece[] {
-  return all.map(({ form, at, size, turn = 0 }) => {
+  return all.map(({ form, at, size, up = 0, turn = 0 }) => {
     const n = form === 'box' ? 4 : 28,
       a = (turn * Math.PI) / 180,
       corners = Array.from({ length: n }, (_, i) => {
@@ -43,9 +43,9 @@ function solids(all: Solid[]): Piece[] {
       };
     corners.forEach(([x, z], i) => {
       const [u, w] = corners[(i + 1) % n];
-      put([[u, 0, w], [x, 0, z], [x, size[1], z], [u, size[1], w]]); // prettier-ignore
+      put([[u, up, w], [x, up, z], [x, up + size[1], z], [u, up + size[1], w]]); // prettier-ignore
     });
-    put(corners.map(([x, z]) => [x, size[1], z]).reverse());
+    put(corners.map(([x, z]) => [x, up + size[1], z]).reverse());
     return piece;
   });
 }
@@ -59,15 +59,22 @@ const pieces = (file: string): Promise<Piece[]> => {
   return it;
 };
 
+/** What one bumps into, of every model. It loads when somebody first asks to see it. */
+let bodies: Promise<Record<string, Solid[]>> | undefined;
+const solidOf = (id: string): Promise<Solid[]> =>
+  (bodies ??= fetch(show.dataset.solid!).then((r) => r.json() as Promise<Record<string, Solid[]>>)).then(
+    (all) => all[id],
+  );
+
 async function dress(): Promise<void> {
   const it = now,
     { model } = viewer;
   if (!model) return;
   const more: Piece[] = [];
   if (on('partner')) more.push(...(await loading('what goes with it', pieces(it.dataset.partner!))));
+  if (on('solid')) more.push(...solids(await loading('what one bumps into', solidOf(it.id))));
   if (it !== now) return;
   if (on('person')) more.push(...somebody(model.box));
-  if (on('solid')) more.push(...solids(JSON.parse(it.dataset.solid!) as Solid[]));
   viewer.paint = on('sure') ? ({ extras }) => SURE[String(extras?.basis)] ?? null : null;
   key.hidden = !on('sure');
   viewer.beside(more);
@@ -79,6 +86,18 @@ async function open(): Promise<void> {
   } catch (error) {
     console.error(error);
     said.textContent = 'The model couldn’t be loaded. Check the connection and choose it again.';
+  }
+}
+/** After a switch: the model stays, and what stands with it changes. */
+async function again(): Promise<void> {
+  said.textContent = '';
+  try {
+    await dress();
+  } catch (error) {
+    console.error(error);
+    bodies = undefined;
+    fetched.clear();
+    said.textContent = 'That couldn’t be loaded. Check the connection and press it again.';
   }
 }
 /** Shows the model of the address, or the first one. */
@@ -113,7 +132,7 @@ show.hidden = false;
 page.querySelector<HTMLElement>('.models-groups')!.hidden = false;
 show.addEventListener(
   'change',
-  ({ target }) => void ((target as HTMLInputElement).name === 'light' ? open() : dress()),
+  ({ target }) => void ((target as HTMLInputElement).name === 'light' ? open() : again()),
 );
 // A press on the list chooses, and the page stays where it is instead of going to the facts.
 page.querySelector('.models-list')!.addEventListener('click', (e) => {

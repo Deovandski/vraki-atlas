@@ -1,9 +1,10 @@
 // The 3D models for the Models page and for their layer on the map:
 //   models/<id>.glb, <id>.light.glb, <id>.png   the files of models/made/ as they are
 //   models/where.json                           what there is, and where each one is used (src/models/where.ts)
+//   models/solid.json                           what one bumps into, of each model
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Houses, Place, Shape } from '../../../src/models/model.ts';
+import type { Houses, Place, Shape, Solid } from '../../../src/models/model.ts';
 import { uses, type Lit, type Living, type Walking } from '../../../src/models/where.ts';
 import { OUT, ROOT, json } from '../shared.ts';
 
@@ -16,7 +17,9 @@ export default function models(): void {
   fs.mkdirSync(out, { recursive: true });
   for (const f of fs.readdirSync(made))
     if (/\.(glb|png)$/.test(f)) fs.copyFileSync(path.join(made, f), path.join(out, f));
-  const { models } = json(path.join(made, 'index.json')) as { models: { id: string; name: string }[] },
+  const { models } = json(path.join(made, 'index.json')) as {
+      models: { id: string; name: string; solid: Solid[] }[];
+    },
     where = uses(
       names(path.join(DIR, 'places')).map((f) => json(path.join(DIR, 'places', f)) as Place),
       json(path.join(made, 'street-lamps.json')) as Lit,
@@ -35,6 +38,10 @@ export default function models(): void {
       })),
       uses: where,
     }),
+  );
+  fs.writeFileSync(
+    path.join(out, 'solid.json'),
+    JSON.stringify(Object.fromEntries(models.map((m) => [m.id, m.solid]))),
   );
   console.log(`public/data/models/: ${models.length} models, used in ${where.length} lists.`);
 }

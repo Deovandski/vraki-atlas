@@ -37,7 +37,7 @@ const solid = ({ solid }: Model): string => (solid.length === 1 ? 'One simple sh
       ))}
     </nav>
 
-    <div class="models-show" id="models-show" hidden>
+    <div class="models-show" id="models-show" data-solid={file('solid.json')} hidden>
       <ModelViewer alt="The model that is chosen in the list" />
       <fieldset class="models-more">
         <legend>Show with it</legend>
@@ -55,7 +55,7 @@ const solid = ({ solid }: Model): string => (solid.length === 1 ? 'One simple sh
 
     <div class="models-facts">
       {models.map((m) => (
-        <section id={m.id} aria-labelledby={`${m.id}-name`} data-file={file(m.file)} data-light={m.light && m.light.triangles < m.triangles ? file(m.light.file) : undefined} data-partner={m.partner && file(`${m.partner.id}.glb`)} data-partner-words={m.partner?.words} data-solid={JSON.stringify(m.solid)} data-sure={m.made === 'code' ? '' : undefined}>
+        <section id={m.id} aria-labelledby={`${m.id}-name`} data-file={file(m.file)} data-light={m.light && m.light.triangles < m.triangles ? file(m.light.file) : undefined} data-partner={m.partner && file(`${m.partner.id}.glb`)} data-partner-words={m.partner?.words} data-sure={m.made === 'code' ? '' : undefined}>
           <h2 id={`${m.id}-name`}>{m.name}</h2>
           <img class="models-picture" src={file(`${m.id}.png`)} alt={`${m.name}, with somebody of 1.7 metres beside it`} width="480" height="360" loading="lazy" />
           {m.what && <p>{m.what}</p>}
