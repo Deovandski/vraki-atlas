@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "id": "tool-broom",
+ "name": "Broom",
+ "status": "draft",
+ "what": "A broom, to hold in one hand.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a6238", "material": "wood"},
+  {"id": "cord", "colour": "5b4a3a", "material": "leather"},
+  {"id": "straw", "colour": "cfae62", "material": "leaves"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.24, 0.75, 0.09]}
+ ],
+ "parts": [
+  {"id": "tool-pole", "form": "tube", "paint": "wood", "path": [[0, -0.55, 0, 0.026, 0.026], [0, 0.75, 0, 0.026, 0.026]], "curve": 1, "sides": 7, "basis": "proposed", "source": "faces"},
+  {"id": "tool-bristles", "form": "tube", "paint": "straw", "path": [[0, -0.74, 0, 0.24, 0.09], [0, -0.62, 0, 0.17, 0.07], [0, -0.52, 0, 0.05, 0.05]], "curve": 1, "sides": 8, "basis": "proposed", "source": "faces"},
+  {"id": "tool-tie", "form": "tube", "paint": "cord", "path": [[0, -0.575, 0, 0.12, 0.066], [0, -0.545, 0, 0.09, 0.06]], "curve": 1, "sides": 8, "near": true, "basis": "proposed", "source": "faces"}
+ ]
+}

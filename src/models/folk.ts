@@ -43,6 +43,9 @@ export interface Body {
   paints: Partial<Record<(typeof PAINTS)[number], string[]>>;
   /** Where it bends: the parts whose id starts with `parts`, around the spot `at`. */
   joints: { parts: string; at: V3 }[];
+  /** Where a hat, hair or a beard goes, and what is held: the zero of that model comes here. `wide` is how much wider it
+   *  has to be. The first moves with the head, the second with the lower arm of the east side. */
+  holds?: { head: { at: V3; wide: number }; hand: { at: V3 } };
 }
 export interface Folk {
   format: number;
@@ -115,9 +118,11 @@ export function folkProblems(
   towns: Map<string, Town>,
   embassies: Embassies,
   ground: Ground,
+  /** The models that people wear in models/people.json. */
+  worn: ReadonlySet<string> = new Set(),
 ): string[] {
   const out = f.format === FORMAT ? [] : [`its format is ${f.format}, not ${FORMAT}`],
-    used = new Set<string>();
+    used = new Set<string>(worn);
   for (const id of twice([...f.races, ...f.guards].map((x) => x.id))) out.push(`has "${id}" twice`);
   for (const id of twice(f.bodies.map((x) => x.model))) out.push(`has the body of "${id}" twice`);
   const model = (id: string, bad: string[]): void => {
@@ -177,13 +182,15 @@ export function folkProblems(
   for (const [town, spot] of embassies)
     if (!towns.get(town)?.places.some((p) => p.id === spot)) out.push(`the embassy of "${town}" isn't in its layout`);
   for (const b of f.bodies) {
-    const bad = strange(b, ['model', 'paints', 'joints']),
+    const bad = strange(b, ['model', 'paints', 'joints', 'holds']),
       s = shapes.get(b.model);
     if (!used.has(b.model)) bad.push('no race and no guard looks like it');
     for (const [k, list] of Object.entries(b.paints)) {
       if (!(PAINTS as readonly string[]).includes(k)) bad.push(`has paints for "${k}", which nobody reads`);
       for (const p of list) if (s && !s.paints.some((x) => x.id === p)) bad.push(`its model has no paint "${p}"`);
     }
+    if (b.holds && !(numbers(b.holds.head?.at, 3) && b.holds.head.wide > 0 && numbers(b.holds.hand?.at, 3)))
+      bad.push('"holds" needs a spot for the head, how wide, and a spot for the hand');
     for (const id of twice(b.joints.map((j) => j.parts))) bad.push(`bends "${id}" twice`);
     for (const j of b.joints) {
       const parts = s?.parts.filter((p) => p.id.startsWith(j.parts)) ?? [];

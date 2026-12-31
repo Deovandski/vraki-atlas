@@ -1,0 +1,37 @@
+{
+ "format": 1,
+ "id": "hair-spiky",
+ "name": "Spiky hair",
+ "status": "draft",
+ "what": "Hair that stands up in spikes.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hair", "colour": "4a3128", "material": "hair"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, -0.032], "size": [0.292, 0.328, 0.404]}
+ ],
+ "parts": [
+  {"id": "hair-top", "form": "ball", "paint": "hair", "size": [0.212, 0.185, 0.24], "at": [0, 0.166, -0.018], "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-1", "form": "tube", "paint": "hair", "path": [[-0.048, 0.225, 0.052, 0.036, 0.02], [-0.06, 0.185, 0.087, 0.04, 0.02], [-0.064, 0.143, 0.09, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-2", "form": "tube", "paint": "hair", "path": [[-0.024, 0.225, 0.068, 0.036, 0.02], [-0.03, 0.185, 0.113, 0.04, 0.02], [-0.032, 0.152, 0.116, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-3", "form": "tube", "paint": "hair", "path": [[0, 0.225, 0.072, 0.036, 0.02], [0, 0.185, 0.12, 0.04, 0.02], [0, 0.143, 0.124, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-4", "form": "tube", "paint": "hair", "path": [[0.024, 0.225, 0.068, 0.036, 0.02], [0.03, 0.185, 0.113, 0.04, 0.02], [0.032, 0.152, 0.116, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-5", "form": "tube", "paint": "hair", "path": [[0.048, 0.225, 0.052, 0.036, 0.02], [0.06, 0.185, 0.087, 0.04, 0.02], [0.064, 0.143, 0.09, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-back", "form": "tube", "paint": "hair", "path": [[0, 0.16, -0.085, 0.17, 0.08], [0, 0.05, -0.09, 0.13, 0.05]], "curve": 1, "sides": 8, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-1", "form": "tube", "paint": "hair", "path": [[0, 0.221, 0.003, 0.085, 0.085], [0, 0.328, 0.048, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-2", "form": "tube", "paint": "hair", "path": [[0, 0.197, 0.042, 0.085, 0.085], [0, 0.253, 0.166, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-3", "form": "tube", "paint": "hair", "path": [[0.041, 0.203, 0.009, 0.085, 0.085], [0.126, 0.273, 0.066, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-4", "form": "tube", "paint": "hair", "path": [[0.041, 0.203, -0.045, 0.085, 0.085], [0.126, 0.273, -0.102, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-5", "form": "tube", "paint": "hair", "path": [[0, 0.197, -0.078, 0.085, 0.085], [0, 0.253, -0.202, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-6", "form": "tube", "paint": "hair", "path": [[-0.041, 0.203, -0.045, 0.085, 0.085], [-0.126, 0.273, -0.102, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-7", "form": "tube", "paint": "hair", "path": [[-0.041, 0.203, 0.009, 0.085, 0.085], [-0.126, 0.273, 0.066, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-8", "form": "tube", "paint": "hair", "path": [[0, 0.165, -0.087, 0.085, 0.085], [0, 0.155, -0.23, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-9", "form": "tube", "paint": "hair", "path": [[0.046, 0.168, -0.062, 0.085, 0.085], [0.142, 0.164, -0.155, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hair-spike-10", "form": "tube", "paint": "hair", "path": [[-0.046, 0.168, -0.062, 0.085, 0.085], [-0.142, 0.164, -0.155, 0.008, 0.008]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"}
+ ]
+}

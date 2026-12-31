@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "tool-shovel",
+ "name": "Shovel",
+ "status": "draft",
+ "what": "A shovel, to hold in one hand.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a6238", "material": "wood"},
+  {"id": "steel", "colour": "a9acb4", "material": "metal"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.17, 0.84, 0.04]}
+ ],
+ "parts": [
+  {"id": "tool-pole", "form": "tube", "paint": "wood", "path": [[0, -0.55, 0, 0.03, 0.03], [0, 0.6, 0, 0.03, 0.03]], "curve": 1, "sides": 7, "basis": "proposed", "source": "faces"},
+  {"id": "tool-blade", "form": "sheet", "paint": "steel", "plane": "front", "outline": [[-0.08, 0], [0.08, 0], [0.085, 0.17], [0, 0.26], [-0.085, 0.17]], "thick": 0.012, "at": [0, 0.58, 0], "basis": "proposed", "source": "faces"},
+  {"id": "tool-grip", "form": "tube", "paint": "wood", "path": [[-0.05, -0.55, 0, 0.03, 0.03], [0.05, -0.55, 0, 0.03, 0.03]], "curve": 1, "sides": 6, "basis": "proposed", "source": "faces"}
+ ]
+}

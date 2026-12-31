@@ -1,0 +1,25 @@
+{
+ "format": 1,
+ "id": "tool-rod",
+ "name": "Fishing rod",
+ "status": "draft",
+ "what": "A fishing rod, to hold in one hand.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a6238", "material": "wood"},
+  {"id": "steel", "colour": "a9acb4", "material": "metal"},
+  {"id": "cord", "colour": "5b4a3a", "material": "leather"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0.164], "size": [0.03, 1.2, 0.516]}
+ ],
+ "parts": [
+  {"id": "tool-pole", "form": "tube", "paint": "wood", "path": [[0, -0.3, -0.08, 0.028, 0.028], [0, 0.5, 0.12, 0.018, 0.018], [0, 1.2, 0.36, 0.006, 0.006]], "curve": 1, "sides": 6, "basis": "proposed", "source": "faces"},
+  {"id": "tool-reel", "form": "ball", "paint": "steel", "size": [0.03, 0.06, 0.06], "at": [0, -0.08, 0.01], "basis": "proposed", "source": "faces"},
+  {"id": "tool-line", "form": "tube", "paint": "cord", "path": [[0, 1.19, 0.36, 0.005, 0.005], [0, 0.35, 0.42, 0.005, 0.005]], "curve": 1, "sides": 4, "near": true, "basis": "proposed", "source": "faces"}
+ ]
+}

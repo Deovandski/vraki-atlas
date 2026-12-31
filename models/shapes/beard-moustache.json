@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "id": "beard-moustache",
+ "name": "Moustache",
+ "status": "draft",
+ "what": "A moustache.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hair", "colour": "4a3128", "material": "hair"}
+ ],
+ "solid": [
+
+ ],
+ "parts": [
+  {"id": "beard-moustache-west", "form": "tube", "paint": "hair", "path": [[-0.004, 0.059, 0.108, 0.014, 0.016], [-0.028, 0.056, 0.102, 0.015, 0.014], [-0.045, 0.047, 0.092, 0.006, 0.006]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "beard-moustache-east", "form": "tube", "paint": "hair", "path": [[0.004, 0.059, 0.108, 0.014, 0.016], [0.028, 0.056, 0.102, 0.015, 0.014], [0.045, 0.047, 0.092, 0.006, 0.006]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"}
+ ]
+}

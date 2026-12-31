@@ -16,6 +16,7 @@
     "facts": "node tools/facts.ts",
     "danger": "node tools/danger.ts",
     "people": "node tools/people.ts",
+    "profiles": "node tools/profiles.ts",
     "weather": "node tools/weather.ts",
     "faces": "node tools/faces.ts",
     "life": "node tools/life.ts",

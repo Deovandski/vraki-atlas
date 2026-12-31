@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "tool-axe",
+ "name": "Axe",
+ "status": "draft",
+ "what": "An axe, to hold in one hand.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a6238", "material": "wood"},
+  {"id": "steel", "colour": "a9acb4", "material": "metal"}
+ ],
+ "solid": [
+
+ ],
+ "parts": [
+  {"id": "tool-pole", "form": "tube", "paint": "wood", "path": [[0, 0, -0.16, 0.032, 0.032], [0, 0, 0.42, 0.03, 0.03]], "curve": 1, "sides": 7, "basis": "proposed", "source": "faces"},
+  {"id": "tool-blade", "form": "sheet", "paint": "steel", "plane": "side", "outline": [[0.3, -0.02], [0.4, -0.02], [0.45, -0.17], [0.25, -0.17]], "thick": 0.02, "at": [0, 0.02, 0], "basis": "proposed", "source": "faces"},
+  {"id": "tool-head", "form": "box", "paint": "steel", "size": [0.04, 0.06, 0.1], "at": [0, -0.02, 0.35], "basis": "proposed", "source": "faces"}
+ ]
+}

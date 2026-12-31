@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "hair-sides",
+ "name": "Hair on the sides",
+ "status": "draft",
+ "what": "What is left of the hair, around a bald head.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hair", "colour": "4a3128", "material": "hair"}
+ ],
+ "solid": [
+
+ ],
+ "parts": [
+  {"id": "hair-side-west", "form": "ball", "paint": "hair", "size": [0.035, 0.075, 0.12], "at": [-0.088, 0.125, -0.04], "basis": "proposed", "source": "faces"},
+  {"id": "hair-side-east", "form": "ball", "paint": "hair", "size": [0.035, 0.075, 0.12], "at": [0.088, 0.125, -0.04], "basis": "proposed", "source": "faces"},
+  {"id": "hair-back", "form": "ball", "paint": "hair", "size": [0.16, 0.08, 0.05], "at": [0, 0.115, -0.095], "basis": "proposed", "source": "faces"}
+ ]
+}

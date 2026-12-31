@@ -17,6 +17,12 @@ const page = document.getElementById('models')!,
 /** The same three colours as in models.css. */
 const SURE: Record<string, string> = { drawn: '3b7dd8', stated: '2a9d6f', proposed: 'e8912d' };
 let now: HTMLElement;
+/** Shows one group of the list. */
+function group(id: string): void {
+  for (const b of page.querySelectorAll<HTMLElement>('.models-groups button'))
+    b.setAttribute('aria-pressed', String(b.dataset.group === id));
+  for (const g of page.querySelectorAll<HTMLElement>('.models-group')) g.hidden = g.dataset.group !== id;
+}
 
 /** What one bumps into, to see through: from the ground up, with four corners or round. */
 function solids(all: Solid[]): Piece[] {
@@ -85,6 +91,7 @@ function choose(): void {
   for (const a of page.querySelectorAll<HTMLElement>('.models-list a')) {
     const mine = a.dataset.model === now.id;
     a.toggleAttribute('aria-current', mine);
+    if (mine) group(a.closest<HTMLElement>('.models-group')!.dataset.group!);
     // On a phone the list is a strip: bring the chosen one into sight, without moving the page.
     if (mine) {
       const strip = a.closest('ul')!;
@@ -103,6 +110,7 @@ function choose(): void {
 
 page.classList.add('is-live');
 show.hidden = false;
+page.querySelector<HTMLElement>('.models-groups')!.hidden = false;
 show.addEventListener(
   'change',
   ({ target }) => void ((target as HTMLInputElement).name === 'light' ? open() : dress()),
@@ -115,6 +123,10 @@ page.querySelector('.models-list')!.addEventListener('click', (e) => {
   e.preventDefault();
   history.pushState(null, '', a.hash);
   choose();
+});
+page.querySelector('.models-groups')!.addEventListener('click', (e) => {
+  const id = (e.target as Element).closest<HTMLElement>('button')?.dataset.group;
+  if (id) group(id);
 });
 addEventListener('popstate', choose);
 choose();

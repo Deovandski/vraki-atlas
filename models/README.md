@@ -11,16 +11,18 @@ Everything is plain data. A game copies the files and runs nothing of the Atlas.
 | `houses.json` | How the houses of a town stand, and how tall they are | Hand |
 | `creatures.json` | How large a creature is and how it moves, and which models show it | Hand |
 | `folk.json` | The races of Vraki and the guards of its towns: how tall they are, which models show them, where those bend, and which guard belongs to which place | Hand |
+| `people.json` | What humans wear in each region, how many are fat, and everybody of the World Lore with a look and a place | Hand |
 | `kinds.json` | The words for what a thing is, such as `bed`. The kinds of shops, and what each looks like, are in [shops/](../shops) | Hand |
 | `by-hand/<model>.glb` | A model somebody made in a 3D program. It comes before what is made from the shape | Hand |
 | `made/<model>.glb` | The model to use, whichever way it was made | `npm run models` |
 | `made/<model>.light.glb` | The same thing with at most 1,000 triangles, for whoever sees it from across a street | `npm run models` |
 | `made/index.json` | Every model, with its size, its number of triangles, its light model and what one bumps into | `npm run models` |
 | `made/folk.json` | The same facts for each place: who lives there, in which colours, and which guards stand where | `npm run models`, from `folk.json`, [people/](../people) and [drafts/layouts/](../drafts/layouts) |
+| `made/roster.json` | Everybody one can meet by name: the people of the World Lore, and some of each town's, with a body, clothes, colours and a place | `npm run models`, from `people.json` and [people/](../people) |
 | `made/street-lamps.json` | Where the street lamps of a town stand | `npm run models`, from the roads in [drafts/layouts/](../drafts/layouts) |
 | `made/<model>.png` | A picture of it beside somebody of 1.7 metres, with a line on the ground at every metre | `npm run models` |
 
-**A game takes `made/`, `places/`, `houses.json`, `creatures.json` and `kinds.json`.** What it needs of `folk.json` is in `made/folk.json`. `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
+**A game takes `made/`, `places/`, `houses.json`, `creatures.json` and `kinds.json`.** What it needs of `folk.json` and `people.json` is in `made/folk.json` and `made/roster.json`. What there is to read about somebody is in [people/profiles/](../people#the-profiles). `shapes/` is for one that builds its own, or wants the source of a part. Never edit `made/` by hand.
 
 ## Which way is which
 
@@ -122,10 +124,10 @@ Who a game meets in the streets: the races, the guards, and for each place how m
 
 | List | What a line has |
 |---|---|
-| `races` | A race that lives in towns: `id`, `name`, `tall` (the shortest and the tallest grown one, in metres) and `models` for `female` and `male`. `hair` and `eyes` are lists of [colour, how common]. A race without models has none yet: humans have no picture of their race. A race without `hair` keeps the colours of its model |
+| `races` | A race that lives in towns: `id`, `name`, `tall` (the shortest and the tallest grown one, in metres) and `models` for `female` and `male`. `hair` and `eyes` are lists of [colour, how common]. Humans dress by where they grew up, so the two models here are Forway's, and the rest are in `made/roster.json`. A race without `hair` keeps the colours of its model |
 | `folks` | How people look and dress in a part of the world: `skins` as [colour, how common], and `clothes` as [clothes, trim] |
 | `guards` | A kind of guard: `id`, `name`, `model`, `race`, whether one `walks` `alone` or in a `group`, how `many` go together [the least, the most], what they carry (`carries`), `quiet` for those who don't speak, and `rides`: a creature of `creatures.json` that one of them flies around an embassy on. `patrol` is about the roads, below |
-| `bodies` | For each of these models, its `paints` that may get another colour and its `joints` |
+| `bodies` | For each of these models, its `paints` that may get another colour, its `joints`, and what it `holds` (humans only, below) |
 | `places` | A town or a village by its id, with `in` for one that is part of another's layout |
 
 **`proposed`** in a race or a guard lists which of its facts are guesses.
@@ -145,6 +147,44 @@ Who a game meets in the streets: the races, the guards, and for each place how m
 **How a model bends.** A joint is all parts whose id starts with `parts`, turning around the spot `at` [x, y, z] of the model. A longer start goes along with a shorter one: when `arm-west` turns, `arm-west-lower` turns with it, and then bends by itself. West is the side of a small x: that is the right hand of somebody who looks along z. The light model has the same ids. A robe doesn't bend, so the Darfaries and Gandew's guard need short steps, or their legs come through it. How somebody walks is up to the game.
 
 **What is true and what is a guess.** How the races and the guards look comes from the illustrations by Mitsukiven and Feiourm, and what a picture doesn't show, such as most backs, is `proposed` in the shape. That Forway's guards are at every embassy, that Tolerideme's go in large packs and that Gandew's go alone is in the World Lore. That Forway's guard the cities is Deovandski's word. Where anybody stands exactly is a guess.
+
+## `made/roster.json`, format 1
+
+Who a game shows by name (Deovandski, 2026-12-30: a roster of humans "dressed according to the region, plus taking into account who they are"). It is made from `people.json` and from the people of [people/](../people), for `year`.
+
+| List | What a line has |
+|---|---|
+| `outfits` | A model for humans: `who` wears it, and `folk` (where they grew up) or `trade`. `fat` is the same clothes on a fat body. For a game that dresses more people than the ones listed here |
+| `wears` | A hat, hair, a beard, an apron or a tool: its `model` and where it goes, `on` the `head`, the `body` or in the `hand`. `hides` are the parts of the body it takes the place of, by the start of their ids |
+| `named` | Everybody of the World Lore's Characters, below |
+| `places` | A town: its `folk`, how many of 100 humans are `fat`, and some of its `people` |
+
+| Key of somebody | What it is |
+|---|---|
+| `id` | Only in `named`: their entry in [people/profiles/](../people#the-profiles), and on husbandoutworld.com |
+| `region`, `who` | Only in `places`: which person of `people/` they are. That pair never changes, so a game can remember somebody by it |
+| `name` | The full name in that year |
+| `sex` or `female`, `race`, `born`, `trade`, `traits`, `child` | As they are called |
+| `model` | What they look like. `null` when there is none, and `note` says why. It may differ from the race: Ryo is human and Wozefaries, and looks like a Wozefaries |
+| `tall`, `size` | How tall they are in metres, and how much [wider, higher] than its file the model has to be for it |
+| `build` | `slim`, `usual` or `fat` |
+| `colours` | One colour for each of the `paints` of that body in `made/folk.json`. The rest stays as it is |
+| `bald` | Leave out the parts of the body's own hair (`hides` of any hair) |
+| `wears` | What they have on, with the colours of its paints |
+| `where` | Only in `named`: where one finds them, below. Nothing means that they travel, or that the lore doesn't say |
+| `guess` | What the lore doesn't say about them: `sex`, `model`, `tall`, `build`, `colours` (some of them), `clothes`, `wears` or `where` |
+
+**A line of `where`** has the town (`place`), and may have a `view` of it with a `room` or a `point` ([drafts/sides.json](../drafts/sides.json), or the layout). `hours` is the part of the day, by the clock of the Atlas: 0 is midnight, 0.25 sunrise and 0.5 noon, and [0.75, 0.25] is the night. Without hours it is wherever they are the rest of the time. `from` and `until` are a [year, month, date], with the months from 0. Each line has its own `basis`: a home is `stated`, and nearly every spot is `proposed`.
+
+**Putting a hat on somebody.** `holds` of a body in `made/folk.json` has the spot on the `head` (`at`, and how many times as `wide`) and the one in the `hand`. The zero of the hat comes to that spot. From then on it belongs to the head, and a tool to the part `arm-east-lower`. An apron has the same zero as the body. A long tool looks better when a game keeps it upright while its owner walks. Do all of this before the body is made larger by `size`.
+
+**Who isn't in `places`.** Only grown humans, Darfaries and Wozefaries are, up to 30 for a town. Guards have their posts in `made/folk.json`. Nobody is there with a vice or a secret, and no courtesans. Everybody else of a town is in `people/`, and a game that wants them all works out a look as in `src/models/roster.ts`.
+
+## `people.json`, format 1
+
+`outfits`, `wears`, `fat` and `named`, written by hand, each with a `basis` and a `source`. Its own `_about` explains the fields. `npm run models` stops when somebody with a profile isn't in `named`, when a room or a spot isn't there, or when a colour has no paint.
+
+**How many are fat** is a guess in numbers. The World Lore only has it in words: "fairly common" in Tolerideme, and "a decent number" in Waterfall, which is close by.
 
 ## `folk.json`, format 1
 
@@ -176,7 +216,7 @@ A file made by hand (`"made": "hand"`) may have more, such as textures and trans
 
 ## Seeing them
 
-The site's [Models page](https://deovandski.github.io/vraki-atlas/models/) shows every model to turn round, and the map's 3D models layer shows where each one is used. Both read the files here at the build, so a new model or a new line in `places/` needs nothing else.
+The site's [Models page](https://deovandski.github.io/vraki-atlas/models/) shows every model to turn round, in groups, and the map's 3D models layer shows where each one is used. Both read the files here at the build, so a new model or a new line in `places/` needs nothing else.
 
 ## Adding one
 

@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "id": "hat-bandana",
+ "name": "Bandana",
+ "status": "draft",
+ "what": "A cloth tied over the head, as the sailors of Sanbi wear it.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hat", "colour": "b8402f", "material": "cloth"},
+  {"id": "band", "colour": "f0e4cf", "material": "cloth"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, -0.038], "size": [0.254, 0.272, 0.334]}
+ ],
+ "parts": [
+  {"id": "hat-crown", "form": "tube", "paint": "hat", "path": [[0, 0.158, -0.012, 0.246, 0.274], [0, 0.2, -0.012, 0.25, 0.278], [0, 0.25, -0.012, 0.2, 0.23], [0, 0.272, -0.012, 0.09, 0.11]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "hat-band", "form": "tube", "paint": "band", "path": [[0, 0.158, -0.012, 0.254, 0.282], [0, 0.172, -0.012, 0.246, 0.274]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "hat-knot", "form": "ball", "paint": "hat", "size": [0.045, 0.04, 0.04], "at": [0, 0.165, -0.155], "basis": "proposed", "source": "faces"},
+  {"id": "hat-end-west", "form": "tube", "paint": "hat", "path": [[-0.01, 0.165, -0.16, 0.012, 0.02], [-0.045, 0.1, -0.18, 0.012, 0.05], [-0.05, 0.05, -0.18, 0.008, 0.012]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "hat-end-east", "form": "tube", "paint": "hat", "path": [[0.01, 0.165, -0.16, 0.012, 0.02], [0.045, 0.1, -0.18, 0.012, 0.05], [0.05, 0.05, -0.18, 0.008, 0.012]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"}
+ ]
+}
