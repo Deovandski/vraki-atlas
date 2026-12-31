@@ -57,6 +57,7 @@
   "Basi": "باسي",
   "Bata": "باتا",
   "Beer Balls": "بير بولز",
+  "Benti": "بينتي",
   "Bert": "بيرت",
   "Big Gyut": "بيغ غيوت",
   "Big Wingas": "بيغ وينغا",
@@ -1160,6 +1161,7 @@
   }
  },
  "about": {
+  "names/Benti": "Keep the long form: the shorter بنتي means \"my daughter\".",
   "names/Endless Forest": "coined, Deovandski's ruling #459: it refers to the Endlessfog forest, so written by sound like إندلس فوغ",
   "names/Fake Skin": "fake skin in plain prose: جلد مزيف",
   "terms/Badge": "the ID badge citizens carry; a faction's emblem is شارة",
