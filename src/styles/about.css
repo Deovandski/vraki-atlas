@@ -12,7 +12,6 @@
 .about-words small { font-size: calc(13px * var(--scale)); color: var(--ink-soft); }
 .about-words b { font-size: calc(20px * var(--scale)); line-height: 1.25; }
 .about-atlas { font-size: calc(15px * var(--scale)); color: var(--ink-soft); }
-.about-card--plain { justify-content: center; }
 /* The series and The Writers' Room: the picture beside the words where there is room. */
 .about-card--wide { margin-top: 16px; }
 @media (min-width: 761px) {
@@ -27,3 +26,13 @@
 .about-card--room .about-words small, .about-card--room .about-atlas { color: #b9aed3; }
 .about-more { max-width: 46rem; padding-inline-start: 1.2rem; }
 .about-more li { margin: 6px 0; }
+.about-jump { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 0; }
+.about h2[id] { scroll-margin-top: 16px; }
+/* The guide (src/components/Guide.astro): one folded part for each thing to do. */
+.guide-part { max-width: 46rem; border-top: 1px solid var(--rule); }
+.guide-part:last-of-type { border-bottom: 1px solid var(--rule); }
+.guide-part summary { padding: 11px 2px; cursor: pointer; }
+.guide-part summary h3 { display: inline; margin: 0; font-size: calc(18px * var(--scale)); line-height: 1.4; }
+.guide-part summary:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.guide-part > p { margin: 0 0 14px; }
+.guide-part > p:last-child { margin-bottom: 20px; }

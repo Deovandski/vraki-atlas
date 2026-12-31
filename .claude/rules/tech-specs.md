@@ -5,4 +5,5 @@
   - **Reasons come from the record** (the white paper, these rules, a pull request), quoted when they are Deovandski's words. One that was worked out afterwards has `guess: true`, and the page says so.
   - **No number that grows is typed.** Count it at the build, in `counted()` in `src/lib/specs.ts`.
   - The wording rules of the site and of the white paper hold here too: Deovandski and the illustrators by name, and no spoilers.
+- **The guide is part of the About page** (Deovandski, 2026-12-31: "Can you merge Atlas Guide Page into About?"): `src/components/Guide.astro`, one folded part for each thing to do. `src/pages/guide/index.astro` only sends old links there, so keep it, and never bring a Guide page back.
 - **The websites of the project are listed once,** in `src/lib/sites.ts`: a card on the About page is an item there, with its picture in `src/assets/sites/` (960 x 600, of the live site). List only a website that is live. The Writers' Room is linked straight to its page, which asks before it shows spoilers.

@@ -2,11 +2,13 @@
 // that are online belong here. The pictures are each site's own home page, in src/assets/sites/ (960 x 600): take one
 // again when that site's home page looks different.
 import type { ImageMetadata } from 'astro';
+import deovandski from '../assets/sites/deovandski.webp';
 import husbandoutworld from '../assets/sites/husbandoutworld.webp';
 import lenders from '../assets/sites/the-lenders-of-vraki.webp';
 import sinoi from '../assets/sites/sinoi-the-fisherman.webp';
 import soundAlike from '../assets/sites/sound-alike.webp';
 import westMarch from '../assets/sites/west-march.webp';
+import wanderer from '../assets/sites/vraki-wanderer.webp';
 import windows from '../assets/sites/vraki-windows.webp';
 import writersRoom from '../assets/sites/writers-room.webp';
 import { AUTHOR_URL, SERIES_URL } from './site';
@@ -23,7 +25,7 @@ export interface ProjectSite {
   atlas?: string;
   /** Said before the link, because some pages tell more of the story than others. */
   spoilers?: string;
-  picture?: ImageMetadata;
+  picture: ImageMetadata;
 }
 
 /** The series' own website: everything else starts from it, so it comes first. */
@@ -49,7 +51,7 @@ export const WRITERS_ROOM: ProjectSite = {
   picture: writersRoom,
 };
 
-/** The rest, in the order they are shown: the games, then the campaign, then the tools. */
+/** The rest, in the order they are shown: the games, then the walk, then the campaign, then the tools. */
 export const SITES: ProjectSite[] = [
   {
     id: 'sinoi-the-fisherman',
@@ -70,6 +72,16 @@ export const SITES: ProjectSite[] = [
       'An idle game about lending money, from 700 to 1390 A.G., while factions rise and fall around the lender. An early version plays in the browser.',
     atlas: 'Its factions, its borrowers and their faces, its towns and its trade come from the Atlas.',
     picture: lenders,
+  },
+  {
+    id: 'vraki-wanderer',
+    name: 'Vraki Wanderer',
+    href: 'https://wanderer.husbandoutworld.com/',
+    kind: 'A walk in 3D',
+    about:
+      'Walk through the towns of Vraki in the browser, seen through the eyes of somebody who is there. It starts at the gate of Sanbi Castle, and is still being made.',
+    atlas: 'Every street, house and shore in it comes from the Atlas, and so do the date and the weather.',
+    picture: wanderer,
   },
   {
     id: 'west-march',
@@ -108,6 +120,7 @@ export const AUTHOR_SITE: ProjectSite = {
   href: AUTHOR_URL,
   kind: 'The author',
   about: 'Who is behind the series, the games and the Atlas, and what else Deovandski makes.',
+  picture: deovandski,
 };
 
 /** The research behind the Atlas, as pages on the series' website. */

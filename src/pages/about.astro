@@ -1,8 +1,9 @@
 ---
 // The About page (Deovandski, 2026-12-26: "On the about page have a summary of the different websites tied to this
 // project and cards to them. Also link to the writers room on the HusbandOutWorld website directly"). The websites are
-// listed once, in src/lib/sites.ts.
-import { Image } from 'astro:assets';
+// listed once, in src/lib/sites.ts, and the guide is src/components/Guide.astro.
+import Guide from '../components/Guide.astro';
+import SiteCard from '../components/SiteCard.astro';
 import FlowChart from '../components/reusable/FlowChart.astro';
 import Base from '../layouts/Base.astro';
 import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
@@ -10,11 +11,18 @@ import { AUTHOR_SITE, SERIES, SITES, WHITE_PAPERS_URL, WRITERS_ROOM } from '../l
 import { REPO_URL, SITE_NAME, url } from '../lib/site';
 import '../styles/about.css';
 ---
-<Base title={SITE_NAME} section="About" description="What Vraki Atlas is, and the other websites of the project: the series, the games, the campaign and the tools." noindex>
+<Base title={SITE_NAME} section="About" description="What Vraki Atlas is, how to use it, and the other websites of the project: the series, the games, the campaign and the tools." noindex>
   <article class="page about">
     <h1>About</h1>
     <p class="lede">{SITE_NAME} is the workbench behind the world of <cite>A Husband Out of This World</cite>, a light novel series by {AUTHOR}. The world map is edited here, and what is true about the world in every game is written down here.</p>
-    <p>One world is shared by a light novel, two games, a campaign for the table and a few tools. When a town moves, it has to move in all of them. So each fact has one home, and every website reads it from there.</p>
+    <p>One world is shared by a light novel, two games, a walk in 3D, a campaign for the table and a few tools. When a town moves, it has to move in all of them. So each fact has one home, and every website reads it from there.</p>
+
+    <nav class="about-jump" aria-label="On this page">
+      <a href="#websites">The websites</a>
+      <a href="#guide">How to use the Atlas</a>
+      <a href="#who">Who makes it</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
 
     <FlowChart
       class="about-chart"
@@ -29,57 +37,27 @@ import '../styles/about.css';
       ]}
     />
 
-    <h2>The websites</h2>
-    <a class="about-card about-card--wide" href={SERIES.href}>
-      <Image src={SERIES.picture!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 520px" loading="lazy" />
-      <span class="about-words">
-        <small>{SERIES.kind}</small>
-        <b>{SERIES.name}</b>
-        <span>{SERIES.about}</span>
-        <span class="about-atlas">{SERIES.atlas}</span>
-      </span>
-    </a>
-    <a class="about-card about-card--wide about-card--room" href={WRITERS_ROOM.href}>
-      <Image src={WRITERS_ROOM.picture!} alt="" widths={[480, 960]} sizes="(max-width: 760px) 100vw, 520px" loading="lazy" />
-      <span class="about-words">
-        <small>{WRITERS_ROOM.kind}</small>
-        <b>{WRITERS_ROOM.name}</b>
-        <span>{WRITERS_ROOM.about}</span>
-        <span class="about-atlas">{WRITERS_ROOM.spoilers}</span>
-      </span>
-    </a>
+    <h2 id="websites">The websites</h2>
+    <SiteCard site={SERIES} wide />
+    <SiteCard site={WRITERS_ROOM} wide class="about-card--room" />
     <ul class="about-cards">
-      {SITES.map((s) => (
-        <li>
-          <a class="about-card" href={s.href}>
-            {s.picture && <Image src={s.picture} alt="" widths={[360, 720]} sizes="(max-width: 760px) 100vw, 350px" loading="lazy" />}
-            <span class="about-words">
-              <small>{s.kind}</small>
-              <b>{s.name}</b>
-              <span>{s.about}</span>
-              {s.atlas && <span class="about-atlas">{s.atlas}</span>}
-              {s.spoilers && <span class="about-atlas">{s.spoilers}</span>}
-            </span>
-          </a>
-        </li>
-      ))}
-      <li>
-        <a class="about-card about-card--plain" href={AUTHOR_SITE.href}>
-          <span class="about-words">
-            <small>{AUTHOR_SITE.kind}</small>
-            <b>{AUTHOR_SITE.name}</b>
-            <span>{AUTHOR_SITE.about}</span>
-          </span>
-        </a>
-      </li>
+      {SITES.map((s) => <li><SiteCard site={s} /></li>)}
     </ul>
+    <SiteCard site={AUTHOR_SITE} wide />
 
-    <h2>Who makes it</h2>
+    <h2 id="guide">How to use the Atlas</h2>
+    <Guide />
+    <p><a class="btn" href={url()}>Open the map</a></p>
+
+    <h2 id="who">Who makes it</h2>
     <p>The world, its map and its names are {AUTHOR}’s, with illustrations by {ILLUSTRATORS}. The Atlas itself was built with Claude, an AI by Anthropic, under {AUTHOR}’s direction. The <a href={`${REPO_URL}/blob/main/AI-DISCLOSURE.md`}>AI disclosure</a> says who did what.</p>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>This website has no cookies, no analytics and no ads. Changes stay in this browser until the file is saved or someone presses Start over. <b>Master reset</b> in Settings (the gear) removes everything the site keeps in this browser, so it opens as on a first visit; it asks first and can save a copy of the changes. Nothing is sent anywhere. It also remembers which layers are on, how fast the days go by, whether what moves was stopped, your text size, and that you have seen the welcome.</p>
+    <p>To open without a connection, the site saves copies of its pages, styles and scripts in your browser’s storage. The map itself is never saved that way, so editing needs a connection to start. The whole policy is in <a href={`${REPO_URL}/blob/main/PRIVACY.md`}>PRIVACY.md</a>.</p>
 
     <h2>Read more</h2>
     <ul class="about-more">
-      <li><a href={url('guide/')}>Guide</a>: how to use the Atlas.</li>
       <li><a href={url('tech-specs/')}>Tech Specs</a>: how the Atlas works, with a flowchart for each part.</li>
       <li><a href={WHITE_PAPERS_URL}>White Papers</a>, on HusbandOutWorld: the research, what was tried, and why things are the way they are.</li>
       <li><a href={REPO_URL}>The source on GitHub</a>.</li>

@@ -11,7 +11,7 @@ The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.c
 - **Rename and reshape the zones:** all 53, with borders their neighbours share.
 - **Leave notes** for Claude on a spot or on a change.
 
-How to use it is on the site's Guide page ([src/pages/guide.astro](src/pages/guide.astro)). How it works, part by part and with a flowchart each, is on its Tech Specs pages ([src/content/specs/](src/content/specs)). Its About page has every website of the project ([src/lib/sites.ts](src/lib/sites.ts)).
+How to use it is on the site's About page ([src/components/Guide.astro](src/components/Guide.astro)). How it works, part by part and with a flowchart each, is on its Tech Specs pages ([src/content/specs/](src/content/specs)). The About page also has every website of the project ([src/lib/sites.ts](src/lib/sites.ts)).
 
 ## Where the map comes from
 
@@ -97,7 +97,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 ## Layout
 
 ```
-src/pages/            index.astro (the editor), about.astro, guide.astro, tech-specs/, debug.astro, 404.astro
+src/pages/            index.astro (the editor), about.astro, tech-specs/, guide/ (sends old links to the guide on About), debug.astro, 404.astro
 src/content/specs/    the Tech Specs, one file per part
 src/lib/sites.ts      the websites of the project, for the About page and the links to HusbandOutWorld
 src/atlas/            the editor without a screen: the map and its changes, what a change does, its words, applying a file

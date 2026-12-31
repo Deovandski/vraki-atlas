@@ -1,31 +1,33 @@
 ---
-import Base from '../layouts/Base.astro';
-import { AUTHOR, ILLUSTRATORS } from '../atlas/credits';
-import { REPO_URL, SITE_NAME, url } from '../lib/site';
+// How to use the Atlas: the guide on the About page (Deovandski, 2026-12-31: "Can you merge Atlas Guide Page into
+// About?"). One part for each thing to do, folded, so the page stays short. A new part is a new <details> here.
+import { ILLUSTRATORS, AUTHOR } from '../atlas/credits';
+import { url } from '../lib/site';
 ---
-<Base title={SITE_NAME} section="Guide" description="How to use Vraki Atlas: place names, move things, draw city layouts and hand the changes over." noindex>
-  <article class="page prose">
-    <h1>Guide</h1>
     <p>Vraki Atlas is where the world map of #HusbandOutWorld gets edited. Deovandski changes the map here, saves a JSON file and hands it to Claude, who checks it and makes it official. Anyone may try the same tools: a change stays in the browser it was made in.</p>
 
-    <h2>Going into a place</h2>
+    <details class="guide-part"><summary><h3>Going into a place</h3></summary>
     <p>Press a city or a village on the map to go in. An icon with a small door in it opens, and so does a purple door: an embassy, a palace, a castle gate or a lighthouse. The steps at the top left lead back out, one press each, and so do Esc and the browser’s Back button. This works while the <b>Detailed View</b> is on. When it is off, a press only selects.</p>
+    </details>
 
-    <h2>Moving things</h2>
+    <details class="guide-part"><summary><h3>Moving things</h3></summary>
     <p>Press something to select it, then drag it. Where a press goes in, hold the icon instead, or press it with the right button. Only what is selected moves, so moving around the map never shifts a place by accident. The arrow keys move the selected thing by one, and by ten with Shift. You can also type its X and Y.</p>
+    </details>
 
-    <h2>Names waiting for a spot</h2>
+    <details class="guide-part"><summary><h3>Names waiting for a spot</h3></summary>
     <p>The Add panel lists every name nobody could place. Press one, then press the map where it goes. A landmark goes into its city, and into the city’s layout as well.</p>
     <p>Under them are the <b>places that are currently unnamed</b>: every village that is on the map as a ? with no name yet, with its zone and the nearest named place. Type a name there to give it one, or press Show to see where it is.</p>
     <p>Last come the <b>places that can’t be entered yet</b>: every icon with nothing behind it, the castles with no inside, and the buildings of each city. Say what is inside, start a layout, or say that there is nothing to go into. The answers go in the saved file.</p>
     <p>Everything new starts in the same panel: villages, cities, landmarks, road circles, and notes for Claude pinned to a spot.</p>
+    </details>
 
-    <h2>The layers of the map</h2>
+    <details class="guide-part"><summary><h3>The layers of the map</h3></summary>
     <p>The Layers panel has six groups: <b>Pictures</b>, <b>Places</b>, <b>Roads and travel</b>, <b>Colours over the map</b>, <b>What moves</b>, and <b>Seasons, sky and time</b>. Press the name of a group to unfold it. A folded group still says what is on in it. The box beside a name turns the whole group off, and a second press brings back what was on.</p>
     <p>The buttons at the top are ready-made choices, such as <b>Travel</b>, or the layers that HusbandOutWorld and the Vraki West March campaign start with. <b>Usual</b> goes back to how the map opens the first time.</p>
     <p>One colour lies over the map at a time, unless <b>Show more than one</b> is ticked. Turn a layer on to see what else it can do, right under it. When a layer only shows up close, it says so, and <b>Go there</b> brings the map to a place that has it.</p>
+    </details>
 
-    <h2>City and village layouts</h2>
+    <details class="guide-part"><summary><h3>City and village layouts</h3></summary>
     <p>Press a place on the map to open its layout. With the Detailed View off, select it and press <b>Open its layout</b>. In a layout you can add streets, canals, walls, districts, buildings and places. Press the map at each corner, then press Finish.</p>
     <p>Select a street or an area to get its corners. Drag a corner to move it, drag the small dot between two corners to add one, and press Delete to remove the chosen one.</p>
     <p>First year and last year say when something stood. The year box in the Layers panel shows the layout as it was in that year.</p>
@@ -33,23 +35,27 @@ import { REPO_URL, SITE_NAME, url } from '../lib/site';
     <p>Turn on <b>Districts</b> under Places in the Layers panel to see the districts of the kingdoms and of Forway, on the world map and in a layout. Deovandski named Sanbi’s five and approved the others. A dashed border is a proposal that still waits. In the layout, press a district to change its name, or drag a corner: the district next to it follows, so no gap opens between them.</p>
 
     <p>Turn on <b>Shops and markets</b> under Places to see the shops of every town: the ones of Sinoi the Fisherman, and medieval ones such as the blacksmith. From far away each town has one sign with the number of its types. Closer, every shop of a city has the sign that hangs beside its door in the picture. Choose one type to see which towns have it, and press a sign to go into the town. In a layout, a shop is a place like any other: select it and drag it. Where they stand is a proposal, until Deovandski decides.</p>
+    </details>
 
-    <h2>3D models</h2>
+    <details class="guide-part"><summary><h3>3D models</h3></summary>
     <p>The <a href={url('models/')}>Models page</a> has every 3D model of the Atlas. Choose one, then drag it to turn it, or use the arrow keys. The + and − buttons go closer and farther. Tick a box to stand somebody of 1.7 metres beside it, to see what one bumps into, or to colour each part by how sure it is. Below are its size, where it comes from, and its file.</p>
     <p>Turn on <b>3D models</b> under Places in the Layers panel to see where they are used. From far away each town has one sign with the number of its models. Closer, a model with a spot of its own has its own sign, and a street lamp is a dot on its road. A house has no mark of its own: the words under the layer say which places have a model on their houses. Choose one model to see only that one, with its picture and the way to the Models page. The names of the places on that page lead back to the map.</p>
+    </details>
 
-    <h2>The city view the games show</h2>
+    <details class="guide-part"><summary><h3>The city view the games show</h3></summary>
     <p><b>Pixel (AI)</b>, in the <b>Detailed View</b> cards under Pictures in the Layers panel, is what the games show. Code written by AI draws it from the layout as you change it, so it shows where the market or the docks end up. When Deovandski moves, adds or removes a place and hands the file over, the new picture goes to HusbandOutWorld, and from there to the games.</p>
     <p>Gandew and Sundeath have two pictures, <b>from outside</b> and <b>from inside</b>, and open from outside. A village with a lighthouse on the world map has <b>its lighthouse, up close</b>. Press the place on the world map to open them, or choose them under <b>Which side</b>. The layout belongs to the picture the games show; the other one is only to look at. The purple marks are <b>doors</b>: press one to go through it to the other picture.</p>
     <p><b>Pixel (Mitsukiven &amp; Feiourm)</b> is for the pixel pictures by {ILLUSTRATORS}, who go over the drawn ones place by place. Where they have none yet, Pixel (AI) is shown. Other types of background, such as an oil painting, can stand beside them. Those pictures go in the repository’s <a href="https://github.com/Deovandski/vraki-atlas/tree/main/drafts/pictures"><code>drafts/pictures/</code> folder</a>, which says how to make one.</p>
+    </details>
 
-    <h2>Roads and boats</h2>
+    <details class="guide-part"><summary><h3>Roads and boats</h3></summary>
     <p>Turn on <b>Roads and circles</b> under Roads and travel in the Layers panel to see every road and sea lane. A road ends at a <b>gate</b> of the city and a boat at a dock, where the city’s own streets begin. Go close to see the gates, or open the city’s layout to select one, read which roads end there, and drag it. <b>Small roads to villages</b> shows the way to the villages that no main road reaches: a dotted line, with no circles and no days.</p>
     <p> A white dashed line is one that only private boats take: no Shared Boat or Shared Wagon goes to Cruro, Aldemeri or Hifuna. Press a road circle to see which roads it is on, how many days each one takes, and what a traveller pays for it in a shared and in a private wagon or boat. The Half-Cruro guild runs a boat of its own between Sanbi, Cruro and Tastyleaf, for its friends only: press one of those towns, or the guild’s house in Sanbi, to see it. The rule comes from HusbandOutWorld’s travel rules, so the games and the website’s travel planner follow the same one.</p>
 
     <p>Under it, <b>Circle numbers</b> shows the numbers from far away too, and a ring can be put on the circles of one route, with some of them marked as done, as the campaign does for a journey. <b>Trip planner</b> works out the days and the cost between two places and draws the way. <b>Mail ways and rest stops</b> shows how the Wingas fly.</p>
+    </details>
 
-    <h2>What moves</h2>
+    <details class="guide-part"><summary><h3>What moves</h3></summary>
     <p>Flingas fly over the map, Wingas carry mail between the embassies, and traders follow the roads and the sea lanes. From far away each is a black dot, a larger one for a Flinga. Go closer to see them as they are. In a town that is close, people walk the streets, traders come and go, and Wingas land at the embassy. Press one, away from the pins, to read what it is.</p>
     <p>The date at the top left says which day it is in Vraki. Press it to choose another one, or press ❚❚ to stop everything. At night traders sleep at a road circle, Wingas fly on and hand their letters to a fresh one at each stop, and most people go home. The same date always shows the same Wingas and traders in the same places. In winter the Flingas are gone, but in 1039 A.G. they stayed. <b>Flingas</b>, <b>Wingas</b>, <b>Traders</b> and <b>People in the towns</b> can be turned off in the Layers panel. How many there are is a proposal, until Deovandski decides.</p>
     <p>Clouds, rain, storms, fog and snow drift over the map from the south-east. A town has the weather of its spot on the map. Open a town, or press a place, to read its weather beside the date. The weather comes from the date alone, so a day always has the same weather, and a game that uses it has the same weather too. <b>Weather</b> can be turned off in the Layers panel, or shown the light way: a sign over each city, and a little rain or snow over a town only close by. The Lenders of Vraki shows it like that, because a day there lasts one second.</p>
@@ -57,52 +63,58 @@ import { REPO_URL, SITE_NAME, url } from '../lib/site';
     <p>A day takes 60 seconds. The meter beside the date makes the days go by faster to the right and slower to the left, from five minutes a day to five seconds. Press the words over it to go back to 60 seconds. Day and night cross the map from the east. The towns get dark too, and their lamps go on. The night has the moon’s green, brighter the more of the moon is lit. The Time Keeper at the bottom left lights up the half timehunk it is in Forway. The Bahyum-meter shows the castle’s mood of that day: go close to the Moody Castle, or open Bahyum, and it hangs over it. Press either one to read more. <b>Day and night</b>, <b>Time Keeper</b> and <b>Bahyum-meter</b> can be turned off in the Layers panel.</p>
 
     <p>To try all of this out, unfold <b>Seasons, sky and time</b>. Go to the middle of a season, choose an hour, or go to the next day with rain, a storm, fog or snow in Sanbi, or in the town that is open. Each is a real day of the calendar, so the date changes with it. Only the slider for the snow on the ground is not: it lays as much snow as somebody wants, until <b>Back to the weather</b> is pressed.</p>
+    </details>
 
-    <h2>Zones</h2>
+    <details class="guide-part"><summary><h3>Zones</h3></summary>
     <p>Turn on Zones under Colours over the map in the Layers panel to see the 53 zones. Press <b>Change the zones’ names</b> for the list of them: type over one to change it, or press Show to see where it is. Neighbours share their border, so moving a corner moves it for both, and no gap opens between them.</p>
     <p><b>Water regions</b>, <b>Land regions</b>, <b>Economic regions</b> and <b>Creatures and plants</b> are made of those zones and have no borders of their own, so they follow when a zone is reshaped. The last one shows where one creature or plant lives, and a dashed border is where it is found too.</p>
+    </details>
 
-    <h2>Factions through the years</h2>
+    <details class="guide-part"><summary><h3>Factions through the years</h3></summary>
     <p>Open the Factions panel to see who holds what, from 680 to 1390 A.G. Drag the slider under the map, press Play, or type a year. Stronger colour means a stronger hold, and stripes mean the ground is shared. A solid border is in the lore or approved by Deovandski. A dashed border is a proposal.</p>
     <p>Press a zone or a city, then choose how strong each faction is there in that year. If they were steady there or not there yet, it stays that way from then on. If other years are set after it, it moves in a straight line to the next one. Choose one faction to see every year that is set, and to change its name, colour, story and bases.</p>
     <p><b>Deovandski’s ruling</b> says what Deovandski decided about a whole faction: approved, needs changes or turned down. One that is turned down leaves the map, and the no is kept. Nothing becomes lore until Deovandski hands the file over.</p>
+    </details>
 
-    <h2>Danger and encounters</h2>
+    <details class="guide-part"><summary><h3>Danger and encounters</h3></summary>
     <p>Open the Danger panel to see how dangerous the ground is, and what a traveller meets on the roads. Under <b>Show on the map</b>, choose bandits, nature or Hash, or the chance of an encounter or of one event. A number on a road circle is the percent chance there, which is a day on the road.</p>
     <p>The slider under the map works here too. Hash and nature are basically the same since 0 A.G., so they stay as they are. Bandits change with the years, because the factions come and go. Press a road circle to see everything that can happen there in that year and season.</p>
     <p>Press a zone or a city to see its bandits through the years, and to set another level from a year on. Every level that isn’t in 1039 A.G. is worked out from the factions, so it is a proposal until Deovandski sets it. The games take these rules from here.</p>
+    </details>
 
-    <h2>The game’s backers</h2>
+    <details class="guide-part"><summary><h3>The game’s backers</h3></summary>
     <p>The Backers panel lists who can stand behind the player in The Lenders of Vraki, each with a bonus and a catch. Choose a lane to see only those, press one to change it, and use Previous and Next to read through them. <b>Deovandski’s ruling</b> works as it does for factions. “You” in a bonus or a catch is the player.</p>
     <p>All of this is game design, so it stays apart from the lore. The edits go into the same JSON file.</p>
+    </details>
 
-    <h2>Facts about places that change</h2>
+    <details class="guide-part"><summary><h3>Facts about places that change</h3></summary>
     <p>The <a href={url('facts/')}>Facts page</a> says what is true about the places that change: Bahyum Castle, whose rooms are different every day, and the Nari Caverns, whose tunnels change as the worms dig. It lists what is there, who is inside, and the limits every game keeps. Each game builds its own version inside those limits. Deovandski can change every line there and save a file. The drawing is only an example of what the limits allow.</p>
+    </details>
 
-    <h2>The people</h2>
+    <details class="guide-part"><summary><h3>The people</h3></summary>
     <p>The <a href={url('people/')}>People page</a> shows who lives in a region in any year from 680 to 1390 A.G. Drag the slider, search for a name, a guild or a trade, or choose a home, a trait, a vice or a secret. Press somebody to see their family and their life. Press Moves to see who moved where in the last 5, 25 or 100 years, on a small map and in a table. Every game reads the same people. A region says “draft” until Deovandski approves it.</p>
     <p>The <a href={url('adventurers/')}>Adventurers page</a> says what is true about the adventurers among them: ranks, quests, what posting one costs, how somebody who owes money disappears, and what gives them away. Each line says whether it is in the lore, ruled by Deovandski, or still proposed.</p>
+    </details>
 
-    <h2>Trade between the regions</h2>
+    <details class="guide-part"><summary><h3>Trade between the regions</h3></summary>
     <p>The <a href={url('trade/')}>Trade page</a> lists what the four regions trade, who has the comparative advantage in it, and what it usually costs in each region. It says which prices barely change in 100 years and which ones move, and what the Shared Wagon and the Shared Boat cost. It also has the law on it, what can move a price, and what every game keeps. Each game makes its own market inside that.</p>
+    </details>
 
-    <h2>Climate and weather</h2>
+    <details class="guide-part"><summary><h3>Climate and weather</h3></summary>
     <p>The <a href={url('climate/')}>Climate/Weather page</a> shows the weather in graphs. <b>Weather</b> is what a kingdom or a city is like through the year: how warm, how cold, how often it rains or snows, and where the wind comes from. <b>Climate</b> is a map of the usual winds, and how a region changes over 50 years. <b>Odds</b> is the weather map of one day, with a chip on each kingdom and city that says how likely that weather was. Move over a graph, or use the arrow keys, to read its numbers.</p>
-    <h2>Winga mail</h2>
-    <p>The <a href={url('mail/')}>Mail page</a> says how many days a letter takes. Choose where it starts and where it goes, or press a place on the map. A Winga flies two road circles a day, only between embassies (and One Way Camp in Hifuna), and the answer has to fly back. Each storm or snowfall on the way costs a day, so choose the date it leaves on as well. It follows the roads and the coast, never over the open ocean or the open desert, and the map draws its way. A second map there shows every way and rest stop, with the Wingas flying and the weather of the day: − and + bring it closer, and the date under it can be changed, as on the big map. A letter for a place with no embassy waits at the nearest one. Every game uses the same days. The rule is with the travel rules, in <code>world/travel.json</code>, and Deovandski’s rulings on it are in HusbandOutWorld’s World Lore Q&amp;A.</p>
+    </details>
 
-    <h2>The pictures</h2>
+    <details class="guide-part"><summary><h3>Winga mail</h3></summary>
+    <p>The <a href={url('mail/')}>Mail page</a> says how many days a letter takes. Choose where it starts and where it goes, or press a place on the map. A Winga flies two road circles a day, only between embassies (and One Way Camp in Hifuna), and the answer has to fly back. Each storm or snowfall on the way costs a day, so choose the date it leaves on as well. It follows the roads and the coast, never over the open ocean or the open desert, and the map draws its way. A second map there shows every way and rest stop, with the Wingas flying and the weather of the day: − and + bring it closer, and the date under it can be changed, as on the big map. A letter for a place with no embassy waits at the nearest one. Every game uses the same days. The rule is with the travel rules, in <code>world/travel.json</code>, and Deovandski’s rulings on it are in HusbandOutWorld’s World Lore Q&amp;A.</p>
+    </details>
+
+    <details class="guide-part"><summary><h3>The pictures</h3></summary>
     <p>Two rows of cards under Pictures, the first group of the Layers panel, choose the pictures. Swipe them, or press the arrows beside them.</p>
     <p><b>Detailed View</b> is how the cities and villages are drawn. It lies on the world map, and under a layout. When places have no picture of a kind yet, it says <b>(!) Several missing artwork</b>. Villages are drawn larger than they are on the map, so they can be seen. <b>None</b> leaves the pins, and shows a layout’s streets and walls as lines.</p>
     <p>The switch beside it says how the pictures follow the zoom of the world map. <b>Static</b> shows them at every zoom. <b>Dynamic</b> works as The Lenders of Vraki does: far away there are only the pins, closer by the cities come into view and then the villages, and Sundeath opens its mountain last. The + button goes into the nearest town, and the map comes back out when there is no town to be close to. For moving things in the country between towns, Static goes closer.</p>
     <p><b>World Map</b> is the picture of the whole map. One is by {ILLUSTRATORS}. <b>{AUTHOR}’s tracking map</b> is the same map with Deovandski’s handwritten numbers and streets on it, which most of the city layouts were traced from. Choosing it turns the Detailed View off, so nothing covers it.</p>
+    </details>
 
-    <h2>Handing it over</h2>
+    <details class="guide-part"><summary><h3>Handing it over</h3></summary>
     <p>The Changes panel lists every change, in words. <b>Save the JSON file</b> downloads it. The file holds only the changes, so it still works if the official map moved on in the meantime. To carry on in another browser, use <b>Open a saved file</b> there.</p>
-
-    <h2 id="privacy">Privacy</h2>
-    <p>This website has no cookies, no analytics and no ads. Changes stay in this browser until the file is saved or someone presses Start over. <b>Master reset</b> in Settings (the gear) removes everything the site keeps in this browser, so it opens as on a first visit; it asks first and can save a copy of the changes. Nothing is sent anywhere. It also remembers which layers are on, how fast the days go by, whether what moves was stopped, your text size, and that you have seen the welcome.</p>
-    <p>To open without a connection, the site saves copies of its pages, styles and scripts in your browser’s storage. The map itself is never saved that way, so editing needs a connection to start. The whole policy is in <a href={`${REPO_URL}/blob/main/PRIVACY.md`}>PRIVACY.md</a>.</p>
-    <p><a class="btn" href={url()}>Open the map</a></p>
-  </article>
-</Base>
+    </details>
