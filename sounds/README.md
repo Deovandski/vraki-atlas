@@ -34,7 +34,7 @@ One line for each sound, A to Z.
 
 ### Adding a sound
 
-1. Its licence has to be in `licences`, and has to allow the sound to be passed on. A licence that isn't there yet is a question for Deovandski. Never add a sound whose author or licence isn't known.
+1. Its licence has to be free for everything (`for_all`: CC0 or CC BY), unless a project of Deovandski's own made the sound (`own` on its source). Deovandski ruled that on 2026-12-31, and the check refuses anything else. Never add a sound whose author or licence isn't known.
 2. Put it in `files/<source>/` as Ogg Vorbis, or as WAV when that is what its project makes, so that no copy is made of a copy. A new source is a line in `sources`, with a link to where the sound was found or to the program that made it.
 3. `npm run sounds -- --measure` prints its length and its `sha256` for the new line.
 4. `npm run sounds` says what is missing.
@@ -69,7 +69,7 @@ What a road in a town is made of is looked up in this order:
 3. `towns`, for a town of its own kind;
 4. `streets`, for a city or a village.
 
-Outside the towns a road is `roads`, unless its zone is in `roads_in`. Beside the road it is `lands`, by the id of the zone, or else by its kind. `wet` is what rain turns a material into.
+Outside the towns a main road is `roads_main` all the way: those are the roads between the kingdoms and Forway, `main_roads` in [world/travel.json](../world/travel.json), and they are paved. Any other road is `roads`, unless its zone is in `roads_in`. Beside the road it is `lands`, by the id of the zone, or else by its kind. `wet` is what rain turns a material into.
 
 A hoof falls `km_h / 3.6 / stride_m x beats` times a second.
 
@@ -83,7 +83,7 @@ A hoof falls `km_h / 3.6 / stride_m x beats` times a second.
 | `less` | The voices that are there, but fewer of them |
 | `seasons` | The calls that aren't heard all year in this place, with their seasons |
 | `water` | The kinds of water one hears there |
-| `ground` | What the land, the streets or the road is made of. A road through several zones has several |
+| `ground` | What the land, the streets or the road is made of. A road through several zones can have several |
 | `zone` | The land around a town |
 
 A city hears only the voices that are `in_towns`, and the ones that live in that city. A village also hears what carries 150 metres or more from the land around it. Where a layout has no water, but a twentieth or more of the town's picture is water, one hears the nearest water of the map. These rules are proposed.

@@ -66,6 +66,25 @@ test('a mistake in a glossary is noticed', () => {
   );
 });
 
+test('entries that say one name in two ways are noticed', () => {
+  says(
+    broken((x) => void (x.glossaries.zh.terms['Sigil Rings'] = '西吉尔环')),
+    'Sigil Rings is',
+  );
+  says(
+    broken((x) => void (x.glossaries.ar.projects.campaign['Nari Worm'] = 'دودة ناري')),
+    'Nari Worm is',
+  );
+  says(
+    broken((x) => void delete x.glossaries.zh.about['campaign/Three Smart Ladies']),
+    'Three Smart Ladies is',
+  );
+  says(
+    broken((x) => void (x.glossaries.pt.landmarks['Prosperity Treaty’s Heroes - Part I'] = 'Tratado’s Heroes')),
+    'only half translated',
+  );
+});
+
 test('an open question lets a name have two spellings, and only then', () => {
   assert.ok(all.questions.some((q) => q.id === 'storm-create-ar'));
   says(

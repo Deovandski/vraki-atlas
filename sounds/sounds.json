@@ -5,6 +5,7 @@
   "The shared sound library of Vraki, for every game and website of the project. The format is in README.md, and `npm run sounds` checks it.",
   "One line for each sound, A to Z by `id`. An `id` and a `file` never change, because the games ask for them.",
   "`author` and `licence` are on every line, so that nobody has to look for them. Whoever plays a sound keeps to its licence.",
+  "A new sound has to be free for everything (`for_all` on its licence), or come from a project of Deovandski's own (`own` on its source): ruled by Deovandski, 2026-12-31 (vraki-atlas issue 141).",
   "`source` says where it came from, and `sources` how it was made there. `sha256` is the fingerprint of the file, so a file that was swapped by accident is noticed.",
   "`plays` names the facts a sound was made for: voices/<name>/<call>, ground/<material> or water/<kind>, as in voices.json, ground.json and water.json.",
   "Music isn't kept here. It is Deovandski's, and each game has its own."
@@ -20,12 +21,12 @@
   "water": "Water that something moves."
  },
  "licences": [
-  {"id": "cc-by-4.0", "name": "CC BY 4.0", "link": "https://creativecommons.org/licenses/by/4.0/", "asks": "Name the author, link the licence and say what was changed."},
+  {"id": "cc-by-4.0", "for_all": true, "name": "CC BY 4.0", "link": "https://creativecommons.org/licenses/by/4.0/", "asks": "Name the author, link the licence and say what was changed."},
   {"id": "cc-by-nc-sa-4.0", "name": "CC BY-NC-SA 4.0", "link": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "asks": "Name the author, link the licence, say what was changed, share it on under the same licence, and earn no money with it. Deovandski's own projects may do more, because the sounds are Deovandski's."},
-  {"id": "cc0-1.0", "name": "CC0 1.0", "link": "https://creativecommons.org/publicdomain/zero/1.0/", "asks": "Nothing. Naming the author is polite."}
+  {"id": "cc0-1.0", "for_all": true, "name": "CC0 1.0", "link": "https://creativecommons.org/publicdomain/zero/1.0/", "asks": "Nothing. Naming the author is polite."}
  ],
  "sources": [
-  {"id": "sinoi", "name": "Sinoi the Fisherman", "link": "https://github.com/Deovandski/Sinoi-the-fisherman", "folder": "game/assets/placeholder/sfx", "tool": "tools/sound_gen.py", "made": "Worked out by a program that Claude wrote for the game: every sound comes from code and a fixed seed, and no recording was used. Most are files there. Ten more (the ones that end in .wav here) are made as the game starts, by game/scripts/fight/blip.gd, and its game/tests/export_blips.gd saved them for this library. They are the game's stand-ins, so a better one may take their place there.", "terms": "The game's LICENSE puts its sounds under CC BY-NC-SA 4.0, © Deovandski Skibinski Junior."}
+  {"id": "sinoi", "own": true, "name": "Sinoi the Fisherman", "link": "https://github.com/Deovandski/Sinoi-the-fisherman", "folder": "game/assets/placeholder/sfx", "tool": "tools/sound_gen.py", "made": "Worked out by a program that Claude wrote for the game: every sound comes from code and a fixed seed, and no recording was used. Most are files there. Ten more (the ones that end in .wav here) are made as the game starts, by game/scripts/fight/blip.gd, and its game/tests/export_blips.gd saved them for this library. They are the game's stand-ins, so a better one may take their place there.", "terms": "The game's LICENSE puts its sounds under CC BY-NC-SA 4.0, © Deovandski Skibinski Junior."}
  ],
  "sounds": [
   {"id": "sinoi-bite", "name": "Bite", "what": "A fish takes the bait: a short, low plop.", "kind": "fishing", "file": "files/sinoi/bite.ogg", "seconds": 0.25, "source": "sinoi", "author": "Deovandski Skibinski Junior", "licence": "cc-by-nc-sa-4.0", "sha256": "98929828c789b87cb57d5a91798c14aa60a8ae445a60f121d03620268d9854ef"},

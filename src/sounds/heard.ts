@@ -50,7 +50,7 @@ const both = (a: string[] | undefined, b: string[] | undefined): string[] | unde
   a && b ? a.filter((s) => b.includes(s)) : (a ?? b);
 const LAND = (z: Zone): boolean => !['fresh', 'salt'].includes(z.kind);
 
-/** What a road outside the towns is made of, by the zone it goes through. */
+/** What a road outside the towns is made of, by the zone it goes through. A main road is `roads_main` all the way. */
 export const roadIn = (ground: Ground, zone: string): string =>
   ground.roads_in.find((r) => r.zones.includes(zone))?.material ?? ground.roads.material;
 
@@ -62,7 +62,8 @@ export function hearing(
   seen: Record<string, number>,
   facts: Facts,
 ): Heard {
-  const { world, zones, waters, habitats } = files,
+  const { world, zones, waters, habitats, travel } = files,
+    main = new Set(travel.fares.main_roads.flatMap(([a, b]) => [`${a}~${b}`, `${b}~${a}`])),
     areas = new Map(habitats.areas.map((a) => [a.id, a])),
     regions = new Map(waters.regions.map((r) => [r.id, r.zones])),
     wet = plain(facts.water.regions),
@@ -219,7 +220,12 @@ export function hearing(
     towns,
     paths: paths
       .filter((p) => p.on === 'land')
-      .map(({ id, zones: through }) => ({ id, ground: [...new Set(through.map((z) => roadIn(facts.ground, z)))] })),
+      .map(({ id, roads, zones: through }) => ({
+        id,
+        ground: roads.some((r) => main.has(r))
+          ? [facts.ground.roads_main.material]
+          : [...new Set(through.map((z) => roadIn(facts.ground, z)))],
+      })),
   };
 }
 

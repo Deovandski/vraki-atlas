@@ -63,6 +63,67 @@ function latin(spelling: string, keep: string[]): boolean {
   return /[A-Za-z]{2,}/.test(rest.replace(/\b[IVX]+\b/g, ''));
 }
 
+/** The words of a spelling, without quotation marks and without the article that Arabic writes into a word. */
+const wordsOf = (spelling: string): string[] =>
+  spelling
+    .toLowerCase()
+    .replace(/[«»《》“”"]/g, '')
+    .split(/[\s・·-]+/)
+    .filter(Boolean)
+    .map((w) => w.replace(/^ال(?=..)/, ''));
+
+/** Two spellings of the same name, one for a single thing and one for several: only their endings may differ. */
+function alike(a: string, b: string): boolean {
+  const x = wordsOf(a),
+    y = wordsOf(b),
+    [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  if (x.join(' ').includes(y.join(' ')) || y.join(' ').includes(x.join(' '))) return true;
+  return short.every((w) => long.some((v) => v.slice(0, 2) === w.slice(0, 2)));
+}
+const single = (name: string): string => sameName(name).replace(/(?<=[^s])s$/, '');
+
+/** Entries that say one name in two ways, though they don't have the same English: "Sigil Rings" and "sigil ring", or
+ *  "Three Smart Ladies" and "The Smart Ladies". A note under "about" says when that is meant. */
+function clashes(g: Glossary, open: Set<string>): string[] {
+  const wrong: string[] = [],
+    all = listsOf(g)
+      .filter(([where]) => where !== 'dnd5e')
+      .flatMap(([where, words]) => Object.entries(words).map(([name, spelling]) => ({ where, name, spelling })))
+      .filter((e) => !/\([^()]*\)$/.test(e.name) || e.where in g.projects),
+    meant = (e: { where: string; name: string }): boolean =>
+      `${e.where}/${e.name}` in g.about || open.has(single(e.name));
+  const first = new Map<string, (typeof all)[number]>();
+  for (const e of all) {
+    const other = first.get(single(e.name));
+    if (!other) first.set(single(e.name), e);
+    else if (
+      other.name.toLowerCase().replace(/’/g, "'") !== e.name.toLowerCase().replace(/’/g, "'") &&
+      !meant(e) &&
+      !meant(other) &&
+      !alike(e.spelling, other.spelling)
+    )
+      wrong.push(
+        `${e.name} is ${e.spelling} under ${e.where}, and ${other.name} is ${other.spelling} under ${other.where}.`,
+      );
+  }
+  const long = all
+    .filter((e) => sameName(e.name).includes(' '))
+    .map((e) => ({ ...e, id: single(e.name) }))
+    .filter((e) => !open.has(e.id));
+  for (const e of all.filter((x) => x.where in g.projects && !meant(x))) {
+    const name = ` ${sameName(e.name).replace(/[()]/g, ' ')} `,
+      id = single(e.name);
+    for (const s of long)
+      if (
+        s.id !== id &&
+        (name.includes(` ${s.id} `) || name.includes(` ${s.id}s `)) &&
+        !wordsOf(s.spelling).every((w) => e.spelling.toLowerCase().includes(w))
+      )
+        wrong.push(`${e.name} is ${e.spelling} under ${e.where}, but ${s.name} is ${s.spelling} under ${s.where}.`);
+  }
+  return wrong;
+}
+
 function glossaryProblems(all: Everything, language: Language, g: Glossary): string[] {
   const code = language.code,
     wrong: string[] = [],
@@ -111,6 +172,11 @@ function glossaryProblems(all: Everything, language: Language, g: Glossary): str
         say(`${name} is ${other[1]} under ${other[0]}, and ${spelling} under ${where}.`);
       else spelled.set(id, [where, spelling]);
     }
+  clashes(g, new Set([...asked].map(single))).forEach(say);
+  // English left over in a name that is translated: "Tratado da Prosperidade’s Heroes".
+  for (const [name, spelling] of Object.entries(g.landmarks))
+    if (spelling !== name && /[a-zà-ÿ][’']s /i.test(spelling))
+      say(`landmarks › ${name} is only half translated: ${spelling}.`);
   return wrong;
 }
 

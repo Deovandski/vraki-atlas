@@ -4,7 +4,8 @@
  "_about": [
   "What is under somebody's feet, for footsteps, for an egua's hooves and for wheels. The format is in README.md, and `npm run sounds` checks it.",
   "`materials` are what a step can land on. The ones a layout can give a road (`surface`, src/atlas/town-roads.ts) have the same id there.",
-  "What a road is made of is looked up in this order: the `surface` of the way in drafts/layouts/, then `towns`, then `streets` for a city or a village. Outside the towns it is `roads`.",
+  "What a road is made of is looked up in this order: the `surface` of the way in drafts/layouts/, then `towns`, then `streets` for a city or a village. Outside the towns a main road is `roads_main`, and the others are `roads_in` or `roads`.",
+  "The main roads are the ones between the kingdoms and Forway, `main_roads` in world/travel.json. They are paved all the way, whatever they go through.",
   "`ways` are the kinds of way in a layout that are what they are in every town. `lands` is what is beside the road, by the kind of a zone (world/zones.json), or by its id.",
   "`wet` is what a material turns into in the rain. Snow lies over all of them where the weather left it (seasons/).",
   "`gaits` are an egua's. `km_h` is the World Lore's. `beats` are the hooves one hears in a stride, `stride_m` is how long that stride is, and so beats a second = km_h / 3.6 / stride_m x beats.",
@@ -24,11 +25,12 @@
   {"id": "water", "foot": "Splashes.", "hoof": "A light, flat splash. It doesn't sink, because an egua walks on water.", "wheel": "Swishes.", "basis": "written", "source": "World Lore › Fauna, Egua: \"They naturally can walk on water\"", "guessed": ["foot", "hoof", "wheel"]}
  ],
  "wet": {"dirt": "mud", "basis": "written", "source": "Vol 3, Chapter VI, 5: \"If it weren't for the mudding dirt on the road\", the eguas would kick up dust"},
- "roads": {"material": "dirt", "basis": "written", "source": "Vol 1, Epilogue, 2 and Vol 3, Chapter VI, 5: the roads around Sanbi. That the others are too is Claude's proposal"},
+ "roads": {"material": "dirt", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): dirt everywhere, but sand in the desert and rock in the mountains. Vol 1, Epilogue, 2 and Vol 3, Chapter VI, 5"},
  "roads_in": [
-  {"zones": ["gandew-desert-open", "gandew-desert-south", "gandew-desert-sunpathing"], "material": "sand", "basis": "proposed"},
-  {"zones": ["endlessboil", "fuhrair-mountains-north", "fuhrair-mountains-south", "nari-mountains"], "material": "rock", "basis": "proposed"}
+  {"zones": ["gandew-desert-open", "gandew-desert-south", "gandew-desert-sunpathing"], "material": "sand", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141)"},
+  {"zones": ["endlessboil", "fuhrair-mountains-north", "fuhrair-mountains-south", "nari-mountains"], "material": "rock", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141)", "guessed": ["zones"]}
  ],
+ "roads_main": {"material": "cobblestone", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"roads between kingdoms and forway are paved\". Which roads those are is in World Lore › Economy, Fares by the Circle", "guessed": ["material"]},
  "streets": {"city": "cobblestone", "village": "dirt", "basis": "proposed"},
  "towns": [
   {"ids": ["flatland"], "material": "sand", "basis": "proposed"},

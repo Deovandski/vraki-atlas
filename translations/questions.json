@@ -231,7 +231,8 @@
     "hi",
     "id"
    ],
-   "says": "Are the names of food and items made of plain words translated, such as Grubs, Black Mead, Sanbi Beer, Bone Sack and Hard Mud? Issue #310 names landmarks, books and objects, not food, and the lore site and Sinoi the Fisherman differ."
+   "says": "Are the names of food and items made of plain words translated, such as Grubs, Black Mead, Sanbi Beer, Bone Sack and Hard Mud? Issue #310 names landmarks, books and objects, not food, and the lore site and Sinoi the Fisherman differ.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   },
   {
    "id": "largeadi-th",
@@ -257,6 +258,28 @@
    "link": "https://github.com/Deovandski/The-Lenders-of-Vraki/issues/78"
   },
   {
+   "id": "night-sight-gel",
+   "who": "Deovandski",
+   "languages": [
+    "zh",
+    "ja",
+    "pt",
+    "es",
+    "ar",
+    "ko",
+    "ms",
+    "th",
+    "de",
+    "vi",
+    "it",
+    "fr",
+    "hi",
+    "id"
+   ],
+   "name": "Night-Sight Gel",
+   "says": "Is Night-Sight Gel a coined name, as Time Quicken and Bleed Out are, or plain words that are translated? The World Lore only describes it, in small letters, and the lore site and Sinoi the Fisherman both translate it today."
+  },
+  {
    "id": "reader-form",
    "who": "translators",
    "languages": [
@@ -267,6 +290,19 @@
     "zh"
    ],
    "says": "Which casual “you” speaks to the reader? The rule says that each glossary names it, and these don’t. Write down what the texts already use."
+  },
+  {
+   "id": "sanbi-royals",
+   "who": "Deovandski",
+   "languages": [
+    "zh",
+    "ja",
+    "ar",
+    "ko"
+   ],
+   "name": "Sanbi Royals",
+   "says": "Is the group always written as the guild, by sound, or as “the royal family of Sanbi”? For French Deovandski ruled that it stays the guild (issue #313). These four languages write it both ways.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/313"
   },
   {
    "id": "storm-create-ar",
