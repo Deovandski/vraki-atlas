@@ -62,7 +62,7 @@ Each person is stored once, with the years that something changed. A year's list
 
 ## The adventurers
 
-`adventurers.json` holds what is true about adventurers for every game, and the [Adventurers page](https://deovandski.github.io/vraki-atlas/adventurers/) shows it. It adds nobody: an adventurer is somebody whose trade that year is one of its `ranks`.
+`adventurers.json` holds what is true about adventurers for every game, and the [Adventurers page](https://atlas.husbandoutworld.com/adventurers/) shows it. It adds nobody: an adventurer is somebody whose trade that year is one of its `ranks`.
 
 - **`written`, `ruled` and `proposed`** mean the same as in the [fact sheets](../facts/README.md): the lore says it, Deovandski said it, or it waits for him.
 - **The rank somebody has in a year** isn't in the people's file, which only says how far they get. Everybody starts as a Pearl. Count the years since they took up the work, and they have the highest rank whose `after` they have reached, but never one above their trade. `rankIn()` in `src/people/adventurers.ts` does it. The years are proposed.
@@ -74,7 +74,7 @@ Each person is stored once, with the years that something changed. A year's list
 
 ## The faces
 
-Everybody but the Sorefaries has a face of 48 x 48 pixels, and it is never saved anywhere: it is worked out from who they are, so it is the same in every game. The [People page](https://deovandski.github.io/vraki-atlas/people/) shows them. `src/people/face.ts` is the reader in TypeScript.
+Everybody but the Sorefaries has a face of 48 x 48 pixels, and it is never saved anywhere: it is worked out from who they are, so it is the same in every game. The [People page](https://atlas.husbandoutworld.com/people/) shows them. `src/people/face.ts` is the reader in TypeScript.
 
 - **From the parents:** skin, hair, eyes, nose, build and how the eyes are cut, where the parents are known. The rest is their own, or how people have it where they grew up.
 - **From the year:** lines and grey hair with age, and the armour and the stone at the collar with the rank.
