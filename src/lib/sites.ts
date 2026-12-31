@@ -54,7 +54,7 @@ export const SITES: ProjectSite[] = [
   {
     id: 'sinoi-the-fisherman',
     name: 'Sinoi the Fisherman',
-    href: 'https://deovandski.github.io/Sinoi-the-fisherman/',
+    href: 'https://sinoi.husbandoutworld.com/',
     kind: 'Game',
     about:
       'A pixel art fishing game made for touch. Every fish is a fight of taps, slides and spins. It is free, plays in the browser, and is still being made.',
@@ -64,7 +64,7 @@ export const SITES: ProjectSite[] = [
   {
     id: 'the-lenders-of-vraki',
     name: 'The Lenders of Vraki',
-    href: 'https://deovandski.github.io/The-Lenders-of-Vraki/',
+    href: 'https://lenders.husbandoutworld.com/',
     kind: 'Game',
     about:
       'An idle game about lending money, from 700 to 1390 A.G., while factions rise and fall around the lender. An early version plays in the browser.',
@@ -74,7 +74,7 @@ export const SITES: ProjectSite[] = [
   {
     id: 'west-march',
     name: 'Vraki West March',
-    href: 'https://deovandski.github.io/Vraki-West-March-Campaign-D-D/',
+    href: 'https://westmarch.husbandoutworld.com/',
     kind: 'D&D 5e campaign',
     about:
       'An open table campaign in the same world, for players and for the DM: rules, quests, stat blocks, dice, handouts and a travel planner.',
@@ -85,7 +85,7 @@ export const SITES: ProjectSite[] = [
   {
     id: 'sound-alike',
     name: 'HusbandOutWorld Sound-Alike',
-    href: 'https://deovandski.github.io/HusbandOutWorld-SoundAlike/',
+    href: 'https://soundalike.husbandoutworld.com/',
     kind: 'Tool',
     about:
       'Type something, and read it the way a character of the series would say it. The AI runs in the visitor’s own browser.',
@@ -94,7 +94,7 @@ export const SITES: ProjectSite[] = [
   {
     id: 'vraki-windows',
     name: 'Vraki Language for Windows',
-    href: 'https://deovandski.github.io/vraki-windows/',
+    href: 'https://vraki.husbandoutworld.com/',
     kind: 'Where the writing began',
     about:
       'The Windows app of 2017 that turned English into Vraki, the writing behind the series, with its converter working in the browser.',
