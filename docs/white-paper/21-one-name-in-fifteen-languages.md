@@ -21,7 +21,7 @@ Eight repositories had translation rules, and most had a glossary for each langu
 
 ## Coined or plain
 
-The rule that settles most cases is Deovandski's, of 2026-12-17:
+The rule that settles most cases is Deovandski's, of 2026-12-17: a coined name is written by sound, and a name made of plain English words is translated. That a city or a village counts as coined is an older rule of the lore site's glossaries, and so is that creatures, items and factions do.
 
 | The name | Example | Chinese, Japanese, Korean, Arabic, Thai, Hindi | The other eight |
 |---|---|---|---|
@@ -43,3 +43,5 @@ So one word can go two ways. The Pharaohs are a guild in somebody's name, writte
 ## What the check looks for
 
 The program that reads the files stops on the mistakes that had really happened: one name with two spellings, a name in the wrong script, a remark inside a spelling, a note about an entry that isn't there. On its first run it found five that the hand had missed, among them a hut in Arabic that was there twice, because one entry had a straight apostrophe and the other a curly one.
+
+The same day the translators found entries that it had let through, because their English wasn't quite the same: "Sigil Rings" by sound beside a translated "sigil ring", or a worm that had one name on the lore site and another in the campaign. So now it also compares a name with its plural, looks for shared names inside the longer names of a project, and stops on English that is left over in a translated title. Where a difference is meant, a note on the entry says why.

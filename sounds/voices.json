@@ -19,12 +19,18 @@
   {"name": "Barina", "calls": [
    {"id": "croak", "says": "A frog's croak, from the edge of the water. One begins and the others join in.", "like": {"animal": "Frog", "basis": "written", "source": "World Lore › Fauna, Barina"}, "hours": ["dusk", "night"], "often": "often", "metres": 150, "seasons": ["spring", "summer"], "basis": "proposed"}
   ]},
-  {"name": "Big Wingas", "calls": [
-   {"id": "scream", "says": "A Winga's scream, but deep and rough. Only the wild ones, which are rare.", "like": {"animal": "Red-and-green macaw, slowed down", "latin": "Ara chloropterus", "basis": "proposed"}, "hours": ["dawn", "day", "dusk"], "often": "rarely", "metres": 2000, "basis": "proposed"},
+  {"name": "Big Wingas", "note": "It sounds like a Winga, but deeper, because its diaphragm and its thorax are different (Deovandski, 2026-12-31 (vraki-atlas issue 141)). That only the wild ones and the raised ones call, and never the guards who wear their gel, is Claude's proposal.", "calls": [
+   {"id": "scream", "says": "A Winga's scream, but deeper. The wild ones are rare.", "like": {"animal": "Green Brazilian parrot, slowed down until it is much deeper", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk"], "often": "rarely", "metres": 2000, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding due to the diaphragm and tórax differences\"", "guessed": ["hours", "often", "metres"]},
+   {"id": "chirp", "says": "A Winga's chirps, but deeper.", "like": {"animal": "Green Brazilian parrot, slowed down until it is much deeper", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding\"", "guessed": ["latin"]}, "hours": ["dawn", "day"], "often": "rarely", "metres": 400, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding due to the diaphragm and tórax differences\"", "guessed": ["hours", "often", "metres"]},
+   {"id": "quack", "says": "A Winga's quacks, but deeper.", "like": {"animal": "Green Brazilian parrot, slowed down until it is much deeper", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk"], "often": "rarely", "metres": 400, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding due to the diaphragm and tórax differences\"", "guessed": ["hours", "often", "metres"]},
+   {"id": "cackle", "says": "A Winga's cackle, but deeper.", "like": {"animal": "Green Brazilian parrot, slowed down until it is much deeper", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding\"", "guessed": ["latin"]}, "hours": ["day", "dusk"], "often": "rarely", "metres": 200, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"same as winga but deeper sounding due to the diaphragm and tórax differences\"", "guessed": ["hours", "often", "metres"]},
    {"id": "wings", "says": "Slow, heavy beats of very large wings. This is all one hears of the ones that carry Forway's guards, because those are guards themselves.", "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 150, "basis": "proposed"}
   ]},
   {"name": "Bruntos", "calls": [
    {"id": "hoot", "says": "Hoots that get faster and louder, and end in screams.", "like": {"animal": "Chimpanzee", "basis": "written", "source": "World Lore › Beasts, Bruntos"}, "hours": ["dawn", "day"], "often": "sometimes", "metres": 1000, "basis": "proposed"}
+  ]},
+  {"name": "Crazed Muckman", "calls": [
+   {"id": "gurgle", "says": "Wet, sloppy gurgles.", "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 60, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"crazed Muckman makes wet sloppy gurgles\"", "guessed": ["hours", "often", "metres"]}
   ]},
   {"name": "Crocus", "calls": [
    {"id": "bellow", "says": "A low bellow, felt as much as heard.", "like": {"animal": "Chinese alligator", "latin": "Alligator sinensis", "basis": "written", "source": "World Lore › Fauna, Crocus"}, "hours": ["dawn", "night"], "often": "sometimes", "metres": 400, "seasons": ["spring", "summer"], "basis": "proposed"}
@@ -38,7 +44,7 @@
    {"id": "crow", "says": "The male crows.", "like": {"animal": "Rooster", "basis": "written", "source": "World Lore › Fauna, Fanchaki: a chicken"}, "hours": ["dawn"], "often": "often", "metres": 500, "basis": "proposed"}
   ]},
   {"name": "Flinga", "seasons": ["spring", "summer", "fall"], "note": "Flingas are gone in winter, in most years. In 1039 A.G. they stayed (life/life.json, `winters`).", "calls": [
-   {"id": "cry", "says": "One long, hoarse cry from very high up, and nothing after it.", "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 3000, "basis": "proposed"}
+   {"id": "cry", "says": "One long cry from very high up, hoarse and shrill, like a dinosaur's. Nothing comes after it.", "like": {"animal": "A dinosaur, as one imagines it", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Dinosaur like. Hoarse. Shrill.\""}, "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 3000, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Dinosaur like. Hoarse. Shrill.\"", "guessed": ["hours", "metres"]}
   ]},
   {"name": "Hifuna Wood People", "calls": [
    {"id": "whip", "says": "A vine cracks through the air faster than sound.", "like": {"animal": "The crack of a whip", "basis": "proposed"}, "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 1500, "basis": "written", "source": "World Lore › Beasts, Hifuna People: their vines make sonic booms", "guessed": ["hours", "often", "metres"]}
@@ -70,28 +76,43 @@
   {"name": "Sayna", "calls": [
    {"id": "pohw", "says": "\"Pohw-pohhhhwww!\"", "like": {"animal": "Fennec fox", "latin": "Vulpes zerda", "basis": "written", "source": "World Lore › Fauna, Sayna"}, "hours": ["dusk", "night"], "often": "sometimes", "metres": 300, "basis": "written", "source": "World Lore › Fauna, Sayna", "guessed": ["hours", "often", "metres"]}
   ]},
+  {"name": "Shapeshifter", "calls": [
+   {"id": "mimic", "says": "Says back what it has heard, as a raven does: a voice, a call or a noise.", "like": {"animal": "Raven", "latin": "Corvus corax", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"shape shifter mimicks like a raven\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 100, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"shape shifter mimicks like a raven\"", "guessed": ["hours", "often", "metres"]}
+  ]},
   {"name": "Soreno", "in_towns": true, "calls": [
    {"id": "squeak", "says": "Very high squeaks, at the edge of what somebody can hear.", "like": {"animal": "Rat and shrew", "basis": "written", "source": "World Lore › Fauna, Soreno"}, "hours": ["dusk", "night"], "often": "sometimes", "metres": 15, "basis": "written", "source": "World Lore › Fauna, Soreno: \"their high pitched nature\"", "guessed": ["hours", "often", "metres"]}
+  ]},
+  {"name": "Sucker Lady", "in_towns": true, "note": "It is out at night, in the towns and on the roads west of Blood into Freeish (World Lore › Beasts, Sucker Lady).", "calls": [
+   {"id": "moan", "says": "Moans like a woman with really bad cramps.", "like": {"animal": "A woman's voice, in pain", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Sucker lady sounds like a woman with real bad cramps\""}, "hours": ["night"], "often": "sometimes", "metres": 60, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Sucker lady sounds like a woman with real bad cramps\"", "guessed": ["often", "metres"]}
   ]},
   {"name": "Sweet Sting", "calls": [
    {"id": "buzz", "says": "A deep buzz, heard from quite a way off.", "like": {"animal": "Wallace's giant bee, but far larger", "latin": "Megachile pluto", "basis": "written", "source": "World Lore › Beasts, Sweet Sting"}, "hours": ["day"], "often": "often", "metres": 200, "seasons": ["spring", "summer", "fall"], "basis": "written", "source": "World Lore › Beasts, Sweet Sting", "guessed": ["hours", "often", "metres", "seasons"]}
   ]},
+  {"name": "Teefyro", "calls": [
+   {"id": "puff", "says": "A weird puff of air, \"Ohhh\" or \"Ahh\", out of a wide open mouth and throat.", "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 100, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Teefyro is like weird puff of air like Ohhh or ahh with wide open mouth and throat\"", "guessed": ["hours", "often", "metres"]}
+  ]},
   {"name": "Tobilula", "calls": [
    {"id": "school", "says": "A whole school bursts out of the water and buzzes over the waves on hundreds of wings.", "when": "startled", "like": {"animal": "Dragonflies, and small splashes", "basis": "written", "source": "World Lore › Fauna, Tobilula"}, "hours": ["day"], "often": "sometimes", "metres": 150, "basis": "written", "source": "World Lore › Fauna, Tobilula", "guessed": ["often", "metres"]}
+  ]},
+  {"name": "Walking Flathead", "calls": [
+   {"id": "hiss", "says": "Hisses like a snake, but deeper and meaner.", "like": {"animal": "Snake, much deeper", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Walking flathead is a snake like hiss, but deeper and meaner\""}, "hours": ["dawn", "day", "dusk", "night"], "often": "sometimes", "metres": 40, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Walking flathead is a snake like hiss, but deeper and meaner\"", "guessed": ["hours", "often", "metres"]}
   ]},
   {"name": "White Roundies", "also_in": ["winter"], "note": "They come up to the shores of Freeish, and sometimes Sanbi, in winter. In Whiteland they are at home all year.", "calls": [
    {"id": "rumble", "says": "The hair on its neck shakes, with a soft rumble like a cat's purr. Only above the water.", "like": {"animal": "A very large cat, purring", "basis": "proposed"}, "hours": ["dawn", "day", "dusk", "night"], "often": "often", "metres": 20, "basis": "written", "source": "World Lore › Beasts, White Roundies", "guessed": ["hours", "often", "metres"]},
    {"id": "talk", "says": "Odd sounds that are almost Vraki, as if it tried to say back what it heard from people.", "like": {"animal": "Seal", "basis": "written", "source": "World Lore › Beasts, White Roundies"}, "hours": ["day"], "often": "sometimes", "metres": 60, "basis": "written", "source": "World Lore › Beasts, White Roundies", "guessed": ["hours", "often", "metres"]}
   ]},
-  {"name": "Winga", "in_towns": true, "calls": [
-   {"id": "shriek", "says": "\"Quil! Quil! Quil! Quil!\" Loud and harsh, from a branch or in flight, and another one answers.", "like": {"animal": "Blue-and-yellow macaw", "latin": "Ara ararauna", "basis": "written", "source": "World Lore › Fauna, Winga/Pink Winga: a macaw. Which one is Claude's proposal, by the blue feathers"}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 1500, "basis": "written", "source": "Vol 1, Epilogue, 2; World Lore › Fauna, Winga/Pink Winga", "guessed": ["hours", "often", "metres"]},
-   {"id": "chirp", "says": "Chirps like jazz, from tree to tree.", "like": {"animal": "Parrot", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"the parrot calls from wingas\". The bem-te-vi's call, which stood here before, is the Benti's"}, "hours": ["dawn", "day"], "often": "often", "metres": 300, "basis": "written", "source": "Vol 1, Epilogue, 2", "guessed": ["hours", "often", "metres"]},
-   {"id": "quack", "says": "Quacks and scolds, when two of them argue.", "like": {"animal": "Parrot", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["dawn", "day", "dusk"], "often": "sometimes", "metres": 300, "basis": "written", "source": "Vol 1, Epilogue, 2", "guessed": ["hours", "often", "metres"]},
-   {"id": "cackle", "says": "A cackle, like somebody who laughs through the nose.", "like": {"animal": "Parrot", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["day", "dusk"], "often": "sometimes", "metres": 150, "basis": "written", "source": "Vol 3, Chapter VI, 1", "guessed": ["hours", "often", "metres"]},
-   {"id": "whistle", "says": "A piercing whistle in three parts, from far away under the trees.", "like": {"animal": "Screaming piha, a bird of the Amazon", "latin": "Lipaugus vociferans", "basis": "proposed"}, "hours": ["dawn", "day"], "often": "sometimes", "metres": 800, "only": ["forests"], "basis": "proposed"},
-   {"id": "flock", "says": "A whole flock leaves its tree at once, screaming. Somebody came too close.", "when": "startled", "like": {"animal": "A flock of macaws taking off", "basis": "proposed"}, "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 1500, "basis": "written", "source": "Vol 2, Chapter II, 3", "guessed": ["hours", "often", "metres"]},
-   {"id": "wings", "says": "Quick wing beats overhead.", "like": {"animal": "Macaw", "basis": "written", "source": "World Lore › Fauna, Winga/Pink Winga"}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 40, "basis": "proposed"},
-   {"id": "twee", "says": "\"Twee-twee!\" A tame one, to somebody it likes. At every embassy.", "like": {"animal": "Parrot, tame", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"wingas flying about (parrots, Brazilian Amazon birds chirps like Bentivi, etc)\""}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 25, "only": ["embassies"], "basis": "written", "source": "Vol 3, Chapter IV, 1", "guessed": ["hours", "often", "metres"]}
+  {"name": "Winga", "in_towns": true, "note": "Wingas are quiet at night, unless somebody startles them. They can be trained to fly and do things at night: it depends on whether one is wild or tame (Deovandski, 2026-12-31 (vraki-atlas issue 141)).", "calls": [
+   {"id": "shriek", "says": "\"Quil! Quil! Quil! Quil!\" Loud and harsh, from a branch or in flight, and another one answers.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 1500, "basis": "written", "source": "Vol 1, Epilogue, 2; World Lore › Fauna, Winga/Pink Winga", "guessed": ["hours", "often", "metres"]},
+   {"id": "chirp", "says": "Chirps like jazz, from tree to tree.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["dawn", "day"], "often": "often", "metres": 300, "basis": "written", "source": "Vol 1, Epilogue, 2", "guessed": ["hours", "often", "metres"]},
+   {"id": "quack", "says": "Quacks and scolds, when two of them argue.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk"], "often": "sometimes", "metres": 300, "basis": "written", "source": "Vol 1, Epilogue, 2", "guessed": ["hours", "often", "metres"]},
+   {"id": "cackle", "says": "A cackle, like somebody who laughs through the nose.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["day", "dusk"], "often": "sometimes", "metres": 150, "basis": "written", "source": "Vol 3, Chapter VI, 1", "guessed": ["hours", "often", "metres"]},
+   {"id": "flock", "says": "A whole flock leaves its tree at once, screaming. Somebody came too close.", "when": "startled", "like": {"animal": "A flock of green Brazilian parrots, taking off", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk", "night"], "often": "rarely", "metres": 1500, "basis": "written", "source": "Vol 2, Chapter II, 3", "guessed": ["hours", "often", "metres"]},
+   {"id": "wings", "says": "Quick wing beats overhead.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 40, "basis": "proposed"},
+   {"id": "twee", "says": "\"Twee-twee!\" A tame one, to somebody it likes. At every embassy.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 25, "only": ["embassies"], "basis": "written", "source": "Vol 3, Chapter IV, 1", "guessed": ["hours", "often", "metres"]},
+   {"id": "wings-night", "says": "Quick wing beats in the dark. A tame one that was trained to fly at night.", "like": {"animal": "Green Brazilian parrot", "latin": "Amazona aestiva", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Brazilian parrots the green ones that are quite intelligent\"", "guessed": ["latin"]}, "hours": ["night"], "often": "sometimes", "metres": 40, "only": ["embassies"], "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"they can be trained to fly and do stuff at night\"", "guessed": ["often", "metres", "only"]}
+  ]},
+  {"name": "Wood People", "calls": [
+   {"id": "wood", "says": "Wood that moves about. It has no voice.", "like": {"animal": "The wood of a tree, moving", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Wood people has no sound other than the sound of wood moving about\""}, "hours": ["dawn", "day", "dusk", "night"], "often": "often", "metres": 100, "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Wood people has no sound other than the sound of wood moving about\"", "guessed": ["hours", "often", "metres"]}
   ]},
   {"name": "Wooly", "calls": [
    {"id": "low", "says": "Something between a cow's moo and a sheep's bleat.", "like": {"animal": "Cow and sheep", "basis": "written", "source": "World Lore › Fauna, Wooly"}, "hours": ["dawn", "day", "dusk"], "often": "often", "metres": 300, "basis": "proposed"},
@@ -112,7 +133,7 @@
   {"id": "mosquitoes", "name": "Mosquitoes", "main": ["cruro-swamps", "woodland"], "also": ["wooded-lowlands"], "basis": "written", "source": "Vol 3, Chapter III, 1 and 2. Where they live is Claude's proposal", "calls": [
    {"id": "whine", "says": "A thin whine, close to the ear.", "hours": ["dusk", "night"], "often": "sometimes", "metres": 2, "seasons": ["spring", "summer"], "basis": "proposed"}
   ]},
-  {"id": "small-birds", "name": "Small birds", "main": ["wooded-lowlands"], "also": ["four-kingdoms-no-desert"], "basis": "written", "source": "World Lore › Fauna, Luchuka, which eats \"small birds and Wingas\". Where they live is Claude's proposal", "in_towns": true, "calls": [
+  {"id": "small-birds", "name": "Small birds", "main": ["wooded-lowlands"], "also": ["four-kingdoms-no-desert"], "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): a kind of their own that lives almost everywhere, and the birds over Sanbi in volumes 1 and 2 are these. World Lore › Fauna, Luchuka: \"small birds and Wingas\"", "guessed": ["main", "also"], "note": "The Benti is one of them, and has a line of its own.", "in_towns": true, "calls": [
    {"id": "chirp", "says": "Birds chirp, near and far.", "like": {"animal": "Small birds of Brazil's forests", "basis": "proposed"}, "hours": ["dawn", "day"], "often": "often", "metres": 100, "basis": "written", "source": "Vol 2, Chapter I, 1 (Sanbi); Vol 3, Chapter III, 1 (the woods)", "guessed": ["hours", "often", "metres"]}
   ]}
  ],
@@ -122,20 +143,14 @@
   {"name": "Dock Sanbi", "why": "A fish", "basis": "proposed"},
   {"name": "Fatupari", "why": "It glides on the air, and nothing says that it makes a sound", "basis": "proposed"},
   {"name": "Monica", "why": "Butterfly", "basis": "proposed"},
+  {"name": "Sand Worms", "why": "They make no sound: they vibrate in the sand to communicate", "basis": "ruled", "source": "Deovandski, 2026-12-31 (vraki-atlas issue 141): \"Sand worms make none (they vibrate in the sand to communicate)\""},
   {"name": "Trunk People", "why": "They can't hear, and speak with light", "basis": "written", "source": "World Lore › Beasts, Trunk People"},
   {"name": "Wozen", "why": "It hunts without a sound: near impossible to be seen or heard", "basis": "written", "source": "World Lore › Fauna, Wozen"},
   {"name": "Zanfuku", "why": "It glides up under its prey without a sound", "basis": "written", "source": "World Lore › Fauna, Zanfuku"}
  ],
  "untold": [
-  "Crazed Muckman",
   "Monica Swarm",
-  "Sand Worms",
-  "Shapeshifter",
-  "Sucker Lady",
-  "Teefyro",
-  "Walking Flathead",
   "Walking {X} Flesh",
-  "Walking {X} Skin",
-  "Wood People"
+  "Walking {X} Skin"
  ]
 }

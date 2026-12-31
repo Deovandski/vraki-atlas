@@ -32,3 +32,5 @@
 | 2026-12-27 | A bit less chance of bandits on the shared wagon | Deovandski | Decided | Adventurers and guards often take it too | [09](../09-roads-boats-and-mail.md) |
 | 2026-12-27 | The day that each storm costs a letter counts from now on | Deovandski | Decided | It waited for the weather, and Deovandski approved that: "Odds are good." | [09](../09-roads-boats-and-mail.md) |
 | 2026-12-27 | A Winga waits one day for a storm, then flies whatever the weather | Claude | Decided | It is how "One day for each storm" was put to Deovandski: 3 days from Sanbi to Forway, and 6 at the very worst | [09](../09-roads-boats-and-mail.md) |
+| 2026-12-31 | A letter counts only once the person it is for has received it | Deovandski | Decided | "This adds a better 'hiding away' mechanic" | [09](../09-roads-boats-and-mail.md) |
+| 2026-12-31 | Forway officials can be paid to deliver a letter, and the sender is notified | Deovandski | Decided | So hiding from one doesn't work for ever *(inferred)* | [09](../09-roads-boats-and-mail.md) |

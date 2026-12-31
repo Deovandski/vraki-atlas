@@ -25,8 +25,10 @@ export interface Library {
   format: number;
   status: string;
   kinds: Record<string, string>;
-  licences: { id: string; name: string; link: string; asks: string }[];
-  sources: { id: string; name: string; link: string }[];
+  /** `for_all`: free for everything, earning money with it included. */
+  licences: { id: string; for_all?: boolean; name: string; link: string; asks: string }[];
+  /** `own`: a project of Deovandski's, whose sounds may have any of the licences. */
+  sources: { id: string; own?: boolean; name: string; link: string }[];
   sounds: Sound[];
 }
 
@@ -81,6 +83,8 @@ export interface Ground {
   materials: Material[];
   wet: Record<string, string>;
   roads: Sure & { material: string };
+  /** The roads between the kingdoms and Forway (`main_roads` in world/travel.json). */
+  roads_main: Sure & { material: string };
   roads_in: (Sure & { zones: string[]; material: string })[];
   streets: Record<string, string>;
   towns: (Sure & { ids: string[]; material: string })[];

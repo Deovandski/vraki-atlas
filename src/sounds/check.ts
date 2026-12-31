@@ -64,6 +64,12 @@ export function libraryProblems(list: Library, files: Record<string, Measured>, 
     if (!(s.kind in list.kinds)) say(`is of the kind "${s.kind}", which is not in the list.`);
     if (!has(list.licences, s.licence)) say(`has the licence "${s.licence}", which is not in the list.`);
     if (!has(list.sources, s.source)) say(`comes from "${s.source}", which is not in the list.`);
+    // Deovandski, 2026-12-31: only CC0 and CC BY, or made by the project itself.
+    if (
+      list.licences.some((l) => l.id === s.licence && !l.for_all) &&
+      !list.sources.find((x) => x.id === s.source)?.own
+    )
+      say(`has the licence "${s.licence}", which isn't free for everything, and isn't a sound of the project's own.`);
     if (!file) say(`has no file: sounds/${s.file} isn't there.`);
     else {
       if (file.sha256 !== s.sha256) say('has a file with other bytes than its "sha256" says.');
@@ -155,6 +161,7 @@ export function factProblems(facts: Facts, files: WorldFiles, layouts: Record<st
   for (const id of Object.keys(SURFACES)) made('A road in a layout', id);
   for (const [from, to] of Object.entries(plain(ground.wet))) for (const m of [from, to]) made('Wet ground', m);
   made('A road', ground.roads.material);
+  made('A main road', ground.roads_main.material);
   for (const r of ground.roads_in) {
     made(`A road in ${r.zones.join(', ')}`, r.material);
     for (const z of r.zones) if (!zoneIds.includes(z)) say(`A road goes through "${z}", which isn't a zone.`);
@@ -179,6 +186,7 @@ export function factProblems(facts: Facts, files: WorldFiles, layouts: Record<st
     ...ground.gaits.map((x) => [`The ${x.id} of an egua`, x] as [string, Sure]),
     ...ground.steps.map((x) => [`The ${x.id} of a person`, x] as [string, Sure]),
     ['The roads', ground.roads],
+    ['The main roads', ground.roads_main],
     ...[ground.wet, ground.streets, ground.ways, ground.lands].map(
       (x) => ['A list of ground.json', x as unknown as Sure] as [string, Sure],
     ),

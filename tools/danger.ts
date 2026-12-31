@@ -116,6 +116,24 @@ export function allOdds(r: Rules, ground: Ground, y: number): Record<string, unk
   );
 }
 
+/** The events with a `one_in`, and how many trips along their road it really takes in a year, the four seasons averaged. */
+export function trips(r: Rules, ground: Ground, y: number): { id: string; wanted: number; is: number }[] {
+  const circles = Object.values(ground.spots).map((s) => ({
+    ...s,
+    levels: levelsOf(r, ground, s, y),
+    factions: factionsOn(r.atlas, ground, s, y),
+  }));
+  return r.encounters.events
+    .filter((e) => e.one_in)
+    .map((e) => {
+      const met = r.encounters.seasons.map(
+        (x) =>
+          1 - circles.reduce((no, c) => no * (1 - (oddsOn(r.encounters, ground.lives, x.id, c).events[e.id] ?? 0)), 1),
+      );
+      return { id: e.id, wanted: e.one_in!, is: met.length / met.reduce((a, b) => a + b, 0) };
+    });
+}
+
 export function dangerData(at?: string): { page: DangerData; years: unknown } {
   const r = rules(at),
     ground = groundIn(r),
@@ -166,6 +184,11 @@ function main(args: string[]): number {
   console.log(
     `danger/: ${r.encounters.events.length} events and ${r.encounters.finds.length} finds on ${Object.keys(ground.spots).length} road circles, and ${r.danger.brings.length} factions that bring danger. Everything fits the map.`,
   );
+  for (const t of trips(r, ground, NOW)) {
+    console.log(`${t.id}: met on 1 trip in ${t.is.toFixed(1)}, and it should be ${t.wanted}.`);
+    if (Math.abs(t.is / t.wanted - 1) > 0.1)
+      console.log(`  Set the weight of ${t.id} again: something else on its road has changed.`);
+  }
   const zones = ground.differ.filter((d) => !d.includes('@place:'));
   if (zones.length)
     console.log(

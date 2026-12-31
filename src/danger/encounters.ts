@@ -24,6 +24,8 @@ export interface RoadEvent extends Line {
   road?: [string, string];
   bands?: number[];
   off_road?: true;
+  /** A traveller's first meeting comes on about 1 trip in this many along `road`; each one makes the next rarer (`again()`). */
+  one_in?: number;
 }
 export interface Find extends Line {
   name: string;
@@ -132,6 +134,9 @@ export function oddsOn(file: Encounters, lives: Ground['lives'], season: string,
 }
 
 /** What is wrong with danger/encounters.json, in words. */
+/** The chance on a circle for a traveller who has had the event `met` times: 1 trip in 10, then 1 in 20, then 1 in 30. */
+export const again = (e: RoadEvent, chance: number, met: number): number => (e.one_in ? chance / (met + 1) : chance);
+
 export function wrongWith(
   file: Encounters,
   known: { tables: string[]; factions: string[]; places: string[]; lands: string[]; lives: string[] },
@@ -159,6 +164,8 @@ export function wrongWith(
     check(e.id, 'land', e.lands, known.lands);
     check(e.id, 'place', [...(e.near ?? []), ...(e.road ?? [])], known.places);
     check(e.id, 'creature or plant with a home', e.lore, known.lives);
+    if (e.one_in !== undefined && !(e.one_in >= 1 && e.road))
+      out.push(`${e.id}: one_in is a number of trips on its road`);
     if (!placed(e) && !e.faction && !e.tables) out.push(`${e.id}: happens nowhere`);
     if (e.kind !== undefined && !kinds.includes(e.kind)) out.push(`${e.id}: there is no kind "${e.kind}"`);
   }

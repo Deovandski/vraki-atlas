@@ -8,9 +8,6 @@ Each question is also in an issue on GitHub, with its options and what each of t
 
 | Question | Chapter | Answer in |
 |---|---|---|
-| What are the main roads between the towns made of? | [20](20-what-vraki-sounds-like.md) | [#141](https://github.com/Deovandski/vraki-atlas/issues/141) |
-| What do a Big Winga, a Flinga and the creatures nobody has described sound like? | [20](20-what-vraki-sounds-like.md) | [#141](https://github.com/Deovandski/vraki-atlas/issues/141) |
-| Which licences may the sounds of the library have? | [20](20-what-vraki-sounds-like.md) | [#141](https://github.com/Deovandski/vraki-atlas/issues/141) |
 | Which of the 4,105 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) | [HusbandOutWorld #543](https://github.com/Deovandski/HusbandOutWorld/issues/543) |
 | How large are Aldemeri, Bahyum, Cruro, Endlessboil, Fuhrair and Hifuna in metres? Their scales are estimates | [03](03-every-town-has-a-layout.md) | [#125](https://github.com/Deovandski/vraki-atlas/issues/125) |
 | Is Forway as large as it is drawn (39 metres a unit), or as its people would need (about 22)? | [03](03-every-town-has-a-layout.md) | [#125](https://github.com/Deovandski/vraki-atlas/issues/125) |
@@ -36,7 +33,6 @@ Each question is also in an issue on GitHub, with its options and what each of t
 | How wide is the basin of Sanbi's fountain, and does the fish look away from the castle? | [19](19-things-to-walk-around.md) | [#127](https://github.com/Deovandski/vraki-atlas/issues/127) |
 | Is a full road in Sanbi 6 metres wide, and a small one 3? | [19](19-things-to-walk-around.md) | [#127](https://github.com/Deovandski/vraki-atlas/issues/127) |
 | Do Sanbi's street lamps stand on every wide road? | [19](19-things-to-walk-around.md) | [#127](https://github.com/Deovandski/vraki-atlas/issues/127) |
-| Which real birds does a Winga sound like, does it sleep at night, and are the birds over Sanbi small birds or Wingas? | [20](20-what-vraki-sounds-like.md) | [#141](https://github.com/Deovandski/vraki-atlas/issues/141) |
 | How large is a Benti, which part of it is black and which blue, what does it eat, where does it live, and how often does one hear it? | [20](20-what-vraki-sounds-like.md) | [#145](https://github.com/Deovandski/vraki-atlas/issues/145) |
 | Which way round does the staircase of Sanbi Castle go up? It is drawn from the northeast corner to the northwest one | [19](19-things-to-walk-around.md) | [#129](https://github.com/Deovandski/vraki-atlas/issues/129) |
 | What is behind the shut doors in the towers of Sanbi Castle? Six floors have two of them, and the floor with Harry's room has one | [19](19-things-to-walk-around.md) | [#129](https://github.com/Deovandski/vraki-atlas/issues/129) |
