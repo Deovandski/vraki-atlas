@@ -464,6 +464,10 @@ export function selectedPanel(app: App, el: HTMLElement): void {
     // Only in a town that has them: its file says what they look like (`roads.lamps`).
     if (l.part === 'ways' && isRoad(it) && it.width && atlas.all(`layout:${l.place}/ways`).some(([, w]) => w.lamps))
       fields.push(field('Metres between street lamps', number('lamps', it.lamps, 'placeholder="No lamps"')));
+    if (it.kind === 'level')
+      fields.push(
+        field("Metres above the town's lowest ground", number('height', it.height, 'placeholder="Not said"')),
+      );
     if (l.part === 'gates') {
       const dock = it.kind === 'dock',
         ends = (it as Gate).joins.map((j) => j.slice(l.place.length + 1));
@@ -584,6 +588,11 @@ export function editField(
     if (value !== '' && !(no >= 2)) return wrong('That is a number of metres, from 2 up.');
     if (value !== '') Object.assign(item, { lamps: no, lamps_basis: 'stated' });
     else for (const k of ['lamps', 'lamps_basis']) delete item[k];
+  } else if (name === 'height') {
+    if (value !== '' && !(no >= 0)) return wrong('That is a number of metres, from 0 up.');
+    if (value !== '')
+      Object.assign(item, { height: no, height_basis: 'stated', height_source: `${AUTHOR}, in the Atlas` });
+    else for (const k of ['height', 'height_basis', 'height_source']) delete item[k];
   } else if (name === 'surface') {
     if (value) Object.assign(item, { surface: value, surface_basis: 'stated' });
     else for (const k of ['surface', 'surface_basis']) delete item[k];

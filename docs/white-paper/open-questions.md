@@ -9,6 +9,7 @@ What nobody has answered yet. Deovandski decides. An answer goes into its chapte
 | Which of the 4,105 proposed spots in the layouts are right? They are checked town by town | [03](03-every-town-has-a-layout.md) |
 | How large are Aldemeri, Bahyum, Cruro, Endlessboil, Fuhrair and Hifuna in metres? Their scales are estimates | [03](03-every-town-has-a-layout.md) |
 | Is Forway as large as it is drawn (39 metres a unit), or as its people would need (about 22)? | [03](03-every-town-has-a-layout.md) |
+| How high above the foot of the mountain are Gandew's three terraces? The Atlas has 4,000, 4,200 and 5,800 metres | [03](03-every-town-has-a-layout.md) |
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) |
 | Are the eight medieval shops beside the blacksmith right, and does a town have one when four of its people work in that trade? | [03](03-every-town-has-a-layout.md) |
 | What is on the floors above the hall in Tolerideme's castle? What is drawn there is a proposal | [05](05-going-inside.md) |

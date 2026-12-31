@@ -43,7 +43,7 @@ function print(
   },
 ): string {
   const rows = (list: unknown[]) => (list.length ? `[\n${list.map((v) => `  ${oneLine(v)}`).join(',\n')}\n ]` : '[]');
-  const { points, exits, doors, floors, rooms, joins, ways, towns, walk, ...rest } = data,
+  const { levels, points, exits, doors, floors, rooms, joins, ways, towns, walk, ...rest } = data,
     some = Object.entries({ doors, floors, rooms, joins, ways }).flatMap(([k, v]) =>
       v ? [` "${k}": ${rows(v)}`] : [],
     ),
@@ -54,7 +54,7 @@ function print(
             .join(',\n')}\n }`,
         ]
       : [];
-  return `{\n${[...Object.entries(rest).map(([k, v]) => ` "${k}": ${oneLine(v)}`), ` "points": ${rows(points)}`, ` "exits": ${rows(exits)}`, ...some, ...known, ` "walk": ${rows(walk)}`].join(',\n')}\n}\n`;
+  return `{\n${[...Object.entries(rest).map(([k, v]) => ` "${k}": ${oneLine(v)}`), ...(levels ? [` "levels": ${rows(levels)}`] : []), ` "points": ${rows(points)}`, ` "exits": ${rows(exits)}`, ...some, ...known, ` "walk": ${rows(walk)}`].join(',\n')}\n}\n`;
 }
 const pixels = async (file: string) => sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 

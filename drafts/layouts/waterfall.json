@@ -62,8 +62,8 @@
  ],
  "walls": [],
  "districts": [
-  {"id": "level-1", "kind": "level", "name": "Upper city", "points": [[2313.3, 536.5], [2330.0, 533.8], [2334.8, 542.1], [2341.2, 553.3], [2346.8, 574.0], [2326.9, 580.6], [2320.5, 570.8], [2312.5, 550.1]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"},
-  {"id": "level-2", "kind": "level", "name": "Lower city", "points": [[2344.4, 633.7], [2357.1, 625.7], [2369.9, 623.3], [2375.4, 629.7], [2382.6, 637.6], [2381.8, 647.2], [2385.0, 656.7], [2378.6, 667.1], [2368.3, 669.5], [2355.5, 663.9], [2347.6, 656.7], [2348.4, 647.2], [2342.0, 641.6]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png"}
+  {"id": "level-1", "kind": "level", "name": "Upper city", "points": [[2313.3, 536.5], [2330.0, 533.8], [2334.8, 542.1], [2341.2, 553.3], [2346.8, 574.0], [2326.9, 580.6], [2320.5, 570.8], [2312.5, 550.1]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "height": 2153, "height_basis": "stated", "height_source": "City.md › Waterfall › Cliff Walk: 10,764 steps of 20 cm each, from the lower city to the upper one"},
+  {"id": "level-2", "kind": "level", "name": "Lower city", "points": [[2344.4, 633.7], [2357.1, 625.7], [2369.9, 623.3], [2375.4, 629.7], [2382.6, 637.6], [2381.8, 647.2], [2385.0, 656.7], [2378.6, 667.1], [2368.3, 669.5], [2355.5, 663.9], [2347.6, 656.7], [2348.4, 647.2], [2342.0, 641.6]], "closed": true, "from": null, "to": null, "basis": "drawn", "source": "traced from Deovandski's sketch in Legacy/Behind The Scenes/Illustrations/World Map/World Map Metadata.png", "height": 0, "height_basis": "stated", "height_source": "the foot of the cliff, which the other half is measured from"}
  ],
  "buildings": [],
  "places": [

@@ -36,6 +36,7 @@ These are only there when a view has them. A reader that doesn't know one of the
 | `n`, `name` | On a view that is one floor of a building: its number and its name |
 | `metres_per_unit`, `scale_basis` | How many metres one unit of a second view is, and how sure that is. Worked out from the `measures` in `drafts/sides.json`. A town's own scale is in its layout |
 | `storey`, `storey_basis` | How many metres it is from this floor to the next one up |
+| `levels` | The parts of a town that lie one above the other, in Gandew and Waterfall: `id`, `name`, `height` (metres above the town's lowest ground), `basis` (how sure that height is) and `area` (its outline). A point that stands on one has its id as `level`. Waterfall's Halfway Inn has none, because it hangs between the two |
 | `ways` | The public ways through a town whose other streets are closed to visitors: `id`, `name`, `points`, `width` |
 | `access` | On a point, door, floor, room or way, or on the whole view: who it is for. `public` (left out), `badge`, `citizens`, `guests`, `staff`, `danger` or `closed`. It says what is true there; each game decides what its character does about it |
 
