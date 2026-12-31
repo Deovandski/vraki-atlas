@@ -9,7 +9,7 @@ chart:
     - { kind: start, icon: "✉️", title: "A letter" }
     - { kind: decision, title: "Is there an embassy where it goes?", branches: [
         { label: "Yes", steps: [{ title: "It flies there" }] },
-        { label: "No", steps: [{ title: "It waits at the nearest one", text: "somebody has to pick it up" }] } ] }
+        { label: "No", steps: [{ title: "It waits at the nearest one", text: "until the person it is for receives it" }] } ] }
     - { icon: "🧭", title: "Find the way", text: "along the roads and the coast, and a few straight flights" }
     - { icon: "🔢", title: "Count the road circles", text: "two a day, rounded up, at least one day" }
     - { icon: "⛈️", title: "Add the storms", text: "a day for each one on the way, from the date’s own weather" }
@@ -31,7 +31,7 @@ see: { page: "mail/", name: "The Mail page" }
 
 One road circle is one day for a traveller. A traveller pays by the circle, and the price depends on the road and on whether the wagon or boat is shared or private.
 
-A Winga flies two circles a day. It follows the roads and the coast, never crosses the open ocean or the open desert, and hands its letters to a fresh Winga at every rest stop, right at the tower, inn or village, so they fly on through the night. Nobody knows what a letter says before it lands.
+A Winga flies two circles a day. It follows the roads and the coast, never crosses the open ocean or the open desert, and hands its letters to a fresh Winga at every rest stop, right at the tower, inn or village, so they fly on through the night. Nobody knows what a letter says before it lands, and it counts only once the person it is for has received it. Forway officials can be paid to deliver one, and the sender is notified.
 
 A storm or snow at noon over the road circles of a day holds the Winga up for that day. The day after, it flies on. The weather comes from the date alone, so the same letter is late in every game. On the big map, the Wingas wait at their stops for the same storms.
 

@@ -16,3 +16,4 @@
 | 2026-12-26 | One Winga carries several letters in its pouch | Deovandski | Decided | "Exact number varies because of what is being written or what is on the pouch" | [13](../13-a-map-that-moves.md) |
 | 2026-12-26 | The pouch is on a Winga's back, not on its belly | Deovandski | Decided | "On its back", chosen on a card: the illustration and the third volume already show it there | [13](../13-a-map-that-moves.md) |
 | 2026-12-26 | Most people go home at dusk, and Flingas fly on | Claude | Proposed | A town at midnight looked as busy as at noon, and a Flinga never lands *(inferred)* | [13](../13-a-map-that-moves.md) |
+| 2026-12-31 | The two feet in the ground are met on 1 trip in 10, then 1 in 20, then 1 in 30 | Deovandski | Decided | "make it 1/10, then it becomes 1/20, then 1/30..." | [12](../12-danger-on-the-road.md) |

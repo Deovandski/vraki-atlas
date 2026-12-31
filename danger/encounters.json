@@ -4,7 +4,9 @@
  "_about": [
   "What a traveller meets on the roads of Vraki, and how likely it is, for every game. It started as the road events of Sinoi the Fisherman.",
   "'basis' says whose word a line is: 'written' is in the lore or the campaign, with its source; 'ruled' is Deovandski's word, with the day; 'proposed' waits for him.",
-  "A 'weight' that isn't 1 is proposed, whatever the line's basis.",
+  "A 'weight' that isn't 1 is proposed, whatever the line's basis, unless the line has a 'one_in'.",
+  "'one_in' is for somebody rare on one 'road': a traveller's first meeting comes on about 1 trip in that many, and the weight is set to give it.",
+  "Each meeting makes the next one rarer: 1 trip in 10, then 1 in 20, then 1 in 30. Each game counts its own meetings.",
   "How the numbers go together is in README.md, and src/danger/encounters.ts does it.",
   "An id never changes: a saved game may know it."
  ],
@@ -98,7 +100,7 @@
   {"id": "hash_winga", "name": "A Hash Winga", "kind": "hash", "lore": ["Winga", "Pink Winga"], "bands": [1, 2], "basis": "written", "source": "World Lore › Beasts, Hash {X}"},
   {"id": "hash_wooly", "name": "A Hash Wooly", "kind": "hash", "lore": ["Wooly"], "bands": [1, 2], "basis": "written", "source": "World Lore › Beasts, Hash {X}"},
   {"id": "hifuna_beast", "name": "A Hifuna beast", "kind": "hash", "weight": 0.5, "tables": ["plains", "delta-sanbi", "lakes-rivers", "swamps", "buhraies", "gandew", "desert-edge", "fuhrair", "freeish", "hifuna"], "bands": [1, 2], "basis": "written", "source": "World Lore › Beasts, Hash {X}: the Hifuna beasts"},
-  {"id": "perderhora", "name": "Two feet in the ground", "kind": "people", "good": true, "weight": 1.5, "lands": ["plains"], "road": ["forway", "flatland"], "basis": "written", "source": "World Lore › Characters, Perderhora Endlessfog"},
+  {"id": "perderhora", "name": "Two feet in the ground", "kind": "people", "good": true, "weight": 6.2, "one_in": 10, "lands": ["plains"], "road": ["forway", "flatland"], "basis": "ruled", "source": "World Lore › Characters, Perderhora Endlessfog; how often: Deovandski, 2026-12-31 (Sinoi the Fisherman, issue #1175): \"make it 1/10, then it becomes 1/20, then 1/30...\""},
   {"id": "stranger_loan", "name": "A stranger's offer", "kind": "people", "good": true, "weight": 0.5, "tables": ["plains", "delta-sanbi", "lakes-rivers", "swamps", "buhraies", "gandew", "desert-edge", "fuhrair", "freeish", "hifuna"], "basis": "ruled", "source": "Deovandski, 2026-12-04 and 2026-12-10 (Sinoi the Fisherman, issue #270)"}
  ],
  "finds": [

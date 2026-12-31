@@ -47,11 +47,13 @@ An event happens on a circle only when all of this is true:
 - **The chance of an encounter** is `chances` › `encounter`, times the season's `rate`, times the average of the three danger levels' `chance`.
 - **The weight** is the event's `weight` (1 when it isn't written), times the season for its kind, times the danger for its kind, times 0.35 where the faction only reaches in. An event marked `good` is no danger, so the danger never changes it.
 
+**Somebody rare** has a `one_in`: a traveller's first meeting comes on about 1 trip in that many along the event's `road`, over the year. The `weight` is set to give that. Each meeting makes the next one rarer: 1 trip in 10, then 1 in 20, then 1 in 30. So divide the chance on a circle by the meetings so far plus one (`again()`), and when it doesn't happen, nothing else takes its place. Each game counts its own meetings. `npm run danger` prints how many trips it really takes.
+
 `src/danger/encounters.ts` is the exact version, and `npm run danger -- --odds 1039` prints every circle's chances, for a game to compare its own with.
 
 ## Whose word it is
 
-`basis` is `written` (in the lore or the campaign, with its source), `ruled` (Deovandski's word, with the day) or `proposed` (it waits for Deovandski), as in the [fact sheets](../facts/README.md). A `weight` that isn't 1 is proposed, whatever the line's basis.
+`basis` is `written` (in the lore or the campaign, with its source), `ruled` (Deovandski's word, with the day) or `proposed` (it waits for Deovandski), as in the [fact sheets](../facts/README.md). A `weight` that isn't 1 is proposed, whatever the line's basis, unless the line has a `one_in`.
 
 ## For a game
 
