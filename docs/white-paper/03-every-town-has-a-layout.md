@@ -80,6 +80,17 @@ In the smallest towns a few shops still stand at the edge, right beside the last
 
 *Shops in Sanbi. Each type has its own awning and sign, the same in every town.*
 
+**When are they open?** Whoever walks through a town at night should find the stalls empty. The World Lore had no hours for shops, so Deovandski was asked, and chose one set for every game (2026-12-31):
+
+| What | Open | On Forrday, the day off |
+|---|---|---|
+| Market stalls and shops | 6:00 to 18:00 | Closed |
+| Bakeries | 4:30 to 18:00 | Closed |
+| Taverns and restaurants | 10:30 to midnight | Open |
+| Inns | Always | Open |
+
+Two towns show how different they are. Tolerideme is "sharp to exact timehunks", and works on Forrday as on any other day, because "they are overworkers". Places like Sanbi are not as punctual.
+
 None of the new shops has a name: names are Deovandski's. All the spots, and the looks, are proposals until Deovandski has seen them.
 
 ## How large is it?
@@ -114,6 +125,10 @@ Drawing a place shows what the words left open. Some that came up:
 - **Where is Sanbi's fish gutting district?** The map had it in the west, the novel in the east. The published novel won.
 - **What do people in Midridge fish in,** when the map shows no water beside them? In the lakes to the west, Deovandski answered, so the village now has a way there.
 - **What is the black ring around the Moody Castle,** which is Bahyum Castle? A road with barriers, "warzone protection like the north-south division in Korea".
+
+- **Do Flatland's two famous bathhouses share one spot?** No. OutBalls and InBalls now have one each, and "face each other", as Deovandski asked (2026-12-31). The men's has a blue roof and the women's a pink one, each on its own hill, with a lane between them.
+
+![Flatland's pixel picture, up close: a bathhouse with a blue roof on a hill, and straight below it one with a pink roof, seen from behind, with a narrow lane between them.](img/2026-12-31-bathhouses.png)
 
 Each question and its answer is kept word for word in the World Lore's own list of questions, so the reason isn't lost.
 

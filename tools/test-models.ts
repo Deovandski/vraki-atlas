@@ -586,6 +586,23 @@ test('a creature without a model says in words what it looks like', () => {
   assert.match(say([{ ...benti.looks![0], source: '' }]), /size: needs an id, the look in words/);
   assert.match(say([benti.looks![0], benti.looks![0]]), /the look "size" twice/);
 });
+test('a White Roundie is as large as in its picture, and has no model yet', () => {
+  const list = read<Creatures>('models/creatures.json'),
+    roundie = list.creatures.find((c) => c.id === 'white-roundies')!,
+    say = (is: number): string =>
+      creatureProblems({ ...list, creatures: [{ ...roundie, facts: [{ ...roundie.facts[0], is }] }] }, new Map()).join(
+        '; ',
+      );
+  assert.deepEqual(
+    roundie.facts.map((f) => [f.about, f.is]),
+    [
+      ['tall-male', 4.6],
+      ['tall-female', 4.1],
+    ],
+  );
+  assert.equal(say(4.6), '');
+  assert.notEqual(say(460), '');
+});
 test('the races and the guards fit their models, the people and the layouts', () => {
   const f = read<Folk>('models/folk.json'),
     { year, homes, towns, embassies, ground, faces } = peopled(),

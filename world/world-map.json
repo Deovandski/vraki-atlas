@@ -172,6 +172,8 @@
   {"id": "flatland-abandoned-docker", "name": "Abandoned Docker", "kind": "landmark", "n": "3", "x": 1504, "y": 464, "in": "flatland"},
   {"id": "flatland-sorefaries-line", "name": "Sorefaries Line", "kind": "landmark", "n": "4", "x": 1478, "y": 413, "in": "flatland"},
   {"id": "flatland-flatland-bathhouses", "name": "Flatland Bathhouses", "kind": "landmark", "x": 1466, "y": 476, "in": "flatland"},
+  {"id": "flatland-outballs-spring-resort", "name": "OutBalls Spring Resort", "kind": "landmark", "x": 1467, "y": 471, "in": "flatland"},
+  {"id": "flatland-inballs-spring-resort", "name": "InBalls Spring Resort", "kind": "landmark", "x": 1466, "y": 479, "in": "flatland"},
   {"id": "freeish-two-hearts-guild", "name": "Two Hearts", "kind": "landmark", "x": 1150, "y": 1438, "in": "freeish", "n": "15", "was": "Two Hearts Guild"},
   {"id": "freeish-greenbread-farming-guild", "name": "Greenbread Farming Guild", "kind": "landmark", "x": 1246, "y": 1415, "in": "freeish", "n": "14"},
   {"id": "freeish-carbeyland", "name": "Carbeyland", "kind": "landmark", "n": "2", "x": 1141, "y": 1464, "in": "freeish"},

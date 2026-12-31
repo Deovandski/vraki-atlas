@@ -373,6 +373,8 @@ const CREATURES: Record<CreatureFact['about'], number> = {
   climb: 100,
   'climb-fast': 100,
   highest: 10_000,
+  'tall-male': 100,
+  'tall-female': 100,
 };
 /** `shapes` has every model by its id, with what it takes from another one written out. */
 export function creatureProblems(c: Creatures, shapes: Map<string, Shape>): string[] {

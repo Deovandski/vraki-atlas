@@ -14,9 +14,9 @@ chart:
         { label: "No", steps: [{ title: "Use the drawn one", text: "Pixel (AI)" }] } ] }
     - { kind: store, icon: "🖼️", title: "A picture and its data", code: "views/" }
 sheet:
-  reads: "`drafts/layouts/`, `shops/shops.json`, `drafts/scenery.json`, `drafts/pixel.json` and `drafts/pictures/`"
+  reads: "`drafts/layouts/`, `shops/shops.json`, `shops/hours.json`, `drafts/scenery.json`, `drafts/pixel.json` and `drafts/pictures/`"
   writes: "`views/`, which is committed and never edited by hand"
-  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-heights.ts`, `tools/test-shops.ts`, `tools/test-town-roads.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
+  checked: "`npm run views -- --check`, `npm run shops`, `tools/test-heights.ts`, `tools/test-hours.ts`, `tools/test-shops.ts`, `tools/test-town-roads.ts`, `tools/test-views.ts` and `tools/test-towns.ts`"
   code: ["src/atlas/pixel/", "tools/views.ts", "tools/scenery.ts", "views/README.md", "shops/README.md", "drafts/layouts/README.md"]
 why:
   - { what: "The same layout always gives the same picture, pixel for pixel", because: "When a street moves, only that town’s picture changes, so a person can look at the one that did." }
@@ -42,6 +42,6 @@ Beside each picture is a data file, the same for every type of picture:
 
 A road can also say how wide it is, in metres, and what it is made of. The picture doesn't use that, because its streets are drawn wider than life so that they can be seen. It is for a game where somebody walks through the town. The same goes for its street lamps: a road says how far apart they stand, `npm run models` works out every spot, and the picture shows only a few of them.
 
-The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, on a street among the houses and clear of the water, and never moves a place that was there before.
+The shops of a town are places too. The list of their types says which towns have each, and what its awning and its sign look like. A program finds a free spot for each, on a street among the houses and clear of the water, and never moves a place that was there before. When they are open is one short list for every game.
 
 There are two pixel types. **Pixel (AI)** is the drawn one. **Pixel (Mitsukiven & Feiourm)** is for the pictures by the illustrators, who go over the drawn ones place by place. Where they have none yet, the drawn one shows.
