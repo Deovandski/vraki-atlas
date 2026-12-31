@@ -1,0 +1,712 @@
+{
+ "format": 1,
+ "_about": [
+  "The rules for translating every project of #HusbandOutWorld, asked for by Deovandski on 2026-12-31: “That way all #HusbandOutWorld projects follows the same rules.”",
+  "Read README.md first. How each name is spelled in a language is glossary/<language>.json.",
+  "basis is ruled (Deovandski said it), written (the projects’ own rules said it already), practice (the translations already do it, and nobody has ruled on it) or proposed (it waits for Deovandski).",
+  "A rule with “for” is only for those projects. An id never changes."
+ ],
+ "groups": [
+  {
+   "id": "names",
+   "name": "Names"
+  },
+  {
+   "id": "words",
+   "name": "Words of the world"
+  },
+  {
+   "id": "voice",
+   "name": "Voice"
+  },
+  {
+   "id": "text",
+   "name": "Numbers, dates and terms"
+  },
+  {
+   "id": "markup",
+   "name": "Code around the text"
+  },
+  {
+   "id": "work",
+   "name": "How translating is done"
+  }
+ ],
+ "rules": [
+  {
+   "id": "coined",
+   "group": "names",
+   "title": "Coined names are written by sound",
+   "rule": "Coined names (Sanbi, Cruro, Bagarisa, Forway, Pearl) are never translated. They are written by sound in Chinese, Japanese, Korean, Arabic, Thai and Hindi, and stay as in English in the other eight languages. Creatures, plants, items, nari gels, factions, guilds and ranks count as coined.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "places",
+   "group": "names",
+   "title": "Cities and villages are coined",
+   "rule": "A city or a village is a coined name, even when it is made of English words: Waterfall, Sweetlake, Long Bridge.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "plain-names",
+   "group": "names",
+   "title": "Names made of plain words are translated",
+   "rule": "Landmarks, businesses, guild halls, hotels, inns and hostels (Boiling Lake, High Pit, Above the Clouds Hotel), the titles of books in the story, and the plain words of a water region are translated, and so are Black Honey, Soul Wood, Goodbye Cliff and Nari Bombs. A coined part inside stays coined: Tolerideme Sea keeps Tolerideme and translates Sea, and Cocona Inn keeps Cocona.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "guild-in-name",
+   "group": "names",
+   "title": "A guild inside a name stays the guild",
+   "rule": "In a name such as Eori Sanbi Royal the last part is the guild. It is never translated: Sanbi Royal, Half-Cruro.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "plurals",
+   "group": "names",
+   "title": "Coined nouns are listed in the singular",
+   "rule": "The plural follows the grammar of the language: i Cruro in Italian, and no -s where the language has none.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "whole-names",
+   "group": "names",
+   "title": "The glossary holds whole names",
+   "rule": "An entry is a name as it stands in the story (Wood People, July), never one word cut out of a longer name (World, From). The campaign’s website reads some names word by word, so its few single words are kept apart, under campaign-parts.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "real-people",
+   "group": "names",
+   "title": "Real people and the title stay in Latin letters",
+   "rule": "Deovandski, Mitsukiven, Feiourm, the title A Husband Out of This World and #HusbandOutWorld are never written another way. The list keep_as_is has all of them.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "one-spelling",
+   "group": "names",
+   "title": "One spelling everywhere",
+   "rule": "Look a name up here before writing it. A name that isn’t here yet is added the first time it is translated, in the same change.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "pronunciation",
+   "group": "names",
+   "title": "How a name sounds is Deovandski’s recording",
+   "rule": "By sound means the way Deovandski says it. The recording is HusbandOutWorld’s Legacy/Behind The Scenes/World Lore/Word Pronunciation. The spellings here began as first versions made from the written names, so one that doesn’t match the recording is corrected here, and later translations follow.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "object-words",
+   "group": "words",
+   "title": "Ordinary words around a name are translated",
+   "rule": "Sanbi Castle, Bahyum Castle, fost lamp, nari stone, nari gel, sigil ring, balls (the money) and Pharaoh use the form each glossary gives.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "timehunk",
+   "group": "words",
+   "title": "timehunk stays in Latin letters",
+   "rule": "In every language. Its size word is translated: Half, Small, Quarter and Tiny Timehunk.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "time-keeper",
+   "group": "words",
+   "title": "The Time Keeper is one translated word",
+   "rule": "The same everyday device is the novels’ timekeeper and the lore’s Time Keepers.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "treaty",
+   "group": "words",
+   "title": "The Prosperity Treaty is translated",
+   "rule": "As the name of a treaty. A citation (Section #2, Sub 3) uses the words of the treaty’s own page.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "badge",
+   "group": "words",
+   "title": "A Badge is an ID",
+   "rule": "It says NAME PLACE GUILD, so it is the word of the language for an ID, never for an insignia.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "toleridemian",
+   "group": "words",
+   "title": "Toleridemian is a native word",
+   "rule": "Each language has its own word for the people of Tolerideme.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "sub",
+   "group": "words",
+   "title": "Sub means subchapter",
+   "rule": "In the Story Chronology a sub is the language’s word for a subchapter.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "page-titles",
+   "group": "words",
+   "title": "A cross-reference uses the page’s own title",
+   "rule": "“See Fauna ›” is written with the exact translated title of that page.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "same-words",
+   "group": "words",
+   "title": "The same words for the same thing",
+   "rule": "The buttons a website names are written as the game’s own translation writes them, and the AI disclosure and the support text read the same in the game and on its website.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31",
+   "for": [
+    "sinoi"
+   ]
+  },
+  {
+   "id": "strength",
+   "group": "voice",
+   "title": "Keep the sass and the spice",
+   "rule": "Profanity, crude humour and sexual content stay as strong as in English, in the language’s own idiom and never word for word. “What the fuck” is the language’s own strong phrase. The slur in “mongoloid beast” stays a slur.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "sanbi-shit",
+   "group": "voice",
+   "title": "Sanbi shit has two entries",
+   "rule": "The exclamation (“Sanbi shit!”) and the noun (“eat Sanbi shit”), the second with the language’s own word for shit.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "reader",
+   "group": "voice",
+   "title": "Speak to the reader casually",
+   "rule": "The lore and the blog say “you” in the casual form that each glossary names (du, tu, tú, você, kau, तुम, 你), and keep to it from start to end.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "misspellings",
+   "group": "voice",
+   "title": "A misspelling in the English stays a secret of the English",
+   "rule": "Translate what is meant. Don’t correct or point out the spelling of the original in the text.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "sinoi-mumbles",
+   "group": "voice",
+   "title": "Sinoi mumbles in every language",
+   "rule": "Translate what his line means, then write it the way he talks: words clipped and run together with apostrophes (’), capitals when he shouts, never smoothed into clean speech, in the language’s own words. What he does (*chew*, *spits*, *cough*) is translated plainly and keeps its asterisks.",
+   "basis": "ruled",
+   "source": "Sinoi-the-fisherman issue #210"
+  },
+  {
+   "id": "vraki-letters",
+   "group": "text",
+   "title": "The Vraki typeface shows English letters",
+   "rule": "Text shown in it is never translated, and neither are the converter’s sample text and outputs. It is marked translate=\"no\".",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "dates",
+   "group": "text",
+   "title": "Dates keep the names of Vraki",
+   "rule": "The order is the one each glossary gives. The names of months and days are coined names (Adrian, Forrday), and A.G. and B.G. stay.",
+   "basis": "ruled",
+   "source": "HusbandOutWorld issue #310, 2026-12-17"
+  },
+  {
+   "id": "numbers",
+   "group": "text",
+   "title": "Numbers stay exactly as they are",
+   "rule": "Prices, days, sizes, dice and scores. A number is never converted or rounded in a translation.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "distances",
+   "group": "text",
+   "title": "Distances stay in feet and miles",
+   "rule": "The website turns them into metres for readers who choose that.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31",
+   "for": [
+    "campaign"
+   ]
+  },
+  {
+   "id": "dnd-terms",
+   "group": "text",
+   "title": "D&D words are the official ones",
+   "rule": "Use the terms of the language’s own published edition, as listed under dnd5e, so that players know them from their books.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31",
+   "for": [
+    "campaign"
+   ]
+  },
+  {
+   "id": "licence-english",
+   "group": "text",
+   "title": "The licence stays in English",
+   "rule": "LICENSE.md of the campaign isn’t translated.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31",
+   "for": [
+    "campaign"
+   ]
+  },
+  {
+   "id": "html",
+   "group": "markup",
+   "title": "Keep the HTML exactly",
+   "rule": "Every tag, link and attribute of the English is in the translation, unchanged. Only what a reader sees or hears is translated: the text, and the alt, title, aria-label and caption texts.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "placeholders",
+   "group": "markup",
+   "title": "Keep every placeholder",
+   "rule": "{name}, %d, %s and {btn:…} stay as they are and as many as they are. In a game that fills them by position, %d and %s stay in the same order too.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "not-translated",
+   "group": "markup",
+   "title": "Some things are never translated",
+   "rule": "Addresses, file names, code, names of products, and everything marked translate=\"no\".",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "no-pieces",
+   "group": "markup",
+   "title": "Whole sentences only",
+   "rule": "A program never builds a sentence out of pieces or adds an “s” to a word. It asks for the whole sentence, with placeholders, and for each plural form.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "arabic",
+   "group": "markup",
+   "title": "Arabic runs right to left",
+   "rule": "Look at every change of layout in Arabic too. A number with a Latin word inside Arabic text (987 A.G.) is kept in its reading order.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "english-first",
+   "group": "work",
+   "title": "English is the source, and never waits",
+   "rule": "English is changed first. What isn’t translated yet shows in English until the next batch, and never holds a change back.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "only-changed",
+   "group": "work",
+   "title": "Translate only what changed",
+   "rule": "A text that has a translation is never translated again, and never “improved” unless Deovandski asks.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "batches",
+   "group": "work",
+   "title": "Translate in batches",
+   "rule": "After a change is merged or when it is asked for, never with every commit.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "ahead",
+   "group": "work",
+   "title": "Translations are written ahead of time",
+   "rule": "Claude writes them and they are kept in each project’s repository. Every translated page says that it was translated by AI, and from whose work.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "ninety",
+   "group": "work",
+   "title": "A page is offered once 90% of it is translated",
+   "rule": "Until then search engines and the choice of language by the browser leave it out.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31"
+  },
+  {
+   "id": "fits",
+   "group": "work",
+   "title": "Look at the longest language",
+   "rule": "Malay, Portuguese, Italian and German run long. A text that no longer fits is a fault of the layout, not of the translation.",
+   "basis": "written",
+   "source": "CLAUDE.md of the projects, before 2026-12-31",
+   "for": [
+    "sinoi",
+    "lenders"
+   ]
+  },
+  {
+   "id": "two-meanings",
+   "group": "names",
+   "title": "One name can be two things",
+   "rule": "Tough Hammer, White Bell, Broken Knuckle and Pharaohs are guilds inside people’s names, by sound, and also landmarks, translated. Ganyrami Bay is a village and a water region. Look at which one the text means.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "tool-names",
+   "group": "names",
+   "title": "Games and tools keep their names",
+   "rule": "The names of games, apps and tools stay in Latin letters, and “Atlas” does in every language. “Facts” stays in English as the name of the Atlas’s page.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "banned",
+   "group": "words",
+   "title": "Banned to Hifuna means exiled",
+   "rule": "People who are “getting banned” to Hifuna are exiled there, so the word for exile is used.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "prices",
+   "group": "words",
+   "title": "Prices and weather have their words already",
+   "rule": "Steady and dynamic prices are written as on the lore site’s Economy page, and the weather as in Sinoi the Fisherman.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "formal-legal",
+   "group": "voice",
+   "title": "Legal pages are formal",
+   "rule": "Terms, privacy and what a website says about itself may use the formal “you” (Anda, vous, です/ます) where the language expects it. The lore and the blog stay casual.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "arabic-hashtag",
+   "group": "markup",
+   "title": "Keep #HusbandOutWorld whole in Arabic",
+   "rule": "Where the build doesn’t do it, wrap #HusbandOutWorld and a number with a Latin word in the invisible marks U+2066 and U+2069, or it is shown in the wrong order.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "address-space",
+   "group": "markup",
+   "title": "A space after a bare address",
+   "rule": "In Chinese, Arabic and Korean, put a space and a word after a web address, or the link swallows the text.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31",
+   "for": [
+    "campaign"
+   ]
+  },
+  {
+   "id": "merged-only",
+   "group": "work",
+   "title": "Translate only what is merged",
+   "rule": "The English of an open pull request can still change.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "old-line-first",
+   "group": "work",
+   "title": "Start from the older translation",
+   "rule": "When an English line changes a little, take the translation of the old line and change only what the English changed.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31"
+  },
+  {
+   "id": "never-shown",
+   "group": "work",
+   "title": "What no page shows isn’t translated",
+   "rule": "The World Lore Q&A, and raw notes that are marked so.",
+   "basis": "practice",
+   "source": "The translators, 2026-12-31",
+   "for": [
+    "husbandoutworld"
+   ]
+  }
+ ],
+ "languages": [
+  {
+   "code": "zh",
+   "name": "中文",
+   "english": "Chinese",
+   "variant": "Simplified Chinese",
+   "names": "sound"
+  },
+  {
+   "code": "ja",
+   "name": "日本語",
+   "english": "Japanese",
+   "variant": "Standard Japanese",
+   "names": "sound"
+  },
+  {
+   "code": "pt",
+   "name": "Português",
+   "english": "Portuguese",
+   "variant": "Brazilian Portuguese",
+   "names": "latin"
+  },
+  {
+   "code": "es",
+   "name": "Español",
+   "english": "Spanish",
+   "variant": "Spanish of Spain",
+   "names": "latin"
+  },
+  {
+   "code": "ar",
+   "name": "العربية",
+   "english": "Arabic",
+   "variant": "Modern Standard Arabic",
+   "names": "sound",
+   "dir": "rtl"
+  },
+  {
+   "code": "ko",
+   "name": "한국어",
+   "english": "Korean",
+   "variant": "Standard Korean",
+   "names": "sound"
+  },
+  {
+   "code": "ms",
+   "name": "Bahasa Melayu",
+   "english": "Malay",
+   "variant": "Malay of Malaysia",
+   "names": "latin"
+  },
+  {
+   "code": "th",
+   "name": "ไทย",
+   "english": "Thai",
+   "variant": "Standard Thai",
+   "names": "sound"
+  },
+  {
+   "code": "de",
+   "name": "Deutsch",
+   "english": "German",
+   "variant": "German of Germany, informal du",
+   "names": "latin"
+  },
+  {
+   "code": "vi",
+   "name": "Tiếng Việt",
+   "english": "Vietnamese",
+   "variant": "Standard Vietnamese",
+   "names": "latin"
+  },
+  {
+   "code": "it",
+   "name": "Italiano",
+   "english": "Italian",
+   "variant": "Standard Italian",
+   "names": "latin"
+  },
+  {
+   "code": "fr",
+   "name": "Français",
+   "english": "French",
+   "variant": "French of France",
+   "names": "latin"
+  },
+  {
+   "code": "hi",
+   "name": "हिन्दी",
+   "english": "Hindi",
+   "variant": "Standard Hindi",
+   "names": "sound"
+  },
+  {
+   "code": "id",
+   "name": "Bahasa Indonesia",
+   "english": "Indonesian",
+   "variant": "Standard Indonesian",
+   "names": "latin"
+  }
+ ],
+ "keep_as_is": [
+  "A Husband Out of This World",
+  "A.G.",
+  "B.G.",
+  "Deovandski",
+  "Deovandski Skibinski Junior",
+  "Feiourm",
+  "Fluffy",
+  "#HusbandOutWorld",
+  "Maddog",
+  "Mitsukiven",
+  "Peeta",
+  "timehunk",
+  "Webtoons"
+ ],
+ "words": [
+  {
+   "id": "campaign",
+   "about": "Names and game words of the D&D campaign"
+  },
+  {
+   "id": "campaign-parts",
+   "about": "Single words out of longer names, only for the campaign’s website, which reads some names word by word"
+  },
+  {
+   "id": "dnd5e",
+   "about": "The official D&D 5e terms"
+  },
+  {
+   "id": "lenders",
+   "about": "Words of The Lenders of Vraki"
+  },
+  {
+   "id": "sinoi",
+   "about": "Fish and words that only Sinoi the Fisherman has"
+  },
+  {
+   "id": "soundalike",
+   "about": "Words of the SoundAlike website"
+  },
+  {
+   "id": "websites",
+   "about": "Words that every website uses"
+  }
+ ],
+ "projects": [
+  {
+   "id": "campaign",
+   "name": "Vraki West March Campaign",
+   "repo": "Deovandski/Vraki-West-March-Campaign-D-D",
+   "words": [
+    "campaign",
+    "campaign-parts",
+    "dnd5e",
+    "websites"
+   ],
+   "keep_as_is": []
+  },
+  {
+   "id": "husbandoutworld",
+   "name": "HusbandOutWorld",
+   "repo": "Deovandski/HusbandOutWorld",
+   "words": [
+    "websites"
+   ],
+   "keep_as_is": []
+  },
+  {
+   "id": "lenders",
+   "name": "The Lenders of Vraki",
+   "repo": "Deovandski/The-Lenders-of-Vraki",
+   "words": [
+    "lenders",
+    "websites"
+   ],
+   "keep_as_is": [
+    "GitHub",
+    "MIT",
+    "Sinoi the Fisherman",
+    "The Lenders of Vraki"
+   ]
+  },
+  {
+   "id": "sinoi",
+   "name": "Sinoi the Fisherman",
+   "repo": "Deovandski/Sinoi-the-fisherman",
+   "words": [
+    "sinoi",
+    "websites"
+   ],
+   "keep_as_is": [
+    "Amazon",
+    "Android",
+    "APK",
+    "Chrome",
+    "Claude",
+    "D&D",
+    "DEBUG",
+    "Edge",
+    "GitHub",
+    "GitHub Pages",
+    "Godot",
+    "Google Play",
+    "husbandoutworld.com",
+    "IndexedDB",
+    "iPad",
+    "iPhone",
+    "JSON",
+    "llms-full.txt",
+    "llms.txt",
+    "MIT",
+    "Safari",
+    "Samsung Internet",
+    "Sinoi the Fisherman",
+    "Stardew Valley",
+    "Wizard Deo Solutions"
+   ]
+  },
+  {
+   "id": "soundalike",
+   "name": "HusbandOutWorld SoundAlike",
+   "repo": "Deovandski/HusbandOutWorld-SoundAlike",
+   "words": [
+    "soundalike",
+    "websites"
+   ],
+   "keep_as_is": [
+    "GitHub",
+    "MIT"
+   ]
+  },
+  {
+   "id": "vraki-windows",
+   "name": "Vraki Language for Windows",
+   "repo": "Deovandski/vraki-windows",
+   "words": [
+    "websites"
+   ],
+   "keep_as_is": [
+    "C#",
+    "D&D 5e",
+    "GitHub",
+    "Microsoft Store",
+    "MIT",
+    "Universal Windows Platform",
+    "Visual Studio",
+    "VisualStates",
+    "Vraki Language",
+    "XAML"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+---
+// The Translations page: the rules that every project of #HusbandOutWorld translates by, what isn't settled yet, and how
+// each name is spelled in each language. The rules are written at the build from translations/; the glossary of a language
+// is public/data/translations/<code>.json, which src/scripts/translations.ts opens when the reader gets to it.
+import fs from 'node:fs';
+import Base from '../layouts/Base.astro';
+import { REPO_URL, SITE_NAME, url } from '../lib/site';
+import type { Basis, Question, Rules } from '../translations/translations';
+import '../styles/adventurers.css';
+import '../styles/translations.css';
+const read = <T,>(file: string): T => JSON.parse(fs.readFileSync(`translations/${file}`, 'utf8')) as T;
+const rules = read<Rules>('rules.json');
+const { questions } = read<{ questions: Question[] }>('questions.json');
+const SAID: Record<Basis, string> = {
+  ruled: 'Deovandski said so',
+  written: 'the projects had this rule before it came here',
+  practice: 'the translations already do it, and nobody has ruled on it',
+  proposed: 'it waits for Deovandski',
+};
+const used = (Object.keys(SAID) as Basis[]).filter((b) => rules.rules.some((r) => r.basis === b));
+const project = (id: string): string => rules.projects.find((p) => p.id === id)!.name;
+const language = (code: string): string => rules.languages.find((l) => l.code === code)!.english;
+const all = (list: string[]): string => (list.length === rules.languages.length ? 'every language' : new Intl.ListFormat('en').format(list.map(language)));
+const files = `${REPO_URL}/tree/main/translations`;
+---
+<Base title={SITE_NAME} section="Translations" description="The rules that every #HusbandOutWorld project translates by, and how each name is spelled in fourteen languages." noindex>
+  <article class="page adventurers translations">
+    <h1>Translations</h1>
+    <p class="lede">The rules that every #HusbandOutWorld project translates by, and how each name is spelled in {rules.languages.length} languages. The projects read them <a href={files}>from here</a>, so a name is the same in all of them.</p>
+    <ul class="tr-jump">
+      {rules.groups.map((g) => <li><a href={`#${g.id}`}>{g.name}</a></li>)}
+      <li><a href="#open">Not settled yet</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+    </ul>
+
+    <h2 id="rules">The rules</h2>
+    <ul class="adv-key" aria-label="Whose word a rule is">
+      {used.map((b) => <li><b class={`adv-basis ${b}`}>{b}</b> {SAID[b]}</li>)}
+    </ul>
+    {rules.groups.map((g) => (
+      <h3 id={g.id}>{g.name}</h3>
+      <ul class="adv-list">
+        {rules.rules.filter((r) => r.group === g.id).map((r) => (
+          <li id={`rule-${r.id}`}><b class={`adv-basis ${r.basis}`}>{r.basis}</b><span><b>{r.title}.</b> {r.for && <em>Only for {r.for.map(project).join(' and ')}.</em>} {r.rule}<small>{r.source}</small></span></li>
+        ))}
+      </ul>
+    ))}
+    <h3 id="stays">Written the same everywhere</h3>
+    <p>These stay in Latin letters in every language: {rules.keep_as_is.map((k, i) => <>{i > 0 && ', '}<span translate="no">{k}</span></>)}.</p>
+
+    <h2 id="open">Not settled yet</h2>
+    <ul class="adv-list">
+      {questions.map((q) => (
+        <li id={`question-${q.id}`}><b class="adv-basis proposed">{q.who === 'Deovandski' ? 'Deovandski' : 'translators'}</b><span>{q.name && <b>{q.name}. </b>}{q.says}<small>In {all(q.languages)}.{q.link && <> <a href={q.link}>The question on GitHub</a></>}</small></span></li>
+      ))}
+    </ul>
+
+    <h2 id="glossary">Glossary</h2>
+    <p>Coined names are written by sound in {all(rules.languages.filter((l) => l.names === 'sound').map((l) => l.code))}. The other languages keep them as in English, so their lists are mostly the names that are translated.</p>
+    <div class="tr-find" id="tr" data-files={url('data/translations/')} data-codes={rules.languages.map((l) => l.code).join(' ')} hidden>
+      <label>Language
+        <select id="tr-language">{rules.languages.map((l) => <option value={l.code} data-dir={l.dir} data-english={l.english}>{l.english} ({l.name})</option>)}</select>
+      </label>
+      <label>Find a name <input type="search" id="tr-search" placeholder="Soul Wood" autocomplete="off" /></label>
+      <p id="tr-said" role="status"></p>
+    </div>
+    <div id="tr-lists"><noscript><p>The lists need JavaScript. Without it, <a href={files}>read them on GitHub</a>.</p></noscript></div>
+    <template id="tr-words">{rules.words.map((w) => <span data-list={w.id}>{w.about}</span>)}</template>
+    <p><small>Names that give away something of the story aren’t shown here. The projects have them, because they translate those texts too.</small></p>
+  </article>
+</Base>
+<script>import '../scripts/translations';</script>

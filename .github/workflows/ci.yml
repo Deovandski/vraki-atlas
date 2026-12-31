@@ -45,6 +45,9 @@ jobs:
       # And sounds/: every sound has its author and licence, and what each place sounds like follows from the map.
       - name: The sound library is sound and up to date
         run: npm run sounds -- --check
+      # Every project reads translations/: one name has one spelling, and a rule says whose word it is.
+      - name: The translation rules and the glossaries are sound
+        run: npm run translations -- --check
       - name: The white paper's chapters, ideas log and links
         run: node tools/ideas-log.ts --check
       - name: Copy the official map and build the site
