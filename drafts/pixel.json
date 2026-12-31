@@ -5,7 +5,7 @@
   "places, the country around it: water (salt, fresh, swamp, hot, fog, sewage), swap (reads one kind of ground on the map as another), sea ('layout' keeps the layout's own water inside its border), ground (a letter of src/atlas/pixel/scenery.ts for the ground right around the town), trees, wild (how many trees, 1 is full), farms (how many fields, 0 to 1), peaks (how many mountains, 1 is full), snow (true: snow on them), fog, far (how much of the map around it comes into the picture), town (the part of the layout's frame that keeps the town's scale, for a town with a spot out in the country).",
   "places, the frame: size (picture pixels for one unit of the layout), shift (moves the middle, in the layout's units), bridges (false: streets stop at the water), paths (false: no road leads out).",
   "places, the seasons: seasons ('mild': it never gets cold there, so there is a little of every season and no snow). What every ground, tree and field does over the year is in src/atlas/pixel/seasons.ts.",
-  "things: what one spot is drawn as, by its id in the layout, or <layout>/<id> for a building or a piece of water. Without a line here, its kind or the words in its id decide. middle is the middle of the ground a palace keeps to itself, in the layout's units, when that isn't the spot's own place. room is for an island: how many picture pixels larger than life it is drawn, with water all round.",
+  "things: what one spot is drawn as, by its id in the layout, or <layout>/<id> for a building or a piece of water. Without a line here, its kind or the words in its id decide. middle is the middle of the ground a palace keeps to itself, in the layout's units, when that isn't the spot's own place. room is for an island: how many picture pixels larger than life it is drawn, with water all round. across is the id of the place that it faces: it stands straight behind that one, with a lane between them.",
   "A town without a line is drawn as forest."
  ],
  "places": {
@@ -94,8 +94,12 @@
   "endlessfog-moacir-lonllow-guild": {"draw": "hall", "floors": 2, "roof": "brown"},
   "endlessfog-paulin-lonllow-guild": {"draw": "hall", "floors": 2, "roof": "green"},
   "flatland-abandoned-docker": {"draw": "ruin"},
+  "flatland-boiling-ramen-inn": {"draw": "inn", "roof": "red"},
+  "flatland-flatland-bathhouses": {"draw": "none"},
   "flatland-grand-miner": {"draw": "mine"},
+  "flatland-inballs-spring-resort": {"draw": "bathhouse-behind", "roof": "pink"},
   "flatland-life-n-oasis-resort": {"draw": "inn", "roof": "teal", "floors": 3},
+  "flatland-outballs-spring-resort": {"draw": "bathhouse", "roof": "blue", "across": "flatland-inballs-spring-resort"},
   "flatland-sand-sea": {"draw": "none"},
   "flatland-sorefaries-line": {"draw": "market", "roof": "clay"},
   "forway-accounting-school": {"draw": "hall", "floors": 2},

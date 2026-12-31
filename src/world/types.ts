@@ -47,7 +47,7 @@ export interface Travel {
   ashore: string[];
   private_only: { places: string[] };
   guild_rides: { id: string; name: string; house: string; stops?: Record<string, string>; roads: [string, string][] }[];
-  crossings: { name: string; place: string; sides?: string[][] }[];
+  crossings: { name: string; place: string; sides?: string[][]; runs?: { stops: string[][] } }[];
   winga_mail: WingaRule & {
     /** The circles farther than `shore_km` from land, where no Winga flies. */
     open_ocean: number[];

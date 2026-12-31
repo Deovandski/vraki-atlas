@@ -66,6 +66,13 @@ test('a flight to a place that nobody drew, and a road by a circle that is gone,
   assert.throws(() => after(({ travel }) => travel.winga_mail.flights.push(['sanbi', 'nowhere'])), /flight .* nowhere/);
 });
 
+test('the stops of a ferry are places on the map', () => {
+  assert.match(
+    after(({ travel }) => travel.crossings.find((c) => c.runs)!.runs!.stops[0].push('nowhere')),
+    /Deltacross ferry names nowhere/,
+  );
+});
+
 test('the rules of Winga mail are held against the map', () => {
   assert.match(
     after(({ travel }) => void travel.winga_mail.open_ocean.pop()),

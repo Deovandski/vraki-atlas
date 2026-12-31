@@ -15,6 +15,7 @@ Each question is also in an issue on GitHub, with its options and what each of t
 | How large are Aldemeri, Bahyum, Cruro, Endlessboil, Fuhrair and Hifuna in metres? Their scales are estimates | [03](03-every-town-has-a-layout.md) | [#125](https://github.com/Deovandski/vraki-atlas/issues/125) |
 | Is Forway as large as it is drawn (39 metres a unit), or as its people would need (about 22)? | [03](03-every-town-has-a-layout.md) | [#125](https://github.com/Deovandski/vraki-atlas/issues/125) |
 | How high above the foot of the mountain are Gandew's three terraces? The Atlas has 4,000, 4,200 and 5,800 metres | [03](03-every-town-has-a-layout.md) | [#124](https://github.com/Deovandski/vraki-atlas/issues/124) |
+| Which other bathhouses does Flatland have, and where do they stand? | [03](03-every-town-has-a-layout.md) | [#143](https://github.com/Deovandski/vraki-atlas/issues/143) |
 | What are the 54 unnamed villages called? | [03](03-every-town-has-a-layout.md) | [HusbandOutWorld #543](https://github.com/Deovandski/HusbandOutWorld/issues/543) |
 | Are the eight medieval shops beside the blacksmith right, and does a town have one when four of its people work in that trade? | [03](03-every-town-has-a-layout.md) | [#134](https://github.com/Deovandski/vraki-atlas/issues/134) |
 | What is on the floors above the hall in Tolerideme's castle? What is drawn there is a proposal | [05](05-going-inside.md) | [#129](https://github.com/Deovandski/vraki-atlas/issues/129) |

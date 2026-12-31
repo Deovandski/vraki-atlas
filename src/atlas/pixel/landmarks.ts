@@ -92,6 +92,22 @@ export const smartLadies: Draw = (c, x, y, { lamps }) => {
   lamps.push([x - 12, y - 5], [x + 12, y - 5]);
 };
 
+/** One of Flatland's two famous bathhouses, on a hill of its own with steps down to the lane between them. They face each
+ *  other, so one shows its front, and the other one is seen from `behind`, with its steps on the far side. */
+export const bathhouse = (behind: boolean): Draw => (c, x, y, { roof, wall, lamps }) => {
+  const foot = y - 3, l = x - 9, r = x + 8, top = foot - 11;
+  c.round(x + 1, y - 2, 14, 5, 'a5714c'); c.round(x, y - 4, 14, 5, 'd9a870'); c.round(x, y - 5, 12, 4, 'ead4aa');
+  if (behind) for (let i = 0; i < 4; i++) c.row(x - 3, x + 2, top - 10 + i, i % 2 ? 'b8956a' : 'fff6dc');
+  c.box(l, top, r, foot, wall); c.box(r - 1, top, r, foot, '9fadc2');
+  for (let j = 0; j < 7; j++) c.row(l - 2 + (j >> 1), r + 2 - (j >> 1), top - j, roof[j === 0 ? 1 : j === 6 ? 2 : 0]);
+  c.row(l - 2, r + 2, top + 1, DARK);
+  for (let i = l + 1; i < r - 1; i += 4) { c.dot(i, top - 3, roof[1]); if (behind || Math.abs(i + 0.5 - x) > 2) c.box(i, foot - 4, i + 1, foot - 3, WINDOW); c.box(i, foot - 8, i + 1, foot - 7, WINDOW); }
+  // the steam of the hot spring in it
+  c.box(x + 3, top - 9, x + 5, top - 5, '8b9bb4'); c.round(x + 5, top - 11, 2, 1, 'ffffff'); c.round(x + 8, top - 13, 2, 1, 'e6ecf2');
+  if (!behind) { c.box(x - 2, foot - 4, x + 1, foot, DARK); c.row(x - 3, x + 2, foot - 5, roof[0]); for (let i = 1; i <= 4; i++) c.row(x - 3, x + 2, foot + i, i % 2 ? 'fff6dc' : 'b8956a'); }
+  const lamp = behind ? top - 8 : foot - 2; lamps.push([x - 5, lamp], [x + 4, lamp]);
+};
+
 /** A nest of the Sweet Stings: spires of red earth like a termite mound, taller than a house, with holes that drip honey. */
 export const nest: Draw = (c, x, y) => {
   const roll = dice(`nest ${x} ${y}`), flip = roll() < 0.5 ? -1 : 1, up = (roll() * 7) | 0;

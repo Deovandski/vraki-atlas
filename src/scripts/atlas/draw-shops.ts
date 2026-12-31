@@ -1,15 +1,18 @@
 // The shops and markets on the world map, as SVG. From far away a town has one sign with how many shops it has, and up
 // close every shop of a city has its own, the same as over its door in the town's picture. A village keeps the one sign.
 // Which shop is where is in src/atlas/shops.ts. It loads when the layer is first shown.
+import times from '../../../shops/hours.json' with { type: 'json' };
 import list from '../../../shops/shops.json' with { type: 'json' };
 import { nameOfLayout } from '../../atlas/actions.ts';
 import type { Point } from '../../atlas/model.ts';
 import { shopTowns, type ShopTown } from '../../atlas/shops.ts';
+import { openWords, type Hours } from '../../shops/hours.ts';
 import type { ShopType, Shops } from '../../shops/shops.ts';
 import type { App } from './app.ts';
 import { esc } from './draw.ts';
 
 export const SHOPS = list as unknown as Shops;
+const HOURS = times as unknown as Hours;
 const typeOf = (id: string | undefined): ShopType | undefined => SHOPS.types.find((t) => t.id === id);
 
 /** The five by five picture of a type's board, or a stall with stripes for a market. */
@@ -84,6 +87,6 @@ export function about(app: App): string {
     n = townsOf(app).length,
     towns = `${n} ${n === 1 ? 'town' : 'towns'}`;
   return type
-    ? `${esc(type.sells)} In ${towns}.${type.basis === 'proposed' ? ' This type is a proposal.' : ''}`
+    ? `${esc(type.sells)} In ${towns}. ${esc(openWords(HOURS, type.id))}${type.basis === 'proposed' ? ' This type is a proposal.' : ''}`
     : `In ${towns}. The number is how many types a town has. Come closer to a city to see each shop. Where they stand is a proposal.`;
 }

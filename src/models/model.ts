@@ -224,8 +224,20 @@ export interface Houses {
 export interface CreatureFact {
   id: string;
   /** How tall it is to its head and to its crest, how wide with its wings spread, how high the eyes of its rider are,
-   *  how fast it flies, also in a hurry, how fast it goes up and down, also in a hurry, and how high it goes. */
-  about: 'tall' | 'crest' | 'wings' | 'eyes' | 'speed' | 'fast' | 'climb' | 'climb-fast' | 'highest';
+   *  how fast it flies, also in a hurry, how fast it goes up and down, also in a hurry, how high it goes,
+   *  and how long the male and the female are, from the head to the end of the tail. */
+  about:
+    | 'tall'
+    | 'crest'
+    | 'wings'
+    | 'eyes'
+    | 'speed'
+    | 'fast'
+    | 'climb'
+    | 'climb-fast'
+    | 'highest'
+    | 'long-male'
+    | 'long-female';
   /** Metres, or metres a second. */
   is: number;
   say: string;

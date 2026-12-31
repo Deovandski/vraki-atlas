@@ -26,6 +26,14 @@ The data doesn't list roads. It lists three places, and every road that starts o
 
 There is one way around the rule. The Half-Cruro guild has boats of its own, and takes its friends along: 8 Pearls a circle for somebody they like, 5 for somebody they like a lot. How a player becomes a friend is up to each game.
 
+## A ferry like an amusement park ride
+
+At Deltacross the road meets a delta, and everybody takes the ferry. The World Lore had the price and six crossing buildings, but not which building sails to which. Deovandski chose one long ferry from bank to bank (2026-12-31), and described it: three buildings on each side load and unload, and the boats take turns to cross. "It kinda acts like an amusement park ride where each 'section' or stop always has a boat either loading or unloading people." Most boats run in the early morning, and there are fewer and fewer towards the night.
+
+Some people skip the ferry and let their Egua walk over the water. Most don't, because it tires the Egua faster and drains its Soul Energy.
+
+The Atlas holds which buildings belong to which side. How many boats there are, and how long a crossing takes, is up to each game.
+
 ## Mail that takes its time
 
 Letters fly with a Winga, from embassy to embassy. Every game that has mail had counted the days in its own way. Deovandski asked for one rule, "so that all games that makes use of it has to deal with the 'delay' in communication" (2026-12-26).
