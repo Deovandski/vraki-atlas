@@ -21,6 +21,7 @@ How to use it is on the site's About page ([src/components/Guide.astro](src/comp
 | City views: a pixel picture and data for every named place | [views/](views), drawn from the layouts by `npm run views`. Never edited by hand; pictures made by hand go in [drafts/pictures/](drafts/pictures). |
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | How dangerous the ground is in any year, and what a traveller meets on the roads, for every game (a draft) | [danger/](danger), shown in the editor's Danger panel. The format is in its README. |
+| How every project is translated, how each name is spelled in fourteen languages, and what isn't settled yet | [translations/](translations), shown on the site's Translations page. The format is in its [README](translations/README.md). |
 | How long Winga mail takes, and what every game keeps about it | [world/travel.json](world/travel.json) (`winga_mail`), shown on the site's Mail page, with a map of the ways, the rest stops, the Wingas and the weather. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
@@ -92,6 +93,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run shared-map` | Makes the map for other websites again, after a build (`dist/map/`) |
 | `npm run shops` | Checks the list of shops against the layouts (`-- --write` gives every shop without a spot one; then `npm run views`) |
 | `npm run sounds` | Checks the sound library and works out again what each place sounds like (`-- --check` only looks, and CI runs that; `-- --of sanbi` says what one hears in a place) |
+| `npm run translations` | Checks the translation rules and the glossaries, and puts them from A to Z (`-- --check` only looks, and CI runs that; `-- --add <file>` adds new names; `-- --of "Soul Wood"` says how a name is spelled everywhere) |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run world` | Makes `world/paths.json` again after a road, a zone's border or a travel rule changed, and says what doesn't fit together (`-- --check` only looks, and `npm test` does that too; `-- --mail sanbi forway` says how long a letter takes) |
 | `npm test` | Tests of the editor's model, of `tools/apply.ts` and of the city views |
@@ -123,6 +125,8 @@ models/               3D models, and what stands where, in metres
 src/models/           makes the model files and checks them
 sounds/               the sound library, and who and what is heard where
 src/sounds/           checks the library, and works out what each place sounds like
+translations/         the rules for translating every project, and a glossary for each language
+src/translations/     checks them, and says what the page may show
 people/               the rules for the people of Vraki, their names, and the people made from them
 src/people/           makes the people, reads their file and checks their limits
 tools/data.ts         gathers the official map and the drafts into public/data/ (not committed), one kind of data per file in tools/data/steps/

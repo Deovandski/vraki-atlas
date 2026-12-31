@@ -37,6 +37,7 @@ Research by Deovandski and Claude. The world, its map and its names are Deovands
 | [18. Layers in groups](18-layers-in-groups.md) | Decided, with details to check |
 | [19. Things to walk around](19-things-to-walk-around.md) | The order is decided, the format proposed |
 | [20. What Vraki sounds like](20-what-vraki-sounds-like.md) | That the Atlas keeps the sounds is decided, and the Benti with its call. The rest is proposed |
+| [21. One name in fifteen languages](21-one-name-in-fifteen-languages.md) | Decided, with a few spellings open |
 | [Open questions](open-questions.md) | What nobody has answered yet |
 | [Inspired by](inspired-by.md) | Where the ideas came from |
 | [Ideas log](ideas-log.md) | Every idea, kept or cut, and why |

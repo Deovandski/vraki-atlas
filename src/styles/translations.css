@@ -1,0 +1,29 @@
+/* The Translations page (src/pages/translations.astro). Its lists of rules are the Adventurers page's. */
+.adv-basis.practice { border-style: dotted; border-color: var(--ink-soft); }
+.translations .adv-list li { grid-template-columns: 7.4rem minmax(0, 1fr); scroll-margin-top: 80px; }
+.translations h2, .translations h3 { scroll-margin-top: 80px; }
+.translations .adv-list + h3 { margin-top: 28px; }
+.tr-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.tr-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 14px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper-2); color: var(--ink); text-decoration: none; font: 600 calc(15px * var(--scale))/1.3 var(--sans); }
+.tr-jump a:hover { border-color: var(--share-accent); }
+.tr-find { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin: 16px 0; }
+.tr-find[hidden] { display: none; }
+.tr-find label { display: grid; gap: 4px; flex: 1 1 240px; font: 600 calc(15px * var(--scale))/1.3 var(--sans); }
+.tr-find select, .tr-find input { width: 100%; min-height: 44px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 9px; background: var(--paper); color: var(--ink); font: 400 calc(16px * var(--scale))/1.3 var(--sans); }
+.tr-find p { flex: 1 0 100%; margin: 0; color: var(--ink-soft); }
+#tr-lists details { border-top: 1px solid var(--rule); padding: 4px 0; }
+#tr-lists summary { min-height: 40px; padding: 8px 0; cursor: pointer; font: 600 calc(17px * var(--scale))/1.4 var(--sans); }
+#tr-lists table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 16px; }
+#tr-lists th, #tr-lists td { padding: 2px 8px 2px 0; border-bottom: 1px solid var(--rule); text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+#tr-lists tbody td { padding-block: 9px; }
+#tr-lists thead th { padding-block: 6px; color: var(--ink-soft); }
+#tr-lists th button { width: 100%; min-height: 40px; padding: 7px 0; border: 0; background: none; color: inherit; font: 600 calc(16px * var(--scale))/1.4 var(--sans); text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+#tr-lists th button:hover { text-decoration: underline; }
+#tr-lists td small { display: block; }
+.tr-all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 20px; margin: 0 0 8px; padding: 0; list-style: none; }
+#tr-lists dl { margin: 0; }
+#tr-lists dl div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); }
+#tr-lists dt { font-weight: 600; }
+#tr-lists dd { margin: 0; }
+#tr-lists h4 { margin: 16px 0 4px; }
+@media (max-width: 480px) { .translations .adv-list li, #tr-lists dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
