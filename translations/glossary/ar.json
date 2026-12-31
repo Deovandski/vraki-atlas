@@ -971,9 +971,9 @@
    "Morning": "الصباح",
    "Naked Bruntos": "برونتوس العراة",
    "nari bomb": "قنبلة ناري",
-   "nari gel": "جل ناري",
+   "nari gel": "هلام ناري",
    "nari stone": "حجر ناري",
-   "Nari Worm": "دودة ناري",
+   "Nari Worm": "ناري وورم",
    "nari-glass": "زجاج ناري",
    "Night": "الليل",
    "Old Fuhrair Embassy": "سفارة أولد فورير",
@@ -1161,6 +1161,7 @@
   }
  },
  "about": {
+  "campaign/nari stone": "One stone. Several are أحجار ناري.",
   "names/Benti": "Keep the long form: the shorter بنتي means \"my daughter\".",
   "names/Endless Forest": "coined, Deovandski's ruling #459: it refers to the Endlessfog forest, so written by sound like إندلس فوغ",
   "names/Fake Skin": "fake skin in plain prose: جلد مزيف",
@@ -1169,6 +1170,7 @@
   "terms/logogram": "Of an interface: رموز الواجهة.",
   "terms/Sanbi shit! (exclamation)": "author's image, 'Old Sanbi soul!'; also in 'Sanbi shit out of luck'",
   "terms/Sanbi shit (noun)": "Deovandski's ruling, #321: 'eat Sanbi shit' = أن تأكل خراء سانبي",
+  "terms/Sigil Rings": "The plural of خاتم.",
   "terms/Vol 3 - Third Wheel": "author's choice: in Arabic love songs and films the عزول is the person who comes between two lovers and spoils their time together, which matches Arukia barging uninvited into Eori's hideout and taking Harry away",
   "terms/Yuyta (published slip: Yyuta)": "ييوتا"
  }

@@ -885,7 +885,7 @@
   "shoutcast": "公告广播",
   "sigil": "西吉尔",
   "sigil ring": "印戒",
-  "Sigil Rings": "西吉尔环",
+  "Sigil Rings": "印戒",
   "Small Timehunk": "小 timehunk",
   "soul death": "灵魂死亡",
   "Soul Energy": "灵魂能量",
@@ -990,7 +990,7 @@
    "nari bomb": "纳里炸弹",
    "nari gel": "纳里凝胶",
    "nari stone": "纳里石",
-   "Nari Worm": "纳里虫",
+   "Nari Worm": "纳里沃姆",
    "nari-glass": "纳里玻璃",
    "Night": "夜晚",
    "Old Fuhrair Embassy": "旧弗莱尔大使馆",
@@ -1027,7 +1027,7 @@
    "Tastyleaf Tree": "泰斯蒂利夫树",
    "Tea-Drinkers": "蒂德林克斯",
    "The Inside Job": "内应计划",
-   "Three Smart Ladies": "三位聪慧女士",
+   "Three Smart Ladies": "三位聪明女士",
    "Time Counter": "泰姆康特",
    "Tolerideme Embassy": "托勒里德梅大使馆",
    "Tough-Hammer": "塔夫哈默",
@@ -1182,6 +1182,7 @@
   }
  },
  "about": {
+  "campaign/Three Smart Ladies": "The three women and their statue. The book about them is 《聪明的女士们》.",
   "names/Endless Forest": "coined, by sound like Endlessfog: Deovandski's ruling on #459",
   "names/PPs": "Latin letters in every language, Deovandski's ruling on #459; the faction's name since #307, formerly Pussy Power",
   "names/Pussy Power": "the PPs' former name",
@@ -1189,6 +1190,7 @@
   "terms/fake body (in prose)": "The nari gel is a name of its own.",
   "terms/fake eye (in prose)": "The nari gel is a name of its own.",
   "terms/fake skin (in prose)": "The nari gel is a name of its own.",
-  "terms/Fish Roe": "Sanbi Fish Roe = 桑比鱼籽"
+  "terms/Fish Roe": "Sanbi Fish Roe = 桑比鱼籽",
+  "terms/True Sanbi King": "The creature. The book is 《真·桑比王》."
  }
 }
