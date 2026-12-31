@@ -19,7 +19,7 @@ So there is a library of files, and beside it three lists of facts: who is heard
 
 ## The first sounds
 
-The library begins with 29 effects of Sinoi the Fisherman: a reel, a splash, a yawn, coins, drums. A program made every one of them out of numbers. No recording was used, so nobody else has a right to them, and the game's own licence covers them.
+The library begins with the 39 effects of Sinoi the Fisherman: a reel, a splash, a yawn, coins, drums, fish on a grill. Ten of them were never files, because the game makes them each time it starts. They were saved for the library. A program made every one of them out of numbers. No recording was used, so nobody else has a right to them, and the game's own licence covers them.
 
 Every sound has its source, its author, its licence and a fingerprint of the file in one line. A sound whose author isn't known can't come in.
 

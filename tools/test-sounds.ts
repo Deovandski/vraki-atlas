@@ -90,10 +90,13 @@ test('a mistake in the facts is noticed', () => {
   ]);
 });
 
-test('an Ogg file says how long it is, and anything else is refused', () => {
+test('an Ogg and a WAV file say how long they are, and anything else is refused', () => {
   const bite = fs.readFileSync(path.join(SOUNDS, 'files', 'sinoi', 'bite.ogg'));
   assert.equal(seconds(bite), 0.25);
-  assert.throws(() => seconds(Buffer.from('RIFF')), /not an Ogg/);
+  const surf = fs.readFileSync(path.join(SOUNDS, 'files', 'sinoi', 'surf.wav'));
+  assert.equal(seconds(surf), 0.9);
+  assert.throws(() => seconds(Buffer.from('MThd')), /neither an Ogg/);
+  assert.throws(() => seconds(surf.subarray(0, 36)), /without a sound/);
 });
 
 test('each place hears who lives there', () => {

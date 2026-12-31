@@ -35,7 +35,7 @@ One line for each sound, A to Z.
 ### Adding a sound
 
 1. Its licence has to be in `licences`, and has to allow the sound to be passed on. A licence that isn't there yet is a question for Deovandski. Never add a sound whose author or licence isn't known.
-2. Put it in `files/<source>/` as Ogg Vorbis. A new source is a line in `sources`, with a link to where the sound was found or to the program that made it.
+2. Put it in `files/<source>/` as Ogg Vorbis, or as WAV when that is what its project makes, so that no copy is made of a copy. A new source is a line in `sources`, with a link to where the sound was found or to the program that made it.
 3. `npm run sounds -- --measure` prints its length and its `sha256` for the new line.
 4. `npm run sounds` says what is missing.
 
