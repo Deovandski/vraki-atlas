@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "id": "water-pipe",
+ "name": "Water pipe",
+ "status": "draft",
+ "what": "A thick pipe of brown copper that comes down from the ceiling.",
+ "sizes": {"basis": "proposed", "source": "About as thick as an upper arm in the illustrations. It ends at the ceiling, 3.7 metres up, and starts at the height of a sink."},
+ "sources": {
+  "picture": "The illustration of Vol 3, Chapter 0, 2 (Vol3/0_2.png), by Mitsukiven and Feiourm, over the sink of the kitchen",
+  "bathroom": "The illustration of Vol 2, Chapter I, 5 (Vol2/1_5.png), by Mitsukiven and Feiourm: the same kind of pipe behind a toilet"
+ },
+ "paints": [
+  {"id": "copper", "colour": "9c5f3c", "material": "metal"},
+  {"id": "copper-dark", "colour": "7a4629", "material": "metal"}
+ ],
+ "solid": [
+  {"form": "round", "at": [0, 0], "size": [0.2, 2.8, 0.2]}
+ ],
+ "parts": [
+  {"id": "pipe", "form": "turned", "paint": "copper", "profile": [[0.07, 0], [0.07, 2.8]], "sides": 12, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "ring-1", "form": "turned", "paint": "copper-dark", "profile": [[0.07, 0], [0.1, 0], [0.1, 0.07], [0.07, 0.07]], "sides": 12, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "ring-2", "form": "turned", "paint": "copper-dark", "profile": [[0.07, 0], [0.1, 0], [0.1, 0.07], [0.07, 0.07]], "sides": 12, "at": [0, 0.7, 0], "basis": "drawn", "source": "picture"},
+  {"id": "ring-3", "form": "turned", "paint": "copper-dark", "profile": [[0.07, 0], [0.1, 0], [0.1, 0.07], [0.07, 0.07]], "sides": 12, "at": [0, 0.86, 0], "basis": "drawn", "source": "picture"},
+  {"id": "ring-4", "form": "turned", "paint": "copper-dark", "profile": [[0.07, 0], [0.1, 0], [0.1, 0.07], [0.07, 0.07]], "sides": 12, "at": [0, 1.9, 0], "basis": "drawn", "source": "picture"}
+ ]
+}

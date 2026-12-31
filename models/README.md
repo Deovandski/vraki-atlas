@@ -196,6 +196,8 @@ Who a game shows by name (Deovandski, 2026-12-30: a roster of humans "dressed ac
 
 Each part has an `id`, a `form`, a `paint`, a `basis` and a `source` (an id of `sources`), and may have `at` and `turn`. **`"near": true`** is for a part that nobody misses from across the street, such as the joints between stones: the light model leaves it out.
 
+**A door that opens** has its frame, and its leaves as parts of their own: every part of a leaf starts with `leaf` (`leaf-west` and `leaf-east` where there are two). A game that opens it turns those parts around the outer edge of the leaf, and the swinging door of Sanbi Castle's kitchen turns both ways.
+
 | `form` | What it has | Its own zero |
 |---|---|---|
 | `box` | `size` [wide, high, deep] | The middle of its foot |

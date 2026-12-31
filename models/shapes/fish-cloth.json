@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "id": "fish-cloth",
+ "name": "Cloth with a blue fish",
+ "status": "draft",
+ "what": "A pale blue cloth over the end of a counter, with a fish stitched on the side that hangs down.",
+ "sizes": {"basis": "proposed", "source": "It lies over the end of the counter, so it is as wide as that: 1.1 metres."},
+ "sources": {
+  "picture": "The illustration of Vol 3, Chapter 0, 2 (Vol3/0_2.png), by Mitsukiven and Feiourm"
+ },
+ "paints": [
+  {"id": "cloth-blue", "colour": "b5d6e2", "material": "cloth"},
+  {"id": "fish-blue", "colour": "3f7fb5", "material": "cloth"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [1.12, 0.5, 0.72]}
+ ],
+ "parts": [
+  {"id": "top", "form": "box", "paint": "cloth-blue", "size": [1.12, 0.02, 0.7], "at": [0, 0.48, -0.01], "basis": "drawn", "source": "picture"},
+  {"id": "drop", "form": "box", "paint": "cloth-blue", "size": [1.12, 0.5, 0.02], "at": [0, 0, 0.35], "basis": "drawn", "source": "picture"},
+  {"id": "fish", "form": "sheet", "paint": "fish-blue", "plane": "front", "outline": [[-0.27, 0.14], [-0.24, 0.25], [-0.27, 0.36], [-0.155, 0.273], [-0.129, 0.304], [-0.084, 0.328], [-0.026, 0.344], [0.04, 0.35], [0.106, 0.344], [0.164, 0.328], [0.209, 0.304], [0.235, 0.273], [0.235, 0.227], [0.209, 0.196], [0.164, 0.172], [0.106, 0.156], [0.04, 0.15], [-0.026, 0.156], [-0.084, 0.172], [-0.129, 0.196], [-0.155, 0.227]], "thick": 0.01, "at": [0, 0, 0.362], "basis": "drawn", "source": "picture"}
+ ]
+}

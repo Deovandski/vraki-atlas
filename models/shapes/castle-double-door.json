@@ -1,0 +1,41 @@
+{
+ "format": 1,
+ "id": "castle-double-door",
+ "name": "Double door of Sanbi Castle",
+ "status": "draft",
+ "what": "A wide door of brown wood with two leaves, under a low arch. It leads out to a balcony or to the garden.",
+ "sizes": {"basis": "proposed", "source": "Measured against the windows beside it in the illustrations: about 1.8 metres wide and 2.5 high."},
+ "sources": {
+  "picture": "The illustration of Vol 1, Chapter IV, 2 (Vol1/4_2.png), by Mitsukiven and Feiourm: it stands open, between two tall windows",
+  "shut": "The illustration of Vol 2, Chapter III, 2 (Vol2/3_2.png), by Mitsukiven and Feiourm: the same door, shut",
+  "handle": "No picture shows its handles, so they are Claude's proposal"
+ },
+ "paints": [
+  {"id": "frame-wood", "colour": "6b4326", "material": "wood"},
+  {"id": "door-wood", "colour": "8a5a34", "material": "wood"},
+  {"id": "dark-wood", "colour": "5a3a22", "material": "wood"},
+  {"id": "brass", "colour": "c9a24a", "material": "metal"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [1.8, 2.5, 0.16]}
+ ],
+ "parts": [
+  {"id": "frame", "form": "sheet", "paint": "frame-wood", "plane": "front", "outline": [[0.9, 0], [0.9, 1.95], [0.869, 2.092], [0.779, 2.225], [0.636, 2.339], [0.45, 2.426], [0.233, 2.481], [0, 2.5], [-0.233, 2.481], [-0.45, 2.426], [-0.636, 2.339], [-0.779, 2.225], [-0.869, 2.092], [-0.9, 1.95], [-0.9, 0], [-0.8, 0], [-0.8, 1.95], [-0.773, 2.066], [-0.693, 2.175], [-0.566, 2.268], [-0.4, 2.34], [-0.207, 2.385], [0, 2.4], [0.207, 2.385], [0.4, 2.34], [0.566, 2.268], [0.693, 2.175], [0.773, 2.066], [0.8, 1.95], [0.8, 0]], "thick": 0.16, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west", "form": "sheet", "paint": "door-wood", "plane": "front", "outline": [[-0.005, 2.4], [-0.156, 2.391], [-0.306, 2.366], [-0.444, 2.324], [-0.566, 2.268], [-0.665, 2.2], [-0.739, 2.122], [-0.785, 2.038], [-0.795, 1.95], [-0.795, 0.01], [-0.005, 0.01]], "thick": 0.06, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-gap-1", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [-0.16, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-gap-2", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [-0.32, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-gap-3", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [-0.48, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-gap-4", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [-0.64, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-rail-1", "form": "box", "paint": "dark-wood", "size": [0.74, 0.12, 0.08], "at": [-0.4, 0.35, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-rail-2", "form": "box", "paint": "dark-wood", "size": [0.74, 0.12, 0.08], "at": [-0.4, 1.55, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-west-handle", "form": "box", "paint": "brass", "size": [0.035, 0.2, 0.13], "at": [-0.09, 1, 0], "near": true, "basis": "proposed", "source": "handle"},
+  {"id": "leaf-east", "form": "sheet", "paint": "door-wood", "plane": "front", "outline": [[0.005, 0.01], [0.795, 0.01], [0.795, 1.95], [0.785, 2.038], [0.739, 2.122], [0.665, 2.2], [0.566, 2.268], [0.444, 2.324], [0.306, 2.366], [0.156, 2.391], [0.005, 2.4]], "thick": 0.06, "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-gap-1", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [0.16, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-gap-2", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [0.32, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-gap-3", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [0.48, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-gap-4", "form": "box", "paint": "dark-wood", "size": [0.012, 1.9, 0.066], "at": [0.64, 0.05, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-rail-1", "form": "box", "paint": "dark-wood", "size": [0.74, 0.12, 0.08], "at": [0.4, 0.35, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-rail-2", "form": "box", "paint": "dark-wood", "size": [0.74, 0.12, 0.08], "at": [0.4, 1.55, 0], "basis": "drawn", "source": "picture"},
+  {"id": "leaf-east-handle", "form": "box", "paint": "brass", "size": [0.035, 0.2, 0.13], "at": [0.09, 1, 0], "near": true, "basis": "proposed", "source": "handle"}
+ ]
+}

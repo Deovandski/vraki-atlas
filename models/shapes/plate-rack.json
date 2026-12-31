@@ -1,0 +1,46 @@
+{
+ "format": 1,
+ "id": "plate-rack",
+ "name": "Plate rack",
+ "status": "draft",
+ "what": "A rack of brown wood on the wall, with a row of white plates standing in it.",
+ "sizes": {"basis": "proposed", "source": "Measured against Arukia, who reaches up to it: about a metre wide."},
+ "sources": {
+  "picture": "The illustration of Vol 3, Chapter 0, 2 (Vol3/0_2.png), by Mitsukiven and Feiourm"
+ },
+ "paints": [
+  {"id": "brown-wood", "colour": "7a4e36", "material": "wood"},
+  {"id": "plate-white", "colour": "f2f4f2", "material": "stone"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [1, 0.42, 0.3]}
+ ],
+ "parts": [
+  {"id": "foot", "form": "box", "paint": "brown-wood", "size": [1, 0.03, 0.3], "at": [0, 0, 0], "basis": "drawn", "source": "picture"},
+  {"id": "back", "form": "box", "paint": "brown-wood", "size": [1, 0.12, 0.025], "at": [0, 0.03, -0.138], "basis": "drawn", "source": "picture"},
+  {"id": "side-west", "form": "box", "paint": "brown-wood", "size": [0.03, 0.2, 0.3], "at": [-0.485, 0.03, 0], "basis": "drawn", "source": "picture"},
+  {"id": "side-east", "form": "box", "paint": "brown-wood", "size": [0.03, 0.2, 0.3], "at": [0.485, 0.03, 0], "basis": "drawn", "source": "picture"},
+  {"id": "peg-1", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [-0.42, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-2", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [-0.35, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-3", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [-0.28, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-4", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [-0.21, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-5", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [-0.14, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-6", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [-0.07, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-7", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-8", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0.07, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-9", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0.14, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-10", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0.21, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-11", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0.28, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-12", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0.35, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "peg-13", "form": "box", "paint": "brown-wood", "size": [0.018, 0.15, 0.018], "at": [0.42, 0.03, 0.12], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "plate-1", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [-0.385, 0.19, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "plate-2", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [-0.315, 0.19, 0], "basis": "drawn", "source": "picture"},
+  {"id": "plate-3", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [-0.245, 0.19, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "plate-4", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [-0.175, 0.19, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "plate-5", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [-0.10499999999999998, 0.19, 0], "basis": "drawn", "source": "picture"},
+  {"id": "plate-6", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [-0.034999999999999976, 0.19, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "plate-7", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [0.03500000000000003, 0.19, 0], "near": true, "basis": "drawn", "source": "picture"},
+  {"id": "plate-8", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [0.10500000000000004, 0.19, 0], "basis": "drawn", "source": "picture"},
+  {"id": "plate-9", "form": "ball", "paint": "plate-white", "size": [0.022, 0.3, 0.24], "at": [0.17500000000000004, 0.19, 0], "near": true, "basis": "drawn", "source": "picture"}
+ ]
+}
