@@ -56,9 +56,24 @@ export function uses(
   walking: Walking = { named: [], places: [] },
 ): Use[] {
   const out: Use[] = [];
-  for (const { view, things } of places)
+  for (const { view, things, openings = [], posts = [] } of places) {
     for (const { id, model, point, room, at, basis, source } of things)
       if (model) out.push({ model, view, as: 'thing', id, point, room, ...(at && { at: [at] }), basis, source });
+    for (const { id, model, rooms, at, basis, source } of openings)
+      out.push({ model, view, as: 'thing', id, room: rooms.at(-1), at: [at], basis, source });
+    for (const { guard, room, at, basis, source } of posts)
+      out.push({
+        model: folk.guards.find((g) => g.id === guard)!.model,
+        view,
+        as: 'post',
+        id: guard,
+        kind: 'room',
+        room,
+        at: [at],
+        basis,
+        source,
+      });
+  }
   for (const { place, way, model, at } of lit.roads)
     out.push({ model, view: place, as: 'road', id: way, at: at.map(([x, y]) => [x, y]) });
   // What is told of a town comes before its kingdom, and that before what is true everywhere.

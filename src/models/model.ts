@@ -1,5 +1,6 @@
 // 3D models for games that are walked through: what a thing looks like (models/shapes/), and what stands where
 // (models/places/). The format is in models/README.md. No screen code, and nothing here reads a file.
+import type { Opening, Post, Surface } from './rooms.ts';
 
 export const FORMAT = 1;
 export type V2 = [number, number];
@@ -160,6 +161,10 @@ export interface Place {
   /** The rooms whose furniture is all here, so nothing has to be made up in them. */
   told: string[];
   things: Thing[];
+  /** How its rooms look, their windows and doors, and the guards in them (src/models/rooms.ts). */
+  surfaces?: Surface[];
+  openings?: Opening[];
+  posts?: Post[];
 }
 export interface Kind {
   id: string;

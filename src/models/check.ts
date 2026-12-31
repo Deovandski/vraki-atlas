@@ -16,6 +16,7 @@ import {
   type Thing,
   type V2,
 } from './model.ts';
+import { roomProblems, type Rooms } from './rooms.ts';
 
 /** A thing larger than this is a mistake in the units, and one with more triangles is too much for a phone. */
 export const LARGEST = 300;
@@ -36,6 +37,8 @@ export interface Atlas {
   metres: Map<string, number>;
   /** The second views that are seen from the front or cut open: a floor plan can't be laid in those. */
   upright: Set<string>;
+  /** What else there is to know about the rooms of a view that is seen from above. */
+  inner?: Map<string, Pick<Rooms, 'joins' | 'doors' | 'guards'>>;
 }
 export const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const twice = (ids: string[]): string[] => [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
@@ -219,7 +222,7 @@ export function foot({ at, size, faces }: Pick<Thing, 'at' | 'size' | 'faces'>, 
   ).map(([x, y]) => [at![0] + x * Math.cos(a) - y * Math.sin(a), at![1] + x * Math.sin(a) + y * Math.cos(a)]);
 }
 export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: Atlas): string[] {
-  const out: string[] = strange(p, ['format', 'view', 'told', 'things']),
+  const out: string[] = strange(p, ['format', 'view', 'told', 'things', 'surfaces', 'openings', 'posts']),
     points = atlas.points.get(p.view),
     rooms = atlas.rooms.get(p.view),
     metres = atlas.metres.get(p.view);
@@ -265,6 +268,11 @@ export function placeProblems(p: Place, models: string[], kinds: Kind[], atlas: 
       else if (!t.at) say('needs an "at" in its room');
       else if (!(t.size ? foot(t, metres) : [t.at]).every((q) => inside(q, area))) say(`stands outside of ${t.room}`);
     } else if (rooms?.size) say('needs a "room"');
+  }
+  if (p.surfaces || p.openings || p.posts) {
+    const inner = atlas.inner?.get(p.view);
+    if (!inner || !metres || !rooms) out.push('has rooms to tell of, and its view has none with a scale');
+    else out.push(...roomProblems(p, models, { ...inner, areas: rooms, metres }));
   }
   return out;
 }
