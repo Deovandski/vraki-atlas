@@ -37,13 +37,27 @@ export function layouts(): Record<string, Layout> {
       .map((f) => [f.slice(0, -5), read<Layout>(path.join(folder, f))]),
   );
 }
-/** How long an Ogg Vorbis file is: the last page says how many samples came before its end, and the first one how many
- *  there are in a second. */
+const hundredths = (s: number): number => Math.round(s * 100) / 100;
+/** How long a WAV file is: its "fmt " part says how many bytes a second takes, and its "data" part how many there are. */
+function wavSeconds(wav: Buffer): number {
+  let rate = 0;
+  for (let at = 12; at + 8 <= wav.length;) {
+    const part = wav.toString('latin1', at, at + 4),
+      size = wav.readUInt32LE(at + 4);
+    if (part === 'fmt ') rate = wav.readUInt32LE(at + 16);
+    if (part === 'data' && rate) return hundredths(size / rate);
+    at += 8 + size + (size % 2);
+  }
+  throw new Error('a WAV file without a sound in it');
+}
+/** How long a sound is. In an Ogg Vorbis file the last page says how many samples came before its end, and the first
+ *  one how many there are in a second. */
 export function seconds(ogg: Buffer): number {
+  if (ogg.toString('latin1', 0, 4) === 'RIFF' && ogg.toString('latin1', 8, 12) === 'WAVE') return wavSeconds(ogg);
   const head = ogg.indexOf('\x01vorbis', 0, 'latin1'),
     last = ogg.lastIndexOf('OggS', undefined, 'latin1');
-  if (ogg.toString('latin1', 0, 4) !== 'OggS' || head < 0) throw new Error('not an Ogg Vorbis file');
-  return Math.round((Number(ogg.readBigInt64LE(last + 6)) / ogg.readUInt32LE(head + 12)) * 100) / 100;
+  if (ogg.toString('latin1', 0, 4) !== 'OggS' || head < 0) throw new Error('neither an Ogg Vorbis nor a WAV file');
+  return hundredths(Number(ogg.readBigInt64LE(last + 6)) / ogg.readUInt32LE(head + 12));
 }
 /** Every file in sounds/files/, by its path from sounds/. */
 export function measured(): { files: Record<string, Measured>; wrong: string[] } {
