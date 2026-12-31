@@ -1,6 +1,6 @@
 # 20. What Vraki sounds like
 
-*Status: that the Atlas keeps the sounds is decided, and so is the Benti with its call, 2026-12-31. The format, most of the real animals that the voices are like, and what the ground is made of are proposed.*
+*Status: decided on 2026-12-31: that the Atlas keeps the sounds, the Benti with its call, the voices of the Wingas, the Flinga and seven creatures, what the roads are made of, and which licences a sound may have. The format, how far a call carries, and most of the other animals that the voices are like are proposed.*
 
 A map shows where a place is, and a picture what it looks like. Somebody who walks through it also hears it. This chapter is about what a forest, a road and a harbor in Vraki sound like, and how the Atlas came to know.
 
@@ -27,13 +27,11 @@ Every sound has its source, its author, its licence and a fingerprint of the fil
 
 The books say more about sounds than one remembers. In the epilogue of volume 1, a pair of Wingas sits on a branch above a forest road, and one of them screams "Quil! Quil! Quil! Quil!" at the other. They chirp like jazz, or quack at one another. In volume 2 a whole flock leaves its tree at night because somebody came too close. In volume 3 a tame one says "Twee-twee!" to its guard.
 
-No single bird does all of that. The World Lore says that a Winga is a macaw, and Deovandski named parrots. So the proposal is a choir:
+No single bird seemed to do all of that, so the first proposal was a choir: a macaw for the scream, because the World Lore calls a Winga one, a parrot for the chatter, and a whistling bird of the Amazon far off in the forest. Deovandski answered with one bird: "Brazilian parrots is the basis", and "Brazilian parrots the green ones that are quite intelligent" (2026-12-31). A parrot that lives with people does scream, chirp, quack, laugh and talk, so the choir was never needed. The Atlas points to the turquoise-fronted amazon, which is green, lives in Brazil and is known for how well it speaks. Which species it is remains a proposal. A Winga still looks like a macaw.
 
-| What one hears | The real bird | Why |
-|---|---|---|
-| The scream | The blue-and-yellow macaw | Its feathers are blue, like a Winga's. It screams so that others hear it from far away, mostly at dawn and at dusk |
-| A whistle far off in the forest | The screaming piha | One of the loudest birds of the Amazon, and hardly ever seen |
-| The chirps, the quacks and the cackle | A parrot | Deovandski named parrots |
+By default Wingas are quiet at night, unless somebody startles them. But they can be trained to fly and do things at night, so it depends on whether one is wild or tame. That is how the letters fly on in the dark.
+
+A Big Winga sounds the same, only deeper, because its diaphragm and its thorax are different. That is true of real animals too: a larger body makes a lower voice.
 
 ## A call that got a bird of its own
 
@@ -47,8 +45,27 @@ The World Lore has an entry for it now, and the Winga keeps "the parrot calls". 
 
 Where each creature lives was on the map already, for the games that need to know what one meets. So nobody had to write down what each place sounds like. A program goes through the zones, looks up who lives there, and lists the calls for dawn, day, dusk and night. White Roundies come up from the far south in winter, and so the coasts hear them only then.
 
-The same goes for the ground. The roads around Sanbi are dirt, and rain turns them into mud: in volume 3 they splatter whoever stands beside them. The streets of Sanbi are stone, and a carriage shakes on them. An egua has four gaits with a speed each, and from the speed and the length of a stride follows how often a hoof falls.
+The same goes for the ground. "Roads between kingdoms and forway are paved", said Deovandski (2026-12-31), and every other road is dirt, but sand in the desert and rock in the mountains. The Atlas already had a list of the roads between the kingdoms, because a seat costs less on them, so nobody had to draw the paved ones: Forway to Sanbi, Forway to Flatland, and Forway to Freeish by way of Deltacross. Past Flatland, Gandew's road is sand. The small roads around Sanbi are dirt, and rain turns them into mud: in volume 3 they splatter whoever stands beside them. What the paving is made of is a proposal, cobblestone. The streets of Sanbi are stone, and a carriage shakes on them. An egua has four gaits with a speed each, and from the speed and the length of a stride follows how often a hoof falls.
+
+## The ones nobody had heard
+
+The books are silent about many creatures. Nothing was made up for those: they were on a list of their own, and Deovandski went through it (2026-12-31).
+
+| Creature | What one hears |
+|---|---|
+| Flinga | "Dinosaur like. Hoarse. Shrill." One long cry from very high up, seldom |
+| Crazed Muckman | Wet, sloppy gurgles |
+| Sand Worms | Nothing. They vibrate in the sand to communicate |
+| Shapeshifter | It says back what it hears, like a raven |
+| Sucker Lady | A woman with really bad cramps |
+| Teefyro | A weird puff of air, "Ohhh" or "Ahh", with its mouth and throat wide open |
+| Walking Flathead | A snake's hiss, but deeper and meaner |
+| Wood People | Only the sound of wood that moves about |
+
+## Which sounds may come in
+
+Many recordings of birds are free to use, but not in anything that earns money. One of those in a game could stand in the way of selling it one day. So Deovandski chose the narrow way (2026-12-31): only what is free for everything, CC0 and CC BY, or what the project made itself. The check refuses anything else. The effects of Sinoi the Fisherman are the project's own, so nothing changes for them.
 
 ## What is still open
 
-The books are silent about many creatures, and nothing was made up for those: they are on a list of their own. Whatever was filled in, such as how far a call carries, is marked as proposed. The questions for Deovandski are among the [open questions](open-questions.md).
+How often one hears a call, at which hours and from how far away is mostly marked as proposed. So is where the [Benti](ideas/2026-12-31-benti.md) lives. The questions for Deovandski are among the [open questions](open-questions.md).

@@ -56,6 +56,20 @@ test('a mistake in the library is noticed', () => {
   ]);
 });
 
+test('a sound from elsewhere has to be free for everything', () => {
+  const list = library(),
+    { files } = measured(),
+    wrong = () => libraryProblems(list, files, playable(told));
+  list.sources.push({ id: 'elsewhere', name: 'Elsewhere', link: 'https://example.org' });
+  list.sounds[0].source = 'elsewhere';
+  list.sounds[0].licence = 'cc-by-nc-sa-4.0';
+  says(wrong(), ["isn't free for everything"]);
+  for (const licence of ['cc0-1.0', 'cc-by-4.0']) {
+    list.sounds[0].licence = licence;
+    assert.deepEqual(wrong(), []);
+  }
+});
+
 test('a mistake in the facts is noticed', () => {
   const spoilt = structuredClone(told),
     [first, second] = spoilt.voices.voices;
@@ -65,9 +79,10 @@ test('a mistake in the facts is noticed', () => {
   second.calls[0].metres = 0;
   second.calls[0].guessed = ['colour'];
   spoilt.voices.others[0].main = ['atlantis'];
-  spoilt.voices.untold = spoilt.voices.untold.filter((n) => n !== 'Teefyro');
+  spoilt.voices.untold = spoilt.voices.untold.filter((n) => n !== 'Monica Swarm');
   spoilt.voices.voices = spoilt.voices.voices.filter((v) => v.name !== 'Winga');
   spoilt.ground.roads.material = 'gold';
+  spoilt.ground.roads_main.material = 'silver';
   spoilt.ground.towns[0].ids.push('nowhere');
   delete spoilt.ground.ways.dock;
   delete spoilt.ground.lands.forest;
@@ -79,9 +94,10 @@ test('a mistake in the facts is noticed', () => {
     '0 metres',
     '"colour"',
     '"atlantis"',
-    'Teefyro is in none',
+    'Monica Swarm is in none',
     'Winga is in none',
     '"gold"',
+    '"silver"',
     '"nowhere"',
     'kind "dock"',
     'the ground is in',
@@ -104,11 +120,15 @@ test('each place hears who lives there', () => {
   assert.ok(zone('sanbi-forests-west').dawn.includes('winga/shriek'));
   assert.ok(!zone('sanbi-forests-west').night.includes('winga/shriek'));
   assert.ok(zone('sanbi-forests-west').night.includes('winga/flock'));
-  // Its whistle is only for the forests, and the tame ones are at the embassies.
-  assert.ok(zone('sanbi-forests-west').day.includes('winga/whistle'));
+  // The tame ones are at the embassies, and some of those fly at night.
   assert.ok(all.zones.every((z) => !z.day.includes('winga/twee')));
   assert.ok(town('gandew').day.includes('winga/twee'));
   assert.ok(!town('cruro').day.includes('winga/twee'));
+  assert.ok(town('gandew').night.includes('winga/wings-night'));
+  // The Sucker Lady is out at night, in the towns too, and the Sand Worms are never heard.
+  assert.ok(town('freeish').night.includes('sucker-lady/moan'));
+  assert.ok(all.zones.every((z) => ![...z.dawn, ...z.day, ...z.dusk].includes('sucker-lady/moan')));
+  assert.ok(told.voices.silent.some((s) => s.name === 'Sand Worms'));
   // The bem-te-vi's call is the Benti's, and no Winga has it.
   const bemTeVi = [...told.voices.voices, ...told.voices.others].flatMap((v) =>
     v.calls.filter((c) => c.like?.latin === 'Pitangus sulphuratus').map((c) => `${v.name}/${c.id}`),
@@ -133,4 +153,10 @@ test('each place has its ground and its water', () => {
   assert.deepEqual(town('gandew').water, []);
   assert.equal(town('sanbi').ground, 'cobblestone');
   assert.ok(all.paths.every((p) => p.ground.length));
+  // The roads between the kingdoms and Forway are paved, and the others are what they go through.
+  const road = (id: string) => all.paths.find((p) => p.id === id)!.ground;
+  assert.deepEqual(road('forway~112'), ['cobblestone']);
+  assert.deepEqual(road('flatland~59'), ['cobblestone']);
+  assert.deepEqual(road('gandew~24'), ['sand']);
+  assert.deepEqual(road('bahyum~27'), ['dirt']);
 });
