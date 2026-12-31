@@ -1,0 +1,33 @@
+{
+ "format": 1,
+ "id": "hair-curly",
+ "name": "Curly hair",
+ "status": "draft",
+ "what": "Short, round curls.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hair", "colour": "4a3128", "material": "hair"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, -0.032], "size": [0.275, 0.282, 0.269]}
+ ],
+ "parts": [
+  {"id": "hair-top", "form": "ball", "paint": "hair", "size": [0.22, 0.19, 0.245], "at": [0, 0.168, -0.02], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-1", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0, 0.237, 0.054], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-2", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0.067, 0.237, 0.003], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-3", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0.041, 0.237, -0.08], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-4", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [-0.041, 0.237, -0.08], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-5", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [-0.067, 0.237, 0.003], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-6", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0.084, 0.18, 0.027], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-7", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0.09, 0.174, -0.051], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-8", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0.046, 0.162, -0.105], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-9", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [-0.046, 0.162, -0.105], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-10", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [-0.09, 0.174, -0.051], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-11", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [-0.084, 0.18, 0.027], "basis": "proposed", "source": "faces"},
+  {"id": "hair-curl-12", "form": "ball", "paint": "hair", "size": [0.095, 0.09, 0.095], "at": [0, 0.192, -0.119], "basis": "proposed", "source": "faces"}
+ ]
+}

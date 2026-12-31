@@ -16,6 +16,8 @@ import {
   type Solid,
   type V3,
 } from '../models/model.ts';
+import type { Folk } from '../models/folk.ts';
+import type { Roster } from '../models/roster.ts';
 import type { Use } from '../models/where.ts';
 
 const read = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8')) as T;
@@ -35,6 +37,16 @@ export interface Spot {
   words: string;
   towns: { id: string; name: string }[];
 }
+/** The groups of the page's list, in its order. */
+export const GROUPS = {
+  town: 'In the towns',
+  creature: 'Creatures',
+  human: 'Humans',
+  race: 'Other races',
+  guard: 'Guards',
+  wear: 'Hats, hair and tools',
+} as const;
+export type Group = keyof typeof GROUPS;
 export interface Model extends Made {
   what: string;
   /** Wide, high and deep, in metres. */
@@ -51,6 +63,9 @@ export interface Model extends Made {
   partner?: { id: string; words: string };
   creature?: Creature;
   spots: Spot[];
+  /** What people wear or carry: in how many places somebody does. */
+  worn: number;
+  group: Group;
 }
 
 /** The words of a shape, with what it takes over from another one. */
@@ -65,6 +80,8 @@ export function modelsOf(): Model[] {
   const { models } = read<{ models: Made[] }>('models/made/index.json'),
     { uses } = read<{ uses: Use[] }>('public/data/models/where.json'),
     { creatures } = read<Creatures>('models/creatures.json'),
+    folk = read<Folk>('models/folk.json'),
+    { wears } = read<Roster>('models/people.json'),
     second = read<Second>('drafts/sides.json'),
     layouts = fs
       .readdirSync('drafts/layouts')
@@ -76,7 +93,7 @@ export function modelsOf(): Model[] {
 
   const spotsOf = (id: string): Spot[] => {
     const all = uses.filter((u) => u.model === id),
-      mine = all.filter((u) => u.as !== 'post'),
+      mine = all.filter((u) => u.as !== 'post' && u.kind !== 'worn'),
       out: Spot[] = [];
     for (const view of [...new Set(mine.map((u) => u.view))]) {
       const towns = townsOf(second, view).map(town),
@@ -87,9 +104,9 @@ export function modelsOf(): Model[] {
     }
     const homes = mine.filter((u) => u.as === 'houses').map((u) => town(u.view));
     if (homes.length) out.push({ words: 'On the houses', towns: homes.sort((a, b) => a.name.localeCompare(b.name)) });
-    const folk = mine.filter((u) => u.as === 'folk');
+    const people = mine.filter((u) => u.as === 'folk');
     for (const patrol of [false, true]) {
-      const towns = folk.filter((u) => (u.kind === 'patrol') === patrol).map((u) => town(u.view));
+      const towns = people.filter((u) => (u.kind === 'patrol') === patrol).map((u) => town(u.view));
       if (towns.length)
         out.push({
           words: patrol ? 'On patrol, now and then in the streets' : 'Among the people',
@@ -113,6 +130,19 @@ export function modelsOf(): Model[] {
     }
     return [...posts.values(), ...out];
   };
+
+  const groupOf = (id: string): Group =>
+    creatures.some((c) => c.models.some((x) => x.model === id || x.rider === id))
+      ? 'creature'
+      : wears.some((w) => w.model === id)
+        ? 'wear'
+        : folk.guards.some((g) => g.model === id)
+          ? 'guard'
+          : folk.bodies.some((b) => b.model === id)
+            ? id.startsWith('human-')
+              ? 'human'
+              : 'race'
+            : 'town';
 
   return models.map((m): Model => {
     const shape = shapeOf(m.id),
@@ -140,6 +170,8 @@ export function modelsOf(): Model[] {
         : rider && { id: rider.model, words: `The ${rider.creature.name} it goes on` },
       creature: ridden?.creature,
       spots: spotsOf(m.id),
+      worn: uses.filter((u) => u.model === m.id && u.kind === 'worn').length,
+      group: groupOf(m.id),
     };
   });
 }

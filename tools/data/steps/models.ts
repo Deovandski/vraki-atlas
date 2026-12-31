@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Houses, Place, Shape } from '../../../src/models/model.ts';
-import { uses, type Lit, type Living } from '../../../src/models/where.ts';
+import { uses, type Lit, type Living, type Walking } from '../../../src/models/where.ts';
 import { OUT, ROOT, json } from '../shared.ts';
 
 const DIR = path.join(ROOT, 'models');
@@ -23,6 +23,7 @@ export default function models(): void {
       json(path.join(DIR, 'houses.json')) as Houses,
       json(path.join(made, 'folk.json')) as Living,
       names(path.join(ROOT, 'drafts', 'layouts')).map((f) => path.basename(f, '.json')),
+      json(path.join(made, 'roster.json')) as Walking,
     );
   fs.writeFileSync(
     path.join(out, 'where.json'),

@@ -1,0 +1,27 @@
+{
+ "format": 1,
+ "id": "apron-woman",
+ "name": "Apron, for a woman",
+ "status": "draft",
+ "what": "A work apron with a bib and a pocket.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "apron", "colour": "7a5a3c", "material": "leather"},
+  {"id": "strap", "colour": "5a4038", "material": "leather"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0.07], "size": [0.354, 1.37, 0.41]}
+ ],
+ "parts": [
+  {"id": "apron-skirt", "form": "tube", "paint": "apron", "path": [[0, 1.03, 0.114, 0.24, 0.05], [0, 0.946, 0.122, 0.254, 0.05], [0, 0.861, 0.134, 0.269, 0.05], [0, 0.777, 0.157, 0.283, 0.05], [0, 0.693, 0.18, 0.297, 0.05], [0, 0.609, 0.204, 0.311, 0.05], [0, 0.524, 0.227, 0.326, 0.05], [0, 0.44, 0.25, 0.34, 0.05]], "curve": 1, "sides": 8, "basis": "proposed", "source": "faces"},
+  {"id": "apron-bib", "form": "tube", "paint": "apron", "path": [[0, 1.24, 0.134, 0.17, 0.022], [0, 1.19, 0.147, 0.17, 0.022], [0, 1.03, 0.112, 0.17, 0.022]], "curve": 1, "sides": 6, "basis": "proposed", "source": "faces"},
+  {"id": "apron-belt", "form": "tube", "paint": "strap", "path": [[0, 1.01, 0, 0.354, 0.263], [0, 1.05, 0, 0.339, 0.255]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "apron-strap-west", "form": "tube", "paint": "strap", "path": [[-0.07, 1.23, 0.131, 0.022, 0.012], [-0.085, 1.37, 0, 0.022, 0.02], [-0.03, 1.05, -0.129, 0.022, 0.012]], "curve": 2, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "apron-strap-east", "form": "tube", "paint": "strap", "path": [[0.07, 1.23, 0.131, 0.022, 0.012], [0.085, 1.37, 0, 0.022, 0.02], [0.03, 1.05, -0.129, 0.022, 0.012]], "curve": 2, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "apron-pocket", "form": "tube", "paint": "strap", "path": [[0, 0.86, 0.167, 0.15, 0.016], [0, 0.87, 0.165, 0.15, 0.016]], "curve": 1, "sides": 6, "near": true, "basis": "proposed", "source": "faces"}
+ ]
+}

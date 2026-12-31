@@ -3,10 +3,11 @@
  "_about": [
   "The races of Vraki and the guards of its towns, for a game that shows them in 3D. The World Lore says what they are, and it wins.",
   "What each looks like is a model of models/made/, standing with its arms down. `made/folk.json` has the same for every place: who lives there, in which colours, and which guards are on duty.",
-  "`lives` is false for a race that nobody meets in a town. Humans have no picture of their race, so they have no model.",
+  "`lives` is false for a race that nobody meets in a town. Humans dress by where they grew up, so `people.json` has their models. The two here are Forway's, for a game that only wants one of each.",
   "`tall` is the shortest and the tallest grown one in metres: a game makes the whole model larger or smaller between them.",
   "`homes` is only for a race that people/ doesn't have. Everybody else is counted there.",
   "`bodies` says where a model bends: all parts whose id starts with `parts`, around the spot `at`. A longer start moves with a shorter one: \"arm-west-lower\" goes along with \"arm-west\".",
+  "`holds` is where a hat, hair or a beard goes on a body, and what is held in the hand: the zero of that model comes to this spot, and moves with the head or the lower arm of the east side. `wide` makes it wider for a fat head.",
   "`paints` says which paints of a model a game may give another colour: skin, hair, eyes, clothes and their trim. The rest stays. On a guard the clothes stay too, because they are the uniform. The colours are in `made/folk.json`.",
   "`places` of a guard has the towns by the id of their layout or of people/. `embassies` is every town with an embassy.",
   "`region` is the economic region of world/world-map.json that a kingdom's guards patrol outside their city, and `encounter` the line of danger/encounters.json that says where the others do. `patrol` is how many go together there, and `every` how rare they are: one road circle in so many.",
@@ -15,7 +16,7 @@
  ],
  "races": [
   {
-   "id": "human", "name": "Human", "lives": true, "models": [],
+   "id": "human", "name": "Human", "lives": true, "models": [{"who": "female", "model": "human-forway-woman"}, {"who": "male", "model": "human-forway-man"}],
    "facts": [
     {"id": "tall", "about": "tall", "is": [1.5, 1.95], "say": "A grown human is about 1.5 to 1.95 metres tall.", "basis": "proposed", "source": "The World Lore gives no range. Harry, whose height is the ruler of every picture, is 1.78"}
    ]
@@ -296,6 +297,454 @@
     {"parts": "arm-east-lower", "at": [0.285, 1.11, -0.02]},
     {"parts": "leg-east", "at": [0.106, 0.874, 0]},
     {"parts": "leg-east-lower", "at": [0.115, 0.48, 0.01]}
+   ]
+  },
+  {
+   "model": "human-flatland-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-flatland-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-flatland-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-flatland-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-forway-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-forway-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-forway-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-forway-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-freeish-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-freeish-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-freeish-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-freeish-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-gandew-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-gandew-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-gandew-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-gandew-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-maid-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-maid-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-royal-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-royal-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-sanbi-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-sanbi-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-sanbi-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-sanbi-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-sundeath-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-sundeath-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-sundeath-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-sundeath-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-tolerideme-man", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1}, "hand": {"at": [0.272, 0.815, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.205, 1.385, 0]},
+    {"parts": "arm-west-lower", "at": [-0.25, 1.12, -0.015]},
+    {"parts": "leg-west", "at": [-0.088, 0.8, 0]},
+    {"parts": "leg-west-lower", "at": [-0.088, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.205, 1.385, 0]},
+    {"parts": "arm-east-lower", "at": [0.25, 1.12, -0.015]},
+    {"parts": "leg-east", "at": [0.088, 0.8, 0]},
+    {"parts": "leg-east-lower", "at": [0.088, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-tolerideme-man-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.505, 0], "wide": 1.12}, "hand": {"at": [0.41, 0.82, 0.09]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.525, -0.015]},
+    {"parts": "arm-west", "at": [-0.265, 1.375, 0]},
+    {"parts": "arm-west-lower", "at": [-0.375, 1.115, 0]},
+    {"parts": "leg-west", "at": [-0.135, 0.78, 0]},
+    {"parts": "leg-west-lower", "at": [-0.135, 0.47, 0]},
+    {"parts": "arm-east", "at": [0.265, 1.375, 0]},
+    {"parts": "arm-east-lower", "at": [0.375, 1.115, 0]},
+    {"parts": "leg-east", "at": [0.135, 0.78, 0]},
+    {"parts": "leg-east-lower", "at": [0.135, 0.47, 0]}
+   ]
+  },
+  {
+   "model": "human-tolerideme-woman", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1}, "hand": {"at": [0.236, 0.745, 0.08]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.168, 1.28, 0]},
+    {"parts": "arm-west-lower", "at": [-0.21, 1.04, -0.015]},
+    {"parts": "leg-west", "at": [-0.08, 0.76, 0]},
+    {"parts": "leg-west-lower", "at": [-0.08, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.168, 1.28, 0]},
+    {"parts": "arm-east-lower", "at": [0.21, 1.04, -0.015]},
+    {"parts": "leg-east", "at": [0.08, 0.76, 0]},
+    {"parts": "leg-east-lower", "at": [0.08, 0.43, 0]}
+   ]
+  },
+  {
+   "model": "human-tolerideme-woman-fat", "paints": {"skin": ["skin"], "hair": ["hair"], "eyes": ["eyes"], "clothes": ["clothes"], "trim": ["trim"]}, "holds": {"head": {"at": [0, 1.385, 0], "wide": 1.12}, "hand": {"at": [0.385, 0.755, 0.085]}},
+   "joints": [
+    {"parts": "head", "at": [0, 1.405, -0.015]},
+    {"parts": "arm-west", "at": [-0.228, 1.275, 0]},
+    {"parts": "arm-west-lower", "at": [-0.345, 1.035, 0]},
+    {"parts": "leg-west", "at": [-0.13, 0.74, 0]},
+    {"parts": "leg-west-lower", "at": [-0.13, 0.43, 0]},
+    {"parts": "arm-east", "at": [0.228, 1.275, 0]},
+    {"parts": "arm-east-lower", "at": [0.345, 1.035, 0]},
+    {"parts": "leg-east", "at": [0.13, 0.74, 0]},
+    {"parts": "leg-east-lower", "at": [0.13, 0.43, 0]}
    ]
   },
   {

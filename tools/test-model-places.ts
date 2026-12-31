@@ -11,7 +11,7 @@ import type { Detail } from '../src/atlas/towns.ts';
 import { LOOKS, camera } from '../src/components/reusable/model-viewer.ts';
 import { looks, readGlb } from '../src/components/reusable/read-glb.ts';
 import type { Houses, Place } from '../src/models/model.ts';
-import { uses, type Lit, type Living } from '../src/models/where.ts';
+import { uses, type Lit, type Living, type Walking } from '../src/models/where.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))),
   read = <T>(...at: string[]): T => JSON.parse(fs.readFileSync(path.join(ROOT, ...at), 'utf8')) as T,
@@ -21,10 +21,11 @@ const layouts = names('drafts', 'layouts').map((f) => read<{ id: string }>('draf
   houses = read<Houses>('models', 'houses.json'),
   lit = read<Lit>('models', 'made', 'street-lamps.json'),
   folk = read<Living>('models', 'made', 'folk.json'),
+  walking = read<Walking>('models', 'made', 'roster.json'),
   places = names('models', 'places').map((f) => read<Place>('models', 'places', f)),
   made = read<{ models: { id: string; file: string; triangles: number }[] }>('models', 'made', 'index.json').models,
   towns = layouts.map((l) => l.id),
-  all = uses(places, lit, houses, folk, towns);
+  all = uses(places, lit, houses, folk, towns, walking);
 const fresh = (): Atlas => new Atlas({ world: read('world', 'world-map.json'), layouts, unplaced: [] } as never);
 const { frame, size } = read<{ frame: { from: Point; scale: number }; size: Point }>('views', 'sanbi.json'),
   views = { sanbi: { file: '', from: frame.from, scale: frame.scale, size } as Detail };

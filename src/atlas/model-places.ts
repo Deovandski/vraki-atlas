@@ -50,7 +50,8 @@ export function townsOf(second: Second, view: string): string[] {
 export function inView(atlas: Atlas, second: Second, uses: readonly Use[], view: string, model = ''): Here {
   const here: Here = { marks: [], rows: [], houses: [], folk: [] };
   for (const u of uses) {
-    if (u.view !== view || (model && u.model !== model)) continue;
+    // What people wear is only told of when somebody asks for it, or every town would have fifty things.
+    if (u.view !== view || (model ? u.model !== model : u.kind === 'worn')) continue;
     if (u.as === 'houses') here.houses.push(u.model);
     else if (u.as === 'folk') here.folk.push(u.model);
     else if (u.as === 'road') here.rows.push({ model: u.model, at: u.at! });
@@ -80,7 +81,7 @@ export function modelTowns(
 ): ModelTown[] {
   const towns = new Map<string, Set<string>>();
   for (const u of uses)
-    if (!model || u.model === model)
+    if (model ? u.model === model : u.kind !== 'worn')
       for (const town of townsOf(second, u.view)) towns.set(town, (towns.get(town) ?? new Set()).add(u.model));
   return [...towns].flatMap(([id, models]): ModelTown[] => {
     const at = placeSpot(atlas, id);

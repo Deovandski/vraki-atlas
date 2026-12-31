@@ -5,7 +5,7 @@
 //   npm run models -- --look <file>.png sanbi-fountain    a large picture of one, from four sides
 //
 // Written by hand: models/shapes/, models/places/, models/houses.json, models/creatures.json,
-// models/folk.json, models/kinds.json, and the files in models/by-hand/, which come before
+// models/folk.json, models/people.json, models/kinds.json, and the files in models/by-hand/, which come before
 // what is made from a shape. models/made/ is committed, so whoever copies it runs nothing. The format is in
 // models/README.md, and the checks are src/models/check.ts.
 import fs from 'node:fs';
@@ -31,6 +31,7 @@ import {
 } from '../src/models/check.ts';
 import { inside } from '../src/world/zones.ts';
 import { folkProblems, lived, made as madeFolk, type Folk, type Ground, type Town } from '../src/models/folk.ts';
+import { madeRoster, rosterProblems, type Roster } from '../src/models/roster.ts';
 import { glb, readGlb, type Read } from '../src/models/glb.ts';
 import { light } from '../src/models/mesh.ts';
 import {
@@ -110,12 +111,14 @@ export function peopled() {
     ),
     { events } = read<{ events: { id: string; tables?: string[] }[] }>(ROOT, 'danger', 'encounters.json'),
     ids = (all: typeof zones): string[] => all.map((z) => z.id);
+  const all = names(file, '.vppl.gz').map((id) =>
+    unpack(gunzipSync(fs.readFileSync(path.join(file, `${id}.vppl.gz`)))),
+  );
   return {
     year,
-    homes: lived(
-      names(file, '.vppl.gz').map((id) => unpack(gunzipSync(fs.readFileSync(path.join(file, `${id}.vppl.gz`))))),
-      year,
-    ),
+    all,
+    profiles: read<{ people: { id: string }[] }>(ROOT, 'people', 'profiles', 'en.json').people.map((p) => p.id),
+    homes: lived(all, year),
     towns: new Map(names(layouts, '.json').map((id) => [id, read<Layout>(layouts, `${id}.json`) as unknown as Town])),
     // Forway's embassy is the lowest floors of its palace, so its door is the palace's.
     embassies: new Map([
@@ -238,16 +241,22 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
     say('houses.json', houseProblems(read<Houses>(dir, 'houses.json'), known, shapes));
   if (fs.existsSync(path.join(dir, 'creatures.json')))
     say('creatures.json', creatureProblems(read<Creatures>(dir, 'creatures.json'), whole));
-  let folk = '';
+  let folk = '',
+    roster = '';
   if (fs.existsSync(path.join(dir, 'folk.json'))) {
     const f = read<Folk>(dir, 'folk.json'),
-      { year, homes, towns, embassies, ground, faces } = peopled(),
+      { year, all, profiles, homes, towns, embassies, ground, faces } = peopled(),
+      people = fs.existsSync(path.join(dir, 'people.json')) ? read<Roster>(dir, 'people.json') : null,
       places = new Set([...towns.keys(), ...homes.keys()]),
-      bad = folkProblems(f, whole, places, towns, embassies, ground);
+      worn = new Set([
+        ...(people?.outfits ?? []).flatMap((o) => [o.model, ...(o.fat ? [o.fat] : [])]),
+        ...(people?.named ?? []).flatMap((n) => n.model ?? []),
+      ]),
+      bad = folkProblems(f, whole, places, towns, embassies, ground, worn),
+      list = (all: object[]): string => `[\n${all.map((x) => `  ${oneLine(x)}`).join(',\n')}\n ]`;
     say('folk.json', bad);
     if (!bad.length) {
-      const { places: rows, ...rest } = madeFolk(f, homes, towns, embassies, ground, faces, year),
-        list = (all: object[]): string => `[\n${all.map((x) => `  ${oneLine(x)}`).join(',\n')}\n ]`;
+      const { places: rows, ...rest } = madeFolk(f, homes, towns, embassies, ground, faces, year);
       folk = `{\n${[
         ` "format": ${rest.format}`,
         ` "year": ${rest.year}`,
@@ -257,6 +266,43 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
         ` "bodies": ${list(f.bodies)}`,
         ` "places": ${list(rows)}`,
       ].join(',\n')}\n}\n`;
+    }
+    if (people) {
+      const wrongs = rosterProblems(people, {
+        shapes: whole,
+        folk: f,
+        places: new Set([...places, ...f.races.flatMap((r) => (r.homes ?? []).map((h) => h.place))]),
+        rooms: new Map([...known.rooms].map(([id, rooms]) => [id, new Set(rooms.keys())])),
+        points: known.points,
+        profiles,
+        folks: Object.keys(faces.folks),
+        trades: new Set(all.flatMap((p) => p.tables.trades.map((t) => t.name))),
+      });
+      say('people.json', wrongs);
+      if (!bad.length && !wrongs.length) {
+        const made = madeRoster(
+          people,
+          f,
+          new Map(rows.map((r) => [r.id, r.box[1][1]])),
+          new Map([...whole].map(([id, s]) => [id, s.paints.map((p) => p.id)])),
+          all,
+          faces,
+          year,
+        );
+        roster = `{\n${[
+          ` "format": ${FORMAT}`,
+          ` "year": ${year}`,
+          ` "outfits": ${list(made.outfits)}`,
+          ` "wears": ${list(made.wears)}`,
+          ` "named": ${list(made.named)}`,
+          ` "places": [\n${made.places
+            .map(
+              ({ people, ...p }) =>
+                `  ${oneLine(p).slice(0, -1)}, "people": [\n${people.map((x) => `   ${oneLine(x)}`).join(',\n')}\n  ]}`,
+            )
+            .join(',\n')}\n ]`,
+        ].join(',\n')}\n}\n`;
+      }
     }
   }
   // Where the street lamps stand is worked out from the roads, for a game that runs nothing.
@@ -299,6 +345,7 @@ export async function models({ dir = path.join(ROOT, 'models'), check = false } 
   const lamps = `{\n "format": ${FORMAT},\n "roads": [\n${lit.map((r) => `  ${oneLine(r)}`).join(',\n')}\n ]\n}\n`;
   if (lit.length) put('street-lamps.json', lamps, old('street-lamps.json')?.toString('utf8') === lamps);
   if (folk) put('folk.json', folk, old('folk.json')?.toString('utf8') === folk);
+  if (roster) put('roster.json', roster, old('roster.json')?.toString('utf8') === roster);
   for (const f of fs.existsSync(out) ? fs.readdirSync(out) : [])
     if (!kept.has(f)) {
       changed.push(`${f} (not wanted any more)`);

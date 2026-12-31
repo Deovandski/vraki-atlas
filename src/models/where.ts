@@ -1,7 +1,7 @@
 // Where each 3D model is used: at a spot of a town, in a room, along the roads, on the houses, or for the people who live
-// there and the guards at their posts. It is all read from
-// models/, so something that is added there shows up by itself. No screen code, and nothing here reads a file: the Models
-// page (src/pages/models.astro) and the layer on the map (src/atlas/model-places.ts) both work from this one list.
+// there, what they wear, and the guards at their posts. It is all read from models/, so something that is added there
+// shows up by itself. No screen code, and nothing here reads a file: the Models page (src/pages/models.astro) and the
+// layer on the map (src/atlas/model-places.ts) both work from this one list.
 import type { Made } from './folk.ts';
 import type { Basis, Houses, Place, V2 } from './model.ts';
 
@@ -17,7 +17,8 @@ export interface Use {
   id?: string;
   point?: string;
   room?: string;
-  /** A post: the castle, the embassy, a road (a gate) or a dock. Or a patrol, which comes by now and then. */
+  /** A post: the castle, the embassy, a road (a gate) or a dock. Of the people: a `patrol`, which comes by now and then,
+   *  somebody of the World Lore (`named`), or something that is `worn` or carried. */
   kind?: string;
   /** Where they stand, in the units of the view. Nothing for the houses and the people, and for a thing at a spot, which has its own. */
   at?: V2[];
@@ -38,9 +39,22 @@ export interface Living {
   places: Pick<Made['places'][number], 'id' | 'races' | 'guards' | 'patrols'>[];
 }
 
+/** What is needed of models/made/roster.json: humans dress by where they grew up, so it knows who looks like what. */
+export interface Walking {
+  named: { model: string | null; wears?: { model: string }[]; where: { place: string }[] }[];
+  places: { id: string; people: { race: string; model: string; wears: { model: string }[] }[] }[];
+}
+
 /** Every use of every model, those of one model after the other. `towns` are all places with a layout, for what is true
  *  everywhere. */
-export function uses(places: Place[], lit: Lit, houses: Houses, folk: Living, towns: readonly string[]): Use[] {
+export function uses(
+  places: Place[],
+  lit: Lit,
+  houses: Houses,
+  folk: Living,
+  towns: readonly string[],
+  walking: Walking = { named: [], places: [] },
+): Use[] {
   const out: Use[] = [];
   for (const { view, things } of places)
     for (const { id, model, point, room, at, basis, source } of things)
@@ -69,7 +83,7 @@ export function uses(places: Place[], lit: Lit, houses: Houses, folk: Living, to
   for (const { id: view, races, guards, patrols = [] } of folk.places) {
     if (!towns.includes(view)) continue;
     for (const race of folk.races)
-      if (races[race.id])
+      if (races[race.id] && race.id !== 'human')
         for (const model of Object.values(race.models)) out.push({ model, view, as: 'folk', id: race.id });
     const model = (id: string): string => folk.guards.find((g) => g.id === id)!.model;
     for (const id of patrols) out.push({ model: model(id), view, as: 'folk', id, kind: 'patrol' });
@@ -87,5 +101,25 @@ export function uses(places: Place[], lit: Lit, houses: Houses, folk: Living, to
         });
     }
   }
+  // Once for each town, whoever wears it.
+  const worn = new Set<string>(),
+    walks = (view: string, model: string | null, id: string, kind?: string): void => {
+      const key = `${view} ${model} ${kind === 'worn' ? kind : ''}`;
+      if (!model || !towns.includes(view) || worn.has(key)) return;
+      worn.add(key);
+      out.push({ model, view, as: 'folk', id, ...(kind && { kind }) });
+    };
+  for (const { id, people } of walking.places)
+    for (const p of people) {
+      if (p.race === 'human') walks(id, p.model, p.race);
+      for (const w of p.wears) walks(id, w.model, w.model, 'worn');
+    }
+  // Somebody of the lore only counts when nobody else there looks like them: the guards and the other races do.
+  const dressed = new Set(out.filter((u) => u.as !== 'houses').map((u) => u.model));
+  for (const p of walking.named)
+    for (const { place } of p.where) {
+      if (!dressed.has(p.model ?? '')) walks(place, p.model, 'human', 'named');
+      for (const w of p.wears ?? []) walks(place, w.model, w.model, 'worn');
+    }
   return out.sort((a, b) => a.model.localeCompare(b.model));
 }

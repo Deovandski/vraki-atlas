@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "id": "tool-fork",
+ "name": "Hay fork",
+ "status": "draft",
+ "what": "A hay fork, to hold in one hand.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a6238", "material": "wood"},
+  {"id": "steel", "colour": "a9acb4", "material": "metal"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0.006], "size": [0.198, 0.88, 0.042]}
+ ],
+ "parts": [
+  {"id": "tool-pole", "form": "tube", "paint": "wood", "path": [[0, -0.7, 0, 0.03, 0.03], [0, 0.62, 0, 0.03, 0.03]], "curve": 1, "sides": 7, "basis": "proposed", "source": "faces"},
+  {"id": "tool-cross", "form": "tube", "paint": "steel", "path": [[-0.09, 0.64, 0, 0.018, 0.018], [0.09, 0.64, 0, 0.018, 0.018]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "tool-tine-1", "form": "tube", "paint": "steel", "path": [[-0.085, 0.63, 0, 0.016, 0.016], [-0.085, 0.75, 0.02, 0.014, 0.014], [-0.085, 0.88, 0.015, 0.005, 0.005]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "tool-tine-2", "form": "tube", "paint": "steel", "path": [[0, 0.63, 0, 0.016, 0.016], [0, 0.75, 0.02, 0.014, 0.014], [0, 0.88, 0.015, 0.005, 0.005]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"},
+  {"id": "tool-tine-3", "form": "tube", "paint": "steel", "path": [[0.085, 0.63, 0, 0.016, 0.016], [0.085, 0.75, 0.02, 0.014, 0.014], [0.085, 0.88, 0.015, 0.005, 0.005]], "curve": 1, "sides": 5, "basis": "proposed", "source": "faces"}
+ ]
+}

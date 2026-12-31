@@ -1,0 +1,28 @@
+{
+ "format": 1,
+ "id": "hair-bun",
+ "name": "Hair in a bun",
+ "status": "draft",
+ "what": "Hair tied in a bun at the back.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hair", "colour": "4a3128", "material": "hair"}
+ ],
+ "solid": [
+
+ ],
+ "parts": [
+  {"id": "hair-top", "form": "ball", "paint": "hair", "size": [0.212, 0.185, 0.24], "at": [0, 0.166, -0.018], "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-1", "form": "tube", "paint": "hair", "path": [[-0.048, 0.225, 0.052, 0.036, 0.02], [-0.06, 0.185, 0.087, 0.04, 0.02], [-0.064, 0.143, 0.09, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-2", "form": "tube", "paint": "hair", "path": [[-0.024, 0.225, 0.068, 0.036, 0.02], [-0.03, 0.185, 0.113, 0.04, 0.02], [-0.032, 0.152, 0.116, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-3", "form": "tube", "paint": "hair", "path": [[0, 0.225, 0.072, 0.036, 0.02], [0, 0.185, 0.12, 0.04, 0.02], [0, 0.143, 0.124, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-4", "form": "tube", "paint": "hair", "path": [[0.024, 0.225, 0.068, 0.036, 0.02], [0.03, 0.185, 0.113, 0.04, 0.02], [0.032, 0.152, 0.116, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-fringe-5", "form": "tube", "paint": "hair", "path": [[0.048, 0.225, 0.052, 0.036, 0.02], [0.06, 0.185, 0.087, 0.04, 0.02], [0.064, 0.143, 0.09, 0.008, 0.006]], "curve": 1, "sides": 5, "near": true, "basis": "proposed", "source": "faces"},
+  {"id": "hair-back", "form": "tube", "paint": "hair", "path": [[0, 0.17, -0.09, 0.17, 0.08], [0, 0.07, -0.1, 0.12, 0.05]], "curve": 1, "sides": 8, "basis": "proposed", "source": "faces"},
+  {"id": "hair-bun", "form": "ball", "paint": "hair", "size": [0.12, 0.11, 0.1], "at": [0, 0.165, -0.17], "basis": "proposed", "source": "faces"}
+ ]
+}

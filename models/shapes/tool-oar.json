@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "id": "tool-oar",
+ "name": "Oar",
+ "status": "draft",
+ "what": "An oar, to hold in one hand.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "wood", "colour": "8a6238", "material": "wood"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.15, 0.95, 0.04]}
+ ],
+ "parts": [
+  {"id": "tool-pole", "form": "tube", "paint": "wood", "path": [[0, -0.6, 0, 0.034, 0.034], [0, 0.6, 0, 0.034, 0.034]], "curve": 1, "sides": 7, "basis": "proposed", "source": "faces"},
+  {"id": "tool-blade", "form": "sheet", "paint": "wood", "plane": "front", "outline": [[-0.04, 0], [0.04, 0], [0.075, 0.14], [0.07, 0.4], [-0.07, 0.4], [-0.075, 0.14]], "thick": 0.02, "at": [0, 0.55, 0], "basis": "proposed", "source": "faces"}
+ ]
+}

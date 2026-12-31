@@ -33,6 +33,7 @@ import {
   type Solid,
   type Thing,
 } from '../src/models/model.ts';
+import type { Roster } from '../src/models/roster.ts';
 import { atlas, models, peopled } from './models.ts';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -578,10 +579,16 @@ test('the races and the guards fit their models, the people and the layouts', ()
     { year, homes, towns, embassies, ground, faces } = peopled(),
     places = new Set([...towns.keys(), ...homes.keys()]),
     shapes = new Map(f.bodies.map((b) => [b.model, read<Shape>(`models/shapes/${b.model}.json`)])),
+    people = read<Roster>('models/people.json'),
+    // Most humans are dressed by models/people.json, not by a race.
+    worn = new Set([
+      ...people.outfits.flatMap((o) => (o.fat ? [o.model, o.fat] : [o.model])),
+      ...people.named.flatMap((n) => (n.model ? [n.model] : [])),
+    ]),
     say = (change: (f: Folk) => void): string => {
       const other = structuredClone(f);
       change(other);
-      return folkProblems(other, shapes, places, towns, embassies, ground).join('; ');
+      return folkProblems(other, shapes, places, towns, embassies, ground, worn).join('; ');
     },
     race = (x: Folk, id: string) => x.races.find((r) => r.id === id)!,
     guard = (x: Folk, id: string) => x.guards.find((g) => g.id === id)!;

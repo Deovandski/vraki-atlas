@@ -16,6 +16,7 @@ Each person is stored once, with the years that something changed. A year's list
 | `faces.vpfc.gz` | The parts of the faces, with those rules, in one file for the games. Made by `npm run faces` |
 | `faces-check.json` | Some finished faces, for a game to check its own reader with |
 | `faces-check-citizens.json` | The same for people who are no adventurers |
+| `profiles/<language>.json` | What there is to read about the people of the lore, from husbandoutworld.com. Made by `npm run profiles` |
 | `made/<region>.vppl.gz` | The people. Never edited by hand |
 
 `npm run people -- sanbi` makes a region's people again. The same rules always give the same people. `npm run people -- --check` says whether the limits below hold, and CI runs it.
@@ -99,6 +100,21 @@ Everybody but the Sorefaries has a face of 48 x 48 pixels, and it is never saved
 | `inks` | What a byte stands for. 0 is nothing. `skin>2a1636*0.34` is the colour of the skin, with 34% of `2a1636` mixed in |
 
 To paint somebody, work out their look (`Faces.look`), take the parts it names (`layers`), and colour each pixel by its ink (`paints`). `faces-check.json` has the look of some people, and `sum`, the FNV-1a hash of the finished picture's bytes (red, green and blue of each pixel, by rows). It holds adventurers; `faces-check-citizens.json` is the same for everybody else.
+
+## The profiles
+
+`profiles/<language>.json` is what a game shows when somebody presses a person of the World Lore: their entry in Characters, in 15 languages, one person on each line. **The words are HusbandOutWorld's,** Behind The Scenes included (Deovandski, 2026-12-30: "Show more."), and nobody edits them here. `npm run profiles` reads them again from husbandoutworld.com.
+
+| Key in `en.json` | What it is |
+|---|---|
+| `id`, `name` | The entry on husbandoutworld.com (`/lore/characters/#<id>`), and the full name. `named` in `models/made/roster.json` has the same ids |
+| `lines` | What there is to read, in its order. `id` is the same in every language |
+| `kind` | `public` for the description that everybody may read, `story` for what happened to them, `fact` for a line with a `name` such as "Race", and `size` for how tall they are and what they weigh |
+| `spoiler` | It gives away something of the story. A game keeps it closed until the player opens it |
+
+Another language has `name`, `names` (what each fact is about) and `lines`, by the same ids. A line that isn't there isn't translated yet: show the English one.
+
+**Left out:** whom somebody is drawn to, and every line in sexual words that isn't part of the public description. That one is always whole, as Deovandski published it, crude jokes included. Which lines are spoilers is worked out by a program (`src/people/profiles.ts`), and it marks too many rather than too few. Both are Claude's choice, until Deovandski rules on it. **Never put the profiles on the Atlas's own website,** which has no switch for spoilers.
 
 ## Reading the file
 

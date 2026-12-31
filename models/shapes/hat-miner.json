@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "id": "hat-miner",
+ "name": "Miner's helmet",
+ "status": "draft",
+ "what": "A hard hat with a Fost lamp on the front.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hat", "colour": "8a6a3a", "material": "leather"},
+  {"id": "lamp", "colour": "f4f6fa", "material": "glass"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, 0], "size": [0.31, 0.29, 0.36]}
+ ],
+ "parts": [
+  {"id": "hat-crown", "form": "tube", "paint": "hat", "path": [[0, 0.165, -0.012, 0.27, 0.3], [0, 0.22, -0.012, 0.262, 0.292], [0, 0.27, -0.012, 0.2, 0.22], [0, 0.29, -0.012, 0.08, 0.1]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "hat-brim", "form": "tube", "paint": "hat", "path": [[0, 0.16, 0, 0.31, 0.36], [0, 0.172, 0, 0.29, 0.33]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "hat-lamp", "form": "ball", "paint": "lamp", "size": [0.055, 0.055, 0.04], "at": [0, 0.215, 0.14], "basis": "proposed", "source": "faces"}
+ ]
+}

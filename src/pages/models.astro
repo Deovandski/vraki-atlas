@@ -4,11 +4,12 @@
 // others, with a picture. src/scripts/models.ts shows one at a time and moves the model.
 import Base from '../layouts/Base.astro';
 import ModelViewer from '../components/reusable/ModelViewer.astro';
-import { modelsOf, type Model } from '../lib/models';
+import { GROUPS, modelsOf, type Group, type Model } from '../lib/models';
 import { REPO_URL, SITE_NAME, url } from '../lib/site';
 import { BASIS, type Basis } from '../models/model';
 import '../styles/models.css';
-const models = modelsOf();
+const models = modelsOf(),
+  groups = (Object.keys(GROUPS) as Group[]).map((id) => ({ id, name: GROUPS[id], models: models.filter((m) => m.group === id) })).filter((g) => g.models.length);
 const file = (name: string): string => url(`data/models/${name}`);
 const metres = (n: number): string => `${n < 1 ? n.toFixed(2) : n.toFixed(1)} m`;
 const count = (n: number): string => n.toLocaleString('en');
@@ -21,11 +22,19 @@ const solid = ({ solid }: Model): string => (solid.length === 1 ? 'One simple sh
     <p class="lede">What the things of Vraki look like from every side: {models.length} so far. The map shows <a href={url('?model=')}>where they stand</a>.</p>
 
     <nav class="models-list" aria-label="The models">
-      <ul>
-        {models.map((m) => (
-          <li><a href={`#${m.id}`} data-model={m.id}><img src={file(`${m.id}.png`)} alt="" width="480" height="360" loading="lazy" /><span>{m.name}</span></a></li>
-        ))}
-      </ul>
+      <div class="models-groups" role="group" aria-label="Which models" hidden>
+        {groups.map((g) => <button type="button" data-group={g.id}>{g.name} <small>{g.models.length}</small></button>)}
+      </div>
+      {groups.map((g) => (
+        <div class="models-group" data-group={g.id}>
+          <h2>{g.name}</h2>
+          <ul>
+            {g.models.map((m) => (
+              <li><a href={`#${m.id}`} data-model={m.id}><img src={file(`${m.id}.png`)} alt="" width="480" height="360" loading="lazy" /><span>{m.name}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
 
     <div class="models-show" id="models-show" hidden>
@@ -57,7 +66,7 @@ const solid = ({ solid }: Model): string => (solid.length === 1 ? 'One simple sh
                 <li>{towns.length === 1 ? <><a href={url(`?model=${m.id}&at=${towns[0].id}`)}>{towns[0].name}</a>: {words}</> : <>{words} of {towns.length} places: {towns.map((t, i) => <>{i > 0 && ', '}<a href={url(`?model=${m.id}&at=${t.id}`)}>{t.name}</a></>)}</>}</li>
               ))}
             </ul>
-          ) : <p>{m.creature || m.partner ? 'It moves about, so it has no place on the map. A game puts it where it needs it.' : 'It has no place on the map yet.'}</p>}
+          ) : m.group === 'wear' ? <p>{m.worn ? <>Somebody has it in <a href={url(`?model=${m.id}`)}>{m.worn} {m.worn === 1 ? 'place' : 'places'}</a>.</> : 'Nobody has it yet.'} It goes on any human: the body says where.</p> : <p>{m.creature || m.partner ? 'It moves about, so it has no place on the map. A game puts it where it needs it.' : 'It has no place on the map yet.'}</p>}
           <h3>Its numbers</h3>
           <dl>
             <div><dt>Size</dt><dd>{metres(m.size[0])} wide, {metres(m.size[1])} high, {metres(m.size[2])} deep</dd></div>

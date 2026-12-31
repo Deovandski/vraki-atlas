@@ -1,0 +1,26 @@
+{
+ "format": 1,
+ "id": "hat-feather",
+ "name": "Hat with a feather",
+ "status": "draft",
+ "what": "A wide hat with a feather in its band.",
+ "sizes": {"basis": "proposed", "source": "It is made to fit the human models. The World Lore gives no measures."},
+ "sources": {
+  "faces": "The pixel faces of the Atlas (people/faces.json) say who wears it, and it is redrawn from them",
+  "lore": "The hats, hair and tools of the people of Vraki in people/faces.json, which follow the World Lore on each region and trade"
+ },
+ "paints": [
+  {"id": "hat", "colour": "6b3f6e", "material": "cloth"},
+  {"id": "band", "colour": "e8c86a", "material": "cloth"},
+  {"id": "feather", "colour": "e6dcc8", "material": "feathers"}
+ ],
+ "solid": [
+  {"form": "box", "at": [0, -0.012], "size": [0.46, 0.45, 0.48]}
+ ],
+ "parts": [
+  {"id": "hat-brim", "form": "tube", "paint": "hat", "path": [[0, 0.172, -0.012, 0.46, 0.48], [0, 0.18, -0.012, 0.46, 0.48], [0, 0.184, -0.012, 0.255, 0.285]], "curve": 1, "sides": 16, "basis": "proposed", "source": "faces"},
+  {"id": "hat-crown", "form": "tube", "paint": "hat", "path": [[0, 0.17, -0.012, 0.255, 0.285], [0, 0.3, -0.012, 0.225, 0.25], [0, 0.318, -0.012, 0.15, 0.18]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "hat-band", "form": "tube", "paint": "band", "path": [[0, 0.178, -0.012, 0.262, 0.292], [0, 0.213, -0.012, 0.254, 0.284]], "curve": 1, "sides": 12, "basis": "proposed", "source": "faces"},
+  {"id": "hat-feather", "form": "tube", "paint": "feather", "path": [[0.125, 0.19, -0.03, 0.03, 0.012], [0.16, 0.29, -0.06, 0.075, 0.014], [0.15, 0.4, -0.13, 0.07, 0.012], [0.12, 0.45, -0.2, 0.012, 0.006]], "curve": 2, "sides": 6, "basis": "proposed", "source": "faces"}
+ ]
+}

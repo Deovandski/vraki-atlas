@@ -5,6 +5,14 @@
 .models h3 { margin: 20px 0 6px; font-size: calc(18px * var(--scale)); }
 .models section { padding: 0 0 28px; margin: 0; }
 .models-list ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0 0 20px; padding: 0; list-style: none; }
+.models-group h2 { margin: 0 0 8px; font-size: calc(20px * var(--scale)); }
+.is-live .models-group h2 { display: none; }
+.models-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.models-groups[hidden] { display: none; }
+.models-groups button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 99px; background: var(--paper-2); color: var(--ink); font: 600 calc(14px * var(--scale))/1.2 var(--sans); cursor: pointer; }
+.models-groups button:hover, .models-groups button[aria-pressed="true"] { border-color: var(--share-accent); }
+.models-groups button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--share-accent); }
+.models-groups small { color: var(--ink-soft); }
 .models-list a { display: block; height: 100%; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: var(--paper-2); color: var(--ink); text-decoration: none; }
 .models-list a:hover { border-color: var(--share-accent); }
 .models-list a[aria-current] { border-color: var(--share-accent); box-shadow: 0 0 0 2px var(--share-accent); }
