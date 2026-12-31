@@ -218,7 +218,7 @@ A file made by hand (`"made": "hand"`) may have more, such as textures and trans
 
 ## Seeing them
 
-The site's [Models page](https://deovandski.github.io/vraki-atlas/models/) shows every model to turn round, in groups, and the map's 3D models layer shows where each one is used. Both read the files here at the build, so a new model or a new line in `places/` needs nothing else.
+The site's [Models page](https://atlas.husbandoutworld.com/models/) shows every model to turn round, in groups, and the map's 3D models layer shows where each one is used. Both read the files here at the build, so a new model or a new line in `places/` needs nothing else.
 
 ## Adding one
 

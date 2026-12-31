@@ -56,7 +56,7 @@ An event happens on a circle only when all of this is true:
 ## For a game
 
 - Copy `danger/encounters.json` from this repository.
-- Copy `danger-years.json` from the website (https://deovandski.github.io/vraki-atlas/data/danger-years.json). It has every zone's, city's and road circle's levels, with the bandits' year by year. It is made at every build, and never edited.
+- Copy `danger-years.json` from the website (https://atlas.husbandoutworld.com/data/danger-years.json). It has every zone's, city's and road circle's levels, with the bandits' year by year. It is made at every build, and never edited.
 - **An id never changes:** a saved game may know it.
 - `format` goes up only when an older reader would misread the file. Skip a key or a list you don't know.
 

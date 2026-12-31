@@ -1,6 +1,6 @@
 # Vraki Atlas: white paper
 
-[Vraki Atlas](https://deovandski.github.io/vraki-atlas/) is the map editor for the world of #HusbandOutWorld, and the place where everything that several games need to agree on is worked out. This paper keeps the research behind it: what was asked, what was tried, what was chosen and why.
+[Vraki Atlas](https://atlas.husbandoutworld.com/) is the map editor for the world of #HusbandOutWorld, and the place where everything that several games need to agree on is worked out. This paper keeps the research behind it: what was asked, what was tried, what was chosen and why.
 
 Deovandski, 2026-12-26: "let's take the opportunity to do a white paper on the Atlas itself and have all this research that we do over time be put into the writers room page that links to a new page "white papers" on the HusbandOutWorld website for anybody that wants to read."
 

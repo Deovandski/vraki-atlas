@@ -2,7 +2,7 @@
 
 ## The website
 
-The website at https://deovandski.github.io/vraki-atlas/ has no cookies, no analytics and no ads. Everything on it runs in your browser; nothing you type is sent anywhere. The site is hosted on GitHub Pages, so [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) sees your IP address when it sends you the page.
+The website at https://atlas.husbandoutworld.com/ has no cookies, no analytics and no ads. Everything on it runs in your browser; nothing you type is sent anywhere. The site is hosted on GitHub Pages, so [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) sees your IP address when it sends you the page.
 
 The Settings menu (the gear, top right) saves your Text size choice in your browser's local storage, under the key `vraki-atlas-site`, so it is remembered next time. It never leaves your device; clearing the site's data removes it.
 
@@ -12,7 +12,7 @@ The Settings menu (the gear, top right) saves your Text size choice in your brow
 
 **Your changes to the facts.** The Facts page saves them the same way, under the key `vraki-atlas-facts` for Bahyum Castle and `vraki-atlas-facts-<place>` for any other place. A game's file opened there to be checked is only read, never saved or sent. **Start over** on that page removes your changes to the place it shows.
 
-**The map on other websites.** The files under `/vraki-atlas/map/` are the map without the editor, for the project's other websites to copy. That map and its trip planner send nothing, and they open only the files that are served with them. They save nothing either, unless the page they are on asks for it: the example page, `map/example.html`, keeps which layers were on, under the key `vraki-atlas-example-map`. A trip is only in that page's address.
+**The map on other websites.** The files under `/map/` are the map without the editor, for the project's other websites to copy. That map and its trip planner send nothing, and they open only the files that are served with them. They save nothing either, unless the page they are on asks for it: the example page, `map/example.html`, keeps which layers were on, under the key `vraki-atlas-example-map`. A trip is only in that page's address.
 
 **Offline copies.** So the site (and the app, if you install it) opens without a connection, a service worker saves copies of the home page and of every page you open, with their styles, scripts and fonts, in your browser's Cache Storage. Images, the map's data and anything from other websites are never saved. The copies stay on your device and are never sent anywhere; clearing the site's data removes them.
 

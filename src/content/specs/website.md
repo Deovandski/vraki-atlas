@@ -20,7 +20,7 @@ sheet:
 why:
   - { what: "A row at the foot says what is still loading", because: "Deovandski asked for “have it on the bottom in the footer. We will have a sticky footer with a debug style (like debug stats) with the row being dynamic like when its loading stuff it show info on that, but also gpu, memory, etc on the right side”." }
   - { what: "The network comes first", because: "The first visit after a change always shows the new version." }
-  - { what: "Every name starts the same way", because: "Deovandski asked for a Master reset that “basically purges everything from local storage etc”. It finds everything by that start, and touches nothing of Deovandski’s other websites on the same address." }
+  - { what: "Every name starts the same way", because: "Deovandski asked for a Master reset that “basically purges everything from local storage etc”. It finds everything by that start, and touches nothing else." }
   - { what: "Search engines are asked to stay away", because: "It is an internal tool. Anyone with the address can still open it." }
 see: { page: "debug/", name: "Stats for nerds" }
 ---

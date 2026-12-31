@@ -24,10 +24,10 @@ export const WELCOME_KEY = 'vraki-atlas-welcome';
 export const AUTHOR_URL = 'https://deovandski.com/';
 export const SERIES_URL = 'https://www.husbandoutworld.com/';
 
-/** The base path without a trailing slash: "/vraki-atlas", or "" at a domain root. */
+/** The base path without a trailing slash: "" at a domain root (atlas.husbandoutworld.com), or "/<repo>" on github.io. */
 export const BASE = (config.base || '').replace(/\/$/, '');
 
-/** A link inside the site: url('notes/') -> "/vraki-atlas/notes/". tools/i18n.ts moves these into each language. */
+/** A link inside the site: url('notes/') -> "/notes/". tools/i18n.ts moves these into each language. */
 export function url(path = ''): string {
   return `${BASE}/${path.replace(/^\//, '')}`;
 }

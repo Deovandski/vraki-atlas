@@ -67,6 +67,22 @@ jobs:
           key: astro-${{ runner.os }}-${{ github.sha }}
           restore-keys: astro-${{ runner.os }}-
 
+      # Where GitHub serves the site: the root of the custom domain under Settings > Pages, or /vraki-atlas/ on github.io
+      # without one. It goes into the build copy only, so links and styles are right in both. After changing the custom
+      # domain, run this workflow again.
+      - uses: actions/configure-pages@v6
+        id: address
+        if: steps.pages.outputs.on == 'true'
+      - name: The site's address
+        if: steps.pages.outputs.on == 'true'
+        env:
+          ORIGIN: ${{ steps.address.outputs.origin }}
+          BASE_PATH: ${{ steps.address.outputs.base_path }}
+        run: |
+          jq --arg site "${ORIGIN/#http:/https:}" --arg base "${BASE_PATH%/}" '.site = $site | .base = $base' site.config.json > "$RUNNER_TEMP/site.config.json"
+          mv "$RUNNER_TEMP/site.config.json" site.config.json
+          echo "Building for ${ORIGIN/#http:/https:}${BASE_PATH%/}/" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Copy the official map and build the site
         run: npm run build
 
@@ -81,9 +97,6 @@ jobs:
           mb=$(du -sm _site | cut -f1)
           echo "Deploying ${mb} MB (GitHub Pages limit: 1024 MB)." | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$mb" -gt 800 ]; then echo "::warning::The site is ${mb} MB, close to GitHub Pages' 1 GB limit. See 'Building and deploying' in CLAUDE.md."; fi
-
-      - uses: actions/configure-pages@v6
-        if: steps.pages.outputs.on == 'true'
 
       - uses: actions/upload-pages-artifact@v5
         if: steps.pages.outputs.on == 'true'

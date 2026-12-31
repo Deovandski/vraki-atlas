@@ -84,7 +84,7 @@ Deovandski asked for graphs of the weather, and for the trend of each region ove
 
 So Deovandski was asked whether Vraki's climate should change over the centuries, and picked **slow warm and cool spells**. A fourth net was added, with a point every 30 years. Over the decades a region runs up to about 1 °C warmer or cooler than the lore's average, and over the centuries it evens out. In 1038 and 1039, the years of the books, there is no spell, so all 17 moments still come out right. The spells only move the temperature. How often it rains stays the same.
 
-The Climate/Weather page of the [Vraki Atlas](https://deovandski.github.io/vraki-atlas/climate/) shows it: every kingdom and city through the year, and every region over 50 years. A trend is only called one when it is bigger than the ups and downs from year to year could make by themselves.
+The Climate/Weather page of the [Vraki Atlas](https://atlas.husbandoutworld.com/climate/) shows it: every kingdom and city through the year, and every region over 50 years. A trend is only called one when it is bigger than the ups and downs from year to year could make by themselves.
 
 ## The wind
 
