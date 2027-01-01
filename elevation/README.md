@@ -36,7 +36,7 @@ How high the ground of Vraki is, and how deep its seas and lakes are, everywhere
 
 The surface of a lake or the sea is the `level` of the water at the nearest spot. How deep the water is there is that level less the ground.
 
-**What a game adds itself:** anything smaller than 15 km. A hill beside a town, a river's bed and the slope of a street are each game's own, or a town's layout. `relief` says how hilly it may be there. Two games may draw a different hill there, and both are right as long as the spots of the grid keep their heights. How high the terraces of Gandew are is in its layout. Waterfall's two halves are in both: the cliff runs between them, because 2 km is too much for a game to add by itself.
+**What a game adds itself:** anything smaller than 15 km (Deovandski, 2027-01-01: "each games its own"). A hill beside a town, a river's bed and the slope of a street are each game's own, or a town's layout. `relief` says how hilly it may be there. Two games may draw a different hill there, and both are right as long as the spots of the grid keep their heights. How high the terraces of Gandew are is in its layout. Waterfall's two halves are in both: the cliff runs between them, because 2 km is too much for a game to add by itself.
 
 **Too fine?** Take every second spot for 30 km, or every fifth for the 75 km of [weather/ground.json](../weather/ground.json).
 
@@ -46,6 +46,7 @@ Every line of `elevation.json` has a `basis` and a `source`:
 
 - `drawn`: on Deovandski's world map, such as the height written beside a peak.
 - `stated`: in the World Lore, such as the cliff of about 2 km around the Buhraies Plains.
+- `ruled`: Deovandski's answer, such as Lukewarm Lake's 1,600 metres (2027-01-01).
 - `proposed`: Claude's number, and it waits for Deovandski. That is nearly all of them. Where Deovandski said in words how hilly a place is, the source has those words, and the number is still a proposal.
 
 ## Changing the heights
@@ -54,8 +55,8 @@ In the Atlas, turn on **Heights and depths** under Colours over the map in the L
 
 `changes.json` is one item with a line for each spot, `"1760-820": 130`, and for each town, `"forway": 130`.
 
-After an edit of `elevation.json` run `npm run elevation`, and look at it with `npm run elevation -- --look <file>.png` (`--names` writes the towns on it, `--scale 0.5` makes it half as large). `npm run elevation -- --grid` compares grids of 15, 30 and 75 km. `npm run elevation -- --check` only looks, and CI runs that.
+After an edit of `elevation.json` run `npm run elevation` and then `npm run weather`, because the wind reads the heights, and look at it with `npm run elevation -- --look <file>.png` (`--names` writes the towns on it, `--scale 0.5` makes it half as large). `npm run elevation -- --grid` compares grids of 15, 30 and 75 km. `npm run elevation -- --check` only looks, and CI runs that.
 
 ## Who reads it
 
-The Atlas's own map does now. Nothing else counts on it yet. In particular the **wind** still reads `weather/ground.json`, which is made from a list of mountains in `weather/weather.json`. If that came from these heights, the wind over land would change by about 5% on average, and the weather itself by nothing (white paper 22). Whether it should is Deovandski's to decide.
+The Atlas's own map, and the **wind**: `npm run weather` makes [weather/ground.json](../weather/ground.json) from these heights, with one height every 75 km (Deovandski's yes of 2027-01-01). Which weather it is never looks at the ground. Vraki-Wanderer reads `weather/ground.json` too.

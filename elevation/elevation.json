@@ -12,7 +12,7 @@
   "'lifts': hills that are higher than the rest of their zone. 'spots': ground that a town needs at one height.",
   "'places': towns whose own height isn't that of the ground at their pin.",
   "'specks': spots that were read as land by mistake, and are sea.",
-  "'basis' is drawn (on Deovandski's map), stated (in the World Lore) or proposed (Claude's number, which waits for Deovandski). Where Deovandski said in words how hilly a place is, the source has those words, and the number is still a proposal.",
+  "'basis' is drawn (on Deovandski's map), stated (in the World Lore), ruled (Deovandski said so) or proposed (Claude's number, which waits for Deovandski). Where Deovandski said in words how hilly a place is, the source has those words, and the number is still a proposal.",
   "What Deovandski changes in the editor is in changes.json and always wins."
  ],
  "step": 10,
@@ -24,6 +24,7 @@
   {"id": "forkwaters", "river": 4, "relief": 8, "basis": "proposed", "source": "Lowland rivers fall a few cm a km (Pantanal)"},
   {"id": "freeish-bay", "river": 6, "relief": 20, "basis": "proposed", "source": "The bay and its streams"},
   {"id": "blood-lakes", "height": 1180, "relief": 220, "basis": "proposed", "source": "The World Lore calls them mountain lakes (Land.md, Water Regions; Fauna.md, Food Chains)"},
+  {"id": "woodland-lakes", "height": 420, "relief": 90, "basis": "proposed", "source": "The shores of lakes at 400 metres"},
   {"id": "sweetlake", "height": 760, "relief": 60, "basis": "proposed", "source": "The World Lore calls it a cold mountain lake (Fauna.md, Food Chains)"},
   {"id": "midridge-ponds", "height": 300, "relief": 60, "basis": "proposed", "source": "Ponds at the edge of the desert"},
   {"id": "lukewarm-lake", "height": 120, "relief": 30, "basis": "proposed", "source": "The shore of a lake that lies low between the plains and the mountains"},
@@ -55,7 +56,7 @@
   {"id": "freeish-forests-west", "height": 600, "relief": 240, "basis": "proposed", "source": "It climbs from Freeish to the mountain lakes"},
   {"id": "delta-forests", "height": 55, "relief": 40, "basis": "proposed", "source": "Low ground beside the delta"},
   {"id": "endless-forest", "height": 330, "relief": 260, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"A endless fog as well.\""},
-  {"id": "woodland", "height": 620, "relief": 200, "basis": "proposed", "source": "The way out of the map to the south-west, at the foot of the rocks"}
+  {"id": "woodland", "height": 480, "relief": 180, "basis": "proposed", "source": "The way out of the map to the south-west, at the foot of the rocks. A little above its lakes"}
  ],
  "plateaus": [
   {"id": "buhraies-plains", "name": "Buhraies Plains", "zones": ["buhraies-plains-west", "buhraies-plains-east", "tolerideme-sea"], "basis": "stated", "source": "HusbandOutWorld, Land.md: an average cliff of 2 km",
@@ -94,12 +95,13 @@
   {"id": "sundeath", "at": [380, 1040], "height": 2000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"}
  ],
  "waters": [
-  {"id": "lukewarm-lake", "zone": "lukewarm-lake", "level": 90, "deepest": 1600, "basis": "proposed", "source": "Deep like Lake Baikal, the deepest lake on Earth"},
+  {"id": "lukewarm-lake", "zone": "lukewarm-lake", "level": 90, "deepest": 1600, "basis": "ruled", "source": "Deovandski, 2027-01-01 (issue #157): \"a! Love it!\" to 1,600 metres, as deep as Lake Baikal, the deepest lake on Earth. How high it lies is a guess"},
   {"id": "tolerideme-sea", "zone": "tolerideme-sea", "level": 2170, "deepest": 180, "basis": "proposed", "source": "A wide and cold lake on the plateau. How deep it is is a guess"},
-  {"id": "sweetlake", "zone": "sweetlake", "level": 700, "deepest": 90, "basis": "proposed", "source": "How high and how deep it is is a guess"},
-  {"id": "blood-lakes", "zone": "blood-lakes", "level": 1100, "deepest": 120, "basis": "proposed", "source": "The lore only says that they are mountain lakes. How high and how deep they are is a guess"},
+  {"id": "sweetlake", "zone": "sweetlake", "level": 700, "deepest": 90, "basis": "ruled", "source": "Deovandski, 2027-01-01 (issue #157): 700 metres up. How deep it is is a guess"},
+  {"id": "blood-lakes", "zone": "blood-lakes", "level": 1100, "deepest": 120, "basis": "ruled", "source": "Deovandski, 2027-01-01 (issue #157): \"blood lakes makes sense to be 1100\". How deep they are is a guess"},
   {"id": "boiling-lake", "zone": "boiling-lake", "level": 3400, "deepest": 590, "basis": "proposed", "source": "A crater lake: Crater Lake in Oregon is 594 m deep and lies below its rim"},
-  {"id": "midridge-ponds", "zone": "midridge-ponds", "level": 280, "deepest": 12, "basis": "proposed", "source": "Ponds are shallow"}
+  {"id": "midridge-ponds", "zone": "midridge-ponds", "level": 280, "deepest": 12, "basis": "proposed", "source": "Ponds are shallow"},
+  {"id": "woodland-lakes", "zone": "woodland-lakes", "level": 400, "deepest": 60, "basis": "ruled", "source": "Deovandski, 2027-01-01 (issue #157): \"have a lower elevation around 300-500 meters\". 400 is the middle of that, and how deep they are is a guess"}
  ],
  "seas": [
   {"id": "sanbi-bay", "deepest": 3000, "basis": "proposed", "source": "The darkest paint of this water"},

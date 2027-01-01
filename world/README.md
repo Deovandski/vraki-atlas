@@ -12,7 +12,7 @@ What is true on the map of Vraki, as data. This folder is its one home (Deovands
 | `water-regions.json` | The lakes, rivers, bays and seas |
 | `waypoints.json` | Where each picture of the novels was "taken", so that Vraki-Wanderer can let somebody stand there |
 | `world-map.json` | Places, landmarks, road circles, routes, small roads, factions in 1039 A.G., danger, and the map's questions and rulings |
-| `zones.json` | The 53 zones: the only borders on the map. Everything else names zones by `id` |
+| `zones.json` | The 54 zones: the only borders on the map. Everything else names zones by `id` |
 
 Each file starts with an `_about` that explains its fields. The fields of a path are below.
 

@@ -46,7 +46,7 @@ So the list has the first number, and each game counts how often its player has 
 
 ## A level for every year
 
-Nobody wants to write the bandits' level of 53 zones by hand for seven hundred years. So the official map gives the levels of 1039 A.G., the year of the novels, and any other year is worked out from it. The worst faction on a piece of ground in that year is compared with the worst one in 1039, and the level goes up or down by the difference. A level Deovandski sets by hand always wins.
+Nobody wants to write the bandits' level of 54 zones by hand for seven hundred years. So the official map gives the levels of 1039 A.G., the year of the novels, and any other year is worked out from it. The worst faction on a piece of ground in that year is compared with the worst one in 1039, and the level goes up or down by the difference. A level Deovandski sets by hand always wins.
 
 Every year but 1039 is a proposal until Deovandski has looked at it.
 

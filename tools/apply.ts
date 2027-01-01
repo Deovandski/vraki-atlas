@@ -62,7 +62,9 @@ if (write && done.some((d) => d.includes('layout'))) {
 // The heights on the map are worked out from the rules and these changes.
 if (write && done.some((d) => d.includes('elevation/'))) {
   const { execFileSync } = await import('node:child_process');
-  execFileSync(process.execPath, [path.join(ROOT, 'tools', 'elevation.ts')], { stdio: 'inherit' });
+  // The wind goes around these mountains.
+  for (const tool of ['elevation.ts', 'weather.ts'])
+    execFileSync(process.execPath, [path.join(ROOT, 'tools', tool)], { stdio: 'inherit' });
 }
 // The boats keep to the water of the cities' pictures, so a changed layout can change their ways.
 if (write && done.some((d) => d.includes('layout') || /^\w+ (places|unnamed|circles|zones)\//.test(d))) {

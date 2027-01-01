@@ -25,7 +25,8 @@ why:
   - { what: "One map of the heights for everybody", because: "Deovandski, 2027-01-01: “stablish a default elevation system across the map on grid system that makes sense that retains just enough info for all the different users of the data to build from”." }
   - { what: "A height every 15 km", because: "It was measured against grids of 30 and 75 km. It is off by 5 metres on average, and keeps the highest peak. Every second spot is a corner of the grid that the distances are counted on." }
   - { what: "Cliffs are lines beside the grid", because: "Between two spots of a grid, the cliff of the Buhraies Plains would be a slope 15 km long." }
-  - { what: "The wind doesn’t read it yet", because: "Its own list of mountains differs, so every game would see the wind change. That is Deovandski’s to decide." }
+  - { what: "The wind reads it too", because: "It had a list of mountains of its own, which differed. Deovandski chose on 2027-01-01 that both use one map." }
+  - { what: "Small hills are left to each game", because: "Deovandski, 2027-01-01: “Gives flexibility to the given game engine to tweak things as needed.”" }
 papers: [how-high-the-ground-is]
 see: { page: "", name: "The map, with Heights and depths on in the Layers panel" }
 ---
@@ -38,5 +39,7 @@ On the map it is a picture of its own under the names. Far away the whole map is
 - **The cut** draws the ground along a line from the side.
 - **A town** has a height of its own, under Selected, because the ground at its marker isn’t always where its streets are.
 - **A change** is one line for each spot. It is laid over the defaults, so new defaults never undo it.
+
+The wind goes around these mountains: `npm run weather` takes one height every 75 km from here.
 
 The heights are not handed to the map on other websites yet.
