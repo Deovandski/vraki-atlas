@@ -6,6 +6,7 @@
   - **Read a height with `Heights` in `src/atlas/relief.ts`,** never straight from the grid: it keeps to one side of a cliff.
   - **The wind still reads `weather/ground.json`,** which has its own list of mountains. Making it from these heights changes every game's wind, so that waits for Deovandski (issue #157). It never changes which weather it is.
   - **Gandew's terraces and Waterfall's halves stay in their layouts** (`height` on a `level`), and a town's own height is `places`. Never write them a second time.
+  - **The cliff of the Buhraies Plains runs between the two halves of Waterfall** (Deovandski's yes of 2027-01-01), at the Halfway Inn: `pieces` of the plateau in `elevation/elevation.json`. Exactly where is proposed. Its height there follows from the layout, and `npm test` compares the two. The border of the zones goes around the town and stays as it is.
   - **Nothing smaller than 15 km goes in.** Hills beside a town, river beds and steps belong to a layout or to each game, which has `relief` to go by.
   - **The games count on** the keys, on `step`, on the letters of `water` and on `format`. A new key may come at any time. Tell the projects before changing one.
   - The layer is only in the Atlas (`own`), until Deovandski wants it on the other websites.

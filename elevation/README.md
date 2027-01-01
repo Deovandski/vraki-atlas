@@ -19,7 +19,7 @@ How high the ground of Vraki is, and how deep its seas and lakes are, everywhere
 | `water` | 201 texts of 401 letters, for the same spots: `.` no water, `s` the sea, `r` a river or a swamp, and a digit for a lake, counted from 1 in `waters` |
 | `waters` | The lakes: `id` and `level`, the metres above the sea of their surface. The sea's surface is 0 |
 | `cliffs` | Where the ground breaks off: `id`, `name` and `rings`, each a closed line of `[x, y]`. Inside is the top, outside the foot |
-| `places` | How high each place of the map is: `id` and `height`. Use this for a town, and not the grid, because Gandew's pin is near the top of its mountain and its lowest terrace is not |
+| `places` | How high each place of the map is: `id` and `height`. Use this for a town, and not the grid, because Gandew's pin is near the top of its mountain and its lowest terrace is not. For a town on several levels, Gandew and Waterfall, it is the lowest one, and the `height` of a level in its layout comes on top of it |
 | `peaks` | The exact top of the ten named heights: `id`, `at` and `height`. The grid can miss one by a few hundred metres |
 | `relief` | For each zone, about how many metres there are between a valley and a hilltop nearby. It is for a game that makes its own hills in between |
 | `changed` | The spots that Deovandski changed: `x`, `y` and `usual`, the height before that |
@@ -36,7 +36,7 @@ How high the ground of Vraki is, and how deep its seas and lakes are, everywhere
 
 The surface of a lake or the sea is the `level` of the water at the nearest spot. How deep the water is there is that level less the ground.
 
-**What a game adds itself:** anything smaller than 15 km. A hill beside a town, a river's bed and the slope of a street are each game's own, or a town's layout. `relief` says how hilly it may be there. Two games may draw a different hill there, and both are right as long as the spots of the grid keep their heights. How high the terraces of Gandew and the halves of Waterfall are is in their layouts.
+**What a game adds itself:** anything smaller than 15 km. A hill beside a town, a river's bed and the slope of a street are each game's own, or a town's layout. `relief` says how hilly it may be there. Two games may draw a different hill there, and both are right as long as the spots of the grid keep their heights. How high the terraces of Gandew are is in its layout. Waterfall's two halves are in both: the cliff runs between them, because 2 km is too much for a game to add by itself.
 
 **Too fine?** Take every second spot for 30 km, or every fifth for the 75 km of [weather/ground.json](../weather/ground.json).
 

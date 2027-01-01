@@ -9,8 +9,8 @@
 import fs from 'node:fs';
 import sharp from 'sharp';
 import {
+  cliffOf,
   makeElevation,
-  outline,
   spotOf,
   type ElevationRules,
   type HeightChanges,
@@ -41,7 +41,7 @@ function make(step: number): ElevationFile {
       format: rules.format,
       step,
       waters: rules.waters.map(({ id, level }) => ({ id, level })),
-      cliffs: rules.plateaus.map(({ id, name, zones: ids }) => ({ id, name, rings: outline(zones, ids) })),
+      cliffs: rules.plateaus.map((p) => ({ id: p.id, name: p.name, rings: cliffOf(p, zones).rings })),
       ground: made.ground,
       water: made.water,
       places: [],
@@ -99,6 +99,8 @@ function lay(file: ElevationFile): string {
     [2260, 120],
     [2294, 530],
     [2278, 530],
+    [2362, 595],
+    [2362, 607],
     [3351, 1533],
     [3906, 1504],
   ];
