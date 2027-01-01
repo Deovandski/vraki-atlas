@@ -69,9 +69,9 @@
    "id": "guild-in-name",
    "group": "names",
    "title": "A guild inside a name stays the guild",
-   "rule": "In a name such as Eori Sanbi Royal the last part is the guild. It is never translated: Sanbi Royal, Half-Cruro.",
+   "rule": "In a name such as Eori Sanbi Royal the last part is the guild. It is never translated: Sanbi Royal, Half-Cruro. Several people of it are the guild too, and not “the royal family”. For Chinese, Japanese, Arabic and Korean that is still a question.",
    "basis": "ruled",
-   "source": "HusbandOutWorld issues #313 (French) and #314 (Italian), 2026-12-17"
+   "source": "HusbandOutWorld issues #311 (German), #313 (French), #314 (Italian) and #316 (Indonesian), 2026-12-17"
   },
   {
    "id": "plurals",

@@ -214,6 +214,18 @@
    "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   },
   {
+   "id": "ganyrami-bay",
+   "who": "Deovandski",
+   "languages": [
+    "zh",
+    "ja",
+    "th"
+   ],
+   "name": "Ganyrami Bay",
+   "says": "Is the name of the village Ganyrami Bay written by sound, as the names of other villages are, or with the word for a bay? These three languages write it with the word for a bay, the same as the water beside it. The others write the village by sound or in English.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
+  },
+  {
    "id": "largeadi-th",
    "who": "translators",
    "languages": [
@@ -260,6 +272,16 @@
    "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   },
   {
+   "id": "outballs",
+   "who": "Deovandski",
+   "languages": [
+    "zh"
+   ],
+   "name": "OutBalls",
+   "says": "Are OutBalls and InBalls, the two bathhouses of Flatland, coined names that go by sound, or plain words that are translated? Issue #310 translates the names of businesses made of plain words. Chinese translates the two, and the other thirteen languages treat them as coined.",
+   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
+  },
+  {
    "id": "reader-form",
    "who": "translators",
    "languages": [
@@ -292,18 +314,6 @@
    ],
    "name": "Storm Create",
    "says": "Two spellings of Create. Which one stays?"
-  },
-  {
-   "id": "ganyrami-bay",
-   "who": "Deovandski",
-   "languages": [
-    "zh",
-    "ja",
-    "th"
-   ],
-   "name": "Ganyrami Bay",
-   "says": "Is the name of the village Ganyrami Bay written by sound, as the names of other villages are, or with the word for a bay? These three languages write it with the word for a bay, the same as the water beside it. The others write the village by sound or in English.",
-   "link": "https://github.com/Deovandski/HusbandOutWorld/issues/669"
   }
  ]
 }
