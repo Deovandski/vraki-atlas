@@ -26,13 +26,16 @@ const LEVELS = [
   { dry: 12, packed: 5, village: 2, open: 0.55 },
   { dry: 8, packed: 2, village: 1, open: 0.7 },
 ] as const;
+/** Where a town's shops stand together by its market culture, they are a street of their own: other shops count as
+ *  houses, and the houses people live in may be this much farther away. */
+const TOGETHER = 100;
 /** Level 3: this far from the water at least, with this many houses within a short walk. */
 const BESIDE = { dry: 8, packed: 5, village: 2, walk: 60 };
 
 /** Reads a town once, and then says how any spot in its picture is. `homes` is where its houses are drawn, and `ground` is
  *  the layout's own. The picture and the layout don't draw a shore at the same spot everywhere, and Vraki-Wanderer goes by
  *  the layout, so a shop has to be on land in both. */
-export function stands(view: ViewData, homes: Point[], ground: Ground[] = []): (at: Point) => Stand {
+export function stands(view: ViewData, homes: Point[], ground: Ground[] = [], together = false): (at: Point) => Stand {
   const { from, scale } = view.frame,
     rings = (test: (g: Ground) => boolean) => ground.filter((g) => g.closed && test(g)).map((g) => g.points),
     seas = rings((g) => g.kind === 'water'),
@@ -50,7 +53,8 @@ export function stands(view: ViewData, homes: Point[], ground: Ground[] = []): (
     grown = grid.reduce((n, row) => n + row.split('f').length - 1, 0) > 400,
     packed = grown && homes.length >= 200,
     // an inn or a guild is a house too, and another shop isn't
-    built = [...homes, ...view.points.filter((p) => p.tall > 12 && !(p.kind in FRONTS)).map((p) => p.at)];
+    lived = [...homes, ...view.points.filter((p) => p.tall > 12 && !(p.kind in FRONTS)).map((p) => p.at)],
+    built = together ? [...lived, ...view.points.filter((p) => p.kind in FRONTS).map((p) => p.at)] : lived;
   return ([x, y]) => {
     let dry = 99,
       land = 0,
@@ -72,18 +76,24 @@ export function stands(view: ViewData, homes: Point[], ground: Ground[] = []): (
       return false;
     };
     // and one that the shop would push aside doesn't count
-    const within = (r: number) =>
-        built.filter(
+    const within = (r: number, of = built) =>
+        of.filter(
           (h) =>
             Math.hypot(h[0] - x, (h[1] - y) * 1.2) < r &&
             (Math.abs(h[0] - x) > 15 || Math.abs(h[1] - y) > 12) &&
             !across(h),
         ).length,
       houses = within(36),
-      beside = dry >= BESIDE.dry && within(BESIDE.walk) >= (packed ? BESIDE.packed : BESIDE.village),
+      beside =
+        dry >= BESIDE.dry &&
+        within(together ? TOGETHER : BESIDE.walk, lived) >= (packed ? BESIDE.packed : BESIDE.village),
       open = wild / Math.max(1, land),
       level = LEVELS.findIndex(
-        (l) => dry >= l.dry && houses >= (packed ? l.packed : l.village) && (!grown || open <= l.open),
+        (l) =>
+          dry >= l.dry &&
+          (!together || beside) &&
+          houses >= (packed && !together ? l.packed : l.village) &&
+          (!grown || open <= l.open),
       );
     return { dry: Math.round(dry), houses, open, level: (level >= 0 ? level : beside ? 3 : 4) as Stand['level'] };
   };

@@ -74,8 +74,8 @@
   {"id": "house-52", "kind": "house", "name": null, "points": [[-164.23, 211.85], [-167.37, 216.84], [-172.03, 213.91], [-168.89, 208.92]], "closed": true, "from": null, "to": null, "basis": "proposed", "source": "laid out by Claude along the way beside it, as large as models/houses.json says (tolerideme-villages-wide)"}
  ],
  "places": [
-  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "at": [70.7, -90.9], "from": null, "to": null, "basis": "proposed", "source": "the tanner (shops/shops.json); where it stands is Claude's proposal"},
-  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-147.5, 105.4], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
+  {"id": "tanner-1", "ref": null, "kind": "tanner", "name": null, "at": [-43.1, -46.2], "from": null, "to": null, "basis": "proposed", "source": "the tanner (shops/shops.json); where it stands is Claude's proposal"},
+  {"id": "wood-and-stone-1", "ref": null, "kind": "wood-and-stone", "name": null, "at": [-48.6, -22.5], "from": null, "to": null, "basis": "proposed", "source": "the wood and stone worker (shops/shops.json); where it stands is Claude's proposal"}
  ],
  "exits": [
   {"id": "trail-2", "ref": null, "kind": "trail", "name": null, "at": [-167.5, 230.0], "from": null, "to": null, "basis": "proposed", "source": "to todame, the nearest place by land; no road is drawn here", "leads": ["todame"], "km": 97}

@@ -38,7 +38,7 @@ export const PART_WORDS: Record<string, string> = {
 };
 export const PART_KINDS: Record<string, string[]> = {
   ground: ['water', 'river', 'island', 'green', 'courtyard', 'hill'],
-  districts: ['district', 'field', 'village', 'bandit-camp'],
+  districts: ['district', 'field', 'village', 'bandit-camp', 'business'],
   walls: ['wall', 'ring'],
   ways: [
     'street',
