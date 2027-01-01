@@ -744,6 +744,7 @@
   "Fuhrair Mountains": "फ़ुरेयर पहाड़",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "गबीरो सनडेथ वैज्ञानिक प्रस्तुत करते हैं। बुरेज़ के आत्मा-विश्लेषण में गहरी डुबकी",
   "Gandew’s Way Of Life": "गैंड्यू का जीवन-ढंग",
+  "Ganyrami Bay (water)": "गैनीरामी खाड़ी",
   "Ganyrami Flanker": "गैनीरामी पार्श्व-योद्धा",
   "Geyser Side Hostel": "गर्म सोते के किनारे हॉस्टल",
   "Glowing Harbor Inn": "चमकता बंदरगाह सराय",
@@ -1016,6 +1017,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village of the same name is another entry.",
   "names/Endless Forest": "coined, Deovandski's ruling #459: it refers to the Endlessfog forest, so written by sound like एंडलेसफ़ॉग",
   "terms/balls": "sing. गेंद; सफ़ायर गेंद",
   "terms/Castle": "oblique क़िले, plural क़िलों; always with the nukta",

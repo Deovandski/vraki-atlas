@@ -77,6 +77,7 @@ function travelProblems(world: World, travel: Travel): string[] {
   for (const c of travel.crossings) {
     place(`the ${c.name}`, c.place);
     for (const other of (c.sides ?? []).flat()) way(`the ${c.name}`, c.place, other);
+    place(`the ${c.name}`, ...(c.runs?.stops ?? []).flat());
   }
   place('private_only', ...travel.private_only.places);
   for (const r of travel.guild_rides) {

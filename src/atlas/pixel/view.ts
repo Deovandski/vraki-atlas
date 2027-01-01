@@ -69,7 +69,7 @@ export interface Look {
   /** The town is inside a mountain: rock all round its streets, and the desert in front of its doors. Roads close together share one. */
   cave?: boolean;
 }
-export interface Thing { /** The middle of its yard, in the layout's units, when that isn't the place's own spot. */ middle?: Point; draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number; /** Of an island: how many dots larger than life it is drawn, with water all round, so that what stands on it has room. */ room?: number }
+export interface Thing { /** The place across the lane from it, straight below it in the picture, so that the two face each other. */ across?: string; /** The middle of its yard, in the layout's units, when that isn't the place's own spot. */ middle?: Point; draw?: string; roof?: string; flag?: string; sign?: string; floors?: number; wide?: number; /** Of an island: how many dots larger than life it is drawn, with water all round, so that what stands on it has room. */ room?: number }
 export interface Looks { places: Record<string, Look>; things: Record<string, Thing> }
 
 type Shape = Item & { kind: string; points: Point[]; closed?: boolean; width?: number; /** Metres from one street lamp to the next, down the middle of the road. */ lamps?: number; /** A wall with a gate on every road through it. */ gated?: boolean; /** What a field grows, when it isn't left to chance. */ crop?: string };
@@ -281,10 +281,10 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
   for (const s of walls) wall(all(s.closed ? [...s.points, s.points[0]] : s.points), s.kind, street, (x, y, draw) => stand.push({ x, y, draw: () => draw(c) }));
   for (const s of walls) if (s.gated) for (const g of gates(all(s.closed ? [...s.points, s.points[0]] : s.points), street, s.kind)) { lamps.push(...g.lamps); for (const d of g.stand) stand.push({ x: d.x, y: d.y, draw: () => d.draw(c) }); }
 
-  const places = spread(spots.map(({ p, at }) => {
+  const places = across(spots.map(({ p, at }) => {
     const mine = yards.find((y) => y.p === p);
     return { p, at: mine ? [mine.at[0], mine.at[1] + mine.yard.up] as Point : at, ...dressOf(p), shoreside: WATERSIDE(p), shop: p.kind in FRONTS };
-  }), water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined), walls.filter((s) => s.gated).flatMap((s) => { const out: Point[] = []; walk(all(s.closed ? [...s.points, s.points[0]] : s.points), 3, (x, y) => out.push([x, y])); return out; }));
+  }), (some) => spread(some, water, planks, W, H, tiers?.floors ?? (look.cave ? town : undefined), walls.filter((s) => s.gated).flatMap((s) => { const out: Point[] = []; walk(all(s.closed ? [...s.points, s.points[0]] : s.points), 3, (x, y) => out.push([x, y])); return out; })));
   // The doors to its other views: one of its places, one of the layout's own buildings, or a doorway that is drawn here.
   const doors: ViewDoor[] = of(second.doors, id).map((d) => {
     if (d.point) {
@@ -310,7 +310,7 @@ export function pixelView(layout: Layout, looks: Looks, scenery?: Scenery, secon
     if (shoreside) { const [m, ships] = landing(x, y, water, W, H); decks = decks.or(m); stand.push({ x, y: -50, draw: () => { c.dyed(STREET, () => board(c, m)); for (const [bx, by, sail] of ships) boat(c, bx, by, sail); } }); taken.push([x, y, 24]); lamps.push([x, y - 4]); stand.push({ x: x + 5, y, draw: () => post(c, x + 5, y, light) }); }
     else if (!tiers && water.at(x, y) && !planks.at(x, y)) { const m = blank(); for (let j = -5; j <= 3; j++) for (let i = -(sprite.wide >> 1) - 2; i <= (sprite.wide >> 1) + 2; i++) m.set(x + i, y + j); decks = decks.or(m); stand.push({ x, y: -40, draw: () => c.dyed(STREET, () => board(c, m)) }); }
     else if (grid && name !== 'none') for (let j = -7; j <= 5; j++) for (let i = -(sprite.wide >> 1) - 3; i <= (sprite.wide >> 1) + 3; i++) if (Math.abs(i) + Math.abs(j) < (sprite.wide >> 1) + 9) plaza.set(x + i, y + j);
-    put(x, y, sprite.wide, () => sprite.draw(c, x, y, dress));
+    put(x, y, sprite.wide, () => sprite.draw(c, x, y, dress)); if (special?.across) taken.push([x, y + 9, sprite.wide]); // nothing grows in the lane
     if (name === 'tent' && /camp/.test(String(p.id))) for (const [i, j] of [[-19, 5], [18, 7], [-9, 15], [10, -10]]) if (!water.at(x + i, y + j)) put(x + i, y + j, 13, () => SPRITES.tent.draw(c, x + i, y + j, dress));
     points.push({ id: String(p.id), ref: p.ref ?? null, kind: p.kind, name: p.name ?? null, basis: p.basis ?? 'proposed', at: [x, y], tall: shoreside && name === 'none' ? 6 : sprite.tall, ...access(p.access), ...onLevel(p) });
   }
@@ -442,6 +442,13 @@ function fogs(c: Canvas, thick: number, word: string): void {
   }
 }
 
+/** Two places that face each other are moved as one, and then the far one is put straight behind the near one, with a lane between them. */
+function across<T extends { p: { id: unknown }; at: Point; special?: Thing; sprite: { wide: number; tall: number } }>(places: T[], move: (some: T[]) => T[]): T[] {
+  const far = places.filter((q) => q.special?.across), LANE = 4, facing = (q: T) => far.find((f) => f.special!.across === q.p.id);
+  for (const f of far) if (!places.some((q) => q.p.id === f.special!.across)) throw new Error(`drafts/pixel.json: ${String(f.p.id)} is across from ${f.special!.across}, which is not in its town.`);
+  const near = move(places.filter((q) => !far.includes(q)).map((q) => { const f = facing(q); return f ? { ...q, sprite: { ...q.sprite, tall: q.sprite.tall + LANE + f.sprite.tall } } : q; })), at = new Map(near.map((q) => [q.p.id, q.at]));
+  return places.map((q) => { const to = at.get(q.p.id); if (to) return { ...q, at: to }; const n = places.find((o) => o.p.id === q.special!.across)!, [x, y] = at.get(n.p.id)!; return { ...q, at: [x, y - n.sprite.tall - LANE] as Point }; });
+}
 /** Moves a place off the ground another one keeps to itself, and out from behind its tower. */
 function aside(owner: { at: Point; sprite: { tall: number; yard?: Yard } }, p: { at: Point; sprite: { wide: number; tall: number } }): boolean {
   const { rx, ry, up } = owner.sprite.yard!, tall = Math.max(20, p.sprite.tall), dx = p.at[0] - owner.at[0], dy = p.at[1] - tall / 2 - (owner.at[1] - up), a = rx + p.sprite.wide / 2 + 5, b = ry + tall / 2 + 5, k = Math.hypot(dx / a, dy / b);

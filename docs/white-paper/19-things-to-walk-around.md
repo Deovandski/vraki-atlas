@@ -132,6 +132,12 @@ The World Lore has its height, and a person comes up to its shoulders. Its look 
 
 A bird in the air doesn't have the shape of a bird on its feet, so there are two models. The head is described once, and the one that flies borrows it. A game gets the spot around which each wing turns. How the wings beat is up to the game.
 
+## As large as in the picture
+
+The White Roundies visit Freeish, Sanbi and other towns by the water. In words they were the size of a human. In their illustration, by Mitsukiven and Feiourm, there is a ruler, and by that the male is about 4.6 metres from its tail to the top of its head, and the female 4.1. A game that shows one in 3D can't have both. Deovandski decided: "The illustration takes precedent" (2026-12-31).
+
+So the Atlas has the two sizes and what a White Roundie looks like, and no model yet.
+
 ## The people in the streets
 
 On the Wanderer's first walks everybody was human, and only Forway had guards. Deovandski asked for "the other races from the world too", and for the guards that belong to each place, "like Sanbi guards to Sanbi" (2026-12-30).

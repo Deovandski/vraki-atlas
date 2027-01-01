@@ -190,7 +190,7 @@
   "Gandew": "간듀",
   "Gannday": "간데이",
   "Ganyrami": "가니라미",
-  "Ganyrami Bay": "가니라미 만",
+  "Ganyrami Bay": "가니라미 베이",
   "Girdol": "기르돌",
   "Goni": "고니",
   "Gony": "고니",
@@ -624,6 +624,7 @@
   "Fuhrair Mountains": "푸레어 산맥",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "과학자 가비로 선데스가 소개합니다. 부라이에스 영혼 분석 심층 탐구",
   "Gandew’s Way Of Life": "간듀의 삶의 방식",
+  "Ganyrami Bay (water)": "가니라미 만",
   "Ganyrami Flanker": "가니라미의 측면 공격자",
   "Geyser Side Hostel": "간헐천 옆 호스텔",
   "Glowing Harbor Inn": "빛나는 항구 여관",
@@ -1170,6 +1171,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village of the same name is another entry.",
   "terms/True Sanbi King": "The title of a book is in 《》.",
   "terms/Vol 3 - Third Wheel": "author's choice: from Eori's view, Arukia barges uninvited into the hideout where Harry is held and takes him away — a tag-along who crashes in, not a romantic extra"
  }

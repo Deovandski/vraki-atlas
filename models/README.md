@@ -152,7 +152,7 @@ A creature that a game shows in 3D has a line of numbers beside its models. The 
 | `facts` | Numbers, each with an `id`, `about`, `is`, `say` (in words), `basis` and `source` |
 | `looks` | What it looks like in words, each with an `id`, `say`, `basis` and `source`. Left out where the model shows it |
 
-The Benti has `looks` and nothing else so far: no model, and no size, because nobody has said how small it is. So a game asks whether `models` and `facts` have something in them.
+The Benti has `looks` and nothing else so far: no model, and no size, because nobody has said how small it is. The White Roundies have `looks` and their sizes, and no model yet. So a game asks whether `models` and `facts` have something in them.
 
 | `about` | What `is` says |
 |---|---|
@@ -162,6 +162,7 @@ The Benti has `looks` and nothing else so far: no model, and no size, because no
 | `speed`, `fast` | Metres a second, flying as usual and in a hurry |
 | `climb`, `climb-fast` | Metres a second, up or down |
 | `highest` | Metres over the ground |
+| `tall-male`, `tall-female` | Metres from the tips of the tail to the top of the head, of a swimmer that its picture shows upright |
 
 `npm run models` compares the sizes with the models, so the two never say different things. How it is steered, how its wings beat and what it does by itself belong to each game.
 

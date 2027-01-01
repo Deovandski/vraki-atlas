@@ -8,7 +8,7 @@ What is true on the map of Vraki, as data. This folder is its one home (Deovands
 | `creatures.json` | Everything a fisherman catches: how big it is, when it bites and what it is paid |
 | `habitats.json` | Where each creature and plant lives, and the land regions |
 | `paths.json` | Every stretch between two road circles, and who can go along it. Made by `npm run world`, never edited by hand |
-| `travel.json` | The travel rules as numbers: what each ball is worth, fares, ways to travel, nights, food, crossings, where no Shared Boat goes, and Winga mail |
+| `travel.json` | The travel rules as numbers: what each ball is worth, fares, ways to travel, nights, food, crossings (and how Deltacross's ferry runs), where no Shared Boat goes, and Winga mail |
 | `water-regions.json` | The lakes, rivers, bays and seas |
 | `waypoints.json` | Where each picture of the novels was "taken", so that Vraki-Wanderer can let somebody stand there |
 | `world-map.json` | Places, landmarks, road circles, routes, small roads, factions in 1039 A.G., danger, and the map's questions and rulings |

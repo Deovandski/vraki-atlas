@@ -1,7 +1,7 @@
 // What stands in a pixel city view. Every drawing is given the middle of its foot, and says how tall it is.
 import { FOST, WINDOW, dice, type Canvas } from './canvas.ts';
 import { DRAWINGS, turns } from './seasons.ts';
-import { MOATED, WALLED, nest, sanbiCastle, smartLadies, toleridemeCastle, type Yard } from './landmarks.ts';
+import { bathhouse, MOATED, WALLED, nest, sanbiCastle, smartLadies, toleridemeCastle, type Yard } from './landmarks.ts';
 
 export { WINDOW };
 export type Roof = [roof: string, shade: string, light: string];
@@ -202,7 +202,7 @@ export const SPRITES: Record<string, { draw: Draw; tall: number; wide: number; y
   pit: { draw: pit, tall: 15, wide: 24 }, mine: { draw: mine, tall: 10, wide: 18 }, arch: { draw: arch, tall: 13, wide: 18 }, farm: { draw: farm, tall: 14, wide: 34 }, pyramid: { draw: pyramid, tall: 20, wide: 40 }, hive: { draw: hive, tall: 14, wide: 28 },
   'sanbi-castle': { draw: sanbiCastle, tall: 58, wide: 77, yard: WALLED }, 'tolerideme-castle': { draw: toleridemeCastle, tall: 58, wide: 50 }, 'smart-ladies': { draw: smartLadies, tall: 21, wide: 28 }, 'sting-nest': { draw: nest, tall: 32, wide: 22 },
   'stone-door': { draw: stoneDoor, tall: 42, wide: 60 }, doorway: { draw: doorway, tall: 24, wide: 24 },
-  well: { draw: well, tall: 17, wide: 17 },
+  well: { draw: well, tall: 17, wide: 17 }, bathhouse: { draw: bathhouse(false), tall: 26, wide: 26 }, 'bathhouse-behind': { draw: bathhouse(true), tall: 28, wide: 26 },
   none: { draw: () => {}, tall: 4, wide: 10 },
 };
 // What is green on a building goes with the seasons, whoever draws it.

@@ -50,6 +50,20 @@ test('a moved spot moves in the view, and stays the same spot', () => {
   assert.ok(at(after)[0] - at(before)[0] > 20, 'it went to the right');
 });
 
+test('two places that face each other stay in line, one straight behind the other', () => {
+  const flatland = layout('flatland'),
+    find = (id: string, v: ViewData) => v.points.find((p) => p.id === `flatland-${id}-spring-resort`)!,
+    { data } = pixelView(flatland, looks, scenery),
+    [far, near] = [find('outballs', data), find('inballs', data)];
+  assert.equal(far.at[0], near.at[0]);
+  assert.ok(near.at[1] - near.tall > far.at[1], 'there is a lane between them');
+  const alone = {
+    ...flatland,
+    places: (flatland.places as { id: string }[]).filter((p) => p.id !== near.id),
+  } as unknown as Layout;
+  assert.throws(() => pixelView(alone, looks, scenery), /across from flatland-inballs-spring-resort/);
+});
+
 test('a layout with nothing in it still gives a view', () => {
   const { data } = pixelView(
     {

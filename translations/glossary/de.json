@@ -291,6 +291,7 @@
   "Fuhrair Mountains": "Fuhrair-Berge",
   "Gabiro Sundeath Scientist Presents. A deeper dive into Buhraies' Soul Analysis": "Gabiro, Wissenschaftler aus Sundeath, präsentiert: Ein tieferer Blick in die Seelenanalyse der Buhraies",
   "Gandew’s Way Of Life": "Gandews Lebensweise",
+  "Ganyrami Bay (water)": "Ganyrami-Bucht",
   "Ganyrami Flanker": "Der Flankenläufer von Ganyrami",
   "Geyser Side Hostel": "Herberge am Geysir",
   "Glowing Harbor Inn": "Gasthaus Leuchtender Hafen",
@@ -593,6 +594,7 @@
   }
  },
  "about": {
+  "landmarks/Ganyrami Bay (water)": "The water region. The village keeps Ganyrami Bay.",
   "terms/Fish Roe": "Sanbi-Rogen",
   "terms/kingdom alert (level three) / emergency (level four)": "Stufe drei) / Notfall (Stufe vier"
  }

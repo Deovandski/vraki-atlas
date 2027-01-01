@@ -45,6 +45,21 @@
     {"id": "climb-hurry", "about": "climb-fast", "is": 14, "say": "In a hurry it goes up and down by about 14 metres a second.", "basis": "proposed", "source": "The Wanderer's guess"},
     {"id": "highest", "about": "highest", "is": 120, "say": "With a rider it goes no higher than about 120 metres over the ground.", "basis": "proposed", "source": "The Wanderer's guess. The World Lore says that Wingas fly high, without a number"}
    ]
+  },
+  {
+   "id": "white-roundies",
+   "name": "White Roundies",
+   "models": [],
+   "wings": [],
+   "facts": [
+    {"id": "male", "about": "tall-male", "is": 4.6, "say": "The male is about 4.6 metres, from the tips of its tail to the top of its head, upright as in its picture.", "basis": "stated", "source": "The illustration (Beasts/White Roundies.png), by Mitsukiven and Feiourm, by its ruler. Deovandski, 2026-12-31, issue #143: \"The illustration takes precedent.\""},
+    {"id": "female", "about": "tall-female", "is": 4.1, "say": "The female is about 4.1 metres, from the tips of its tail to the top of its head, upright as in its picture.", "basis": "stated", "source": "The illustration (Beasts/White Roundies.png), by Mitsukiven and Feiourm, by its ruler. Deovandski, 2026-12-31, issue #143: \"The illustration takes precedent.\""}
+   ],
+   "looks": [
+    {"id": "body", "say": "It looks like a seal, with a round dark gray head, a black nose, whiskers, a dark gray back and a pale belly.", "basis": "drawn", "source": "The illustration (Beasts/White Roundies.png), by Mitsukiven and Feiourm"},
+    {"id": "tentacles", "say": "Long tentacles, striped in dark gray and orange, hang from an orange-brown collar around its neck and along its flippers.", "basis": "drawn", "source": "The illustration (Beasts/White Roundies.png), by Mitsukiven and Feiourm"},
+    {"id": "tail", "say": "Its tail is pale and split in two long halves, like a whale's.", "basis": "drawn", "source": "The illustration (Beasts/White Roundies.png), by Mitsukiven and Feiourm"}
+   ]
   }
  ]
 }

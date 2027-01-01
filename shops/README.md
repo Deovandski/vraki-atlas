@@ -51,13 +51,30 @@ Colours are written `rrggbb`.
 ## For a game
 
 - **Go by `kind`, and skip one you don't know.** More types may come.
-- **What a shop sells for, when it is open and what it does belong to each game.** Usual prices are in [trade/](../trade).
-- A town with several shops may open them all from its market, and `market` is the spot for that. The towns of the Freeish region have none, so don't count on it.
+- **What a shop sells for and what it does belong to each game.** Usual prices are in [trade/](../trade). When it is open is the same in every game (below).
+- A town with several shops may open them all from its market, as Sinoi the Fisherman does, and `market` is the spot for that. The towns of the Freeish region have none, so don't count on it.
 - `format` goes up only when an older reader would misread the file.
+
+## When they are open
+
+[hours.json](hours.json) is one set of hours for every game, decided by Deovandski on 2026-12-31. `src/shops/hours.ts` reads it (`isOpen`).
+
+| What | Open | On Forrday |
+|---|---|---|
+| Market stalls and shops | Sunnalow to Monnalow (6:00 to 18:00) | Closed |
+| Bakeries | Monnuhigh to Monnalow (4:30 to 18:00) | Closed |
+| Taverns and restaurants | Sunnihigh to the end of Monnihigh (10:30 to midnight) | Open |
+| Inns | Always | Open |
+
+- `hours` has a line for each of these. `types` are ids of `shops.json`, and `also` are places it has no type for. A type that no line names goes by the one with `rest`, so a new type needs nothing here unless it is open at other hours.
+- `open` and `shut` are half timehunks, by the start of each. `from` and `to` are the same as hours.
+- `weekend` says whether it is open on Forrday.
+- `towns` has the towns that do it differently. Tolerideme is `punctual`, exact to the timehunk, and works on Forrday as on any other day. Sanbi is not as punctual. How late a shop opens there is each game's own.
+- Embassies are closed on Forrday everywhere, by the World Lore (`embassies` in [world/calendar.json](../world/calendar.json)).
 
 ## What is decided
 
-Deovandski named the markets of Sinoi the Fisherman and the blacksmith, kept the eight other medieval trades (2026-12-31), and said how each region lays out its shops (the same day). The rule of four people, the groups, the looks and where every shop stands are proposals, and so are the middle terrace for Gandew and that Forway leans towards single shops.
+Deovandski named the markets of Sinoi the Fisherman and the blacksmith. On 2026-12-31 Deovandski kept the eight other medieval trades, decided the hours, and said how each region lays out its shops. The rule of four people, the groups, the looks and where every shop stands are proposals, and so are the middle terrace for Gandew and that Forway leans towards single shops.
 
 ## After an edit
 

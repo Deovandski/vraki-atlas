@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "_about": [
+  "When the shops, the taverns and the inns of Vraki are open, for every game in any engine. Deovandski ruled on it on 2026-12-31 (issue #143).",
+  "'open' and 'shut' are half timehunks, by the start of each, and 'from' and 'to' are the same as hours of a day of 24. A place whose 'from' is 0 and whose 'to' is 24 never closes.",
+  "'types' are types of shops.json, and a type that no line names goes by the line with 'rest'. 'also' are places that shops.json has no type for.",
+  "'weekend' says whether it is open on Forrday, the fifth day of the week.",
+  "'towns' are the ones that do it differently: 'weekend' true is a town where Forrday is a day like any other, and 'punctual' says whether it keeps to the hours exactly. A town without a line keeps the Forrday, and how punctual it is has not been said.",
+  "How late a shop opens where nobody is punctual is each game's own. Embassies are closed on Forrday everywhere (world/calendar.json)."
+ ],
+ "weekend_day": "forrday",
+ "hours": [
+  {"id": "shops", "name": "Market stalls and shops", "rest": true, "types": [], "also": [], "open": "Sunnalow", "shut": "Monnalow", "from": 6, "to": 18, "weekend": false, "basis": "ruled", "source": "Deovandski, 2026-12-31, issue #143, answers 3a and 4b"},
+  {"id": "bakeries", "name": "Bakeries", "types": ["baker"], "also": [], "open": "Monnuhigh", "shut": "Monnalow", "from": 4.5, "to": 18, "weekend": false, "basis": "ruled", "source": "Deovandski, 2026-12-31, issue #143, answers 3a and 4b"},
+  {"id": "taverns", "name": "Taverns and restaurants", "types": ["restaurant"], "also": ["tavern"], "open": "Sunnihigh", "shut": "Monnolow", "from": 10.5, "to": 24, "weekend": true, "basis": "ruled", "source": "Deovandski, 2026-12-31, issue #143, answers 3a and 4b"},
+  {"id": "inns", "name": "Inns", "types": [], "also": ["inn"], "open": "Monnolow", "shut": "Monnolow", "from": 0, "to": 24, "weekend": true, "basis": "ruled", "source": "Deovandski, 2026-12-31, issue #143, answers 3a and 4b"}
+ ],
+ "towns": [
+  {"town": "sanbi", "punctual": false, "weekend": false, "basis": "ruled", "source": "Deovandski, 2026-12-31, issue #143: \"while other places like Sanbi are not as ponctual\""},
+  {"town": "tolerideme", "punctual": true, "weekend": true, "basis": "ruled", "source": "Deovandski, 2026-12-31, issue #143: \"With Tolerideme being sharp to exact timehunks\", and of Forrday: \"Tolerideme does not follow that rule. Everything basically works the same as they are overworkers.\""}
+ ]
+}
