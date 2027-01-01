@@ -18,7 +18,7 @@ The website already did this with the mood of Bahyum Castle (chapter 06). Weathe
 
 1. **Smooth noise.** Instead of rolling for each town, one roll is made for points of a wide net over the map and the days, and everything between them is blended. Nearby places and following days come out alike. Three nets lie on top of each other: big fronts, small showers, and slow wet or dry seasons.
 2. **It drifts.** The first two move from the south-east to the north-west, about 500 km a day. A storm that is over one town today is over the next one tomorrow.
-3. **The climate decides what "wet" means.** There are eleven climates over the 53 zones. The same wetness is a shower in a forest and a cloud in the desert.
+3. **The climate decides what "wet" means.** There are eleven climates over the zones. The same wetness is a shower in a forest and a cloud in the desert.
 4. **The World Lore sets the temperature,** by month and by height above the sea. Rain at 2 °C or less falls as snow.
 
 A forecast needs nothing new. It's the same question about a later day.
@@ -98,7 +98,7 @@ It starts from the map. The South Pole lies past the Whiteland Sea, at the botto
 
 A usual wind alone would blow the same every day. So the air also goes round the rain, clockwise, as it does round a storm on the southern half of the Earth. When a front passes, the wind turns and gets stronger, and then settles again. Afternoons are windier than nights.
 
-The page shows it in two ways. Each kingdom and city has *wind roses*: a bar for every direction the wind comes from, longer when it does so more often, with colours for the speed. The whole map has the usual winds, drawn like a map of the jet stream. Sanbi averages 21 km/h from the south-east, and Triangle, the windiest city, 28.
+The page shows it in two ways. Each kingdom and city has *wind roses*: a bar for every direction the wind comes from, longer when it does so more often, with colours for the speed. The whole map has the usual winds, drawn like a map of the jet stream. Sanbi averages 20 km/h from the south-east, and Triangle, the windiest city, 28.
 
 The wind only reads the weather and never changes it, so the 17 moments of the books didn't move.
 
@@ -108,14 +108,14 @@ The wind only reads the weather and never changes it, so the 17 moments of the b
 >
 > Deovandski, 2026-12-26
 
-That was right. The first version blew straight through the Fuhrair Mountains, and only a few numbers set by hand made it calmer inland. So the mountains went in: the two halves of the Fuhrair Mountains, the Nari Mountains, Gandew, Sundeath, Endlessboil, and the cliffs of the Buhraies Plains. The World Lore says how high Gandew's mountain and the cliffs are. The other heights are a proposal.
+That was right. The first version blew straight through the Fuhrair Mountains, and only a few numbers set by hand made it calmer inland. So the mountains went in: the two halves of the Fuhrair Mountains, the Nari Mountains, Gandew, Sundeath, Endlessboil, and the cliffs of the Buhraies Plains. Since 2027-01-01 they are no longer a list of their own: the wind reads [the map of the heights](22-how-high-the-ground-is.md), at Deovandski's word.
 
 They do four things to the wind:
 
 - **It goes around.** High ground lets less air through, so the wind that reaches the Fuhrair Mountains from the sea turns north and follows them.
 - **It hurries through the gaps,** such as the Flatland pass and the one between the Fuhrair and the Nari Mountains.
-- **It is calm behind a mountain,** on whichever side that is that day. On the desert side of the Fuhrair Mountains the wind is less than half as strong as on their tops.
-- **It is hard on the heights.** The top of a mountain stands in the free air. Old Fuhrair, up there, averages 26 km/h.
+- **It is calm behind a mountain,** on whichever side that is that day. The highest tops of the Fuhrair Mountains average 28 km/h, and the desert behind them 17.
+- **It is hard on the heights.** The top of a mountain stands in the free air. Old Fuhrair, halfway up, averages 22 km/h.
 
 How the air finds its way around is worked out once and kept, because the mountains don't move. The calm behind them is worked out for each day's own wind.
 

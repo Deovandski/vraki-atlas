@@ -4,7 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { makeGround, type Ground } from '../src/atlas/ground.ts';
+import { groundOf, makeGround, type Ground } from '../src/atlas/ground.ts';
+import { Heights, type ElevationFile } from '../src/atlas/relief.ts';
 import { makeWeather, type Kind, type WeatherData } from '../src/atlas/weather.ts';
 
 const at = (file: string): URL => new URL(`../${file}`, import.meta.url);
@@ -170,12 +171,13 @@ test('the wind keeps to the usual one over the years, is stronger in a storm, an
         mine[1]++;
       }
     }
-    assert.ok(far(east, usualEast) / days < 3.5 && far(south, usualSouth) / days < 3.5, `${x} ${y}`);
+    // at Forway it hurries past the cliff of the Buhraies Plains, about 4 km/h more to the north
+    assert.ok(far(east, usualEast) / days < 4.5 && far(south, usualSouth) / days < 4.5, `${x} ${y}`);
     assert.ok(speeds.storm[0] / speeds.storm[1] > (1.1 * speeds.calm[0]) / speeds.calm[1]);
   }
 });
-test('weather/ground.json is what the mountains of weather.json make', () => {
-  const made = makeGround(data.land);
+test('weather/ground.json is what the heights of the map make', () => {
+  const made = makeGround(data.land, groundOf(new Heights(read<ElevationFile>('elevation/made/elevation.json'))));
   assert.deepEqual({ step: ground.step, height: ground.height, bend: ground.bend }, made, 'run npm run weather');
   assert.equal(ground.height.length, 2000 / ground.step + 1);
   assert.ok(
@@ -184,13 +186,13 @@ test('weather/ground.json is what the mountains of weather.json make', () => {
 });
 test('mountains hold the wind back, turn it, and squeeze it through their gaps', () => {
   const blow = (x: number, y: number, east: number, south: number) => W.shaped(x, y, east, south),
-    behind = blow(1100, 700, -14, -14).speed,
+    behind = blow(1100, 750, -14, -14).speed,
     open = blow(3700, 1000, -14, -14).speed;
   assert.ok(Math.abs(open - Math.sqrt(392)) < 1, `the open sea: ${open}`);
   assert.ok(behind < 0.6 * open, `behind the Fuhrair Mountains: ${behind}`);
   // the calm changes sides with the wind
-  assert.ok(blow(1100, 700, 14, 14).speed > 1.3 * behind);
-  assert.ok(blow(1300, 650, -14, -14).speed > 1.1 * open, 'the crest');
+  assert.ok(blow(1100, 750, 14, 14).speed > 1.15 * behind);
+  assert.ok(blow(1500, 170, -14, -14).speed > 1.1 * open, 'the highest peak');
   assert.ok(blow(1500, 430, -14, -8).speed > 1.1 * blow(3700, 1000, -14, -8).speed, 'the Flatland pass');
   // before the range the air turns along it, to the north
   const before = blow(1500, 750, -14, -14);

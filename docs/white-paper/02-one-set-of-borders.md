@@ -22,7 +22,7 @@ Before proposing anything, every outline was laid over every other one, and the 
 
 ## The result
 
-There are 53 zones, in 39 named regions.
+There were 53 zones, in 39 named regions. Since 2027-01-01 there is a 54th: the lakes in the far south-west were part of the Blood Lakes, and Deovandski made them the Woodland Lakes, lower down and a region of their own.
 
 | Kind of ground | Zones |
 |---|---|

@@ -8,7 +8,7 @@ The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.c
 - **See a layout as pixel art**, the way the games show it, and change it live. The Detailed View lays every place's picture on the world map, at every zoom or coming into view as in The Lenders of Vraki.
 - **Watch the world move:** Flingas, Wingas with mail and traders cross the map as dots, and as pixel art closer by. People walk in the towns.
 - **See the seasons turn:** leaves fall and grow back tree by tree, and snow lies where the weather left it.
-- **Rename and reshape the zones:** all 53, with borders their neighbours share.
+- **Rename and reshape the zones:** all 54, with borders their neighbours share.
 - **Leave notes** for Claude on a spot or on a change.
 
 How to use it is on the site's About page ([src/components/Guide.astro](src/components/Guide.astro)). How it works, part by part and with a flowchart each, is on its Tech Specs pages ([src/content/specs/](src/content/specs)). The About page also has every website of the project ([src/lib/sites.ts](src/lib/sites.ts)).

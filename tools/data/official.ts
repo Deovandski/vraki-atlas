@@ -18,7 +18,7 @@ const COPIED = [
   'travel.json', // the travel rules (where no Shared Boat goes, what a trip costs, and how long Winga mail takes)
   'water-regions.json', // the lakes, rivers, bays and seas
   'world-map.json', // places, landmarks, road circles and routes
-  'zones.json', // the 53 zones
+  'zones.json', // the 54 zones
 ];
 const ATLAS = 'Deovandski/vraki-atlas';
 const REPO = 'Deovandski/HusbandOutWorld';

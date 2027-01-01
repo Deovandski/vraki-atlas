@@ -15,7 +15,7 @@ The weather of any place, on any day of any year, worked out from the date. Deov
 | [light.json](light.json) | How the light way looks: the signs, and how little rain and snow there is close by. Its `_about` explains each part |
 | [../src/atlas/light-weather.ts](../src/atlas/light-weather.ts), [../src/scripts/atlas/light-weather.ts](../src/scripts/atlas/light-weather.ts) | The light way's steps, and how the Atlas's map draws it |
 | [light_weather.gd](light_weather.gd) | The light way for Godot, with its drawing |
-| [ground.json](ground.json) | How high the ground is every 50 units of the map, and how the mountains bend the wind there. `npm run weather` writes it from `land` in weather.json, with [../src/atlas/ground.ts](../src/atlas/ground.ts). Only `wind()` needs it |
+| [ground.json](ground.json) | How high the ground is every 50 units of the map, and how the mountains bend the wind there. `npm run weather` writes it from [the map of the heights](../elevation/README.md) and `land` in weather.json, with [../src/atlas/ground.ts](../src/atlas/ground.ts). Only `wind()` needs it |
 | [examples.json](examples.json) | 400 worked examples, for checking the steps in any other language. `npm run weather` writes them |
 | [story.json](story.json) | The 17 dated moments of Vols 1 to 3 that say what the weather is |
 
@@ -71,9 +71,8 @@ The numbers and the signs are proposed. `light.json` has a `format` of its own, 
 | Endlessboil's and Endlessfog's warmth, rain and fog | Deovandski, and [Singapore's averages](https://currentresults.com/Weather/Singapore/weather-averages.php) |
 | The odds of each weather | They started from Sinoi the Fisherman's. Deovandski made Endlessboil's and Endlessfog's final on 2026-12-26, and all the others on 2026-12-27 |
 | The wind's usual direction | Proposed, after the Earth's trade winds. The World Lore names no wind, only that the South Pole lies past the Whiteland Sea (Land.md), and on that half of a globe they blow from the south-east |
-| The Buhraies Plains' cliffs, and Gandew Mountain's 6 km | Deovandski's drawing for HusbandOutWorld (issue #435), and the World Lore (2 km in Land.md, 6 km in Kingdoms.md) |
-| Where the other mountains run | The world map's picture |
-| How high the other mountains are, and how much all of them change the wind | Proposed |
+| Where the mountains and cliffs are, and how high | [The map of the heights](../elevation/README.md), which says whose word each one is |
+| How much they change the wind | Proposed |
 | Fog makes the days cooler and keeps the nights warm | Research, in the [white paper](../docs/white-paper/11-weather-from-the-date.md); Deovandski made the numbers final on 2026-12-26 |
 | The wind, how warm the desert is, how much the days vary, how long a warm or cool spell lasts | Proposed |
 
@@ -82,5 +81,5 @@ The numbers and the signs are proposed. `light.json` has a `format` of its own, 
 - **The fixed number was picked so that the weather is what the books say:** all 17 moments, and more sea storms in 1039 than in 1038 (Vol 2). `npm test` checks it. A change to the drift or the steps can break that too.
 - **Neither the number nor the odds change anymore.** They are official since 2026-12-27, and every past and future day in every game would change with them. `npm test` fails when one does.
 - **A change to a step goes in all three versions.** They only use whole-number hashing, + − × ÷ and square roots, so every computer gets the same answer. Keep it so.
-- **A mountain is one line of `land`** in weather.json: its crest, how high it is along the way, and how far its foot is. Never edit ground.json.
+- **The mountains are the ones of [the map of the heights](../elevation/README.md)** (Deovandski, 2027-01-01). After a change there run `npm run weather` too. `land` in weather.json only says how much the ground holds the wind back. Never edit ground.json.
 - After an edit run `npm run weather`, then `npm test`.

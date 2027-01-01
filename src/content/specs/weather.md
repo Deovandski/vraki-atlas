@@ -15,7 +15,7 @@ chart:
         { label: "No", steps: [{ title: "Rain" }] } ] }
     - { kind: end, icon: "🌦️", title: "The same answer for everybody" }
 sheet:
-  reads: "`weather/weather.json`, and `weather/ground.json` for the wind"
+  reads: "`weather/weather.json`, and `weather/ground.json` for the wind, which is made from the map of the heights"
   writes: "`weather/examples.json`, worked examples for checking another version"
   checked: "`tools/test-weather.ts`, `tools/test-climate.ts`, `tools/test-odds.ts`, `tools/test-sky.ts` and `tools/test-light-weather.ts`, also against the 17 dated moments of Vols 1 to 3"
   code: ["weather/README.md", "src/atlas/weather.ts", "weather/weather.gd", "weather/weather.py", "src/atlas/climate.ts", "src/atlas/odds.ts", "src/atlas/sky.ts", "weather/light.json", "src/atlas/light-weather.ts", "weather/light_weather.gd"]
