@@ -51,7 +51,7 @@ export async function drawTown(
     ? sideView(second, app.second, town, app.looks, around!, true)
     : pixelView(town, app.looks, around, app.second, true);
   if (second) lampsOf.set(second.id, data.lamps);
-  else grounds.set(id, groundOf(data));
+  else grounds.set(id, groundOf(data, town));
   const { from, scale } = second ? { from: [0, 0] as Point, scale: 1 } : data.frame;
   const spot = ([x, y]: Point): Point => [x / scale + from[0], y / scale + from[1]];
   // A door goes in or out of the mountain: out, when it leads to the view from outside, or to the main one of a place from a view of an inside.

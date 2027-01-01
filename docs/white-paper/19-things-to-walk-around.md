@@ -138,6 +138,17 @@ The White Roundies visit Freeish, Sanbi and other towns by the water. In words t
 
 So the Atlas has the two sizes and what a White Roundie looks like, and no model yet.
 
+## A statue and a ballista
+
+Two landmarks existed only as a name and a spot, so the 3D walk had to make them up. Deovandski looked at its geysers, ballista, statue, quarry and mine on 2026-12-31, and said what was wrong with two of them.
+
+- **The Red Winga Statue** in Wingarest had the wrong colours and some of the wrong looks. "On the world map zoom into the winga rest and you can see the symbolic point. That exact statue is what the statue in the city is." So the model is that symbol by Mitsukiven and Feiourm, part for part: a pink Winga on a round foot with its wings half open, white and red at the tips, with large white eyes.
+- **The ballista at Goodbye Cliff** in Gandew "should have spaces that fit babies, like an indent on the wood that each fits a baby". The board that it shoots from now has two rows of eight hollows.
+
+![Two models with a person beside each for scale. On the left a pink statue of a bird, more than four times as tall as the person, with half-open wings that end in red feathers. On the right a wooden ballista as long as a cart and its horse, with two rows of round hollows along its board.](img/2027-01-01-statue-and-ballista.png)
+
+What they look like is settled by the map and by these words. How large they are isn't: 8 metres for the statue and 9 for the ballista are guesses, and so is the number of hollows. Both are in the towns' own pictures too.
+
 ## The people in the streets
 
 On the Wanderer's first walks everybody was human, and only Forway had guards. Deovandski asked for "the other races from the world too", and for the guards that belong to each place, "like Sanbi guards to Sanbi" (2026-12-30).

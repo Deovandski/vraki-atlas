@@ -79,7 +79,7 @@ if (!isMainThread) {
       turn: things && momentsOf(things),
       from: data.frame.from as Point,
       scale: data.frame.scale,
-      ground: view ? null : groundOf(data),
+      ground: view ? null : groundOf(data, layout),
     };
     parentPort!.postMessage(drawn);
   });

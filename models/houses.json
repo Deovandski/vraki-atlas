@@ -5,6 +5,7 @@
   "Deovandski, 2026-12-30, asked for the facts about Sanbi and Tolerideme to be kept here, so that Vraki-Wanderer can read them, and for the sizes and the rule for the whole Tolerideme Kingdom. The same day they confirmed the widths and the height of a storey.",
   "How deep a house is, and every size in the villages, is an estimate until Deovandski rules on it.",
   "A house that has something of its own, such as a village leader's two floors or a named house, comes before the rule of its town, the rule of a town before the one of its kingdom, and that one before what is true everywhere.",
+  "What the named buildings of a town have in common, such as the schools of Forway, is in styles. It says nothing about the other houses there.",
   "A town that isn't here, and isn't in a kingdom that is, has nothing told about its houses."
  ],
  "kingdoms": [
@@ -12,6 +13,22 @@
   {"id": "sanbi-villages", "places": ["dead-fish", "depoint", "fastwater", "fishing-tree", "foggy-point", "fostwater", "green-sea", "northpoint", "otherside", "rich-island", "river-court", "saltwater", "sanbi-east", "sandwich"], "basis": "proposed", "source": "HusbandOutWorld, Villages.md > Sanbi Region. The village in the illustration has no name"},
   {"id": "tolerideme", "places": ["tolerideme", "tobame", "tocame", "todame", "tofame", "togame", "tohame", "tojame", "tolame", "tomame", "toname", "topame", "torame", "tosame", "totame"], "basis": "stated", "source": "HusbandOutWorld, Villages.md > Tolerideme Region: each of these villages is under the \"protection\" of Tolerideme and \"acts like an extended version of the kingdom\". Bahyum, Broken Redtree, Waterfall and Wingarest are only in its region"},
   {"id": "tolerideme-villages", "places": ["tobame", "tocame", "todame", "tofame", "togame", "tohame", "tojame", "tolame", "tomame", "toname", "topame", "torame", "tosame", "totame"], "basis": "stated", "source": "As tolerideme, without the city"}
+ ],
+ "styles": [
+  {"id": "forway-school", "place": "forway",
+   "spots": ["forway-cooking-school", "forway-tailoring-school", "forway-construction-school", "forway-accounting-school", "forway-historian-teaching-school", "forway-blacksmithign-school", "forway-combat-school", "forway-adventurer-school", "forway-soul-energy-school"],
+   "say": "The nine specialized schools are built in Forway's own architecture.",
+   "basis": "stated", "source": "Deovandski, 2026-12-31: they \"should be more foreay architecture like which atlas needs to officially do\" (Vraki-Wanderer, issue 118, H)",
+   "facts": [
+    {"id": "forway-school-style", "about": "style", "is": "gothic", "say": "They are gothic, \"like the Addams Family\".", "basis": "stated", "source": "HusbandOutWorld, City.md > Forway > Isekai History; World Lore Q&A > Vol 4 Draft 2, Q19"},
+    {"id": "forway-school-edges", "about": "edges", "is": "hard", "say": "Every corner is a hard one: nothing is round.", "basis": "stated", "source": "HusbandOutWorld, City.md > Forway > Isekai History; World Lore Q&A > World Map, M35"},
+    {"id": "forway-school-walls", "about": "walls", "is": ["32323c"], "say": "The walls are black.", "basis": "stated", "source": "HusbandOutWorld, City.md > Forway: \"black with red corners\". The shade is the city view's"},
+    {"id": "forway-school-corners", "about": "corners", "is": ["a01c28"], "say": "The corners are red, from the ground to the top.", "basis": "stated", "source": "HusbandOutWorld, City.md > Forway: \"black with red corners\". The shade is the city view's"},
+    {"id": "forway-school-bands", "about": "bands", "is": ["4a4a58"], "say": "A dark grey band runs round the building at each floor and along the top.", "basis": "drawn", "source": "The illustration of an embassy by day, by Mitsukiven and Feiourm (HusbandOutWorld, Illustrations/World Map/Embassy - Day.png). The shade is the city view's"},
+    {"id": "forway-school-shape", "about": "shape", "is": "steps", "say": "The upper part stands back from the lower one, like a step.", "basis": "drawn", "source": "The illustration of an embassy by day, by Mitsukiven and Feiourm (HusbandOutWorld, Illustrations/World Map/Embassy - Day.png)"},
+    {"id": "forway-school-top", "about": "top", "is": "battlements", "say": "The roof is flat, with battlements around it.", "basis": "drawn", "source": "The illustration of an embassy by day, by Mitsukiven and Feiourm (HusbandOutWorld, Illustrations/World Map/Embassy - Day.png)"},
+    {"id": "forway-school-storeys", "about": "storeys", "is": [2, 2], "say": "Two storeys, with a small one on top that stands back.", "basis": "proposed", "source": "An estimate, until Deovandski says how large a school is"}
+   ]}
  ],
  "facts": [
   {"id": "sanbi-order", "place": "sanbi", "about": "order", "is": "loose", "say": "The houses are a bit disorganized.", "basis": "stated", "source": "Deovandski, 2026-12-30"},

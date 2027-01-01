@@ -78,7 +78,15 @@
   "home_at_night": 0.85,
   "winga_takes": 0.2,
   "wingas": [1, 2],
+  "person_every": 16,
+  "wagon_every": 130,
+  "busier": [
+   {"place": "forway", "ways": ["street-3", "street-7", "street-11", "street-15"], "times": 2}
+  ],
   "rules": [
+   {"id": "town-crowd", "says": "For whoever walks through a town by day: there is somebody for every 16 metres of a street, and a covered wagon for every 130 metres of a wide one.", "basis": "ruled", "source": "Deovandski, 2026-12-31, choosing \"It's right as it is\" (Vraki-Wanderer, issue 113)"},
+   {"id": "town-forway-busier", "says": "Forway's main roads are busier than the streets of other towns.", "basis": "ruled", "source": "Deovandski, 2026-12-31: \"Forway is busier on the main roads by the way.\" (Vraki-Wanderer, issue 113)"},
+   {"id": "town-forway-which", "says": "Its main roads are the four streets that its gates lead onto, and they have twice as many people and wagons.", "basis": "proposed"},
    {"id": "town-walkers", "says": "People walk the streets and stop here and there. A larger town has more of them.", "basis": "proposed"},
    {"id": "town-traders", "says": "Traders come in by the ways out of town that the city view has, and leave by another. By a way of water, they come by boat.", "basis": "proposed"},
    {"id": "town-wingas", "says": "In a town with an embassy, a Winga or two land at it and leave from it every day, at Sunnulow. On some days another one lands with letters for elsewhere, and a fresh one flies on with them.", "basis": "proposed"},

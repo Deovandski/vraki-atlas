@@ -148,11 +148,21 @@ Drawing a place shows what the words left open. Some that came up:
 - **What do people in Midridge fish in,** when the map shows no water beside them? In the lakes to the west, Deovandski answered, so the village now has a way there.
 - **What is the black ring around the Moody Castle,** which is Bahyum Castle? A road with barriers, "warzone protection like the north-south division in Korea".
 
-- **Do Flatland's two famous bathhouses share one spot?** No. OutBalls and InBalls now have one each, and "face each other", as Deovandski asked (2026-12-31). The men's has a blue roof and the women's a pink one, each on its own hill, with a lane between them.
+- **Do Flatland's two famous bathhouses share one spot?** No. OutBalls and InBalls now have one each, and "face each other", as Deovandski asked (2026-12-31). The men's has a blue roof and the women's a pink one, each on its own hill, with a lane between them. Whether they share a hill was left open at first. Later the same day it was settled, about the walk: "we could put each one in a different hill" (Deovandski, 2026-12-31).
 
 ![Flatland's pixel picture, up close: a bathhouse with a blue roof on a hill, and straight below it one with a pink roof, seen from behind, with a narrow lane between them.](img/2026-12-31-bathhouses.png)
 
 Each question and its answer is kept word for word in the World Lore's own list of questions, so the reason isn't lost.
+
+## Schools that look like Forway
+
+Forway has nine specialized schools, and the pictures drew them like any other large house: white walls, and a roof in any colour. The 3D walk did better, and asked Deovandski whether its schools looked right. They do, he answered, but they "should be more" in Forway's own architecture, which the Atlas "needs to officially do" (2026-12-31).
+
+The lore already says what that architecture is. Forway is gothic, "like the Addams Family", black with red corners, and its corners are always hard. How a public building of that kind looks is in an illustration by Mitsukiven and Feiourm, which shows an embassy by day: black brick in steps, flat tops with battlements, and dark bands. So the schools are small relatives of that embassy now.
+
+![The schools of Forway in its pixel picture, before on the left and now on the right. Before, nine houses with white or sand-coloured walls and roofs in all colours. Now nine black buildings with red corners and battlements, each with a smaller storey on top.](img/2027-01-01-forway-schools.png)
+
+The same facts are in a short list for the games, each with its source, because a game that builds in 3D can't use a picture. The style is the lore's, and the steps and the battlements come from the illustration. That a school has two storeys is a guess. What the ordinary houses of Forway look like isn't said anywhere, so the list doesn't speak of them, and the picture leaves them as they were.
 
 ## Why the format is so plain
 

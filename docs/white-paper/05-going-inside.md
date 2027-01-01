@@ -55,6 +55,19 @@ Many towns have an embassy, and the lore says they are built alike. So there is 
 
 Its floors came from asking. The World Lore had a question mark for two of them, and Deovandski filled both in. Forway's own embassy is the lowest floors of its palace, so those two drawings share the code that draws a floor, and a change to one is a change to the other.
 
+Who may go up is settled too. "Floor 1 can be entered by anyone, floors above require badge, and purpose with certain floors being staff only" (Deovandski, 2026-12-25). Which ones are staff only was Claude's proposal, and Deovandski approved it a day later: "everything proposed as is good".
+
+| Floor of an embassy, and of the palace | Who may pass |
+|---|---|
+| 1, the hall with its quest boards | Anyone |
+| 2, the bank and badges | Whoever has a badge, and a reason to be there |
+| 3, administration, library and contract room | Whoever has a badge, and a reason to be there |
+| 4, administration | Staff |
+| 5, Winga mail | Whoever has a badge, and a reason to be there |
+| 6, where the Wingas rest | Staff |
+| 7, the general's room | Staff |
+| 8 and up, in the palace only | Sapphire adventurers and officials |
+
 Where the desks stand on those floors is settled: "make sure this is set in stone as to where things are at" (Deovandski, 2026-12-26). The games open their menus at these spots, so a desk that moved would take a menu with it.
 
 ## Learning a building by drawing it

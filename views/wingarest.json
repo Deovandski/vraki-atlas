@@ -9,7 +9,7 @@
  "points": [
   {"id": "wingarest-sleepy-jona", "ref": "wingarest-sleepy-jona", "kind": "landmark", "name": null, "basis": "stated", "at": [353, 189], "tall": 18},
   {"id": "wingarest-old-berts-bar", "ref": "wingarest-old-berts-bar", "kind": "landmark", "name": null, "basis": "stated", "at": [345, 258], "tall": 18},
-  {"id": "wingarest-red-winga-statue", "ref": "wingarest-red-winga-statue", "kind": "landmark", "name": null, "basis": "stated", "at": [277, 240], "tall": 13},
+  {"id": "wingarest-red-winga-statue", "ref": "wingarest-red-winga-statue", "kind": "landmark", "name": null, "basis": "stated", "at": [277, 240], "tall": 16},
   {"id": "wingarest-red-winga-embassy", "ref": "wingarest-red-winga-embassy", "kind": "landmark", "name": null, "basis": "stated", "at": [200, 258], "tall": 25},
   {"id": "wingarest-mud-hole-hostel", "ref": "wingarest-mud-hole-hostel", "kind": "landmark", "name": null, "basis": "stated", "at": [400, 120], "tall": 18},
   {"id": "wingarest-lazy-morning-hotel", "ref": "wingarest-lazy-morning-hotel", "kind": "landmark", "name": null, "basis": "stated", "at": [393, 222], "tall": 18},

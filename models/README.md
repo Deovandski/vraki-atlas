@@ -140,6 +140,26 @@ A game that fills the streets between the named houses needs to know how a town 
 
 **What comes first:** a house with something of its own, then the rule of its town, then the one of its kingdom, and last what is true everywhere. It is how they usually build, and not a rule for each house. Deovandski confirmed the widths in the two cities and the height of a storey (2026-12-30). How deep a house is, and every size in Tolerideme's villages, is `proposed`.
 
+**`styles`** says how the named buildings at some spots of a town are built, where they have something in common. It holds for those spots and for nothing else in the town: the schools of Forway are black, and nobody has said that the houses there are.
+
+| Key | What it is |
+|---|---|
+| `id` | Its own. It never changes once it is out |
+| `place`, `spots` | The town, and the ids of its spots that are built so |
+| `say`, `basis`, `source` | What they are, and how sure it is that they are built so |
+| `facts` | One line for each thing that is true of them: `id`, `about`, `is`, `say`, `basis` and `source` |
+
+| `about` of a style | What `is` says |
+|---|---|
+| `style` | `gothic` |
+| `edges` | `hard`: no corner is round |
+| `walls`, `corners`, `bands` | Colours, each written `rrggbb`: of the walls, of the corners from the ground to the top, and of the band at each floor |
+| `shape` | `steps`: the upper part stands back from the lower one |
+| `top` | `battlements`, on a flat roof |
+| `storeys` | [the least, the most] |
+
+The city view draws the same spots in the same style (`gothic` in `drafts/pixel.json`), and `npm test` compares the two.
+
 ## `creatures.json`, format 1
 
 A creature that a game shows in 3D has a line of numbers beside its models. The first one is the Big Winga.

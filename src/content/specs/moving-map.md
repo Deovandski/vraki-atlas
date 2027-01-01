@@ -32,7 +32,7 @@ see: { page: "", name: "The map" }
 
 Traders follow the roads and sea lanes. Wingas fly between the embassies and take as long as the mail rule says. Flingas go from one spot to the next in fourteen days, because the lore gives them no route.
 
-When the map is close enough to show a town, people walk in its streets, on the squares that the city view marks as walkable. Most of them go home at dusk. Who is out isn’t worked out from the date, because they are only there to look at.
+When the map is close enough to show a town, people walk in its streets, on the squares that the city view marks as walkable. Most of them go home at dusk. Forway’s main roads have more people than other streets, and a trader at each gate. Who is out isn’t worked out from the date, because they are only there to look at.
 
 The days that a trip takes never change. A trader walks from sunrise to sunset and sleeps at a road circle, or in the Sunpathing Tower or inn beside it. On the water a boat follows the river or the coast, also where the road circle itself is drawn on land. Letters fly day and night at one pace. At every stop on the way a fresh Winga takes them, and the tired one stays there for a few hours.
 

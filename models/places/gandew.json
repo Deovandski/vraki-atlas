@@ -1,0 +1,8 @@
+{
+ "format": 1,
+ "view": "gandew",
+ "told": [],
+ "things": [
+  {"id": "goodbye-cliff-ballista", "kind": "ballista", "model": "goodbye-cliff-ballista", "point": "gandew-goodbye-cliff", "faces": 90, "basis": "proposed", "source": "The spot is the lore's, and that it shoots into the desert too (HusbandOutWorld, Kingdoms.md > Gandew > Goodbye Cliff). It looks east, because the cliff is at the east end of its terrace"}
+ ]
+}

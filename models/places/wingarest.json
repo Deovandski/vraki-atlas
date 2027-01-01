@@ -1,0 +1,8 @@
+{
+ "format": 1,
+ "view": "wingarest",
+ "told": [],
+ "things": [
+  {"id": "red-winga-statue", "kind": "statue", "model": "red-winga-statue", "point": "wingarest-red-winga-statue", "faces": 180, "basis": "proposed", "source": "The spot is the lore's. It looks south, as its symbol does on the world map, by Mitsukiven and Feiourm"}
+ ]
+}

@@ -98,12 +98,13 @@ async function writeDetails(layouts: Layout[], types: (Kind & { filter: string }
       .toFile(`${file}.webp`);
     await faded().resize({ width: 160 }).webp({ quality: 78 }).toFile(`${file}-small.webp`);
   };
-  for (const { id } of layouts) {
+  for (const layout of layouts) {
+    const { id } = layout;
     const file = path.join(VIEWS, `${id}.json`);
     if (!fs.existsSync(file)) continue;
     const view = json(file) as ViewData & { frame: { from: [number, number]; scale: number } } & Pictured,
       outside = sides.find((s) => s.of === id && s.side === 'outside');
-    ground(id, groundOf(view));
+    ground(id, groundOf(view, layout));
     const front = outside && (json(path.join(VIEWS, 'sides', `${outside.id}.json`)) as Pictured).pictures;
     for (const { id: kind, filter, over } of types) {
       // A town inside its mountain is seen from outside here, as when it is opened. Of the two pictures, one can be missing: then it's the kind's under it.
