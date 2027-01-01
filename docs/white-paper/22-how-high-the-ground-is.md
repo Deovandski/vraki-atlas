@@ -53,6 +53,10 @@ The order was always the same: what is on the map, then what Deovandski said, th
 
 One mistake only showed in the tests. The peak east of Flatland has 5,500 metres written beside it, and the grid had 288. The number is written beside the mountain, and the first version put the top where the number was, out on the plain. It now stands on the painted rock.
 
+Another came from walking through it. The cliff first followed the border of the plains, and that border goes around Waterfall, so both halves of the town lay at its foot. The World Lore has 10,764 steps of 20 centimetres between them, which is 2,153 metres. In the 3D walk of Vraki, Claude had already run the cliff between the two, and Deovandski said yes to asking for the same here. Now the cliff cuts across the town at the Halfway Inn: the upper city is at about 2,170 metres, level with the Tolerideme Sea that feeds the falls, and the lower one at 21.
+
+![Waterfall close up: a dark line for the cliff cuts across the town. Above it are the brown plateau, the pale Tolerideme Sea and the two rivers that run out of it past the upper city. Below it the rivers go on through green lowland.](img/2027-01-01-waterfall-cliff.jpg)
+
 ## Under the water
 
 Nobody had ever said how deep the sea is, but the map had an answer: **Mitsukiven and Feiourm painted the water darker in some places than in others.** So the shade of the blue was read from the picture, and each shade was given a depth.

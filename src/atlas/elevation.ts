@@ -1,13 +1,14 @@
 // The default heights and depths of the whole world map (elevation/README.md), worked out from elevation/elevation.json, the
 // ground on the map (drafts/scenery.json), the zones and the shade of the painted sea (elevation/sea-shade.json). No screen
 // code, no dice and no dates. Only + − × ÷ and square roots, so that every computer writes the same file.
+import { inside } from './districts.ts';
 import type { Point } from './model.ts';
 
 export interface ElevationRules {
   format: number;
   step: number;
   zones: { id: string; height?: number; river?: number; relief: number }[];
-  plateaus: { id: string; name: string; zones: string[] }[];
+  plateaus: { id: string; name: string; zones: string[]; pieces?: Piece[] }[];
   ridges: { id: string; line: [number, number, number][]; reach?: number; paint?: string; rim?: number }[];
   waters: { id: string; zone: string; level: number; deepest: number }[];
   seas: { id: string; deepest: number }[];
@@ -22,6 +23,15 @@ export interface ElevationRules {
   places: { id: string; height: number }[];
   /** What was read as land and is sea. */
   specks: { id: string; at: Point; reach: number }[];
+}
+/** Ground beyond the border of a plateau's zones that stands on top of its cliff all the same. */
+export interface Piece {
+  id: string;
+  /** Where the cliff runs instead: from one corner of the zones' border to another. */
+  line: Point[];
+  /** Metres: the dry ground, and the bed of a river. */
+  height: number;
+  river: number;
 }
 export interface ZoneShape {
   id: string;
@@ -271,9 +281,16 @@ export function makeElevation(
     const n = rules.waters.findIndex((w) => w.zone === zone(i));
     if (n >= 0 && wet(i) && near[i] <= 9) lakeAt[i] = n;
   }
-  const side = new Uint8Array(N);
+  const side = new Uint8Array(N),
+    pieceAt: (Piece | undefined)[] = new Array(N);
   rules.plateaus.forEach((p, n) => {
     for (let i = 0; i < N; i++) if (p.zones.includes(zone(i))) side[i] = n + 1;
+    for (const { piece, ring } of cliffOf(p, zones).pieces)
+      for (let i = 0; i < N; i++)
+        if (!side[i] && inside(at(i), ring)) {
+          side[i] = n + 1;
+          pieceAt[i] = piece;
+        }
   });
 
   const toSea = far((i) => salt[i] === 1);
@@ -289,6 +306,9 @@ export function makeElevation(
       wish[i] = mix(wish[i], Math.max(wish[i], l.height), ease(1 - d / l.reach));
     }
   }
+  /** What a piece of a plateau says about a spot of it. */
+  const given = (i: number): number | undefined =>
+    pieceAt[i] && ('wl'.includes(letter[i]) ? pieceAt[i].river : pieceAt[i].height);
   const river = (i: number): boolean => !!rule.get(zone(i))?.river && 'wl'.includes(letter[i]);
   const none = new Uint8Array(N);
   const soft = settle(
@@ -301,7 +321,8 @@ export function makeElevation(
   const land = settle(
     wish,
     26,
-    (i) => (salt[i] ? 0 : lakeAt[i] >= 0 ? rules.waters[lakeAt[i]].level : river(i) ? wish[i] : undefined),
+    (i) =>
+      salt[i] ? 0 : lakeAt[i] >= 0 ? rules.waters[lakeAt[i]].level : (given(i) ?? (river(i) ? wish[i] : undefined)),
     () => false,
     side,
   );
@@ -420,6 +441,33 @@ export function outline(zones: ZoneShape[], ids: string[]): Point[][] {
     out.push(run);
   }
   return out;
+}
+
+/** The cliff of a plateau: the border of its zones, led along the line of each of its pieces. And the ring of every piece. */
+export function cliffOf(
+  plateau: ElevationRules['plateaus'][number],
+  zones: ZoneShape[],
+): { rings: Point[][]; pieces: { piece: Piece; ring: Point[] }[] } {
+  const rings = outline(zones, plateau.zones),
+    pieces: { piece: Piece; ring: Point[] }[] = [];
+  for (const piece of plateau.pieces ?? []) {
+    const [a, b] = [piece.line[0], piece.line.at(-1)!].map((p) => p.join()),
+      n = rings.findIndex((r) => [a, b].every((k) => r.some((p) => p.join() === k)));
+    if (n < 0)
+      throw new Error(`${plateau.id}: the line of ${piece.id} has to begin and end on a corner of its border.`);
+    const ring = rings[n],
+      from = ring.findIndex((p) => p.join() === a),
+      turned = [...ring.slice(from), ...ring.slice(0, from)],
+      to = turned.findIndex((p) => p.join() === b),
+      // the two ways from one end to the other: the shorter one is what the line takes the place of
+      there = turned.slice(0, to + 1),
+      back = [...turned.slice(to), turned[0]],
+      [old, rest] = there.length < back.length ? [there, back] : [back.reverse(), there.reverse()],
+      middle = piece.line.slice(1, -1);
+    rings[n] = [...rest.slice(0, -1), ...piece.line.slice(0, -1)];
+    pieces.push({ piece, ring: [...old, ...middle.reverse()] });
+  }
+  return { rings, pieces };
 }
 
 /** What Deovandski changed in the editor, as one item: `"1200-1420": 310` is the ground on a spot of the grid, in metres, and

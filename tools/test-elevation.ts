@@ -51,7 +51,7 @@ test('reading between the spots gives the examples, for a program in another lan
 
 test('the cliff around the Buhraies Plains is about 2 km, and no slope', () => {
   assert.ok(h.onTop(2278, 530));
-  assert.ok(!h.onTop(2294, 530));
+  assert.ok(!h.onTop(2310, 640));
   const drops: number[] = [];
   for (const ring of file.cliffs[0].rings)
     for (const [n, [x, y]] of ring.entries()) {
@@ -76,10 +76,22 @@ test('the places are as Deovandski and the World Lore say', () => {
   // "Aldemeri has some. Freeish and South around there too. A endless fog as well. Tasty leaf has some."
   for (const id of ['aldemeri', 'freeish', 'endlessfog', 'tastyleaf'])
     if (!(id in changes)) assert.ok(town(id) > 100 && town(id) < 500, `${id} ${town(id)}`);
-  // the lower half of Waterfall is at the foot of the cliff
-  assert.ok(town('waterfall') < 60);
   for (const p of world.places.filter((q: Item) => q.kind === 'city'))
     assert.ok(file.places.some((o) => o.id === p.id) || h.at(p.x, p.y) < -500, p.id);
+});
+
+test('the cliff runs between the two halves of Waterfall', () => {
+  // Deovandski, 2027-01-01, asked about it: "Yes, ask them". The World Lore counts 10,764 steps of 20 cm between the two
+  const levels = JSON.parse(text('drafts/layouts/waterfall.json')).districts as Item[],
+    [upper, lower] = ['level-1', 'level-2'].map((id) => levels.find((l) => l.id === id)!);
+  const corners = (l: Item): Point[] => l.points as Point[];
+  for (const p of corners(upper)) assert.ok(h.onTop(...p), `upper city ${p}`);
+  for (const p of corners(lower)) assert.ok(!h.onTop(...p), `lower city ${p}`);
+  const middle = (l: Item): number => corners(l).reduce((sum, p) => sum + h.at(...p), 0) / corners(l).length;
+  if (Object.keys(changes).some((k) => spotOf(k))) return; // brushed since
+  assert.ok(Math.abs(middle(upper) - middle(lower) - Number(upper.height)) < 15, `${middle(upper)}, ${middle(lower)}`);
+  // the town's own height is its lowest ground, which its levels are measured from
+  assert.ok(Math.abs(town('waterfall') - middle(lower)) < 5);
 });
 
 test('the mountains are as high as the numbers on the map', () => {

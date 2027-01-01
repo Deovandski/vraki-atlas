@@ -5,6 +5,7 @@
   "Heights are metres above the sea, spots are units of the 4000 x 2000 map, and a unit is 1.5 km.",
   "'zones': how high the ground of a zone is, and its 'relief': the metres between a valley and a hilltop. 'river' is a zone that falls to the sea by that many cm a km.",
   "'plateaus': zones that stand above a cliff. The cliff follows their border.",
+  "'pieces' of a plateau: ground past that border that is on top as well. The cliff follows 'line' there, 'height' is its dry ground and 'river' the bed of its rivers.",
   "'ridges': the crest of a mountain as [x, y, metres], and how far its foot reaches. 'paint' is the painted ground that it keeps to (drafts/scenery.json), 'rim' the round edge of a crater.",
   "'peaks': the exact tops, because the grid can miss one.",
   "'waters': how high a lake stands, and the metres of water where it is deepest. 'seas': the same for each sea. In between, the sea is as deep as its paint is dark (sea-shade.json).",
@@ -57,7 +58,10 @@
   {"id": "woodland", "height": 620, "relief": 200, "basis": "proposed", "source": "The way out of the map to the south-west, at the foot of the rocks"}
  ],
  "plateaus": [
-  {"id": "buhraies-plains", "name": "Buhraies Plains", "zones": ["buhraies-plains-west", "buhraies-plains-east", "tolerideme-sea"], "basis": "stated", "source": "HusbandOutWorld, Land.md: an average cliff of 2 km"}
+  {"id": "buhraies-plains", "name": "Buhraies Plains", "zones": ["buhraies-plains-west", "buhraies-plains-east", "tolerideme-sea"], "basis": "stated", "source": "HusbandOutWorld, Land.md: an average cliff of 2 km",
+   "pieces": [
+    {"id": "waterfall-upper-city", "line": [[2290, 582], [2362, 601], [2402, 602]], "height": 2174, "river": 2165, "basis": "proposed", "source": "Deovandski, 2027-01-01, asked whether the cliff should run between the two halves of Waterfall: \"Yes, ask them\". Where exactly is Claude's line, through the Halfway Inn. The upper city is 2,153 m above the lower one (drafts/layouts/waterfall.json)"}
+   ]}
  ],
  "ridges": [
   {"id": "fuhrair-north", "paint": "mi", "reach": 125, "line": [[1473, 0, 6000], [1470, 60, 6000], [1487, 110, 7600], [1500, 170, 9000], [1504, 217, 7200], [1497, 275, 4200], [1484, 333, 2000], [1478, 395, 700]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
@@ -129,7 +133,8 @@
   {"id": "fuhrair", "height": 6000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
   {"id": "gandew", "height": 4000, "basis": "proposed", "source": "The lowest of its three terraces (height on level-1 in drafts/layouts/gandew.json). The ground at its pin is near the top of the mountain"},
   {"id": "old-fuhrair", "height": 5000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
-  {"id": "sundeath", "height": 2000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"}
+  {"id": "sundeath", "height": 2000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "waterfall", "height": 21, "basis": "proposed", "source": "Its lower city, as Gandew's is its lowest terrace. The upper city is 2,153 m higher (height on level-1 in drafts/layouts/waterfall.json). The ground at its pin is the upper city"}
  ],
  "specks": [
   {"id": "forway-lake-south", "at": [1875, 1470], "reach": 25}
