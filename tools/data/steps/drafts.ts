@@ -1,7 +1,8 @@
 // What isn't official yet, from drafts/ in this repository, in one file for the editor:
 //   drafts.json       the official zones, every drafts/layouts/<id>.json, drafts/unplaced.json, drafts/factions.json,
 //                     drafts/pixel.json (how the city views are drawn), drafts/sides.json (the second views), the
-//                     bandits set by hand (danger/danger.json), the game's backers, and where the pictures went
+//                     bandits set by hand (danger/danger.json), the heights changed by hand (elevation/changes.json), the
+//                     game's backers, and where the pictures went
 import fs from 'node:fs';
 import path from 'node:path';
 import { DRAFTS, OUT, ROOT, json } from '../shared.ts';
@@ -22,6 +23,7 @@ export default async function drafts(): Promise<void> {
     pixel: json(path.join(DRAFTS, 'pixel.json')),
     second: json(path.join(DRAFTS, 'sides.json')),
     bandits: (json(path.join(ROOT, 'danger', 'danger.json')) as { set: unknown[] }).set,
+    elevation: json(path.join(ROOT, 'elevation', 'changes.json')),
     backers: await backers(),
   };
   const ids = new Set(zones.map((z) => z.id));

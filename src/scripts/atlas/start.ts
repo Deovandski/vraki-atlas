@@ -19,6 +19,8 @@ export interface Drafts {
   unplaced?: Item[];
   bandits?: Item[];
   backers?: Item[];
+  /** The heights Deovandski changed (elevation/changes.json). */
+  elevation?: Item;
   pixel?: Looks;
   second?: App['second'];
   factions?: Record<'factions' | 'holds' | 'events' | 'bases', Item[]> & { world: WorldEvent[] };
@@ -40,9 +42,9 @@ export const from =
   };
 
 export function begin({ official, world, travel, drafts }: Loaded, base: string): Begun {
-  const { zones, layouts, unplaced, factions, bandits, backers } = drafts;
+  const { zones, layouts, unplaced, factions, bandits, backers, elevation } = drafts;
   return {
-    atlas: new Atlas({ world, zones, layouts, unplaced, factions, bandits, backers }, official.commit),
+    atlas: new Atlas({ world, zones, layouts, unplaced, factions, bandits, backers, elevation }, official.commit),
     world,
     travel,
     official,

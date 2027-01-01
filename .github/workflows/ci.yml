@@ -39,6 +39,9 @@ jobs:
       # HusbandOutWorld and the games copy views/, so it has to be what the layouts give.
       - name: The city views are up to date
         run: npm run views -- --check
+      # The heights and depths of the map follow from their rules and from what was changed in the editor.
+      - name: The heights are up to date
+        run: npm run elevation -- --check
       # Vraki-Wanderer copies models/ and runs nothing, so the files have to be what the shapes give.
       - name: The 3D models are sound and up to date
         run: npm run models -- --check

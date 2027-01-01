@@ -20,3 +20,4 @@ Where the ideas came from: games, places, history and methods. When an idea come
 | The Lenders of Vraki | The zoom from a dot to a town, and the look of the portraits | [04](04-towns-from-above.md), [08](08-four-hundred-thousand-people.md) |
 | The Bahyum-meter on husbandoutworld.com | Working something out from the date, the same for everyone | [06](06-places-that-never-stay-the-same.md), [11](11-weather-from-the-date.md) |
 | Snow on the Sahara, the oases of the Tarim Basin and Singapore's sea almonds | Winter in the desert, and trees that turn where it's always warm | [16](16-four-seasons-on-one-map.md) |
+| The colours of school atlases, the contour lines of hiking maps, and the way ANUDEM and the United States' survey keep cliffs and lakes | How the heights are shown, and what is kept beside the grid | [22](22-how-high-the-ground-is.md) |

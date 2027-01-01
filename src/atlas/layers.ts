@@ -46,6 +46,7 @@ export const LAYERS: readonly Layer[] = inOrder<Layer>([
   { id: 'daylight', title: 'Day and night', order: 160, group: 'sky', view: 'both', moves: true },
   { id: 'districts', title: 'Districts', order: 55, group: 'places', view: 'both', off: true },
   { id: 'economy', title: 'Economic regions', order: 74, group: 'colour', view: 'world', off: true },
+  { id: 'elevation', title: 'Heights and depths', order: 71, group: 'colour', view: 'world', off: true, own: true, later: true },
   { id: 'factions', title: 'Factions, by year', order: 80, group: 'colour', view: 'world', off: true, byYear: true },
   { id: 'flingas', title: 'Flingas', order: 110, group: 'moves', view: 'world', moves: true },
   { id: 'landmarks', title: 'Landmarks in cities', order: 50, group: 'places', view: 'world' },

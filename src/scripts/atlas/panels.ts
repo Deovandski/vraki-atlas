@@ -370,6 +370,9 @@ export function selectedPanel(app: App, el: HTMLElement): void {
         field('People', number('pop', it.pop)),
         `<label class="check"><input type="checkbox" name="ruins"${it.ruins ? ' checked' : ''}><span>Only ruins now</span></label>`,
       );
+    const high = app.heights?.townHeight(id);
+    if (high)
+      fields.push(field('Metres above the sea', number('own-height', high.own, `placeholder="${high.ground}"`)));
     if (noSharedBoat(app.travel, id))
       fields.push(
         '<p class="quiet field--wide">No Shared Boat or Shared Wagon goes here, only private ones. To change that, say so in the note.</p>',
@@ -567,6 +570,10 @@ export function editField(
     const spot = act.spotOf(it);
     if (!spot || value === '' || !Number.isFinite(no)) return wrong('X and Y are numbers.');
     return hands.moveTo(key, name === 'x' ? [no, spot[1]] : [spot[0], no]);
+  }
+  if (name === 'own-height') {
+    if (value !== '' && !(Math.abs(no) <= 12000)) return wrong('That is a number of metres.');
+    return app.heights!.setTown(splitKey(key).id, value === '' ? null : Math.round(no));
   }
   let target: Key = key,
     item: Item = { ...it };

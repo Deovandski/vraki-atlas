@@ -22,6 +22,7 @@ How to use it is on the site's About page ([src/components/Guide.astro](src/comp
 | Factions, 680 to 1390 A.G. (approved 2026-12-24, apart from what is marked proposed) | [drafts/factions.json](drafts/factions.json). Its `_about` explains the fields. |
 | How dangerous the ground is in any year, and what a traveller meets on the roads, for every game (a draft) | [danger/](danger), shown in the editor's Danger panel. The format is in its README. |
 | How every project is translated, how each name is spelled in fourteen languages, and what isn't settled yet | [translations/](translations), shown on the site's Translations page. The format is in its [README](translations/README.md). |
+| How high the ground is and how deep the seas and lakes are, every 15 km of the map, for every game (a draft) | [elevation/](elevation). The finished file is [elevation/made/elevation.json](elevation/made/elevation.json), changed on the map with the layer Heights and depths. The format is in its [README](elevation/README.md). |
 | How long Winga mail takes, and what every game keeps about it | [world/travel.json](world/travel.json) (`winga_mail`), shown on the site's Mail page, with a map of the ways, the rest stops, the Wingas and the weather. |
 | Names waiting for a spot | [drafts/unplaced.json](drafts/unplaced.json) |
 | The game's backers, with their bonuses and catches (approved 2026-12-24; game design, not lore) | [The-Lenders-of-Vraki](https://github.com/Deovandski/The-Lenders-of-Vraki), `data/backers.json`. Copied at every build, never kept here. |
@@ -80,6 +81,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run check` | Type check |
 | `npm run data` | Gathers what the site shows: the official map, its pictures from HusbandOutWorld and the game's backers (`-- --lore <folder>` and `-- --game <folder>` for clones on this computer) |
 | `npm run dev` | The site, live, while editing |
+| `npm run elevation` | Works out the heights and depths of the map again (`-- --check` only looks, and CI runs that; `-- --look out.png` draws the map, and `-- --grid` compares rougher grids) |
 | `npm run facts` | Checks the fact sheets and writes their examples again (`-- --check` only looks, and CI runs that; `-- --made <file>` checks what a game made) |
 | `npm run format` | Lays the scripts out, one item per line (CI checks it) |
 | `npm run life` | Draws the sprites of what moves again (`-- --check` only looks, and CI runs that; `-- --look out.png` puts them all in one picture) |

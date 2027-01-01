@@ -39,7 +39,7 @@ export class Hands {
   tap(at: Point, target: Element): boolean {
     const { app } = this,
       armed = app.armed;
-    if (armed?.kind === 'spot') {
+    if (armed?.kind === 'spot' || armed?.kind === 'brush') {
       armed.put(at);
       return true;
     }
@@ -66,6 +66,7 @@ export class Hands {
     this.kept = false;
     const { app } = this,
       key = app.selected;
+    if (app.armed?.kind === 'brush') return app.armed.grab(from);
     if (!key || app.armed) return null;
     const between = target.closest<SVGGElement>('[data-between]');
     if (between) {

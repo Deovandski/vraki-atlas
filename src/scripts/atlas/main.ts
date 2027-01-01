@@ -17,10 +17,11 @@ import { AUTHOR } from '../../atlas/credits.ts';
 import { isDistrict } from '../../atlas/districts.ts';
 import { paceOf } from '../../atlas/pace.ts';
 import { BY_YEAR, hiddenLayers, savedLayers, type SavedLayers } from '../../atlas/layers.ts';
-import { COLOURS, NEAR, SETS, hiddenBy } from '../../atlas/layer-groups.ts';
+import { COLOURS, NEAR, SETS, hiddenBy, switchColour } from '../../atlas/layer-groups.ts';
 import { trail, waysIn } from '../../atlas/enter.ts';
 import { changeRows } from '../../atlas/words.ts';
 import { isPixel } from '../../atlas/towns.ts';
+import type { ElevationFile } from '../../atlas/relief.ts';
 import type { Travel } from '../../atlas/travel.ts';
 import { LOOK_KEY as LOOK, WORK_KEY as WORK } from '../../lib/kept.ts';
 import type { App, Official, World } from './app.ts';
@@ -78,6 +79,7 @@ async function start(): Promise<void> {
     levels: { drawn: typeof import('./draw-danger.ts'); data: import('./draw-danger.ts').Data } | undefined,
     stores: typeof import('./draw-shops.ts') | undefined,
     stood: import('./draw-models.ts').Models | undefined,
+    heights: import('./elevation.ts').Elevation | undefined,
     tries: import('./try-out.ts').TryOut | undefined;
   const sideWords = (id: string): string => {
     const side = app.second.sides.find((s) => s.id === id)!;
@@ -300,7 +302,9 @@ async function start(): Promise<void> {
         ? stores?.about(app)
         : id === 'models'
           ? stood?.under()
-          : areas?.choices(app, id)) ?? '';
+          : id === 'elevation'
+            ? heights?.under()
+            : areas?.choices(app, id)) ?? '';
   const views: Record<string, (app: App, el: HTMLElement) => void> = {
     layers: (app, el) => groups.layersPanel(app, el, underLayer),
     add: (app, el) => panels.addPanel(app, el, shut?.shutPlaces),
@@ -313,6 +317,17 @@ async function start(): Promise<void> {
   /** The layers whose script loads when they are first shown, or when their panel is opened. */
   const loads: Record<string, () => void> = {
     danger: () => withPerils(() => {}),
+    elevation: () => {
+      if (heights) return;
+      const all = Promise.all([import('./elevation.ts'), get('elevation.json'), get('scenery.json')]);
+      loading('the heights', all, 'elevation').then(([{ Elevation }, file, scenery]) => {
+        if (heights) return;
+        map.heights = heights = new Elevation(app, map, file as ElevationFile, scenery as { rows: string[] });
+        Object.assign(actions, heights.actions());
+        app.heights = heights;
+        app.redraw();
+      }, notLoaded('The heights'));
+    },
     factions: () => withAges(() => {}),
     'mail-ways': () =>
       withTries((tries) => {
@@ -406,6 +421,8 @@ async function start(): Promise<void> {
     if (app.armed) {
       $('#banner-words').textContent = app.armed.words;
       $('[data-do="finish"]').hidden = app.armed.kind !== 'shape';
+      // a stroke is kept as soon as it is made, so there is nothing to cancel
+      $('[data-do="cancel"]').textContent = app.armed.kind === 'brush' ? 'Done' : 'Cancel';
     }
   }
   /** The way back out, in the bar while a place is open: the world map, the place, and what is open in it. */
@@ -731,6 +748,15 @@ async function start(): Promise<void> {
     const { list } = splitKey(key),
       l = layoutList(list),
       item = atlas.get(key) ?? atlas.base.get(key);
+    if (list === 'elevation') {
+      if (app.view !== 'world') app.open('world');
+      groups.state.open.add('colour');
+      switchColour('elevation', true, app.hidden, groups.state.many);
+      openPanel('layers');
+      const box = heights?.changedBox();
+      if (box) map.show(box);
+      return;
+    }
     if (list === 'backers') {
       app.game.backer = splitKey(key).id;
       openPanel('backers');
@@ -869,7 +895,7 @@ async function start(): Promise<void> {
         groups.state.done = Number(input.value);
         $('#o-done').textContent = input.value;
         ring();
-      }
+      } else heights?.slide(input);
       return;
     }
     if (panel === 'add' && input.name in panels.add && input.tagName === 'INPUT') {
@@ -920,6 +946,8 @@ async function start(): Promise<void> {
       if (input.checked) app.hidden.delete(value);
       else app.hidden.add(value);
       loads[value]?.();
+    } else if (heights?.choose(input)) {
+      return app.redraw();
     } else if (groups.choose(app, input)) {
       loadShown();
       ring();
@@ -1058,17 +1086,20 @@ async function start(): Promise<void> {
   });
 
   map.onhover = (at) => {
+    heights?.hover(at);
     if (!at || app.side) {
       where.textContent = '';
       return;
     }
     const units = app.view !== 'world' && atlas.frame(app.view)?.space === 'local' ? ' m' : '';
-    where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}`;
+    const high = app.view === 'world' && !app.hidden.has('elevation') ? heights?.words(at) : '';
+    where.textContent = `x ${Math.round(at[0])}${units}, y ${Math.round(at[1])}${units}${high && `: ${high}`}`;
   };
   // What is at a spot, in the line under the map. A creature that is pressed there shows where it lives.
   map.onpress = (key, at) =>
     withTries((tries) =>
       said.replaceChildren(
+        ...(app.hidden.has('elevation') || !heights ? [] : [`${heights.words(at)}. `]),
         tries.at(key, at, areas, levels, (it) => {
           app.region.creature = splitKey(it as Key).id;
           app.hidden.delete('creatures');

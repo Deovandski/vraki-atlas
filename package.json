@@ -17,6 +17,7 @@
     "translations": "node tools/translations.ts",
     "facts": "node tools/facts.ts",
     "danger": "node tools/danger.ts",
+    "elevation": "node tools/elevation.ts",
     "people": "node tools/people.ts",
     "profiles": "node tools/profiles.ts",
     "weather": "node tools/weather.ts",
