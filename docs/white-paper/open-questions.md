@@ -44,6 +44,10 @@ Each question is also in an issue on GitHub, with its options and what each of t
 | How often does a patrol come by, and how many go together? Do Gandew's guards patrol alone? | [19](19-things-to-walk-around.md) | [#131](https://github.com/Deovandski/vraki-atlas/issues/131) |
 | Where do guards stand, and how many go together in Sanbi and in Freeish? | [19](19-things-to-walk-around.md) | [#131](https://github.com/Deovandski/vraki-atlas/issues/131) |
 | How many Cruros live in Sanbi? The Atlas has 1 in 100 | [19](19-things-to-walk-around.md) | [#130](https://github.com/Deovandski/vraki-atlas/issues/130) |
+| How high are Blood Lakes and Sweetlake? They are drawn at 1,100 and 700 metres | [22](22-how-high-the-ground-is.md) | [#157](https://github.com/Deovandski/vraki-atlas/issues/157) |
+| Does the wind read the new map of the heights? The wind over land would change by about 5% on average, and the weather not at all | [22](22-how-high-the-ground-is.md) | [#157](https://github.com/Deovandski/vraki-atlas/issues/157) |
+| Is Lukewarm Lake as deep as Lake Baikal? | [22](22-how-high-the-ground-is.md) | [#157](https://github.com/Deovandski/vraki-atlas/issues/157) |
+| Do hills and river beds smaller than 15 km stay each game's own? | [22](22-how-high-the-ground-is.md) | [#157](https://github.com/Deovandski/vraki-atlas/issues/157) |
 | Do the heights on the world map count for the mountains, or the ones that the wind uses? And may the ground get finer than one height every 75 km? | [11](11-weather-from-the-date.md) | [#124](https://github.com/Deovandski/vraki-atlas/issues/124) |
 | How does a main road cross a river: on a bridge or through a ford? And how does it bend between two circles? | [14](14-where-roads-meet-streets.md) | [#126](https://github.com/Deovandski/vraki-atlas/issues/126) |
 | Should the line of a boat on the map follow the water, as the boats themselves do? | [13](13-a-map-that-moves.md) | [#126](https://github.com/Deovandski/vraki-atlas/issues/126) |

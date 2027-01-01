@@ -4,11 +4,11 @@
 //   node tools/apply.ts vraki-atlas-2026-12-24-1530.json --write   do it
 //   … --game ../The-Lenders-of-Vraki                              also needed when a backer changed
 //
-// Places, unnamed villages and road circles go into world/world-map.json, and zones into world/zones.json. Layouts,
-// factions and the names waiting for a spot are still drafts, so they go into drafts/. The backers go into
-// data/backers.json of The-Lenders-of-Vraki. It changes files only: look at the diff (changed layouts have their pictures
-// in views/ drawn again too, and a changed map its list of paths), follow what it asks for, and open a pull request. The
-// reading and writing is src/atlas/apply.ts.
+// Places, unnamed villages and road circles go into world/world-map.json, zones into world/zones.json, and heights into
+// elevation/changes.json. Layouts, factions and the names waiting for a spot are still drafts, so they go into drafts/. The
+// backers go into data/backers.json of The-Lenders-of-Vraki. It changes files only: look at the diff (changed layouts have
+// their pictures in views/ drawn again too, and a changed map its list of paths), follow what it asks for, and open a pull
+// request. The reading and writing is src/atlas/apply.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +58,11 @@ list('Notes from Deovandski:', notes);
 if (write && done.some((d) => d.includes('layout'))) {
   const { views } = await import('./views.ts');
   console.log(`\nviews/: ${(await views()).length} files drawn again. Look at the pictures in the diff.`);
+}
+// The heights on the map are worked out from the rules and these changes.
+if (write && done.some((d) => d.includes('elevation/'))) {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [path.join(ROOT, 'tools', 'elevation.ts')], { stdio: 'inherit' });
 }
 // The boats keep to the water of the cities' pictures, so a changed layout can change their ways.
 if (write && done.some((d) => d.includes('layout') || /^\w+ (places|unnamed|circles|zones)\//.test(d))) {

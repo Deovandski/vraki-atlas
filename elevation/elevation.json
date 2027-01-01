@@ -1,0 +1,137 @@
+{
+ "format": 1,
+ "_about": [
+  "The rules behind the default heights and depths of the world map. `npm run elevation` works out elevation/made/elevation.json from them, and README.md here explains it.",
+  "Heights are metres above the sea, spots are units of the 4000 x 2000 map, and a unit is 1.5 km.",
+  "'zones': how high the ground of a zone is, and its 'relief': the metres between a valley and a hilltop. 'river' is a zone that falls to the sea by that many cm a km.",
+  "'plateaus': zones that stand above a cliff. The cliff follows their border.",
+  "'ridges': the crest of a mountain as [x, y, metres], and how far its foot reaches. 'paint' is the painted ground that it keeps to (drafts/scenery.json), 'rim' the round edge of a crater.",
+  "'peaks': the exact tops, because the grid can miss one.",
+  "'waters': how high a lake stands, and the metres of water where it is deepest. 'seas': the same for each sea. In between, the sea is as deep as its paint is dark (sea-shade.json).",
+  "'lifts': hills that are higher than the rest of their zone. 'spots': ground that a town needs at one height.",
+  "'places': towns whose own height isn't that of the ground at their pin.",
+  "'specks': spots that were read as land by mistake, and are sea.",
+  "'basis' is drawn (on Deovandski's map), stated (in the World Lore) or proposed (Claude's number, which waits for Deovandski). Where Deovandski said in words how hilly a place is, the source has those words, and the number is still a proposal.",
+  "What Deovandski changes in the editor is in changes.json and always wins."
+ ],
+ "step": 10,
+ "zones": [
+  {"id": "hifuna", "height": 110, "relief": 60, "basis": "proposed", "source": "Dead flat ground north of the cliff, with lakes that stand still"},
+  {"id": "cruro-swamps", "river": 3, "relief": 4, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Sanbi and Forway does not have much elevation. Neither cruros.\""},
+  {"id": "fost-run", "river": 5, "relief": 6, "basis": "proposed", "source": "A river zone: it falls gently to the harbor at Fostwater"},
+  {"id": "shared-delta", "river": 1, "relief": 2, "basis": "proposed", "source": "A delta is almost level (Syvitski and others, 2009)"},
+  {"id": "forkwaters", "river": 4, "relief": 8, "basis": "proposed", "source": "Lowland rivers fall a few cm a km (Pantanal)"},
+  {"id": "freeish-bay", "river": 6, "relief": 20, "basis": "proposed", "source": "The bay and its streams"},
+  {"id": "blood-lakes", "height": 1180, "relief": 220, "basis": "proposed", "source": "The World Lore calls them mountain lakes (Land.md, Water Regions; Fauna.md, Food Chains)"},
+  {"id": "sweetlake", "height": 760, "relief": 60, "basis": "proposed", "source": "The World Lore calls it a cold mountain lake (Fauna.md, Food Chains)"},
+  {"id": "midridge-ponds", "height": 300, "relief": 60, "basis": "proposed", "source": "Ponds at the edge of the desert"},
+  {"id": "lukewarm-lake", "height": 120, "relief": 30, "basis": "proposed", "source": "The shore of a lake that lies low between the plains and the mountains"},
+  {"id": "tolerideme-sea", "height": 2200, "relief": 30, "basis": "proposed", "source": "It lies on the plateau, above its edge of about 2 km"},
+  {"id": "boiling-lake", "height": 900, "relief": 300, "basis": "proposed", "source": "The crater of Endlessboil"},
+  {"id": "flatland-oasis", "height": 220, "relief": 70, "basis": "proposed", "source": "Low enough for water to reach the surface, at the foot of the mountains"},
+  {"id": "fuhrair-mountains-north", "height": 900, "relief": 900, "basis": "proposed", "source": "The feet of the mountains. The ridges do the rest"},
+  {"id": "fuhrair-mountains-south", "height": 850, "relief": 850, "basis": "proposed", "source": "The feet of the mountains. The ridges do the rest"},
+  {"id": "nari-mountains", "height": 850, "relief": 650, "basis": "proposed", "source": "The feet of the mountains. The ridges do the rest"},
+  {"id": "buhraies-plains-west", "height": 2230, "relief": 60, "basis": "proposed", "source": "The plateau: an average cliff of 2 km around it (Land.md)"},
+  {"id": "buhraies-plains-east", "height": 2240, "relief": 90, "basis": "proposed", "source": "The plateau: an average cliff of 2 km around it (Land.md)"},
+  {"id": "endlessboil", "height": 900, "relief": 450, "basis": "proposed", "source": "The foot of its crater"},
+  {"id": "gandew-desert-sunpathing", "height": 480, "relief": 90, "basis": "proposed", "source": "Inland sand deserts lie at several hundred metres (Taklamakan)"},
+  {"id": "gandew-desert-south", "height": 430, "relief": 90, "basis": "proposed", "source": "Inland sand deserts lie at several hundred metres (Taklamakan)"},
+  {"id": "gandew-desert-open", "height": 560, "relief": 110, "basis": "proposed", "source": "Inland sand deserts lie at several hundred metres (Taklamakan)"},
+  {"id": "midridge", "height": 360, "relief": 110, "basis": "proposed", "source": "Between the desert and the trees"},
+  {"id": "plains-west", "height": 105, "relief": 35, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Sanbi and Forway does not have much elevation. Neither cruros.\""},
+  {"id": "plains-middle", "height": 80, "relief": 35, "basis": "proposed", "source": "Falls from Forway to the coast"},
+  {"id": "plains-east", "height": 50, "relief": 30, "basis": "proposed", "source": "Falls from Forway to the coast"},
+  {"id": "cruro-forests-north", "height": 260, "relief": 220, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Tasty leaf has some.\""},
+  {"id": "cruro-forests-east", "height": 35, "relief": 25, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Sanbi and Forway does not have much elevation. Neither cruros.\""},
+  {"id": "sanbi-forests-west", "height": 35, "relief": 25, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Sanbi and Forway does not have much elevation. Neither cruros.\""},
+  {"id": "sanbi-forests-east", "height": 170, "relief": 160, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Aldemeri has some.\""},
+  {"id": "triangle-forests-north", "height": 80, "relief": 70, "basis": "proposed", "source": "Low coast"},
+  {"id": "triangle-forests-south", "height": 70, "relief": 60, "basis": "proposed", "source": "Low coast"},
+  {"id": "freeish-forests-north", "height": 280, "relief": 200, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Freeish and South around there too.\""},
+  {"id": "freeish-forests-east", "height": 240, "relief": 190, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Freeish and South around there too.\""},
+  {"id": "freeish-forests-south", "height": 360, "relief": 240, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Freeish and South around there too.\""},
+  {"id": "freeish-forests-west", "height": 600, "relief": 240, "basis": "proposed", "source": "It climbs from Freeish to the mountain lakes"},
+  {"id": "delta-forests", "height": 55, "relief": 40, "basis": "proposed", "source": "Low ground beside the delta"},
+  {"id": "endless-forest", "height": 330, "relief": 260, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"A endless fog as well.\""},
+  {"id": "woodland", "height": 620, "relief": 200, "basis": "proposed", "source": "The way out of the map to the south-west, at the foot of the rocks"}
+ ],
+ "plateaus": [
+  {"id": "buhraies-plains", "name": "Buhraies Plains", "zones": ["buhraies-plains-west", "buhraies-plains-east", "tolerideme-sea"], "basis": "stated", "source": "HusbandOutWorld, Land.md: an average cliff of 2 km"}
+ ],
+ "ridges": [
+  {"id": "fuhrair-north", "paint": "mi", "reach": 125, "line": [[1473, 0, 6000], [1470, 60, 6000], [1487, 110, 7600], [1500, 170, 9000], [1504, 217, 7200], [1497, 275, 4200], [1484, 333, 2000], [1478, 395, 700]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "fuhrair-east-peak", "paint": "mi", "reach": 85, "line": [[1555, 540, 5500], [1515, 562, 4300], [1455, 575, 4300], [1380, 575, 5000]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "fuhrair-south", "paint": "mi", "reach": 115, "line": [[1380, 570, 5000], [1329, 646, 5000], [1267, 708, 4900], [1183, 821, 5300], [1130, 910, 5500], [1092, 975, 4700], [1050, 1050, 3600], [1020, 1120, 1900]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "gandew", "reach": 200, "line": [[400, 170, 6000]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "sundeath", "reach": 80, "line": [[380, 1040, 2000]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "nari-north", "reach": 120, "line": [[950, 1285, 2200], [905, 1350, 2800], [860, 1420, 3000], [800, 1500, 2500], [770, 1560, 1700]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "nari-south", "reach": 130, "line": [[650, 1605, 2900], [590, 1660, 3500], [520, 1720, 3100], [470, 1790, 2200]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "nari-hill-1", "reach": 55, "line": [[697, 1355, 1700]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "nari-hill-2", "reach": 50, "line": [[835, 1612, 1500]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "nari-hill-3", "reach": 45, "line": [[950, 1560, 1300]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "nari-hill-4", "reach": 45, "line": [[790, 1755, 1500]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "nari-hill-5", "reach": 55, "line": [[655, 1812, 1800]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "nari-hill-6", "reach": 55, "line": [[510, 1825, 1800]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "nari-hill-7", "reach": 35, "line": [[1055, 1325, 1000]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "south-west-rocks", "reach": 110, "line": [[285, 1915, 2000], [210, 1990, 1900]], "basis": "proposed", "source": "Painted on the world map without a height"},
+  {"id": "endlessboil", "reach": 200, "rim": 65, "line": [[3350, 1540, 3500]], "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"}
+ ],
+ "peaks": [
+  {"id": "endlessboil", "at": [3415, 1540], "height": 3500, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "fuhrair-east", "at": [1555, 540], "height": 5500, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "fuhrair-north", "at": [1470, 60], "height": 6000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "fuhrair-snow", "at": [1500, 170], "height": 9000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "fuhrair-south", "at": [1130, 910], "height": 5500, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "gandew", "at": [400, 170], "height": 6000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "nari-north", "at": [860, 1420], "height": 3000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "nari-south", "at": [590, 1660], "height": 3500, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "old-fuhrair", "at": [1329, 646], "height": 5000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "sundeath", "at": [380, 1040], "height": 2000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"}
+ ],
+ "waters": [
+  {"id": "lukewarm-lake", "zone": "lukewarm-lake", "level": 90, "deepest": 1600, "basis": "proposed", "source": "Deep like Lake Baikal, the deepest lake on Earth"},
+  {"id": "tolerideme-sea", "zone": "tolerideme-sea", "level": 2170, "deepest": 180, "basis": "proposed", "source": "A wide and cold lake on the plateau. How deep it is is a guess"},
+  {"id": "sweetlake", "zone": "sweetlake", "level": 700, "deepest": 90, "basis": "proposed", "source": "How high and how deep it is is a guess"},
+  {"id": "blood-lakes", "zone": "blood-lakes", "level": 1100, "deepest": 120, "basis": "proposed", "source": "The lore only says that they are mountain lakes. How high and how deep they are is a guess"},
+  {"id": "boiling-lake", "zone": "boiling-lake", "level": 3400, "deepest": 590, "basis": "proposed", "source": "A crater lake: Crater Lake in Oregon is 594 m deep and lies below its rim"},
+  {"id": "midridge-ponds", "zone": "midridge-ponds", "level": 280, "deepest": 12, "basis": "proposed", "source": "Ponds are shallow"}
+ ],
+ "seas": [
+  {"id": "sanbi-bay", "deepest": 3000, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "aldemeri-reach", "deepest": 2600, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "deltamouth", "deepest": 2600, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "ganyrami-bay", "deepest": 3000, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "otherside-strait", "deepest": 3800, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "eastreach", "deepest": 4000, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "badwater", "deepest": 4800, "basis": "proposed", "source": "The darkest paint of this water, on the scale of an ocean with an abyssal plain"},
+  {"id": "newland-crossing", "deepest": 5400, "basis": "proposed", "source": "The darkest paint of this water, on the scale of an ocean with an abyssal plain"},
+  {"id": "stormwater", "deepest": 4400, "basis": "proposed", "source": "The darkest paint of this water, on the scale of an ocean with an abyssal plain"},
+  {"id": "whiteland-sea", "deepest": 4300, "basis": "proposed", "source": "The darkest paint of this water, on the scale of an ocean with an abyssal plain"},
+  {"id": "midwater-coast", "deepest": 3900, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "midwater-deep", "deepest": 3900, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "fogwater-coast", "deepest": 3800, "basis": "proposed", "source": "The darkest paint of this water"},
+  {"id": "fogwater-open", "deepest": 5000, "basis": "proposed", "source": "The darkest paint of this water, on the scale of an ocean with an abyssal plain"}
+ ],
+ "trenches": [
+  {"id": "otherside-trench", "line": [[2860, 1240, 1500], [2790, 1420, 2800], [2735, 1570, 3300], [2690, 1760, 3900]], "reach": 75, "basis": "proposed", "source": "The World Lore calls Otherside Strait deep (Land.md, Water Regions), so a trench runs through it"}
+ ],
+ "lifts": [
+  {"id": "tastyleaf", "at": [3250, 250], "height": 150, "reach": 130, "basis": "proposed", "source": "Deovandski, 2027-01-01: \"Tasty leaf has some.\""}
+ ],
+ "spots": [
+  {"id": "blood", "at": [710, 1570], "height": 1100, "reach": 70, "basis": "proposed", "source": "The city stands on open ground between its mountains, not on a crest"},
+  {"id": "flatland", "at": [1460, 460], "height": 230, "reach": 60, "basis": "proposed", "source": "An oasis at the foot of the mountains"},
+  {"id": "midridge", "at": [952, 1239], "height": 520, "reach": 35, "basis": "proposed", "source": "A village at the foot of the Nari Mountains"}
+ ],
+ "places": [
+  {"id": "endlessboil", "height": 3400, "basis": "proposed", "source": "It stands by the water of its crater"},
+  {"id": "fuhrair", "height": 6000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "gandew", "height": 4000, "basis": "proposed", "source": "The lowest of its three terraces (height on level-1 in drafts/layouts/gandew.json). The ground at its pin is near the top of the mountain"},
+  {"id": "old-fuhrair", "height": 5000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"},
+  {"id": "sundeath", "height": 2000, "basis": "drawn", "source": "The heights that Deovandski wrote on the world map (world/world-map.json, heights)"}
+ ],
+ "specks": [
+  {"id": "forway-lake-south", "at": [1875, 1470], "reach": 25}
+ ]
+}

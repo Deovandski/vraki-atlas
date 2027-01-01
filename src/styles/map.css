@@ -5,6 +5,8 @@
 .atlas__ground { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .atlas__seasons { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .atlas__seasons[hidden] { display: none; }
+.atlas__heights { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.atlas__heights[hidden] { display: none; }
 .atlas__ground.has-seasons .the-map { visibility: hidden; }
 #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; user-select: none; -webkit-user-select: none; }
 /* The names in it stand to the right of their pins in every language. */

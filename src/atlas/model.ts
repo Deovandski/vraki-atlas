@@ -11,6 +11,7 @@
 //   layout:sanbi/ways/<id>    a part of a city's or village's layout (PARTS below)
 //   factions/red-winga        a faction; holds/, events/ and bases/ are its history (factions.ts)
 //   bandits/plains-west       a bandit level Deovandski set by hand, through the years (src/danger/danger.ts)
+//   elevation/heights         every height Deovandski changed on the map, as one item (brush.ts, elevation.ts)
 //   backers/red-winga         who backs the player in The Lenders of Vraki (backers.ts); game design, never lore
 //   layout:sanbi/head/sanbi   that layout's own facts: name, kind, frame, people
 // The official item is never touched. An edit sits on top of it, so taking an edit back always works.
@@ -55,6 +56,8 @@ export interface Sources {
   /** Bandit levels set by hand, from danger/danger.json. */
   bandits?: Item[];
   backers?: Item[];
+  /** The heights Deovandski changed, from elevation/changes.json. */
+  elevation?: Item;
 }
 
 /** One change in the file the editor saves. `was` and `now` hold only the fields that differ. */
@@ -153,6 +156,7 @@ export function baseItems(src: Sources): Map<Key, Item> {
   for (const list of HISTORY) put(list, src.factions?.[list]);
   put('bandits', src.bandits);
   put('backers', src.backers);
+  put('elevation', src.elevation && [src.elevation]);
   for (const layout of src.layouts ?? []) {
     const head: Item = { id: layout.id };
     for (const [k, v] of Object.entries(layout)) if (!(PARTS as readonly string[]).includes(k)) head[k] = v;

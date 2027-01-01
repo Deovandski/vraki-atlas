@@ -56,7 +56,7 @@ const offered = (app: App, group: GroupId): Layer[] =>
 const called = ({ id, title }: Layer): string => SHORT[id] ?? title;
 
 /** A few choices of which one is on, as chips. */
-const chips = (name: string, all: [string, string][], now: unknown, type = 'radio'): string =>
+export const chips = (name: string, all: [string, string][], now: unknown, type = 'radio'): string =>
   `<span class="chips">${all
     .map(
       ([value, words]) =>
@@ -64,10 +64,10 @@ const chips = (name: string, all: [string, string][], now: unknown, type = 'radi
     )
     .join('')}</span>`;
 /** The same, for something that only happens once. */
-const does = (what: string, all: [string, string][]): string =>
+export const does = (what: string, all: [string, string][]): string =>
   `<span class="chips">${all.map(([value, words]) => `<button type="button" class="chip" data-do="${what}" value="${value}" id="do-${what}-${value}">${words}</button>`).join('')}</span>`;
-const quiet = (words: string): string => `<p class="quiet">${words}</p>`;
-const range = (name: string, words: string, max: number, value: number, says: string): string =>
+export const quiet = (words: string): string => `<p class="quiet">${words}</p>`;
+export const range = (name: string, words: string, max: number, value: number, says: string): string =>
   field(
     `${words}: <output id="o-${name}">${says}</output>`,
     `<input type="range" name="${name}" id="f-${name}" min="0" max="${max}" value="${value}">`,
@@ -144,6 +144,7 @@ const UNDERS: Record<string, (app: App, choices: Choices) => string> = {
         ) + (ring.length ? range('done', 'Circles that are done', ring.length, state.done, String(state.done)) : '');
   },
   models: (app, choices) => choices?.(app, 'models') || quiet('Loading…'),
+  elevation: (app, choices) => choices?.(app, 'elevation') || quiet('Loading…'),
   shops: (app, choices) =>
     choice('shops', 'Which type of shop', choices?.(app, 'shops') ?? '') + quiet(choices?.(app, 'shops-about') ?? ''),
   'trip-planner': () => '<div id="trip-here"></div>',

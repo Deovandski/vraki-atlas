@@ -1,4 +1,5 @@
 // What the parts of the editor share.
+import type { Drag } from '../../components/reusable/pan-zoom.ts';
 import type { View } from '../../atlas/actions.ts';
 import type { Show, WorldEvent } from '../../atlas/factions.ts';
 import type { SmallRoad } from '../../atlas/gates.ts';
@@ -37,9 +38,11 @@ export interface Official {
   sketch: { size: Point; tile: number };
 }
 
-/** What the next press on the map does. A spot is done at once; a shape takes a corner per press until it's finished. */
+/** What the next press on the map does. A spot is done at once; a shape takes a corner per press until it's finished, and a
+ *  brush works until it is put away. */
 export type Armed =
   | { kind: 'spot'; words: string; put: (at: Point) => void }
+  | { kind: 'brush'; words: string; put: (at: Point) => void; grab: (from: Point) => Drag }
   | { kind: 'shape'; words: string; closed: boolean; points: Point[]; finish: (points: Point[]) => void };
 
 /** How a map behaves on another website (src/shared-map/). */
@@ -65,6 +68,11 @@ export interface App {
   selected: Key | null;
   corner: string | null;
   armed: Armed | null;
+  /** How high the towns are, once the heights are loaded (elevation.ts). */
+  heights?: {
+    townHeight: (id: string) => { own: number | null; ground: number } | null;
+    setTown: (id: string, metres: number | null) => void;
+  };
   /** Layers that are off. */
   hidden: Set<string>;
   /** Everything that moves on the map was stopped (life.ts), and stays so on the next visit. */

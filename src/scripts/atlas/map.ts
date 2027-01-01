@@ -37,6 +37,8 @@ export class MapView {
   shops: ((app: App) => string) | null = null;
   /** Draws where the 3D models stand, once that part is loaded, and what a press on one does. */
   models: { draw: () => string; press: (id: string) => void } | null = null;
+  /** The heights and depths, and the brushes that change them, once that part is loaded. */
+  heights: { draw: () => void; look: () => void } | null = null;
   /** Draws the ways of the Winga mail, once that part is loaded (try-out.ts). */
   mail: (() => string) | null = null;
   /** The road circles with a ring, and the ones that are done. */
@@ -159,6 +161,7 @@ export class MapView {
     on('mail-ways', () => (world ? (this.mail?.() ?? '') : ''));
     on('shops', () => (world ? (this.shops?.(app) ?? '') : ''));
     on('models', () => this.models?.draw() ?? '');
+    this.heights?.draw();
     on('small-roads', () => (this.onWorldMap() ? draw.smallRoads(app.atlas, app.world) : ''));
     const spots = world ? draw.places(app.atlas, look, app.second) : {};
     for (const id of ['cities', 'villages', 'pois', 'landmarks', 'unnamed']) on(id, () => spots[id] ?? '');
@@ -491,6 +494,7 @@ export class MapView {
     if (this.app.background === 'sketch' && this.onWorldMap()) this.drawTiles();
     if (this.app.view === 'world' && this.app.detail !== 'none') this.towns?.look();
     this.life?.look();
+    this.heights?.look();
     this.hands?.drawHandles();
     this.onmove();
   }

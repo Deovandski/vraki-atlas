@@ -1,6 +1,7 @@
 // Writes a saved file's changes into the JSON files they belong to, touching only the lines that change. Every list in
 // those files has one item per line, which keeps a pull request readable. No disk in here: files come in and go out as text.
 import { levelInNovels, type SetLevel } from '../danger/danger.ts';
+import { spotOf } from './elevation.ts';
 import { loreChanged, type Hold } from './factions.ts';
 import { HISTORY, PARTS, layoutList, mergeChange, type Change, type ChangeFile, type Item } from './model.ts';
 
@@ -20,7 +21,8 @@ export const WORLD = 'atlas:world/world-map.json',
   UNPLACED = 'atlas:drafts/unplaced.json',
   FACTIONS = 'atlas:drafts/factions.json',
   BACKERS = 'game:data/backers.json',
-  DANGER = 'atlas:danger/danger.json';
+  DANGER = 'atlas:danger/danger.json',
+  HEIGHTS = 'atlas:elevation/changes.json';
 export const layoutFile = (id: string) => `atlas:drafts/layouts/${id}.json`;
 
 /** JSON the way these files write it: a space after each comma and colon, and everything on one line. */
@@ -62,6 +64,20 @@ export function setLine(text: string, list: string | null, id: string | number, 
     lines.splice(open, close - open + 1, `${lines[open].replace(/\[$/, '[]')}${lines[close].trim().slice(1)}`);
   else lines.splice(open + 1, close - open - 1, ...items.map((l, i) => l + (i < items.length - 1 ? ',' : '')));
   return lines.join('\n');
+}
+
+/** The changed heights, one on each line: the spots of the grid from north to south, then the towns. */
+export function heightLines({ id, ...all }: Item): string {
+  const row = (f: string): [number, number, string] => {
+    const spot = spotOf(f);
+    return spot ? [spot[1], spot[0], ''] : [Infinity, 0, f];
+  };
+  const fields = Object.keys(all)
+    .filter((f) => all[f] !== undefined)
+    .map((f) => ({ f, at: row(f) }))
+    .sort(({ at: a }, { at: b }) => (a[0] === b[0] ? a[1] - b[1] || (a[2] < b[2] ? -1 : 1) : a[0] - b[0]))
+    .map(({ f }) => ` ${JSON.stringify(f)}: ${JSON.stringify(all[f])}`);
+  return `{\n${[` "id": ${JSON.stringify(id)}`, ...fields].join(',\n')}\n}\n`;
 }
 
 function newLayout(head: Item): string {
@@ -106,6 +122,23 @@ export function applyFile(file: ChangeFile, files: Files): Applied {
     }
     if (l?.part === 'head') {
       if (c.do === 'add') out.done.push(`add ${what}`);
+      continue;
+    }
+    if (c.in === 'elevation') {
+      const before = read(HEIGHTS),
+        official = before === undefined ? null : (JSON.parse(before) as Item),
+        { now, clash } = mergeChange(official, c),
+        fields = new Set([...Object.keys(c.now ?? {}), ...(c.drop ?? [])]);
+      if (!official || !now || !fields.size) continue;
+      if (clash.length)
+        out.asks.push(
+          `The heights: ${clash.length} of them changed in the file since. The edited values were written; check them with Deovandski.`,
+        );
+      text.set(HEIGHTS, heightLines(now));
+      out.done.push(`change ${what}: ${fields.size} heights`);
+      out.asks.push(
+        'The heights changed: look at the map with `npm run elevation -- --look <file>.png`, and when Deovandski said why, put it in the white paper.',
+      );
       continue;
     }
     const [f, list] = l

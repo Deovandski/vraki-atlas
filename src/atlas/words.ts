@@ -1,6 +1,7 @@
 // Changes in plain words, for the Changes list and tools/apply.ts.
 import { PART_WORDS, nameOf, nameOfLayout, partners } from './actions.ts';
 import type { SetLevel } from '../danger/danger.ts';
+import { spotOf } from './elevation.ts';
 import { groundName, RULINGS, stepsChanged } from './factions.ts';
 import { layoutList, splitKey, type Atlas, type Item, type Key, type ListedChange } from './model.ts';
 
@@ -60,6 +61,7 @@ export function describe(atlas: Atlas, c: ListedChange): string {
     const years = (c.now as SetLevel | null)?.years;
     return `Bandits in ${groundName(atlas, splitKey(c.key).id)}: ${years ? setInWords(years) : 'as worked out again'}`;
   }
+  if (list === 'elevation') return `Heights: ${heightsInWords(atlas, fieldsChanged(c.was, c.now), c.now)}`;
   if (list === 'holds')
     return `${name}: ${stepsChanged(c.was, c.now) || (c.was?.proposed && !c.now?.proposed ? 'approved' : 'a note')}`;
   if (c.do === 'add') {
@@ -100,6 +102,22 @@ const short = (v: unknown) =>
 const setInWords = (years: [number, number][]) =>
   years.map(([y, l]) => `${['worked out', 'Low', 'Watch out', 'High'][l]} from ${y}`).join(', ');
 
+/** Which heights were changed: how many spots of the grid, and the towns by name. */
+function heightsInWords(atlas: Atlas, fields: string[], now: Item | null): string {
+  const spots = fields.filter(spotOf).length,
+    towns = fields
+      .filter((f) => !spotOf(f))
+      .map((f) => `${nameOf(atlas, `places/${f}`)} ${now?.[f] === undefined ? 'as worked out again' : `${now[f]} m`}`);
+  return (
+    [...(spots ? [`${spots} ${spots === 1 ? 'spot' : 'spots'} of the grid`] : []), ...towns].join(', ') || 'a note'
+  );
+}
+/** What the official map has changed too. Nobody reads a list of a hundred spots, so those are counted. */
+const clashWords = (key: Key, clash: string[]): string[] => {
+  const spots = clash.filter((f) => splitKey(key).list === 'elevation' && spotOf(f));
+  return spots.length ? [`${spots.length} spots of the grid`, ...clash.filter((f) => !spots.includes(f))] : clash;
+};
+
 export interface ChangeRow {
   key: Key;
   keys: Key[];
@@ -128,7 +146,7 @@ export function changeRows(atlas: Atlas): ChangeRow[] {
         keys,
         words: describe(atlas, c),
         note: c.note,
-        clash: keys.flatMap((k) => have.get(k)!.clash),
+        clash: keys.flatMap((k) => clashWords(k, have.get(k)!.clash)),
       };
     });
 }
