@@ -60,6 +60,12 @@ So the Atlas looks for the water instead. It has a rough copy of the map's pictu
 
 A test now follows every trader's way over the whole map, and fails when a boat is on land for more than a few steps.
 
+## Busier streets in Forway
+
+In the 3D walk one meets somebody for every 16 metres of a street by day, and a covered wagon for every 130 metres of a wide one. Deovandski was asked whether that is enough: "It's right as it is." And one more thing: "Forway is busier on the main roads by the way" (2026-12-31).
+
+So both numbers are kept with the other rules now, for any game that is walked through, and Forway has a line of its own. Its main roads are the four streets that its gates lead onto, and twice as many people and wagons are on them. Which streets those are, and how much busier, are proposals. On the map one sees it too: more people walk on these four streets and stay on them, and a trader comes in at every gate instead of every second one.
+
 ## How much is enough
 
 On a winter day of 1039 A.G. that was used as a test, about a hundred traders and fewer than a hundred and thirty Wingas were under way, with seven Flingas above them. That ran at 60 frames a second in a browser on a computer. A real phone hasn't been measured yet.

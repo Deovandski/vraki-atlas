@@ -32,10 +32,10 @@
   {"id": "front-door", "point": "front-door", "at": [140, 368], "to": "back", "basis": "stated"}
  ],
  "floors": [
-  {"id": "floor-7", "n": 7, "name": "The general's room", "y": 92, "x": [220, 420], "access": "staff", "basis": "proposed"},
-  {"id": "floor-6", "n": 6, "name": "Winga rest", "y": 138, "x": [200, 440], "access": "staff", "basis": "proposed"},
+  {"id": "floor-7", "n": 7, "name": "The general's room", "y": 92, "x": [220, 420], "access": "staff", "basis": "stated"},
+  {"id": "floor-6", "n": 6, "name": "Winga rest", "y": 138, "x": [200, 440], "access": "staff", "basis": "stated"},
   {"id": "floor-5", "n": 5, "name": "Winga mail", "y": 184, "x": [120, 520], "access": "badge", "basis": "stated"},
-  {"id": "floor-4", "n": 4, "name": "Administration", "y": 230, "x": [120, 520], "access": "staff", "basis": "proposed"},
+  {"id": "floor-4", "n": 4, "name": "Administration", "y": 230, "x": [120, 520], "access": "staff", "basis": "stated"},
   {"id": "floor-3", "n": 3, "name": "Administration, library and contract room", "y": 276, "x": [120, 520], "access": "badge", "basis": "stated"},
   {"id": "floor-2", "n": 2, "name": "Bank and badges", "y": 322, "x": [120, 520], "access": "badge", "basis": "stated"},
   {"id": "floor-1", "n": 1, "name": "Adventurer lounge and quest boards", "y": 368, "x": [120, 520], "basis": "stated"}

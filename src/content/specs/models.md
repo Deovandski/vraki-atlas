@@ -45,7 +45,7 @@ A staircase stands on the floor where it starts, and its model reaches up to the
 
 Street lamps stand in rows, so a road only says how far apart they are. The program works out every spot, equally far apart, clear of the crossings and never in the sea, and writes them into a list for the games.
 
-How the houses of a town stand is a short list too: how straight their rows are, how far apart they are and how many storeys they have. A game fills the streets between the named houses with it. What is true of a whole kingdom is written once, with the towns and villages it holds for. The list also has the colours of the walls, the roofs and the light, and the lamp that hangs by the door.
+How the houses of a town stand is a short list too: how straight their rows are, how far apart they are and how many storeys they have. A game fills the streets between the named houses with it. What is true of a whole kingdom is written once, with the towns and villages it holds for. The list also has the colours of the walls, the roofs and the light, and the lamp that hangs by the door. Named buildings that are built alike have a style of their own in it, such as the black schools of Forway with their red corners.
 
 **Each model comes twice:** in full, and light, with few triangles, for whoever sees it from across a street. It also says what one bumps into, as a few simple boxes and drums. Whatever is outside of them is free, so one can walk under an arch.
 

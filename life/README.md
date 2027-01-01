@@ -20,6 +20,8 @@ Nothing is saved and nothing is left to chance. Where everybody is on the world 
 
 The people in a town ([src/atlas/strolls.ts](../src/atlas/strolls.ts)) follow the map's clock too (Deovandski, 2026-12-26: "synch up all elements on screen like winga, flinga, merchants to the time"). By day the streets are full, most people go home at dusk, and the Wingas of an embassy leave at Sunnulow. Who walks where isn't worked out from the date, so two maps of the same day can show other people. They keep to the ground that `walk` in the city view says ([views/README.md](../views/README.md)), and mean nothing more.
 
+**For whoever walks through a town,** `town` has two more numbers, for the day: `person_every` and `wagon_every`, the metres of street for each person, and of wide street for each covered wagon (Deovandski, 2026-12-31: "It's right as it is"). `busier` lists the towns where some streets have more: the `place`, its `ways` by their ids in [drafts/layouts/](../drafts/layouts), and how many `times` as much. So far that is Forway, whose main roads are busier (Deovandski, 2026-12-31). Which streets those are, and the number, are proposed.
+
 ## Sprites made by hand
 
 A sheet holds the frames of one animation beside each other, facing right, with nothing behind them. To replace one, put `life/by-hand/<type>/<id>.png` here. It has the same frames as the drawn sheet in `pixel/`, at the same size or a whole number of times larger. `<type>` is a type of the Detailed View (`pixel`, or one in `drafts/pictures/types.json`), and the sheet shows while that type is chosen. A type with no sheet of its own shows the drawn one.

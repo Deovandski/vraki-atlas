@@ -20,7 +20,7 @@
   {"id": "gandew-low-pit", "ref": "gandew-low-pit", "kind": "landmark", "name": null, "basis": "stated", "at": [382, 278], "tall": 11, "level": "level-1"},
   {"id": "gandew-medium-pit", "ref": "gandew-medium-pit", "kind": "landmark", "name": null, "basis": "stated", "at": [207, 200], "tall": 11, "level": "level-2"},
   {"id": "gandew-high-pit", "ref": "gandew-high-pit", "kind": "landmark", "name": null, "basis": "stated", "at": [382, 151], "tall": 11, "level": "level-3"},
-  {"id": "gandew-goodbye-cliff", "ref": "gandew-goodbye-cliff", "kind": "landmark", "name": null, "basis": "stated", "at": [476, 175], "tall": 13, "level": "level-2"},
+  {"id": "gandew-goodbye-cliff", "ref": "gandew-goodbye-cliff", "kind": "landmark", "name": null, "basis": "stated", "at": [476, 175], "tall": 16, "level": "level-2"},
   {"id": "gandew-randys-payupfront", "ref": "gandew-randys-payupfront", "kind": "landmark", "name": null, "basis": "stated", "at": [311, 281], "tall": 18, "level": "level-1"},
   {"id": "gandew-gandew-embassy", "ref": "gandew-gandew-embassy", "kind": "landmark", "name": null, "basis": "stated", "at": [546, 229], "tall": 25, "level": "level-1"},
   {"id": "gandew-sandal-rack-hostel", "ref": "gandew-sandal-rack-hostel", "kind": "landmark", "name": null, "basis": "stated", "at": [339, 290], "tall": 18, "level": "level-1"},

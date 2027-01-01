@@ -285,3 +285,30 @@ test('a storm holds a Winga at the last stop before it, or at home, and its lett
   const late = says([0]).map((m) => m.says());
   assert.ok(late.length > 5 && late.every((says) => /: day [234] of 4\.$/.test(says)), String(late.slice(0, 5)));
 });
+test('the main roads of Forway are the streets its gates lead onto, and have more people than the rest of it', () => {
+  const layout = JSON.parse(fs.readFileSync(new URL('../drafts/layouts/forway.json', import.meta.url), 'utf8')),
+    view = JSON.parse(fs.readFileSync(new URL('../views/forway.json', import.meta.url), 'utf8')),
+    [busy] = rules.town.busier;
+  assert.deepEqual([...busy.ways].sort(), layout.gates.map((g: { way: string }) => g.way).sort());
+  const ground = groundOf(view, layout),
+    people = (g: Ground) => new Town('forway', g, 20000).at(1).filter((w) => w.look === 'people');
+  assert.equal(ground.busier?.lines.length, 4);
+  assert.equal(groundOf(view).busier, undefined);
+  const more = people(ground).slice().length - people(groundOf(view)).length;
+  assert.ok(more > 3, String(more));
+  // Whoever is there because of them stays on them.
+  const near = (w: { at: [number, number] }) =>
+    Math.min(
+      ...ground.busier!.lines.flatMap((line) =>
+        line.slice(1).map((b, i) => {
+          const a = line[i],
+            dx = b[0] - a[0],
+            dy = b[1] - a[1],
+            t = Math.max(0, Math.min(1, ((w.at[0] - a[0]) * dx + (w.at[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+          return Math.hypot(w.at[0] - a[0] - dx * t, w.at[1] - a[1] - dy * t);
+        }),
+      ),
+    );
+  const on = (g: Ground) => people(g).filter((w) => near(w) < 14).length;
+  assert.ok(on(ground) >= on(groundOf(view)) + more, `${on(ground)} and ${on(groundOf(view))}`);
+});

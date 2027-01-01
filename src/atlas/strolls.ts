@@ -2,7 +2,7 @@
 // Wingas of its embassy. They go by the ground of the city view (`walk` in views/README.md), so they keep to the streets
 // and off the roofs. This is only to make a town look alive: who is in it belongs to each game. No screen code.
 import rules from '../../life/life.json' with { type: 'json' };
-import type { Point } from './model.ts';
+import type { Layout, Point } from './model.ts';
 import type { ViewData } from './pixel/view.ts';
 import { dice } from './pixel/canvas.ts';
 import { PACE } from './pace.ts';
@@ -14,6 +14,8 @@ export interface Ground {
   embassy?: Point;
   /** Where light comes from at night. */
   lamps?: Point[];
+  /** Streets that are busier than the rest, as lines, and how many times as many people are on them. */
+  busier?: { lines: Point[][]; times: number };
 }
 /** The day in a town: the moment, when the sun comes up and goes down there (in days past midnight), and how dark it is, 0 to 1. */
 export interface Hour {
@@ -21,13 +23,22 @@ export interface Hour {
   sun: [number, number];
   dark: number;
 }
-export function groundOf(view: Pick<ViewData, 'walk' | 'exits' | 'doors' | 'lamps'>): Ground {
+export function groundOf(
+  view: Pick<ViewData, 'id' | 'frame' | 'walk' | 'exits' | 'doors' | 'lamps'>,
+  layout?: Layout,
+): Ground {
+  const busy = rules.town.busier.find((b) => b.place === view.id),
+    { from, scale } = view.frame,
+    lines = ((layout?.ways ?? []) as { id: string; points: Point[] }[])
+      .filter((w) => busy?.ways.includes(w.id))
+      .map((w) => w.points.map(([x, y]): Point => [(x - from[0]) * scale, (y - from[1]) * scale]));
   const door = view.doors?.find((d) => d.to === 'embassy' || d.to === 'forway-palace');
   return {
     walk: view.walk,
     exits: view.exits.map(({ kind, at }) => ({ kind, at })),
     ...(door && { embassy: door.at }),
     lamps: view.lamps,
+    ...(busy && lines.length && { busier: { lines, times: busy.times } }),
   };
 }
 
@@ -66,6 +77,8 @@ interface Walker {
   stage: number;
   stop: Point;
   left: boolean;
+  /** The streets they keep to, when that isn't all of them. */
+  only?: number[];
 }
 
 export class Town {
@@ -90,14 +103,21 @@ export class Town {
       count = Math.round(Math.min(most, Math.max(least, people / rules.town.a_walker_per)));
     for (let i = 0; i < count; i++)
       this.walkers.push(this.somebody('people', dice(`${id} ${i}`), this.street(this.roll)));
+    // On a busier street there are more, who stay on it.
+    const main = this.busier(),
+      more = ground.busier ? ground.busier.times - 1 : 0;
+    for (let i = Math.round((count * more * main.length) / this.streets.length); i > 0; i--) {
+      const roll = dice(`${id} busier ${i}`);
+      this.walkers.push({ ...this.somebody('people', roll, this.street(roll, main)), only: main });
+    }
     for (const { kind, at } of ground.exits) {
       const boat = kind === 'boat',
         cell = this.near(at, boat ? KEEL : FOOT);
       if (cell !== null) this.gates.push({ cell, boat });
     }
-    // A trader on every other way in, and never more than four.
+    // A trader on every other way in, and never more than four. Where the main roads are busier, on every one.
     this.gates.slice(0, 8).forEach((gate, i) => {
-      if (i % 2 === 0)
+      if (i % 2 === 0 || more > 0)
         this.walkers.push(this.somebody(gate.boat ? 'boat' : 'wagon', dice(`${id} trader ${i}`), gate.cell));
     });
   }
@@ -120,8 +140,25 @@ export class Town {
       left: roll() < 0.5,
     };
   }
-  private street(roll: () => number): number {
-    return this.streets[Math.floor(roll() * this.streets.length)];
+  private street(roll: () => number, among = this.streets): number {
+    return among[Math.floor(roll() * among.length)];
+  }
+  /** The squares of street that lie on a busier one, or beside it. */
+  private busier(): number[] {
+    const on = new Set<number>();
+    for (const line of this.ground.busier?.lines ?? [])
+      for (let i = 1; i < line.length; i++) {
+        const [a, b] = [line[i - 1], line[i]],
+          steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL);
+        for (let n = 0; n <= steps; n++) {
+          const x = Math.floor((a[0] + ((b[0] - a[0]) * n) / steps) / CELL),
+            y = Math.floor((a[1] + ((b[1] - a[1]) * n) / steps) / CELL);
+          for (let j = -1; j <= 1; j++)
+            for (let k = -1; k <= 1; k++)
+              if (x + k >= 0 && x + k < W && this.cells[(y + j) * W + x + k] === 's') on.add((y + j) * W + x + k);
+        }
+      }
+    return [...on].sort((a, b) => a - b);
   }
   /** The nearest ground that can be crossed, within a few steps. */
   private near([x, y]: Point, ground: Record<string, number>): number | null {
@@ -198,9 +235,9 @@ export class Town {
     }
     if (people) {
       // Somewhere not too far, so nobody crosses the whole town each time.
-      let goal = this.street(w.roll);
+      let goal = this.street(w.roll, w.only);
       for (let i = 0; i < 12; i++) {
-        const c = this.street(w.roll),
+        const c = this.street(w.roll, w.only),
           d = (p: number) => Math.hypot((p % W) - (w.cell % W), Math.floor(p / W) - Math.floor(w.cell / W));
         if ((d(c) < d(goal) && d(c) > 6) || d(goal) < 6) goal = c;
       }

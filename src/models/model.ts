@@ -212,11 +212,33 @@ export interface HouseFact {
   basis: Basis;
   source: string;
 }
+/** One thing that the buildings of a style have in common (`styles` in models/houses.json). */
+export interface StyleFact {
+  id: string;
+  /** What it is called, how its edges are, the colours of its walls, corners and bands, how it narrows, how it ends at
+   *  the top, and how many storeys it has. */
+  about: 'style' | 'edges' | 'walls' | 'corners' | 'bands' | 'shape' | 'top' | 'storeys';
+  is: string | string[] | [number, number];
+  say: string;
+  basis: Basis;
+  source: string;
+}
+/** How the named buildings at some spots of a town are built, all of them alike. */
+export interface Style {
+  id: string;
+  place: string;
+  spots: string[];
+  say: string;
+  basis: Basis;
+  source: string;
+  facts: StyleFact[];
+}
 export interface Houses {
   format: number;
   _about: string[];
   /** Which places belong to a kingdom. */
   kingdoms: { id: string; places: string[]; basis: Basis; source: string }[];
+  styles?: Style[];
   facts: HouseFact[];
 }
 

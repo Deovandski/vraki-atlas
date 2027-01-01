@@ -26,6 +26,8 @@ import {
   joined,
   type Creatures,
   type HouseFact,
+  type Style,
+  type StyleFact,
   type Houses,
   type Part,
   type Place,
@@ -456,6 +458,33 @@ test('what is said about the houses of a town points at a town and a spot that a
     houseProblems(lost, towns, ['fost-lamp']).join('; '),
     /the kingdom tolerideme: there is no town called "atlantis"/,
   );
+});
+test('the nine schools of Forway have a style of their own, and its picture draws them in it', () => {
+  const all = read<Houses>('models/houses.json'),
+    towns = atlas(),
+    [style] = all.styles!,
+    bad = (change: Partial<Style>): string =>
+      houseProblems({ ...all, styles: [{ ...style, ...change }] }, towns, ['fost-lamp']).join('; '),
+    fact = (about: string, is: StyleFact['is']): Partial<Style> => ({
+      facts: style.facts.map((f) => (f.about === about ? { ...f, is } : f)),
+    });
+  assert.equal(bad({}), '');
+  assert.match(bad({ place: 'atlantis' }), /no town called "atlantis"/);
+  assert.match(bad({ spots: ['forway-dance-school'] }), /no spot called "forway-dance-school"/);
+  assert.match(bad({ source: '' }), /needs words, a basis and a source/);
+  assert.match(bad(fact('style', 'baroque')), /one of: gothic/);
+  assert.match(bad(fact('walls', ['black'])), /list of colours/);
+  assert.match(bad(fact('storeys', [2, 1])), /least and the most storeys/);
+  const { things } = read<{ things: Record<string, { draw: string; floors: number }> }>('drafts/pixel.json'),
+    is = (about: string): StyleFact['is'] => style.facts.find((f) => f.about === about)!.is,
+    schools = read<{ places: { id: string }[] }>('drafts/layouts/forway.json')
+      .places.map((i) => i.id)
+      .filter((id) => id.endsWith('-school'));
+  assert.deepEqual([...style.spots].sort(), schools.sort());
+  for (const id of schools) {
+    assert.equal(things[id].draw, 'gothic', id);
+    assert.deepEqual([things[id].floors, things[id].floors], is('storeys'), id);
+  }
 });
 test('Tolerideme’s rule holds in the city and in every village of its kingdom, and in no other', () => {
   const { kingdoms, facts } = read<Houses>('models/houses.json'),

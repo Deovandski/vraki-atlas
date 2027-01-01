@@ -7,6 +7,8 @@ import {
   type CreatureFact,
   type Creatures,
   type HouseFact,
+  type Style,
+  type StyleFact,
   type Houses,
   type Kind,
   type Part,
@@ -304,6 +306,61 @@ const HOUSES: Record<HouseFact['about'], readonly string[] | 'numbers' | 'colour
   'street-light': 'colours',
   lamp: 'model',
 };
+/** The same for what the buildings of a style have in common. */
+const STYLES: Record<StyleFact['about'], readonly string[] | 'numbers' | 'colours'> = {
+  style: ['gothic'],
+  edges: ['hard'],
+  walls: 'colours',
+  corners: 'colours',
+  bands: 'colours',
+  shape: ['steps'],
+  top: ['battlements'],
+  storeys: 'numbers',
+};
+/** What is wrong with `is`, by the words that its `about` may have. */
+function wrongValue(
+  about: string,
+  is: unknown,
+  words: readonly string[] | 'numbers' | 'colours' | 'model' | undefined,
+  models: string[],
+): string[] {
+  if (words === undefined) return [`is about "${about}", which nobody reads`];
+  if (words === 'model') return models.includes(is as string) ? [] : [`there is no model called "${String(is)}"`];
+  if (words === 'colours')
+    return Array.isArray(is) && is.length && is.every((c) => /^[0-9a-f]{6}$/.test(String(c)))
+      ? []
+      : ['needs a list of colours in "is", each written rrggbb'];
+  if (words !== 'numbers') return words.includes(is as string) ? [] : [`"is" has to be one of: ${words.join(', ')}`];
+  const [lo, hi] = numbers(is, 2) ? (is as [number, number]) : [0, 0];
+  if (about === 'storeys')
+    return Number.isInteger(lo) && Number.isInteger(hi) && lo >= 1 && hi >= lo
+      ? []
+      : ['needs the least and the most storeys in "is", whole numbers from 1 up'];
+  return lo >= 2 && hi >= lo && hi <= 60 ? [] : ['needs the least and the most metres in "is", from 2 to 60'];
+}
+/** The named buildings that are built alike (`styles`). */
+function styleProblems(styles: Style[], atlas: Atlas): string[] {
+  const out = twice([...styles, ...styles.flatMap((s) => s.facts)].map((x) => x.id)).map((id) => `has "${id}" twice`);
+  out.push(...twice(styles.flatMap((s) => s.spots)).map((x) => `gives ${x} two styles`));
+  for (const s of styles) {
+    const bad = strange(s, ['id', 'place', 'spots', 'say', 'basis', 'source', 'facts']),
+      spots = atlas.points.get(s.place);
+    if (!ID.test(s.id)) bad.push('needs an id of small letters, numbers and dashes');
+    if (!spots) bad.push(`there is no town called "${s.place}"`);
+    if (!s.spots?.length) bad.push('needs its spots');
+    for (const x of s.spots ?? []) if (spots && !spots.has(x)) bad.push(`${s.place} has no spot called "${x}"`);
+    for (const x of twice(s.facts.map((f) => f.about))) bad.push(`says two things of ${x}`);
+    for (const f of s.facts)
+      bad.push(
+        ...strange(f, ['id', 'about', 'is', 'say', 'basis', 'source']).map((b) => `${f.id}: ${b}`),
+        ...wrongValue(f.about, f.is, STYLES[f.about], []).map((b) => `${f.id}: ${b}`),
+      );
+    for (const x of [s, ...s.facts])
+      if (!x.say || !x.source || !BASIS.includes(x.basis)) bad.push(`${x.id} needs words, a basis and a source`);
+    out.push(...bad.map((b) => `the style ${s.id}: ${b}`));
+  }
+  return out;
+}
 export function houseProblems(h: Houses, atlas: Atlas, models: string[]): string[] {
   const out = h.format === FORMAT ? [] : [`its format is ${h.format}, not ${FORMAT}`];
   out.push(...twice(h.facts.map((f) => f.id)).map((id) => `has the id "${id}" twice`));
@@ -318,6 +375,7 @@ export function houseProblems(h: Houses, atlas: Atlas, models: string[]): string
       h.facts.flatMap((f) => (h.kingdoms?.find((k) => k.id === f.kingdom)?.places ?? []).map((p) => `${p} ${f.about}`)),
     ).map((x) => `says two things of ${x}, for two kingdoms it is in`),
   );
+  out.push(...styleProblems(h.styles ?? [], atlas));
   for (const k of h.kingdoms ?? []) {
     const bad = strange(k, ['id', 'places', 'basis', 'source']);
     if (!k.places?.length) bad.push('needs its places');
@@ -328,24 +386,9 @@ export function houseProblems(h: Houses, atlas: Atlas, models: string[]): string
   }
   for (const f of h.facts) {
     const bad = strange(f, ['id', 'place', 'kingdom', 'about', 'is', 'where', 'of', 'say', 'basis', 'source']),
-      words = HOUSES[f.about],
       spots = atlas.points.get(f.place ?? '');
     if (!ID.test(f.id)) bad.push('needs an id of small letters, numbers and dashes');
-    if (words === undefined) bad.push(`is about "${f.about}", which nobody reads`);
-    else if (words === 'model') {
-      if (!models.includes(f.is as string)) bad.push(`there is no model called "${String(f.is)}"`);
-    } else if (words === 'colours') {
-      if (!Array.isArray(f.is) || !f.is.length || !f.is.every((c) => /^[0-9a-f]{6}$/.test(String(c))))
-        bad.push('needs a list of colours in "is", each written rrggbb');
-    } else if (words !== 'numbers') {
-      if (!words.includes(f.is as string)) bad.push(`"is" has to be one of: ${words.join(', ')}`);
-    } else {
-      const [lo, hi] = numbers(f.is, 2) ? (f.is as [number, number]) : [0, 0];
-      if (f.about === 'storeys' && !(Number.isInteger(lo) && Number.isInteger(hi) && lo >= 1 && hi >= lo))
-        bad.push('needs the least and the most storeys in "is", whole numbers from 1 up');
-      if (f.about !== 'storeys' && !(lo >= 2 && hi >= lo && hi <= 60))
-        bad.push('needs the least and the most metres in "is", from 2 to 60');
-    }
+    bad.push(...wrongValue(f.about, f.is, HOUSES[f.about], models));
     if (f.place && f.kingdom) bad.push('is about a "place" or a "kingdom", not both');
     if (f.kingdom && !h.kingdoms?.some((k) => k.id === f.kingdom))
       bad.push(`there is no kingdom called "${f.kingdom}"`);
