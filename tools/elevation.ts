@@ -46,7 +46,7 @@ function make(step: number): ElevationFile {
       water: made.water,
       places: [],
       peaks: rules.peaks.map(({ id, at: spot, height }) => ({ id, at: spot, height })),
-      relief: rules.zones.map(({ id, relief }) => ({ zone: id, metres: relief })),
+      relief: rules.zones.map(({ id, relief, rugged = 0 }) => ({ zone: id, metres: relief, rugged })),
       changed: [],
     };
   for (const [field, v] of Object.entries(changes)) {

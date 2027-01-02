@@ -1,6 +1,6 @@
 # 22. How high the ground is
 
-*Status: the first map of the heights, 2027-01-01. That there is one, and that it covers the seas and lakes, was asked for by Deovandski. Deovandski settled the lakes and the wind the same day. Nearly every other number is proposed.*
+*Status: the first map of the heights, 2027-01-01. That there is one, and that it covers the seas and lakes, was asked for by Deovandski. Deovandski settled the lakes and the wind the same day, and asked for steeper Fuhrair Mountains on 2027-01-02. Nearly every other number is proposed.*
 
 The world map showed where the mountains are, and ten of their peaks had a height written beside them. This chapter is about giving every other spot of Vraki a height too, from the top of the Fuhrair Mountains to the bottom of the sea, and about how much of that is worth keeping.
 
@@ -60,6 +60,31 @@ Another came from walking through it. The cliff first followed the border of the
 
 ![Waterfall close up: a dark line for the cliff cuts across the town. Above it are the brown plateau, the pale Tolerideme Sea and the two rivers that run out of it past the upper city. Below it the rivers go on through green lowland.](img/2027-01-01-waterfall-cliff.jpg)
 
+## The sharp range and the round one
+
+The first map of the heights gave every mountain range the same shape: a crest in the middle, and an even slope down both sides. Deovandski saw it in the 3D walk of Vraki on 2027-01-02, looking up at the Fuhrair Mountains:
+
+> the "snow" area has an intrusion from a "brow" area which should not happen.
+>
+> The snow area itself seems off because I would expect it to be a bit more elevated
+
+And a little later:
+
+> maybe we need to make the mountains a bit more hilly/steepy as right now it seems almost too perfect hilly from the top to the bottom on both sides... I would expect this kind of behavior of the nari mountains rather than where I am looking, even more so at Fuhrair
+
+![The southern Fuhrair Mountains three times. Left, as painted: a narrow line of snow on brown rock between the desert and a forest. Middle, the first heights: a broad ridge with even slopes, its crest to the right of the painted snow. Right, the new heights: a narrow crest right under the snow, and steep sides with spurs and ravines.](img/2027-01-02-fuhrair-slopes.jpg)
+
+Both had a cause that could be measured. Mitsukiven and Feiourm painted the snow nearly in one line along the crest, but the computer that read the picture had missed the snow in the shade, which is bluish, and so cut the line into pieces. And the crest of the heights ran 15 to 30 km east of the painted snow. So some snow lay on the slope, and some of the highest ground was bare.
+
+Now the snow is read whole, and the heights follow it:
+
+- **Snow begins at 3,500 metres there.** Everything painted white is above that, and everything brown below. On the Earth [the snow line](https://en.wikipedia.org/wiki/Snow_line) lies just below 3,000 metres in the Alps and at about 4,500 near the equator, so Fuhrair is between the two.
+- **The slopes are steep at the top and run out at the foot.** Young, tall mountains [often have steep slopes](https://www.nps.gov/subjects/mountains/geology.htm), and older, lower ones gentler. Where ice has worked on both sides of a ridge, it leaves [a thin, jagged crest](https://www.nps.gov/articles/nunataksareteshorns.htm).
+- **Ravines cut into them,** up to 1,100 metres deep, with spurs in between. They come at fairly even distances, as [the valleys of straight mountain ranges do on the Earth](https://scilit.com/publications/610d74ad091f2730f71a993377a6af90), but not at the same places on the two sides.
+- **The passes stay.** Where the painted snow stops between two peaks, the crest dips.
+
+The Nari Mountains kept the even shape. What is smaller than 15 km is still each game's own, but now the map says what kind of hills belong there: beside how hilly a zone is stands how *rugged* it is, from 0 for round to 1 for sharp. Fuhrair has 1 and the Nari Mountains 0.2. The ten heights written on the map didn't change. The snow line, the ravines and how rugged each range is are Claude's numbers.
+
 ## Under the water
 
 Nobody had ever said how deep the sea is, but the map had an answer: **Mitsukiven and Feiourm painted the water darker in some places than in others.** So the shade of the blue was read from the picture, and each shade was given a depth.
@@ -90,6 +115,8 @@ The wind goes around mountains, and had its own rough list of them. What if it t
 - A few places notice. Old Fuhrair's wind is 17% weaker, because it lies lower on its slope than the wind thought. Broken Tip's is 14% stronger.
 
 So there is one map of the mountains now, and a brush that moves one moves the wind with it.
+
+The steeper Fuhrair Mountains of 2027-01-02 did so too, by 1.3% on average. They are narrower, so they shelter less: the desert behind them went from 15 to 17 km/h. Flatland, at the pass, has 13% less wind. The weather stayed the same again.
 
 ## What is still open
 

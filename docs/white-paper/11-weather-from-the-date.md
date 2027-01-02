@@ -114,8 +114,8 @@ They do four things to the wind:
 
 - **It goes around.** High ground lets less air through, so the wind that reaches the Fuhrair Mountains from the sea turns north and follows them.
 - **It hurries through the gaps,** such as the Flatland pass and the one between the Fuhrair and the Nari Mountains.
-- **It is calm behind a mountain,** on whichever side that is that day. The highest tops of the Fuhrair Mountains average 28 km/h, and the desert behind them 17.
-- **It is hard on the heights.** The top of a mountain stands in the free air. Old Fuhrair, halfway up, averages 22 km/h.
+- **It is calm behind a mountain,** on whichever side that is that day. The highest tops of the Fuhrair Mountains average 27 km/h, and the desert behind them 17.
+- **It is hard on the heights.** The top of a mountain stands in the free air. Old Fuhrair, halfway up, averages 21 km/h.
 
 How the air finds its way around is worked out once and kept, because the mountains don't move. The calm behind them is worked out for each day's own wind.
 
