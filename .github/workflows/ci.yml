@@ -34,9 +34,10 @@ jobs:
         run: npx prettier --check "src/**/*.ts" "tools/**/*.ts"
       - name: Type check (TypeScript, .astro files, content schemas)
         run: npm run check
-      # The same tests as npm test, and how much of the code they run.
+      # After a merge the same tests also measure how much of the code they run, for the badges. That takes more than twice as
+      # long, so a pull request goes without (Deovandski, 2027-01-02).
       - name: The editor's model, and applying a saved file
-        run: npm run test:report
+        run: npm run ${{ github.event_name == 'push' && 'test:report' || 'test' }}
       - name: Keep the results for the badges
         if: ${{ !cancelled() && github.event_name == 'push' }}
         uses: actions/upload-artifact@v7
