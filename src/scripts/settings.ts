@@ -29,13 +29,14 @@ function save(patch: Saved): void {
 const dialog = document.querySelector<HTMLDialogElement>('#site-settings');
 const langSelect = dialog?.querySelector<HTMLSelectElement>('[data-setting="lang"]');
 
-/** The same page in another language: /ja/notes/ <-> /notes/. */
+/** The same page in another language: /ja/notes/ <-> /notes/. The whole address, because at a domain root a path like
+ *  //example.org/ would lead to another site. */
 function langHref(code: string): string {
   let path = location.pathname.slice(BASE.length);
   // An English page can answer at a translated address (offline with no translated copy, #46), so go by the address.
   const first = path.split('/')[1];
   if (first && langSelect?.querySelector(`option[value="${CSS.escape(first)}"]`)) path = path.slice(first.length + 1);
-  return BASE + (code === 'en' ? '' : `/${code}`) + path + location.hash;
+  return location.origin + BASE + (code === 'en' ? '' : `/${encodeURIComponent(code)}`) + path + location.hash;
 }
 function goLang(code: string): void {
   save({ lang: code });
