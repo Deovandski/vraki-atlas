@@ -11,6 +11,7 @@
     "data": "node tools/data.ts",
     "dev": "node tools/data.ts && astro dev",
     "test": "node --test tools/test-*.ts",
+    "test:report": "node --test --experimental-test-coverage --test-coverage-include=\"**/tools/**/*.ts\" --test-coverage-include=\"**/src/**/*.ts\" --test-coverage-exclude=\"**/node_modules/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=tests.xml --test-reporter=lcov --test-reporter-destination=coverage.lcov \"tools/test-*.ts\"",
     "views": "node tools/views.ts",
     "shops": "node tools/shops.ts",
     "sounds": "node tools/sounds.ts",
