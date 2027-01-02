@@ -1,5 +1,7 @@
 # Vraki Atlas
 
+[![Tests](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/tests.svg)](https://github.com/Deovandski/vraki-atlas/actions/workflows/ci.yml) [![Coverage](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/coverage.svg)](https://github.com/Deovandski/vraki-atlas/actions/workflows/ci.yml)
+
 The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.com). It's an internal tool: Deovandski changes the world map in the browser, saves a JSON file, and hands that file over to be made official.
 
 - **Move and place things:** cities, villages, points of interest, landmarks and road circles.
@@ -95,6 +97,7 @@ A merge here is enough. HusbandOutWorld looks for new layouts and views once a d
 | `npm run shared-map` | Makes the map for other websites again, after a build (`dist/map/`) |
 | `npm run shops` | Checks the list of shops against the layouts (`-- --write` gives every shop without a spot one; then `npm run views`) |
 | `npm run sounds` | Checks the sound library and works out again what each place sounds like (`-- --check` only looks, and CI runs that; `-- --of sanbi` says what one hears in a place) |
+| `npm run test:report` | The same tests as `npm test`, and how much of the code they run (`tests.xml`, `coverage.lcov`) |
 | `npm run translations` | Checks the translation rules and the glossaries, and puts them from A to Z (`-- --check` only looks, and CI runs that; `-- --add <file>` adds new names; `-- --of "Soul Wood"` says how a name is spelled everywhere) |
 | `npm run views` | Draws the city views again after a layout, `drafts/pixel.json` or a picture changed (`-- --check` only looks, and CI runs that) |
 | `npm run world` | Makes `world/paths.json` again after a road, a zone's border or a travel rule changed, and says what doesn't fit together (`-- --check` only looks, and `npm test` does that too; `-- --mail sanbi forway` says how long a letter takes) |

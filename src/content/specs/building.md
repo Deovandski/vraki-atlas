@@ -26,7 +26,7 @@ why:
 
 The website is plain files. There is no server and no database, so whatever a page shows was either built beforehand or is worked out in the browser.
 
-- **Tests** run without a browser. The model of the editor, the weather and the odds are all code without a screen.
+- **Tests** run without a browser. The model of the editor, the weather and the odds are all code without a screen. Two badges in the README say how many tests pass and how much of the code they run, and are drawn again after each merge.
 - **What is made from something else** is checked against it: the city views, the faces, the sprites and the examples. When one is out of date, the check says so.
 - **Each page has a budget** for how much a visitor downloads. A page over its budget gives a warning.
 - **No photo with a location** can be merged, and neither can a key or a password.
