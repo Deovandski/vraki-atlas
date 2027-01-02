@@ -1,6 +1,6 @@
 # Vraki Atlas
 
-[![Tests](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/tests.svg)](https://github.com/Deovandski/vraki-atlas/actions/workflows/ci.yml) [![Coverage](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/coverage.svg)](https://github.com/Deovandski/vraki-atlas/actions/workflows/ci.yml)
+[![Group](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/group.svg)](https://github.com/Deovandski/Repo-Badges#who-uses-it) [![Tests](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/tests.svg)](https://github.com/Deovandski/vraki-atlas/actions/workflows/ci.yml) [![Coverage](https://raw.githubusercontent.com/Deovandski/vraki-atlas/badges/coverage.svg)](https://github.com/Deovandski/vraki-atlas/actions/workflows/ci.yml)
 
 The map editor for the world of [#HusbandOutWorld](https://www.husbandoutworld.com). It's an internal tool: Deovandski changes the world map in the browser, saves a JSON file, and hands that file over to be made official.
 

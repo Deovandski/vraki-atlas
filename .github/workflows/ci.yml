@@ -104,6 +104,7 @@ jobs:
           name: test-results
       - uses: Deovandski/Repo-Badges@main
         with:
+          group: HusbandOutWorld Project
           tests: tests.xml
           coverage: coverage.lcov
           source: |
