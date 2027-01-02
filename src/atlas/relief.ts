@@ -19,7 +19,8 @@ export interface ElevationFile {
   /** How high each town, village and point lies. It's the ground at its pin, or what the town says itself. */
   places: { id: string; height: number }[];
   peaks: { id: string; at: Point; height: number }[];
-  relief: { zone: string; metres: number }[];
+  /** How many metres there are between a valley and a hilltop, and how sharp the hills are: 0 is round, 1 is sharp. */
+  relief: { zone: string; metres: number; rugged: number }[];
   /** The spots that Deovandski changed, with the height they had before that. */
   changed: { x: number; y: number; usual: number }[];
 }

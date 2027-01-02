@@ -143,6 +143,19 @@ const PATCHES: { ground: Ground; at: Point[]; only?: Ground[]; why: string }[] =
     only: ['c', 'k', 'l'],
     why: "Deltacross's islands, under its streets",
   },
+  {
+    ground: 'i',
+    at: [
+      [1230, 742],
+      [1246, 744],
+      [1230, 768],
+      [1212, 796],
+      [1198, 790],
+      [1214, 764],
+    ],
+    only: ['m'],
+    why: 'the thin streaks of snow on the crest south-west of Old Fuhrair',
+  },
 ];
 /** Aldemeri: its straight channels are in its layout (drafts/layouts/aldemeri.json), so only the river is read here. */
 const CHANNELS = [2700, 740, 2900, 872];
@@ -169,6 +182,10 @@ const LIGHTHOUSES: Point[] = [
   [3054, 874],
 ];
 
+/** How much colour snow may have, and how wide a gap in it is only a shadow, a rock or a house, in units of the map. */
+const SNOW = 0.24,
+  GAP = 14;
+
 /** What a colour of the map is. The zone tells apart what has the same colour: a beach and a mountain, a cloud and snow. */
 function read(r: number, g: number, b: number, i: number): number {
   const { id, kind } = zoneOf(i),
@@ -181,7 +198,7 @@ function read(r: number, g: number, b: number, i: number): number {
   const foggy = id === 'endless-forest' || id === 'endlessboil',
     hills = /mountains/.test(id),
     sands = /desert|oasis|^midridge$/.test(id),
-    rocky = id === 'nari-mountains' || /freeish|woodland/.test(id);
+    rocky = id === 'nari-mountains' || (/freeish|woodland/.test(id) && id !== 'woodland-lakes');
   if (id === 'boiling-lake') return is('b');
   if (s > 0.96 && v > 0.55) return UNKNOWN; // his notes: pure red, magenta, yellow, light blue
   if (v < 0.09) return UNKNOWN; // his roads and lines
@@ -191,7 +208,8 @@ function read(r: number, g: number, b: number, i: number): number {
   if (id === 'hifuna') return is('h');
   if (h > 66 && h < 110 && s > 0.6) return is(sands ? 's' : 'f');
   if (foggy) return s < 0.22 && v < 0.62 ? is('a') : UNKNOWN;
-  if (s < 0.18 && v > 0.72 && hills && !rocky) return is('i');
+  if (s < SNOW && v > 0.72 && hills && !rocky) return is('i');
+  if (v > 0.56 && hills && !rocky && (s < 0.14 || (h > 150 && h < 250 && s < 0.33))) return is('i'); // snow in the shade
   if (h > 18 && h < 56 && s > 0.38 && v > 0.8 && (sands || hills)) return is('d');
   if (h > 52 && h < 192 && s > 0.26) return is(sands ? 's' : 'g');
   if (s < 0.24 && v > 0.18 && v < 0.75) return is(rocky ? 'k' : hills ? 'm' : kind === 'forest' ? 'g' : 'c');
@@ -341,6 +359,23 @@ fill();
       }
   }
   ground = now;
+}
+// The snow along a crest is one (Deovandski, 2027-01-02: "the "snow" area has an intrusion from a "brow" area which should
+// not happen"): fill what snow lies on both sides of, and leave out the flecks that are left beside it.
+{
+  const closed = new Mask(
+    W,
+    H,
+    ground.map((k) => (k === is('i') ? 1 : 0)),
+  )
+    .grow(GAP)
+    .shrink(GAP);
+  for (let i = 0; i < N; i++)
+    if (closed.on[i] && !wet(i) && /^fuhrair-mountains/.test(zoneOf(i).id)) ground[i] = is('i');
+  // and a sunny fleck in the rock is no desert
+  for (const p of pieces((i) => ground[i] === is('d') && /^fuhrair-mountains/.test(zoneOf(i).id)))
+    if (p.length < 1200) for (const i of p) ground[i] = is('m');
+  for (const p of pieces((i) => ground[i] === is('i'))) if (p.length < 400) for (const i of p) ground[i] = is('m');
 }
 for (const { ground: k, at, only } of PATCHES) {
   const m = new Mask(W, H).area(at);

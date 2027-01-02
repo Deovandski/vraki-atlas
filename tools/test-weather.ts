@@ -189,11 +189,12 @@ test('mountains hold the wind back, turn it, and squeeze it through their gaps',
     behind = blow(1100, 750, -14, -14).speed,
     open = blow(3700, 1000, -14, -14).speed;
   assert.ok(Math.abs(open - Math.sqrt(392)) < 1, `the open sea: ${open}`);
-  assert.ok(behind < 0.6 * open, `behind the Fuhrair Mountains: ${behind}`);
+  // steeper slopes since 2027-01-02 made the range narrower. It shelters less, and its pass is wider
+  assert.ok(behind < 0.7 * open, `behind the Fuhrair Mountains: ${behind}`);
   // the calm changes sides with the wind
-  assert.ok(blow(1100, 750, 14, 14).speed > 1.15 * behind);
+  assert.ok(blow(1100, 750, 14, 14).speed > 1.1 * behind);
   assert.ok(blow(1500, 170, -14, -14).speed > 1.1 * open, 'the highest peak');
-  assert.ok(blow(1500, 430, -14, -8).speed > 1.1 * blow(3700, 1000, -14, -8).speed, 'the Flatland pass');
+  assert.ok(blow(1500, 430, -14, -8).speed > 1.05 * blow(3700, 1000, -14, -8).speed, 'the Flatland pass');
   // before the range the air turns along it, to the north
   const before = blow(1500, 750, -14, -14);
   assert.ok(before.south / before.east > 1.1, `${before.east} ${before.south}`);

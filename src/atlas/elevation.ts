@@ -7,9 +7,9 @@ import type { Point } from './model.ts';
 export interface ElevationRules {
   format: number;
   step: number;
-  zones: { id: string; height?: number; river?: number; relief: number }[];
+  zones: { id: string; height?: number; river?: number; relief: number; rugged?: number }[];
   plateaus: { id: string; name: string; zones: string[]; pieces?: Piece[] }[];
-  ridges: { id: string; line: [number, number, number][]; reach?: number; paint?: string; rim?: number }[];
+  ridges: Ridge[];
   waters: { id: string; zone: string; level: number; deepest: number }[];
   seas: { id: string; deepest: number }[];
   trenches: { id: string; line: [number, number, number][]; reach: number }[];
@@ -23,6 +23,17 @@ export interface ElevationRules {
   places: { id: string; height: number }[];
   /** What was read as land and is sea. */
   specks: { id: string; at: Point; reach: number }[];
+}
+export interface Ridge {
+  id: string;
+  /** The crest. */
+  line: [number, number, number][];
+  reach?: number;
+  paint?: string;
+  rim?: number;
+  /** A range with painted snow: the height where the snow begins, and how deep the ravines in its slopes are. */
+  snow?: number;
+  spurs?: number;
 }
 /** Ground beyond the border of a plateau's zones that stands on top of its cliff all the same. */
 export interface Piece {
@@ -94,10 +105,14 @@ function far(on: (i: number) => boolean): Float64Array {
   return d.map((v) => Math.min(1e6, Math.sqrt(v) * FINE));
 }
 
-/** How far (x, y) is from a line of spots with a height, and the height at the nearest spot of it. */
-function along(x: number, y: number, pts: [number, number, number][]): [number, number] {
+/** How far (x, y) is from a line of spots with a height, the height at the nearest spot of it, how far along the line that
+ *  spot is, and on which side of the line (x, y) lies. */
+function along(x: number, y: number, pts: [number, number, number][]): [number, number, number, number] {
   let best = Infinity,
-    high = 0;
+    high = 0,
+    gone = 0,
+    way = 0,
+    hand = 1;
   for (let i = 0; i < Math.max(1, pts.length - 1); i++) {
     const a = pts[i],
       b = pts[Math.min(i + 1, pts.length - 1)],
@@ -111,9 +126,12 @@ function along(x: number, y: number, pts: [number, number, number][]): [number, 
     if (d < best) {
       best = d;
       high = mix(a[2], b[2], f);
+      way = gone + f * Math.sqrt(size);
+      hand = dx * q - dy * p < 0 ? -1 : 1;
     }
+    gone += Math.sqrt(size);
   }
-  return [best, high];
+  return [best, high, way, hand];
 }
 
 /** A number between -1 and 1 for a corner of a made-up net, always the same one. */
@@ -335,9 +353,51 @@ export function makeElevation(
       hills = swell(x, y, 90, 1) * 0.5 + swell(x, y, 42, 2) * 0.35 + swell(x, y, 22, 3) * 0.15;
     ground[i] = land[i] + hills * soft[i] * calm;
   }
+  /** A range with painted snow. The snow is its highest part: it climbs from the snow line to the crest, and the slopes below
+   *  climb to the snow line. They are steep and uneven: sharp spurs with ravines between them, others on each side. */
+  const snowy = (r: Ridge): void => {
+    // the slope begins a little before the painted rock
+    const skirt = 32,
+      within = far((i) => !r.paint!.includes(letter[i])),
+      past = far((i) => r.paint!.includes(letter[i])),
+      line = r.snow!,
+      // 0 on a spur or a top, 1 in the middle of a ravine or a pass
+      gap = (way: number, size: number, k: number): number => Math.min(1, 1.7 * Math.abs(swell(way, 0, size, k)));
+    for (let i = 0; i < N; i++) {
+      const [x, y] = at(i),
+        [d, crest, way, hand] = along(x, y, r.line);
+      if (d > r.reach! || side[i] || salt[i]) continue;
+      if (letter[i] === 'i') {
+        const top = Math.max(line + 200, crest),
+          calm = rules.peaks.reduce((a, p) => Math.min(a, along(x, y, [[p.at[0], p.at[1], 0]])[0]), 1e6),
+          pass = top - 0.35 * (top - line) * gap(way, 34, 21) * ease(calm / 30);
+        ground[i] = Math.max(ground[i], line + (pass - line) * (bare[i] / (bare[i] + d)));
+        continue;
+      }
+      // the slope goes up to the snow, or to the crest where that has none
+      let best = ground[i];
+      for (const [far, top] of [
+        [toSnow[i], line],
+        [d, Math.min(line, crest)],
+      ]) {
+        const foot = Math.max(0, skirt + within[i] - past[i]),
+          q = foot / (foot + far || 1),
+          p = q * (0.6 + 0.4 * q) * ease(toSea[i] / 20) * ease(toLake[i] / 50),
+          cut = r.spurs! * 4 * p * (1 - p) * gap(way + 0.35 * d, 26, hand > 0 ? 22 : 23);
+        best = Math.max(best, Math.min(line - 1, ground[i] + (top - ground[i]) * p - cut));
+      }
+      ground[i] = best;
+    }
+  };
   // the mountains: from the painted foot to the crest. A slope ends before the shore
   const toLake = far((i) => lakeAt[i] >= 0);
+  const bare = far((i) => letter[i] !== 'i'),
+    toSnow = far((i) => letter[i] === 'i');
   for (const r of rules.ridges) {
+    if (r.snow) {
+      snowy(r);
+      continue;
+    }
     const edge = r.paint ? far((i) => !r.paint!.includes(letter[i])) : null;
     for (let i = 0; i < N; i++) {
       const [x, y] = at(i),
@@ -364,7 +424,8 @@ export function makeElevation(
     for (let i = 0; i < N; i++) {
       const [x, y] = at(i),
         [d] = along(x, y, [[s.at[0], s.at[1], 0]]);
-      if (d < s.reach && !side[i]) ground[i] = mix(ground[i], s.height, ease((1 - d / s.reach) * 1.5));
+      if (d < s.reach && !side[i] && letter[i] !== 'i')
+        ground[i] = mix(ground[i], s.height, ease((1 - d / s.reach) * 1.5));
     }
   // the floors of the lakes and of the sea
   const most = settle(

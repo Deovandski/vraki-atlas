@@ -101,6 +101,39 @@ test('the mountains are as high as the numbers on the map', () => {
   }
 });
 
+test('the snow of the Fuhrair Mountains is their highest part, and one piece along the crest', () => {
+  // Deovandski, 2027-01-02: "the "snow" area has an intrusion from a "brow" area which should not happen", and "I would
+  // expect it to be a bit more elevated"
+  if (Object.keys(changes).some((k) => spotOf(k))) return; // brushed since
+  const ridge = (id: string): Item => rules.ridges.find((r: Item) => r.id === id);
+  const snow = Number(ridge('fuhrair-south').snow);
+  for (let y = 0; y <= 1200; y += 10)
+    for (let x = 950; x <= 1620; x += 10) {
+      const on = scenery.at([x, y]),
+        v = h.at(x, y);
+      if (on === 'i') assert.ok(v > snow, `snow at ${x}, ${y}: ${v}`);
+      else assert.ok(v < snow, `no snow at ${x}, ${y}: ${v}`);
+    }
+  for (const id of ['fuhrair-north', 'fuhrair-south']) {
+    const line = ridge(id).line as [number, number, number][];
+    for (const [n, a] of line.slice(0, -1).entries()) {
+      const b = line[n + 1];
+      for (let f = 0; f < 1; f += 0.1) {
+        const [x, y, top] = a.map((v, k) => v + (b[k] - v) * f);
+        if (top > snow + 300) assert.equal(scenery.at([x, y]), 'i', `${id} at ${Math.round(x)}, ${Math.round(y)}`);
+      }
+    }
+  }
+});
+
+test('the Fuhrair Mountains are sharp, and the Nari Mountains round', () => {
+  // Deovandski, 2027-01-02: "I would expect this kind of behavior of the nari mountains rather than where I am looking"
+  const rugged = (zone: string): number => file.relief.find((r) => r.zone === zone)!.rugged;
+  for (const r of file.relief) assert.ok(r.rugged >= 0 && r.rugged <= 1, r.zone);
+  for (const zone of ['fuhrair-mountains-north', 'fuhrair-mountains-south'])
+    assert.ok(rugged(zone) > 2 * rugged('nari-mountains'), zone);
+});
+
 test('every rule says how sure it is, and where it comes from', () => {
   for (const list of ['zones', 'plateaus', 'ridges', 'peaks', 'waters', 'seas', 'lifts', 'spots', 'places'])
     for (const it of rules[list]) {
